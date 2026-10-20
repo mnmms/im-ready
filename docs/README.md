@@ -15,7 +15,7 @@
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | 프로젝트 관리, 일일 진행, 피드백, 회고 |
 | [meetings/](meetings/README.md) | 실제 회의의 결정과 반영 기록 |
 | [rubric.md](rubric.md) | 평가 rubric 상세 (D1-1에서 작성 예정, PRD REQ-04와 연결) |
-| understanding/ | 선택. 프로젝트 이해를 돕는 시각 자료. 아직 만들지 않음 |
+| [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료는 아직 없음 |
 
 ## 작업별로 먼저 볼 문서
 
@@ -28,6 +28,7 @@
 | 내 작업과 선행 작업 확인 | TEAM_BOARD.md |
 | 회의에서 무엇이 결정됐는지 | meetings/ |
 | 문서 준비 상태 확인 | CHECKLIST.md |
+| 상대 작업·기능 이해, 교차 설명 | understanding/ |
 
 ## 관리 원칙
 - 같은 정보의 원본은 한 곳에만 둔다. 다른 문서에서는 링크로 참조한다.
