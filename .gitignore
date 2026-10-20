@@ -1,0 +1,38 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# user data (privacy: never commit)
+tmp/
+uploads/
+*.wav
+*.mp3
+*.m4a
+*.webm
+*.pdf
+!data/samples/**
+!docs/**
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+dist/
+build/
+
+# db / logs
+*.sqlite
+*.db
+*.log
+
+# os / ide
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
