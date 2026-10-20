@@ -51,6 +51,6 @@
 
 ## 다음 행동과 막힌 지점
 - 팀 구성과 담당자, 검토자 확정 (D0-1)
-- 2026-10-19 회의록 팀 확인과 반영 담당 지정 ([docs/meetings/](meetings/2026-10-19-ai-persona-feedback.md))
+- 2026-10-19 회의록 두 건의 팀 확인과 반영 담당 지정 ([AI 페르소나 피드백](meetings/2026-10-19-ai-persona-feedback.md), [피드백 이후 아이데이션](meetings/2026-10-19-ideation-after-feedback.md))
 - 캐릭터·꾸미기 범위 결정 (PRD 미정사항)
 - 배포와 운영 대시보드 포함 여부, 인프라 역할 담당 지정 (PRD 6번, ARCHITECTURE 7번)

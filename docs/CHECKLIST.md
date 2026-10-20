@@ -15,7 +15,7 @@
 | [COLLABORATION.md](COLLABORATION.md) | [x] | [ ] 제안 | [ ] | 담당·검토 영역, 브랜치·커밋 방식 합의 |
 | [TEAM_BOARD.md](TEAM_BOARD.md) | [x] | [ ] 담당자·검토자 미정 | [ ] | 팀 구성 후 배정 |
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | [x] | [ ] 기본 틀 | [ ] | 제공된 서식 확인, 팀 정보 |
-| [meetings/](meetings/README.md) | [x] 안내 + 회의록 1건 | [ ] 요약 초안 (2026-10-19) | [ ] | 2026-10-19 회의록 팀 확인, 반영 담당 지정 |
+| [meetings/](meetings/README.md) | [x] 안내 + 회의록 2건 | [ ] 요약 초안 (2026-10-19 두 건) | [ ] | 2026-10-19 회의록 두 건의 팀 확인, 반영 담당 지정 |
 | [rubric.md](rubric.md) | [x] 틀만 | [ ] | [ ] | D1-1 |
 | understanding/ (선택) | [ ] | [ ] | [ ] | 필요할 때 생성 |
 
