@@ -22,7 +22,7 @@
 - 확인된 결과: 없음
 
 ## 3. 사용 기술
-- 계획: LLM, STT, TTS, Python(uv). 배포·인프라는 [미정](Vercel 검토 중). 세부 기술·모델은 [ARCHITECTURE.md](ARCHITECTURE.md)의 확정/제안 구분을 따른다.
+- 계획: LLM, STT, TTS, Python(uv), 프론트엔드 React + Vite + TypeScript, 저장소 Supabase. 배포·인프라는 [미정](Vercel 검토 중). 세부 기술·모델은 [ARCHITECTURE.md](ARCHITECTURE.md)의 확정/제안 구분을 따른다.
 - 실제 사용한 기술·모델과 역할: 미작성 (구현 전)
 
 ## 4. 팀원별 수행 역할

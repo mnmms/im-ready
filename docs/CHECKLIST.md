@@ -10,7 +10,7 @@
 | [CLAUDE.md](../CLAUDE.md) | [x] | [x] 안내만 | [ ] | |
 | [README.md](README.md) | [x] | [ ] 초안 | [ ] | |
 | [PRD.md](PRD.md) | [x] | [ ] 초안 | [ ] | 질문 수·종료 조건, rubric, 캐릭터 범위, 문제 정의 확인 |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | [x] | [ ] 제안 구조 | [ ] | 스택 확정, 모델 선택 이유 (D1-3 이후) |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | [x] | [ ] 제안 구조 | [ ] | 백엔드 프레임워크 확정, 모델 선택 이유 (D1-3 이후), 배포 범위 |
 | [API.md](API.md) | [x] | [ ] 제안 | [ ] | 점수 범위, 오디오 포맷, 리포트 세부 필드 |
 | [COLLABORATION.md](COLLABORATION.md) | [x] | [ ] 제안 | [ ] | 담당·검토 영역, 브랜치·커밋 방식 합의 |
 | [TEAM_BOARD.md](TEAM_BOARD.md) | [x] | [ ] 담당자·검토자 미정 | [ ] | 팀 구성 후 배정 |

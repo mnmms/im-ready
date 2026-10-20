@@ -9,7 +9,7 @@
 |---|---|---|
 | 기획 | PRD, 플로우, 발표 자료 | |
 | BE | backend/, API.md | |
-| FE | frontend/ | |
+| FE | frontend/ (web/, dashboard/) | |
 | AI | ai/ (프롬프트, STT, TTS, 지표, 평가) | |
 | 인프라 | 배포, 아키텍처 구성, 환경 설정, 운영 대시보드 연동 (배포 범위가 확정되면 구체화. PRD 6번 참고) | |
 

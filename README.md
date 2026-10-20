@@ -23,8 +23,8 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 - **해석형 피드백**: 숫자가 아니라 "말이 빠르고 호흡이 짧아 긴장해 보일 수 있어요"처럼 문장으로 알려준다.
 
 ## 사용 기술
-- [확정] LLM, STT, TTS, Python(uv)
-- [제안] 백엔드 FastAPI, 프론트엔드 React + Vite + TypeScript, 저장소 SQLite
+- [확정] LLM, STT, TTS, Python(uv), 프론트엔드 React + Vite + TypeScript, 저장소 Supabase
+- [제안] 백엔드 FastAPI
 - [미정] STT·LLM·TTS 업체 (한국어 샘플 비교 후 결정)
 
 스택 상세와 선택 이유는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -48,7 +48,7 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 | `AGENTS.md`, `CLAUDE.md` | 에이전트 지침 |
 | `docs/` | 기획·구조·API·협업·작업 현황·보고·회의 기록 |
 | `backend/` | API 서버 (폴더만 있음) |
-| `frontend/` | 웹 화면 (폴더만 있음) |
+| `frontend/` | 웹 화면 (폴더만 있음. `web/`은 W1-1에서 세팅, `dashboard/`는 [미정]) |
 | `ai/` | 질문 생성, STT·TTS, 음성 지표, 평가 (폴더만 있음) |
 | `data/samples/` | 가상 샘플 데이터 |
 | `scripts/` | 보조 스크립트 (훅 설치 `setup-hooks.*` 포함) |
