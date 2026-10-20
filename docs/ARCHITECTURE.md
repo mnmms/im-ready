@@ -13,6 +13,7 @@
 | 저장소 | [제안] | SQLite. 이력서·음성 파일은 세션 TTL 후 삭제 |
 | STT 후보 | [미정] | 한국어 샘플로 후보 2개를 비교한 뒤 선택 (D1-3) |
 | LLM, TTS 업체 | [미정] | |
+| 배포·운영 | [미정] | Vercel 검토 중 (7번). 배포 포함 여부도 미정 (PRD 6번) |
 
 ## 2. 폴더 구조와 역할
 
@@ -65,3 +66,26 @@ flowchart LR
 
 ## 6. 개인정보 처리 [제안]
 이력서와 음성은 세션 종료 후 삭제한다. 서버에 남기는 건 필요한 최소한으로 하며, 실제 개인정보는 저장소에 커밋하지 않는다.
+
+## 7. 배포·운영 후보: Vercel 조사 [미정, 조사일 2026-10-20]
+배포는 현재 범위 제외 [확정]이고 포함 여부는 PRD 6번에서 논의 중이다. 아래는 Vercel 공식 문서(2026-08 갱신)와 검색으로 확인한 내용이다. 실제로 배포하기 전에 최신 문서와 요금제를 다시 확인한다.
+
+| 항목 | 확인한 내용 | 우리 서비스에 미치는 영향 |
+|---|---|---|
+| FastAPI | 제로 설정으로 배포할 수 있다. `app` 인스턴스가 있는 진입점 파일을 찾고, `pyproject.toml`의 `tool.vercel.entrypoint`로 지정할 수도 있다. 앱 전체가 Vercel Function 하나가 된다 | 가능 |
+| 프론트엔드 | FastAPI가 `app.frontend()`로 빌드 결과를 CDN에 올릴 수 있고, 프론트를 별도 프로젝트로 분리할 수도 있다. React+Vite 지원은 이번에 문서로 확인하지 못했다 | 분리 배포가 현실적 [제안] |
+| 요청·응답 크기 | 4.5MB 제한이고 넘으면 413 오류 | 음성·PDF 업로드가 걸린다. 압축 포맷은 대체로 들어가지만 WAV는 넘을 수 있다(일반 지식, 녹음 포맷 [미정]). 우회 방법은 Vercel 문서에 별도 안내가 있다 |
+| 실행 시간 | Hobby 최대 300초, Pro 최대 800초(1800초는 beta). I/O 대기는 CPU 과금에 포함되지 않는다 | 답변 1건의 STT와 LLM 호출은 보통 이 안에 들어갈 것으로 본다(추정) |
+| 메모리·번들 | Hobby 2GB, Pro 최대 4GB. Python 번들은 500MB(large functions beta는 5GB) | 음성 처리 라이브러리 크기에 따라 확인 |
+| 저장소 | 문서에 지속 저장 언급이 없다. 문서 예시는 지속 데이터에 외부 Postgres(Neon)를 쓴다 | SQLite 파일을 그대로 쓰는 계획은 재검토가 필요하다(일반 지식: 함수 인스턴스는 상태를 유지하지 않음) |
+| 오디오 처리 | 확인하지 못함 | ffmpeg 같은 바이너리가 필요한 음량 지표 계산이 배포 환경에서 가능한지 별도 확인이 필요하다(추정) |
+| uv | 공식 FastAPI 문서에서 uv와 pyproject 기반 설치 지원을 확인하지 못함 | 확인 필요 |
+| 서브도메인 | 프로젝트 Settings의 Domains에서 apex 도메인과 서브도메인을 추가한다. 도메인 하나는 프로젝트 하나에만 연결된다. 모노레포는 앱마다 Vercel 프로젝트를 만들고 Root Directory를 지정해 서브도메인을 나누는 방식이 쓰인다(서드파티 가이드) | 메인 앱과 대시보드를 서로 다른 서브도메인으로 분리할 수 있다. 소유한 도메인과 DNS 설정이 필요하다 |
+| 요금제 | Hobby는 개인·비상업 용도로 제한되고, 상업 사용과 팀 협업은 Pro가 필요하다. Hobby의 좌석 수와 Pro 가격은 공식 확인을 못 했다 | 팀이 함께 배포하려면 플랜과 정책을 먼저 확인한다 |
+
+출처
+- [Vercel Functions Limits](https://vercel.com/docs/functions/limitations)
+- [Deploy a FastAPI app on Vercel](https://vercel.com/docs/frameworks/backend/fastapi)
+- [Add a domain (Vercel)](https://vercel.com/docs/domains/working-with-domains/add-a-domain)
+- [Vercel Hobby plan](https://vercel.com/docs/plans/hobby), [Fair use guidelines](https://vercel.com/docs/limits/fair-use-guidelines)
+- [모노레포를 서브도메인으로 배포 (DEV Community, 서드파티)](https://dev.to/jdtjenkins/how-to-deploy-a-monorepo-to-different-subdomains-on-vercel-2chn)
