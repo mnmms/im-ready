@@ -11,7 +11,8 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 폴더 구조, 화면·서버·모델 연결, 모델별 역할 |
 | [API.md](API.md) | 요청·응답과 데이터 연결 약속 |
 | [COLLABORATION.md](COLLABORATION.md) | 협업·코드 작성·검토·커밋 규칙 |
-| [TEAM_BOARD.md](TEAM_BOARD.md) | 팀원의 작업·진행·검토 현황 |
+| [TEAM_BOARD.md](TEAM_BOARD.md) | 팀원의 작업·진행·검토 현황 (보드 스냅샷, 원본은 artiboard 보드) |
+| board-history/ | 날짜별 보드 변경 기록 (첫 스냅샷 때 생성) |
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | 프로젝트 관리, 일일 진행, 피드백, 회고 |
 | [meetings/](meetings/README.md) | 실제 회의의 결정과 반영 기록 |
 | [rubric.md](rubric.md) | 평가 rubric 상세 (D1-1에서 작성 예정, PRD REQ-04와 연결) |
@@ -25,7 +26,7 @@
 | 코드 위치, 구성요소 연결 파악 | ARCHITECTURE.md |
 | BE·FE·AI 사이 데이터 주고받기 | API.md |
 | 브랜치, 커밋, 검토 방식 | COLLABORATION.md |
-| 내 작업과 선행 작업 확인 | TEAM_BOARD.md |
+| 내 작업과 선행 작업 확인 | 보드 (링크와 최신 스냅샷은 TEAM_BOARD.md) |
 | 회의에서 무엇이 결정됐는지 | meetings/ |
 | 문서 준비 상태 확인 | CHECKLIST.md |
 | 상대 작업·기능 이해, 교차 설명 | understanding/ |
@@ -33,6 +34,6 @@
 ## 관리 원칙
 - 같은 정보의 원본은 한 곳에만 둔다. 다른 문서에서는 링크로 참조한다.
 - 요구사항(REQ) → 작업 → 코드 변경 → 검증 결과를 연결한다.
-- 회의에서 확정한 내용은 해당 기준 문서에 반영하고, 구현이 필요하면 TEAM_BOARD의 작업으로 연결한다.
+- 회의에서 확정한 내용은 해당 기준 문서에 반영하고, 구현이 필요하면 보드의 작업으로 연결한다.
 - 구현되지 않은 합의는 "적용 예정"으로 표시한다.
 - 가이드 출처: AI CONNECT 프로젝트 문서 준비 가이드 (PDF). 팀이 함께 볼 공유 위치는 [미정]
