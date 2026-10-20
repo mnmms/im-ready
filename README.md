@@ -71,9 +71,4 @@ PowerShell에서는 첫 줄을 `Copy-Item .env.example .env`로 바꾼다.
 - 실제 개인정보는 커밋하지 않는다. 샘플은 가상 데이터만 쓴다.
 - API 키는 `.env`로만 관리하고 `.env.example`만 커밋한다.
 
-## 일정 [가정, 확인 필요]
-- 기획 발표: 2026-10-23(금)
-- 개발: 2026-10-26 ~ 11-06 (11/6 오후는 버퍼)
-- 최종 발표: 미정
-
 작업 현황은 [docs/TEAM_BOARD.md](docs/TEAM_BOARD.md), 협업·커밋 규칙은 [docs/COLLABORATION.md](docs/COLLABORATION.md)를 본다.
