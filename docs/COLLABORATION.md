@@ -8,14 +8,18 @@
 | 태그 | 담당 범위 [제안] | 서로 검토할 영역 [미정] |
 |---|---|---|
 | 기획 | PRD, 플로우, 발표 자료 | |
-| BE | backend/, API.md | |
+| BE | backend/ 중 API, 세션 관리, 파일 업로드·삭제, PDF 텍스트 추출, Supabase 연결, API.md | |
 | FE | frontend/ (web/, dashboard/) | |
-| AI | ai/ (프롬프트, STT, TTS, 지표, 평가) | |
+| AI | **주 업무**: 데이터 분석(`data-analysis/`: 입력 데이터와 음성 지표·평가 결과의 분포·오류 확인), 모델 성능 테스트와 개선(`model-test/`: STT 후보 비교, 프롬프트·rubric 개선, 평가셋 구성, 개선 전후 비교와 선택 이유 기록). **연결**: 분석과 개선 결과를 반영하는 `backend/` 안의 모델 호출·음성 지표·평가 모듈과 프롬프트·rubric | |
 | 인프라 | 배포, 아키텍처 구성, 환경 설정, 운영 대시보드 연동 (배포 범위가 확정되면 구체화. PRD 6번 참고) | |
+
+AI 태그의 비중은 데이터 분석과 모델 성능 테스트·개선에 두고, 서비스 모듈 구현은 그 결과를 반영하는 범위로 한다.
 
 ## 2. 코드 작성 기준 [제안]
 - 코드 주석과 식별자는 영어, 문서와 커밋 메시지는 한국어
 - Python 환경은 uv (`uv sync`, `uv add <package>`, `uv run <command>`). 의존성을 추가하면 `pyproject.toml`과 `uv.lock`을 함께 커밋
+- Python 의존성은 저장소 루트의 `pyproject.toml` 하나에서만 관리하고, uv 명령은 루트 기준으로 실행한다. 하위 폴더에서 `uv init`은 하지 않는다
+- 분석·테스트용 패키지는 그룹으로 분리한다 (`uv add --group data-analysis <package>`, `uv add --group model-test <package>`)
 - 구조·스타일 세부 기준: [미정]
 - 변경 범위는 맡은 작업 안으로 제한한다
 

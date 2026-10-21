@@ -4,7 +4,7 @@ interview-ai 프로젝트의 지역 에이전트 지침이다. 이 지침은 시
 
 ## 프로젝트 한눈에
 - 서비스: 이력서 기반 AI 면접 연습 (LLM, STT, TTS). 자세한 내용은 docs/PRD.md
-- 현재 상태: 기획·문서 준비 단계. 구현 코드가 없다. backend/, frontend/, ai/는 폴더와 README만 있다
+- 현재 상태: 기획·문서 준비 단계. 구현 코드가 없다. backend/, frontend/, data-analysis/, model-test/는 폴더와 README만 있다
 - 환경: Python 3.12, uv (`uv sync`, `uv add`, `uv run`)
 - 문서 표기: docs/의 내용은 **[확정]**, **[제안]**, **[미정]**으로 구분돼 있다. [제안]과 [미정]을 확정처럼 구현하거나 설명하지 않는다
 

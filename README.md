@@ -49,7 +49,8 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 | `docs/` | 기획·구조·API·협업·작업 현황·보고·회의 기록 |
 | `backend/` | API 서버 (폴더만 있음) |
 | `frontend/` | 웹 화면 (폴더만 있음. `web/`은 W1-1에서 세팅, `dashboard/`는 [미정]) |
-| `ai/` | 질문 생성, STT·TTS, 음성 지표, 평가 (폴더만 있음) |
+| `data-analysis/` | 데이터 분석 기록과 코드 (README만 있음) |
+| `model-test/` | 모델 성능 테스트와 개선 기록과 코드 (README만 있음) |
 | `data/samples/` | 가상 샘플 데이터 |
 | `scripts/` | 보조 스크립트 (훅 설치 `setup-hooks.*` 포함) |
 | `.githooks/` | 커밋 메시지 검사 훅 |
