@@ -18,7 +18,7 @@
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | [x] | [ ] 기본 틀 | [ ] | 제공된 서식 확인, 팀 정보 |
 | [meetings/](meetings/README.md) | [x] 안내 + 회의록 2건 | [ ] 요약 초안 (2026-10-19 두 건) | [ ] | 2026-10-19 회의록 두 건의 팀 확인, 반영 담당 지정 |
 | [model-test/rubric/](../model-test/rubric/README.md) | [x] 틀만 (docs/에서 이동) | [ ] | [ ] | D1-1 |
-| [understanding/](understanding/README.md) (선택) | [x] 안내·머리말 양식 + 설명 자료 1건 | [ ] 초안 (2026-10-20, 작업판과 산출물 연결 방식) | [ ] | 협업자 확인, 필요할 때 자료 추가 |
+| [understanding/](understanding/README.md) (선택) | [x] 안내·머리말 양식 + 설명 자료 2건 | [ ] 초안 (작업판과 산출물 연결 방식, 프로젝트 구조) | [ ] | 협업자 확인, 필요할 때 자료 추가 |
 
 ## 작성 항목별 점검 (내용 작성 단계에서 확인)
 - [ ] PRD: 사용자, 문제, 목표, 플로우, 예외 분기, REQ, 범위, 완료 기준, 미정사항
@@ -31,6 +31,7 @@
 ## 프로젝트 이해와 교차 설명 (미실시)
 설명 자료 양식과 규칙은 [understanding/README.md](understanding/README.md)를 본다.
 - [ ] 협업자가 [작업판과 산출물 연결 방식](understanding/2026-10-20-board-and-deliverables-flow.md)을 읽고 보드·스냅샷·산출물 흐름을 자기 말로 설명
+- [ ] 협업자가 [프로젝트 구조](understanding/2026-10-21-project-structure.md)를 읽고 폴더별 역할과 서비스 흐름을 자기 말로 설명
 - [ ] 팀원 두 사람이 상대 기능을 사용자 입력부터 결과까지 설명
 - [ ] 설명 근거 문서·코드와 대조 (코드가 없어 현재는 기획·설계 문서 기준)
 - [ ] 막힌 점과 오류를 TEAM_BOARD와 PROJECT_REPORT에 반영

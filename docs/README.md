@@ -16,7 +16,7 @@
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | 프로젝트 관리, 일일 진행, 피드백, 회고 |
 | [meetings/](meetings/README.md) | 실제 회의의 결정과 반영 기록 |
 | [model-test/rubric/](../model-test/rubric/README.md) | 평가 rubric 원본 (D1-1에서 작성 예정, PRD REQ-04와 연결). 모델 성능 테스트 폴더에서 관리하고 backend가 읽는다 |
-| [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료 1건 (작업판과 산출물 연결 방식) |
+| [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료 2건 (작업판과 산출물 연결 방식, 프로젝트 구조) |
 
 ## 작업별로 먼저 볼 문서
 
