@@ -17,7 +17,7 @@
 | board-history/ | [ ] | [ ] | [ ] | 첫 스냅샷 때 생성 |
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | [x] | [ ] 기본 틀 | [ ] | 제공된 서식 확인, 팀 정보 |
 | [meetings/](meetings/README.md) | [x] 안내 + 회의록 2건 | [ ] 요약 초안 (2026-10-19 두 건) | [ ] | 2026-10-19 회의록 두 건의 팀 확인, 반영 담당 지정 |
-| [rubric.md](rubric.md) | [x] 틀만 | [ ] | [ ] | D1-1 |
+| [model-test/rubric/](../model-test/rubric/README.md) | [x] 틀만 (docs/에서 이동) | [ ] | [ ] | D1-1 |
 | [understanding/](understanding/README.md) (선택) | [x] 안내·머리말 양식 + 설명 자료 1건 | [ ] 초안 (2026-10-20, 작업판과 산출물 연결 방식) | [ ] | 협업자 확인, 필요할 때 자료 추가 |
 
 ## 작성 항목별 점검 (내용 작성 단계에서 확인)
