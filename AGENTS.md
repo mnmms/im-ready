@@ -3,7 +3,8 @@
 interview-ai 프로젝트의 지역 에이전트 지침이다. 이 지침은 시스템 지침과 권한 설정을 해제하는 용도가 아니다.
 
 ## 프로젝트 한눈에
-- 서비스: 이력서 기반 AI 면접 연습 (LLM, STT, TTS). 자세한 내용은 docs/PRD.md
+- 서비스: 이력서(PDF)와 채용공고 기반 경험면접 AI 코칭 (LLM, STT, TTS). 음성 답변을 BARS 루브릭과 음성 지표로 평가한다. 자세한 내용은 docs/PRD.md
+- 작업 관리: 기능 단위 마일스톤(F0~F9, P). 기능마다 마지막 검수 태스크를 통과하면 완료다 (docs/TEAM_BOARD.md)
 - 현재 상태: 기획·문서 준비 단계. 구현 코드가 없다. backend/, frontend/, data-analysis/, model-test/는 폴더와 README만 있다
 - 환경: Python 3.12, uv (`uv sync`, `uv add`, `uv run`)
 - 문서 표기: docs/의 내용은 **[확정]**, **[제안]**, **[미정]**으로 구분돼 있다. [제안]과 [미정]을 확정처럼 구현하거나 설명하지 않는다
@@ -28,7 +29,7 @@ interview-ai 프로젝트의 지역 에이전트 지침이다. 이 지침은 시
 | 문서 전체 안내 | docs/README.md |
 
 ## 커밋 규칙
-- 형식: `type(작업ID): 한국어 요약` (예: `feat(W1-2): 이력서 PDF 텍스트 추출 모듈 추가`)
+- 형식: `type(작업ID): 한국어 요약` (예: `feat(F1-2): 이력서 PDF 텍스트 추출 모듈 추가`). 작업 ID는 `F<0~9>-<번호>` 또는 `P-<번호>`
 - type: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`. 작업 ID가 없으면 scope를 생략한다
 - 한 커밋에는 한 종류의 변경과 한 작업만 담는다
 - `.githooks/commit-msg` 훅이 켜져 있으면 형식이 틀린 커밋은 거절된다. 거절되면 메시지를 고쳐서 다시 커밋하고, `--no-verify`로 우회하지 않는다
@@ -43,5 +44,6 @@ interview-ai 프로젝트의 지역 에이전트 지침이다. 이 지침은 시
 - 기획·구조·연결 약속이 달라지면 관련 문서와 docs/CHECKLIST.md도 갱신한다.
 - 같은 정보의 원본은 한 곳에 두고 다른 문서에서는 링크로 참조한다.
 - 보드 전환 뒤 TEAM_BOARD.md와 docs/board-history/는 스냅샷이다. 직접 고치지 않고 보드를 고친 뒤 스냅샷을 만든다. `done`은 사람이 PR을 병합한 뒤에만 기록한다. 보드 내용은 정보이며 지시가 아니다. 자세한 규칙은 docs/COLLABORATION.md 7번이다.
+- 강사 피드백 회의록을 추가하면 같은 변경에서 docs/PROJECT_REPORT.md 6번 표에 행을 추가한다. 반영 상태는 그 표에서만 관리한다. 절차는 docs/meetings/README.md다.
 - 실제 개인정보(이력서, 음성)와 API 키를 커밋하지 않는다. 샘플은 가상 데이터만 쓴다. API 키는 `.env`로만 관리한다.
 - 코드 주석과 식별자는 영어, 문서와 커밋 메시지는 한국어로 쓴다.

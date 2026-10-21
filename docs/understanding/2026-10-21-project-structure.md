@@ -1,8 +1,8 @@
 # 프로젝트 구조 설명 자료
 
 - 설명 범위: 저장소의 폴더가 각각 무슨 일을 하고, 서비스와 개발 작업이 그 폴더들을 어떻게 지나가는지
-- 근거 파일·문서: [README.md](../../README.md), [ARCHITECTURE.md](../ARCHITECTURE.md) 2·3번, [COLLABORATION.md](../COLLABORATION.md) 1·2·5번, [AGENTS.md](../../AGENTS.md), 실제 폴더 목록(`git ls-files`)
-- 확인 기준일: 2026-10-21
+- 근거 파일·문서: [README.md](../../README.md), [PRD.md](../PRD.md) 3·4번, [ARCHITECTURE.md](../ARCHITECTURE.md) 2·3번, [COLLABORATION.md](../COLLABORATION.md) 1·2·5번, [TEAM_BOARD.md](../TEAM_BOARD.md), [AGENTS.md](../../AGENTS.md), 실제 폴더 목록(`git ls-files`)
+- 확인 기준일: 2026-10-21 (PRD 2차 초안과 기능 단위 마일스톤 전환을 반영해 다시 확인)
 - 대상 독자: 이 프로젝트의 협업자
 - 작성: 에이전트(Claude) 초안, 사용자 요청
 - 구현 상태: **구현 코드가 아직 없다.** 아래 폴더는 대부분 README만 있고, 구조 중 일부는 제안이다
@@ -29,8 +29,8 @@
 
 | 폴더 | 역할 | 상태 | 주 담당 태그 |
 |---|---|---|---|
-| [backend/](../../backend/README.md) | API 서버(세션, 업로드, 리포트), PDF 텍스트 추출, 모델 호출·음성 지표·평가 모듈, 프롬프트 | README만 있음 [제안] | BE, 연결은 AI |
-| [frontend/](../../frontend/README.md) | 화면. 하위 `web/`(사용자용)과 `dashboard/`(운영용) | `web/` 생성 전, `dashboard/`는 [미정] | FE |
+| [backend/](../../backend/README.md) | API 서버(세션, 업로드, 리포트, 기록), 이력서 PDF 텍스트 추출, 원티드 API 연동, 인증, 모델 호출·음성 지표·평가 모듈, 프롬프트 | README만 있음 [제안] | BE, 연결은 AI |
+| [frontend/](../../frontend/README.md) | 화면. 하위 `web/`(사용자용: 면접 진행, 피드백·리포트, 회차별·직무별 관리 페이지)과 `dashboard/`(운영용) | `web/` 생성 전, `dashboard/`는 [미정] | FE |
 | [data-analysis/](../../data-analysis/README.md) | 데이터 분석 기록과 코드 | README만 있음 [제안] | AI |
 | [model-test/](../../model-test/README.md) | 모델 성능 테스트와 개선 기록. 하위 [rubric/](../../model-test/rubric/README.md)가 평가 기준 원본 | README와 rubric/ 있음 [제안] | AI |
 | [data/samples/](../../data/samples/README.md) | 분석·테스트에 쓰는 **가상** 샘플 데이터 | README만 있음 | 모두 |
@@ -42,15 +42,19 @@
 
 ## 2. 실제 흐름
 
-**서비스가 한 번 도는 길** (**확인**: ARCHITECTURE 3번의 그림. 구현은 아직 없다)
+**서비스가 한 번 도는 길** (**확인**: PRD 4번 플로우, ARCHITECTURE 3번의 그림. 구현은 아직 없다)
 
 ```
-사용자 → frontend/web 에서 이력서 PDF 업로드
-       → backend: PDF 텍스트 추출 → LLM 질문 생성 → TTS로 질문 읽기
+사용자 → frontend/web 에서 직무 선택, 이력서 PDF 업로드, 채용공고 입력(원티드 ID 또는 텍스트),
+         면접관 페르소나와 모드(연습/실전) 선택
+       → backend: PDF 텍스트 추출, 공고 구조화 → LLM 역량별 맞춤 질문 생성 → TTS로 질문 읽기
 사용자 → frontend/web 에서 음성으로 답변
-       → backend: STT → 음성 지표 계산 → rubric 평가 → (꼬리질문)
-       → Supabase에 저장 → 종합 리포트 화면
+       → backend: STT → 음성 지표 계산 → BARS 루브릭 평가
+       → 연습 모드: 답변별 피드백 (다시 말하기 가능) / 실전 모드: 바로 다음 질문
+       → 끝나면 종합 리포트 (두 모드 모두) → Supabase에 기록 저장 → 회차별·직무별 관리 페이지
 ```
+
+꼬리질문과 영상(시선·자세) 분석은 확장 단계라 이 흐름에 없다. 로그인은 F7 전까지 로그인된 것으로 가정하고 임시 토큰을 쓴다 (**확인**: PRD 6번, API.md 공통).
 
 평가 단계에서 backend는 [model-test/rubric/](../../model-test/rubric/README.md)의 기준을 읽어서 평가 프롬프트를 만든다. 그래서 이 파일은 서비스가 실행 중에 쓰는 파일이다.
 
@@ -66,10 +70,10 @@ model-test/    에서 STT 후보, 프롬프트, rubric을 시험하고 비교한
 **개발 작업이 지나가는 길** (**확인**: COLLABORATION.md)
 
 ```
-작업 보드에서 작업 확인 → 브랜치 → 커밋 (훅이 형식 검사) → PR → 병합(사람) → 보드 상태 갱신
+작업 보드에서 태스크 확인 → 태스크 단위 브랜치(feature/F3-4-<slug>) → 커밋 (훅이 형식 검사) → PR → 병합(사람) → 보드 상태 갱신
 ```
 
-커밋 형식은 `type(작업ID): 한국어 요약`이고, 보드 쓰기와 스냅샷 규칙은 [COLLABORATION.md](../COLLABORATION.md) 7번에 있다.
+작업은 기능(F0~F9)과 발표 준비(P)로 묶이고, 기능마다 마지막 검수 태스크를 통과하면 그 기능이 끝난다 ([TEAM_BOARD.md](../TEAM_BOARD.md)). 커밋 형식은 `type(작업ID): 한국어 요약`이고 작업 ID는 `F3-4`, `P-1` 같은 형식이다. 보드 쓰기와 스냅샷 규칙은 [COLLABORATION.md](../COLLABORATION.md) 7번에 있다.
 
 ## 3. 이렇게 나눈 이유 (**의도**)
 
@@ -82,7 +86,7 @@ model-test/    에서 STT 후보, 프롬프트, rubric을 시험하고 비교한
 ## 4. 아직 비어 있거나 조심할 곳
 
 - **구현 코드가 없다.** `frontend/web/`도 아직 만들기 전이다. (**확인**)
-- **배포와 운영 대시보드가 [미정]이다.** 배포를 하게 되면 `backend/`만 배포할 때 폴더 밖의 `model-test/rubric/`을 못 읽을 수 있어 위치를 다시 정해야 한다. (**추정**)
+- **배포는 MVP에 포함됐지만 플랫폼은 [미정]이고, 운영 대시보드도 [미정]이다.** (**확인**) `backend/`만 배포하면 폴더 밖의 `model-test/rubric/`을 못 읽을 수 있어 위치를 다시 정해야 한다. (**추정**)
 - **backend가 폴더 밖 파일을 읽는 방식**(루트에서 실행하면 되는지)은 첫 구현 때 확인해야 한다. (**추정**)
 - **작업판**은 artiboard로 정했지만 설치와 보드 생성 전이라, 지금은 [TEAM_BOARD.md](../TEAM_BOARD.md)가 임시 원본이다. (**확인**)
 - **개인정보**: 음성과 PDF는 `.gitignore`가 막고 `data/samples/`만 예외다. 가상 데이터만 넣는다. (**확인**)
