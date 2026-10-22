@@ -24,7 +24,7 @@
 |---|---|
 | 무엇을 만드는지 파악 | PRD.md |
 | 코드 위치, 구성요소 연결 파악 | ARCHITECTURE.md |
-| BE·FE·AI 사이 데이터 주고받기 | API.md |
+| BE·FE·LLM·음성AI 사이 데이터 주고받기 | API.md |
 | 브랜치, 커밋, 검토 방식 | COLLABORATION.md |
 | 내 작업과 선행 작업 확인 | 보드 (링크와 최신 스냅샷은 TEAM_BOARD.md) |
 | 회의에서 무엇이 결정됐는지 | meetings/ |
