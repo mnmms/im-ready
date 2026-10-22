@@ -2,7 +2,7 @@
 
 - 설명 범위: 저장소의 폴더가 각각 무슨 일을 하고, 서비스와 개발 작업이 그 폴더들을 어떻게 지나가는지
 - 근거 파일·문서: [README.md](../../README.md), [PRD.md](../PRD.md) 3·4번, [ARCHITECTURE.md](../ARCHITECTURE.md) 2·3번, [COLLABORATION.md](../COLLABORATION.md) 1·2·5번, [TEAM_BOARD.md](../TEAM_BOARD.md), [AGENTS.md](../../AGENTS.md), 실제 폴더 목록(`git ls-files`)
-- 확인 기준일: 2026-10-21 (PRD 2차 초안과 기능 단위 마일스톤 전환을 반영해 다시 확인)
+- 확인 기준일: 26.10.21 (PRD 2차 초안과 기능 단위 마일스톤 전환을 반영해 다시 확인)
 - 대상 독자: 이 프로젝트의 협업자
 - 작성: 에이전트(Claude) 초안, 사용자 요청
 - 구현 상태: **구현 코드가 아직 없다.** 아래 폴더는 대부분 README만 있고, 구조 중 일부는 제안이다
@@ -62,7 +62,7 @@
 
 ```
 data-analysis/ 에서 데이터와 결과를 살펴본다
-model-test/    에서 STT 후보, 프롬프트, rubric을 시험하고 비교한다
+model-test/    에서 모델 후보, 프롬프트, rubric을 시험하고 비교한다
    → 좋은 결과가 나오면 backend/ 의 프롬프트를 고치거나 rubric을 개정한다
    → 판단과 이유는 ARCHITECTURE.md 4번(선택 이유)에 적는다
 ```

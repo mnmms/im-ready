@@ -1,11 +1,11 @@
 # API: 입출력 명세
 
-전체가 **제안**이다. 코드가 없고 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·AI 상대 작업에 미치는 영향을 함께 확인한다. 오디오 포맷 같은 [미정] 값은 F0-4(API 스키마 합의)에서 정한다.
+전체가 **제안**이다. 코드가 없고 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. 오디오 포맷 같은 [미정] 값은 F0-4(API 스키마 합의)에서 정한다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
 - 인증: 모든 요청 헤더에 토큰을 담는다 (`Authorization: Bearer <token>`) [제안]
-  - **F7 전까지 (임시)** [확정: 2026-10-21]: 로그인된 것으로 가정하고 단일 user 계정용 토큰을 미리 발급해 둔 값을 쓴다. 토큰은 `.env`로만 관리하고 커밋하지 않는다. 발급 방법은 F0-4에서 정한다
+  - **F7 전까지 (임시)** [확정: 10.21]: 로그인된 것으로 가정한다. 브라우저 localStorage에 임의 값을 저장해 토큰으로 쓴다 [확정: 10.22] (F0-4)
   - **F7 이후**: 실제 로그인으로 받은 토큰으로 바꾸고 임시 토큰은 없앤다. 방식은 Supabase Auth [제안] (PRD REQ-11)
 - 오류 응답:
 ```json
@@ -13,7 +13,7 @@
 ```
 
 ## 1. 세션 생성 + 질문 생성
-관련 요구사항: REQ-01, REQ-06, REQ-08 · 관련 기능: F0, F1, F6
+관련 요구사항: REQ-01, REQ-06, REQ-08 · 관련 기능: F0, F1(질문 생성), F2(세션 관리), F6
 
 `POST /sessions` (multipart/form-data)
 
@@ -23,7 +23,7 @@
 | job | string | 필수 | `server_dev`, `ml_engineer`, `data_scientist` |
 | job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
 | job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
-| persona | string | 필수 | 값 목록 [미정] (PRD 10번) |
+| persona | string | 필수 | 친절한/엄격한 관리자 2종 [확정: 10.22] (PRD 10번). 값 이름은 [미정] |
 | mode | string | 필수 | `practice`(연습) 또는 `real`(실전) |
 
 응답 `201`
@@ -100,7 +100,7 @@
 | filler_word_correction | string | 습관어 교정 |
 | items | array | 질문별 `{ question_id, transcript, evaluation_feedback: string, model_answer: string }` |
 
-연습·실전 모드 모두 종료 후 리포트를 만든다 (PRD 3번). 연습 모드는 질문마다 마지막 시도를 기준으로 한다 [제안]. 세부 필드는 [미정]. 내용 점수와 음성 지표 합산 방식도 [미정] (PRD 10번). 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+연습·실전 모드 모두 종료 후 리포트를 만든다 (PRD 3번). 연습 모드는 질문마다 마지막 시도를 기준으로 한다 [확정: 10.22]. 세부 필드는 [미정]. 내용 점수와 음성 지표 합산 방식도 [미정] (PRD 10번). 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
 
 ## 5. 회차별·직무별 기록
 관련 요구사항: REQ-11, REQ-12 · 관련 기능: F7

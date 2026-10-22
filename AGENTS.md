@@ -7,14 +7,15 @@ interview-ai 프로젝트의 지역 에이전트 지침이다. 이 지침은 시
 - 작업 관리: 기능 단위 마일스톤(F0~F9, P). 기능마다 마지막 검수 태스크를 통과하면 완료다 (docs/TEAM_BOARD.md)
 - 현재 상태: 기획·문서 준비 단계. 구현 코드가 없다. backend/, frontend/, data-analysis/, model-test/는 폴더와 README만 있다
 - 환경: Python 3.12, uv (`uv sync`, `uv add`, `uv run`)
-- 문서 표기: docs/의 내용은 **[확정]**, **[제안]**, **[미정]**으로 구분돼 있다. [제안]과 [미정]을 확정처럼 구현하거나 설명하지 않는다
+- 문서 표기: docs/의 내용은 **[확정]**, **[제안]**, **[미정]**으로 구분돼 있다. [제안]과 [미정]을 확정처럼 구현하거나 설명하지 않는다. 날짜는 `YY.MM.DD`, `MM.DD`로 쓴다 (docs/COLLABORATION.md 2번)
 
 ## 작업 시작 순서
 1. 보드(보드 생성 전에는 docs/TEAM_BOARD.md)에서 작업 ID, 선행 작업, 완료 조건을 확인한다
 2. 작업과 연결된 요구사항(REQ)을 docs/PRD.md에서 확인한다
 3. 구조와 입출력은 docs/ARCHITECTURE.md, docs/API.md를 확인한다
-4. 맡은 범위 안에서 작업한다. 범위 밖에 영향이 있으면 먼저 공유한다
-5. 끝나면 보드(전환 전에는 TEAM_BOARD)와 docs/CHECKLIST.md에 실제로 확인한 내용만 반영한다
+4. 구현 전에 ponytail 스킬로 작업 범위를 점검한다 (26.10.22 팀 결정, docs/COLLABORATION.md 6번)
+5. 맡은 범위 안에서 작업한다. 범위 밖에 영향이 있으면 먼저 공유한다
+6. 끝나면 보드(전환 전에는 TEAM_BOARD)와 docs/CHECKLIST.md에 실제로 확인한 내용만 반영한다
 
 ## 문서 위치
 | 작업 | 먼저 볼 문서 |

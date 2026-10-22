@@ -1,6 +1,6 @@
 # frontend
 
-웹 화면과 마이크 녹음. React + Vite + TypeScript [확정, 2026-10-20 결정].
+웹 화면과 마이크 녹음. React + Vite + TypeScript [확정, 26.10.20 결정].
 
 | 폴더 | 설명 | 상태 |
 |---|---|---|
