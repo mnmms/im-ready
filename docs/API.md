@@ -1,46 +1,53 @@
 # API: 입출력 명세
 
-전체가 **제안**이다. 코드가 없고 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·AI 상대 작업에 미치는 영향을 함께 확인한다. 점수 범위, 오디오 포맷 같은 [미정] 값은 D1~W1에서 정한다.
+전체가 **제안**이다. 코드가 없고 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. 오디오 포맷 같은 [미정] 값은 F0-4(API 스키마 합의)에서 정한다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
+- 인증: 모든 요청 헤더에 토큰을 담는다 (`Authorization: Bearer <token>`) [제안]
+  - **F7 전까지 (임시)** [확정: 10.21]: 로그인된 것으로 가정한다. 브라우저 localStorage에 임의 값을 저장해 토큰으로 쓴다 [확정: 10.22] (F0-4)
+  - **F7 이후**: 실제 로그인으로 받은 토큰으로 바꾸고 임시 토큰은 없앤다. 방식은 Supabase Auth [제안] (PRD REQ-11)
 - 오류 응답:
 ```json
 { "error": { "code": "NO_TEXT_EXTRACTED", "message": "이력서에서 텍스트를 추출하지 못했습니다." } }
 ```
 
 ## 1. 세션 생성 + 질문 생성
-관련 요구사항: REQ-01, REQ-06 · 관련 작업: W1-1, W1-2, W1-3
+관련 요구사항: REQ-01, REQ-06, REQ-08 · 관련 기능: F0, F1(질문 생성), F2(세션 관리), F6
 
 `POST /sessions` (multipart/form-data)
 
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
-| resume | file (PDF) | 필수 | 텍스트 PDF |
-| persona | string | 필수 | `angel` 또는 `fierce` |
+| resume | file (PDF) | 필수 | 텍스트가 있는 PDF |
+| job | string | 필수 | `server_dev`, `ml_engineer`, `data_scientist` |
+| job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
+| job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
+| persona | string | 필수 | 친절한/엄격한 관리자 2종 [확정: 10.22] (PRD 10번). 값 이름은 [미정] |
+| mode | string | 필수 | `practice`(연습) 또는 `real`(실전) |
 
 응답 `201`
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
 | session_id | string | 세션 ID |
-| persona | string | 선택한 페르소나 |
-| questions | array | `{ id: string, text: string, kind: "main" }` 5개 내외 |
+| job, persona, mode | string | 선택한 값 |
+| questions | array | `{ id: string, competency_id: string, text: string }`. 질문 수 [미정] |
 
 정상 예시 (가상 데이터):
 ```json
-{ "session_id": "s_001", "persona": "angel",
-  "questions": [ { "id": "q1", "text": "가상 프로젝트에서 맡은 역할을 설명해 주세요.", "kind": "main" } ] }
+{ "session_id": "s_001", "job": "server_dev", "persona": "p1", "mode": "practice",
+  "questions": [ { "id": "q1", "competency_id": "problem_solving", "text": "가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요." } ] }
 ```
 
 | 오류 | code |
 |---|---|
-| 400 | INVALID_FILE (PDF가 아님) |
+| 400 | INVALID_FILE (PDF가 아님), JOB_POSTING_REQUIRED |
 | 422 | NO_TEXT_EXTRACTED |
-| 502 | LLM_FAILED |
+| 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
 ## 2. 질문 음성(TTS)
-관련 요구사항: REQ-05 · 관련 작업: W1-6
+관련 요구사항: REQ-05 · 관련 기능: F2
 
 `GET /sessions/{session_id}/questions/{question_id}/audio`
 
@@ -48,7 +55,7 @@
 오류: 404 NOT_FOUND, 502 TTS_FAILED
 
 ## 3. 답변 업로드와 분석
-관련 요구사항: REQ-02, REQ-03, REQ-04 · 관련 작업: W1-4, W1-5, W2-1, W2-2
+관련 요구사항: REQ-02, REQ-03, REQ-04, REQ-09 · 관련 기능: F2, F3, F4
 
 `POST /sessions/{session_id}/answers` (multipart/form-data)
 
@@ -57,35 +64,53 @@
 | question_id | string | 필수 | 답하는 질문 ID |
 | audio | file | 필수 | 녹음 파일 (포맷 [미정]) |
 
+같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다.
+
 응답 `200`
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
 | answer_id | string | |
+| attempt | number | 같은 질문의 몇 번째 시도인지 (1부터) |
 | transcript.text | string | 전사 텍스트 |
 | transcript.words | array | `{ word: string, start: number, end: number }` (초 단위) |
 | metrics.speech_rate_wpm | number | 말 속도 |
 | metrics.pauses | object | `{ count: number, total_sec: number, max_sec: number }` |
 | metrics.filler_words | object | `{ count: number, items: { [word: string]: number } }` |
 | metrics.volume | object | 음량 (세부 필드 [미정]) |
-| evaluation | object | `star`, `evidence`, `relevance`, `consistency` 각각 `{ score: number, comment: string }` (점수 범위 [미정]) |
-| follow_up | object \| null | 꼬리질문 `{ id, text, kind: "follow_up" }`, 없으면 null |
+| metrics.tone | object | 억양 일관성 (세부 필드 [미정]) |
+| metrics.tremor | object | 떨림 (세부 필드 [미정]) |
+| evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
+| evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
+| feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
 
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
 ## 4. 종합 리포트
-관련 요구사항: REQ-07 · 관련 작업: W2-4, W2-5
+관련 요구사항: REQ-07, REQ-09, REQ-10 · 관련 기능: F4, F5
 
 `GET /sessions/{session_id}/report`
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
 | summary | string | 종합 해석형 피드백 |
-| items | array | 질문별 `{ question_id, transcript, metrics_feedback: string, evaluation_feedback: string }` |
+| competency_scores | array | 역량별 `{ competency_id, score, evidence: string[] }` |
+| delivery_feedback | string | 음성 지표 해석 |
+| strengths, improvements | string[] | 강점, 보완점 |
+| filler_word_correction | string | 습관어 교정 |
+| items | array | 질문별 `{ question_id, transcript, evaluation_feedback: string, model_answer: string }` |
 
-세부 필드는 [미정]. 오류: 404 NOT_FOUND
+연습·실전 모드 모두 종료 후 리포트를 만든다 (PRD 3번). 연습 모드는 질문마다 마지막 시도를 기준으로 한다 [확정: 10.22]. 세부 필드는 [미정]. 내용 점수와 음성 지표 합산 방식도 [미정] (PRD 10번). 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
 
-## 5. 세션 삭제
-개인정보 원칙(이력서·음성 삭제)과 연결
+## 5. 회차별·직무별 기록
+관련 요구사항: REQ-11, REQ-12 · 관련 기능: F7
 
-`DELETE /sessions/{session_id}` → `204`. 이력서와 음성 파일을 삭제한다. 세션 종료 후 자동 삭제(TTL)와의 관계는 [미정].
+`GET /history?job={job}`
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| sessions | array | `{ session_id, job, mode, created_at, competency_scores }` 회차순 |
+| trends | object | 역량별 점수 추이, 반복되는 강점·약점 (세부 필드 [미정]) |
+
+## 6. 세션 삭제 [미정]
+기록 저장으로 원칙을 바꿔(PRD 9번) 자동 삭제는 하지 않는다. 사용자가 직접 지우는 기능을 둘지는 [미정]이다. 둔다면 `DELETE /sessions/{session_id}` → `204`.
