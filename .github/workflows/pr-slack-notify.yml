@@ -1,0 +1,61 @@
+name: PR Slack notification
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, closed]
+
+jobs:
+  notify:
+    # Opened/ready: skip drafts. Closed: only when merged.
+    if: ${{ github.event.pull_request.merged || (github.event.action != 'closed' && !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Slack message
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          # Slack member IDs (repo variables), used for <@ID> mentions.
+          ID_PARK: ${{ vars.SLACK_ID_PARK }}
+          ID_LEE: ${{ vars.SLACK_ID_LEE }}
+          # Passed via env, not inline, so PR titles cannot inject shell code.
+          ACTION: ${{ github.event.action }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          # Opened: mention the other person (reviewer). Merged: mention the author.
+          case "$PR_AUTHOR" in
+            PEY-DANI) OPENED_ID=$ID_LEE; MERGED_ID=$ID_PARK ;;
+            mnmms)    OPENED_ID=$ID_PARK; MERGED_ID=$ID_LEE ;;
+          esac
+
+          if [ "$ACTION" = closed ]; then
+            MENTION=${MERGED_ID:+<@$MERGED_ID> }
+            TEXT=$(printf '%s\n' \
+              ":white_check_mark: ${MENTION}*PR이 병합되었습니다*" \
+              "<$PR_URL|#$PR_NUMBER $PR_TITLE>" \
+              "• 작성자: $PR_AUTHOR" \
+              "• 병합 대상: \`$BASE_REF\`" \
+              "" \
+              "<!channel> *해야 할 일*" \
+              "1. 로컬을 최신으로 맞춰주세요" \
+              "\`\`\`git checkout $BASE_REF && git pull\`\`\`" \
+              "2. 작업 중인 브랜치가 있으면 \`$BASE_REF\`를 반영해주세요" \
+              "3. (작성자) 보드에서 해당 태스크를 done으로 기록해주세요")
+          else
+            MENTION=${OPENED_ID:+<@$OPENED_ID> }
+            TEXT=$(printf '%s\n' \
+              ":eyes: ${MENTION}*새 PR 확인 요청*" \
+              "<$PR_URL|#$PR_NUMBER $PR_TITLE>" \
+              "• 작성자: $PR_AUTHOR" \
+              "• 브랜치: \`$HEAD_REF\` → \`$BASE_REF\`" \
+              "" \
+              "*해야 할 일*: 변경 내용을 확인해주세요" \
+              "• 문제 없으면 PR을 병합해주세요" \
+              "• 수정이 필요하면 코멘트를 남겨주세요")
+          fi
+
+          jq -n --arg text "$TEXT" '{text: $text}' \
+            | curl -sf -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
