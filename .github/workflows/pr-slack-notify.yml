@@ -2,21 +2,40 @@ name: PR Slack notification
 
 on:
   pull_request:
-    types: [opened, ready_for_review]
+    types: [opened, ready_for_review, closed]
 
 jobs:
   notify:
-    if: ${{ !github.event.pull_request.draft }}
+    # Opened/ready: skip drafts. Closed: only when merged.
+    if: ${{ github.event.pull_request.merged || (github.event.action != 'closed' && !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
     steps:
       - name: Send Slack message
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          # Slack member IDs (repo variables), used for <@ID> mentions.
+          ID_PARK: ${{ vars.SLACK_ID_PARK }}
+          ID_LEE: ${{ vars.SLACK_ID_LEE }}
           # Passed via env, not inline, so PR titles cannot inject shell code.
+          ACTION: ${{ github.event.action }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          jq -n --arg text "새 PR #$PR_NUMBER: <$PR_URL|$PR_TITLE> (by $PR_AUTHOR)" '{text: $text}' \
+          # PEY-DANI's PR: opened -> Lee, merged -> Park. mnmms's PR: the reverse.
+          case "$PR_AUTHOR" in
+            PEY-DANI) OPENED_ID=$ID_LEE; MERGED_ID=$ID_PARK ;;
+            mnmms)    OPENED_ID=$ID_PARK; MERGED_ID=$ID_LEE ;;
+          esac
+
+          if [ "$ACTION" = closed ]; then
+            MENTION=${MERGED_ID:+<@$MERGED_ID> }
+            TEXT="PR #$PR_NUMBER 병합됨: <$PR_URL|$PR_TITLE> (by $PR_AUTHOR)"$'\n'"${MENTION}로컬에서 pull 받아주세요: \`git checkout master && git pull\`"
+          else
+            MENTION=${OPENED_ID:+<@$OPENED_ID> }
+            TEXT="${MENTION}새 PR #$PR_NUMBER: <$PR_URL|$PR_TITLE> (by $PR_AUTHOR)"
+          fi
+
+          jq -n --arg text "$TEXT" '{text: $text}' \
             | curl -sf -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
