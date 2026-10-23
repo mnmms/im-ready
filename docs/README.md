@@ -15,6 +15,7 @@
 | board-history/ | 날짜별 보드 변경 기록 (첫 스냅샷 때 생성) |
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | 프로젝트 관리, 일일 진행, 피드백, 회고 |
 | [meetings/](meetings/README.md) | 실제 회의의 결정과 반영 기록 |
+| [feedback/](feedback/) | 강사 피드백 상세 (양식과 절차는 [meetings/README.md](meetings/README.md), 반영 상태는 PROJECT_REPORT 6번 표) |
 | [model-test/rubric/](../model-test/rubric/README.md) | 평가 rubric 원본 (F1-1·F3-1에서 작성 예정, PRD REQ-04·REQ-13과 연결). 모델 성능 테스트 폴더에서 관리하고 backend가 읽는다 |
 | [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료 2건 (작업판과 산출물 연결 방식, 프로젝트 구조) |
 
@@ -28,6 +29,7 @@
 | 브랜치, 커밋, 검토 방식 | COLLABORATION.md |
 | 내 작업과 선행 작업 확인 | 보드 (링크와 최신 스냅샷은 TEAM_BOARD.md) |
 | 회의에서 무엇이 결정됐는지 | meetings/ |
+| 강사 피드백 내용과 반영 상태 | feedback/, PROJECT_REPORT.md 6번 |
 | 문서 준비 상태 확인 | CHECKLIST.md |
 | 상대 작업·기능 이해, 교차 설명 | understanding/ |
 

@@ -135,7 +135,7 @@ LLM과 음성AI 태그의 비중은 데이터 분석(`data-analysis/`: 입력 �
 | 산출물 | 재료 |
 |---|---|
 | 업무일지 | board-history의 그날 변경, 커밋·PR |
-| 강사 피드백 | PROJECT_REPORT 6번 표(반영 상태), docs/meetings/ 회의록(상세) |
+| 강사 피드백 | PROJECT_REPORT 6번 표(반영 상태), docs/feedback/ 피드백 문서(상세) |
 | 프로젝트 설명 | PRD, ARCHITECTURE |
 | 발표자료 | PRD, ARCHITECTURE, 진행 요약 |
 | 최종 회고 | board-history, 일지 (회고는 직접 작성) |
