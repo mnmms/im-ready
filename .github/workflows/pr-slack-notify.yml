@@ -22,6 +22,8 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           # Opened: mention the other person (reviewer). Merged: mention the author.
           case "$PR_AUTHOR" in
@@ -31,10 +33,26 @@ jobs:
 
           if [ "$ACTION" = closed ]; then
             MENTION=${MERGED_ID:+<@$MERGED_ID> }
-            TEXT="${MENTION}PR이 병합되었습니다: <$PR_URL|$PR_TITLE> (#$PR_NUMBER)"$'\n'"<!channel> 로컬에서 pull 받아주세요: \`git checkout master && git pull\`"
+            TEXT=$(printf '%s\n' \
+              ":white_check_mark: ${MENTION}*PR이 병합되었습니다*" \
+              "<$PR_URL|#$PR_NUMBER $PR_TITLE>" \
+              "• 작성자: $PR_AUTHOR" \
+              "• 병합 대상: \`$BASE_REF\`" \
+              "" \
+              "<!channel> *해야 할 일*" \
+              "1. 로컬을 최신으로 맞춰주세요" \
+              "\`\`\`git checkout $BASE_REF && git pull\`\`\`" \
+              "2. 작업 중인 브랜치가 있으면 \`$BASE_REF\`를 반영해주세요" \
+              "3. (작성자) 보드에서 해당 태스크를 done으로 기록해주세요")
           else
             MENTION=${OPENED_ID:+<@$OPENED_ID> }
-            TEXT="${MENTION}새 PR #$PR_NUMBER: <$PR_URL|$PR_TITLE> (by $PR_AUTHOR)"
+            TEXT=$(printf '%s\n' \
+              ":eyes: ${MENTION}*새 PR 확인 요청*" \
+              "<$PR_URL|#$PR_NUMBER $PR_TITLE>" \
+              "• 작성자: $PR_AUTHOR" \
+              "• 브랜치: \`$HEAD_REF\` → \`$BASE_REF\`" \
+              "" \
+              "*해야 할 일*: 변경 내용을 확인하고 승인하거나 코멘트를 남겨주세요")
           fi
 
           jq -n --arg text "$TEXT" '{text: $text}' \
