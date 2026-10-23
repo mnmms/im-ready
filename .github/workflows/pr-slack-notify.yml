@@ -23,7 +23,7 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # PEY-DANI's PR: opened -> Lee, merged -> Park. mnmms's PR: the reverse.
+          # Opened: mention the other person (reviewer). Merged: mention the author.
           case "$PR_AUTHOR" in
             PEY-DANI) OPENED_ID=$ID_LEE; MERGED_ID=$ID_PARK ;;
             mnmms)    OPENED_ID=$ID_PARK; MERGED_ID=$ID_LEE ;;
@@ -31,7 +31,7 @@ jobs:
 
           if [ "$ACTION" = closed ]; then
             MENTION=${MERGED_ID:+<@$MERGED_ID> }
-            TEXT="PR #$PR_NUMBER 병합됨: <$PR_URL|$PR_TITLE> (by $PR_AUTHOR)"$'\n'"${MENTION}로컬에서 pull 받아주세요: \`git checkout master && git pull\`"
+            TEXT="${MENTION}PR이 병합되었습니다: <$PR_URL|$PR_TITLE> (#$PR_NUMBER)"$'\n'"<!channel> 로컬에서 pull 받아주세요: \`git checkout master && git pull\`"
           else
             MENTION=${OPENED_ID:+<@$OPENED_ID> }
             TEXT="${MENTION}새 PR #$PR_NUMBER: <$PR_URL|$PR_TITLE> (by $PR_AUTHOR)"
