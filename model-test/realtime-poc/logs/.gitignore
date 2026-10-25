@@ -1,0 +1,3 @@
+# Logs hold a real voice, transcripts and face-derived metrics. Never commit.
+*
+!.gitignore
