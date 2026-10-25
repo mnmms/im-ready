@@ -1,2 +1,4 @@
-# Answer audio is a real voice: never commit (AGENTS.md). The log JSON files and summary.csv are committed after personal info is removed.
-*.webm
+# Answer audio (*.webm) is collected here for service improvement until a DB is introduced.
+# The root .gitignore excludes *.webm, so it is re-included for this folder only (exception noted in AGENTS.md).
+# Log JSON and summary.csv are committed after personal info is removed.
+!*.webm
