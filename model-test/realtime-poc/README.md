@@ -67,7 +67,7 @@ experiments/     실험 묶음별 결론 문서 (손으로 작성)
 - **표로 보기**: VS Code에서 `analysis.ipynb`를 열고 위에서부터 실행한다. 로그가 늘면 다시 실행한다. 실행 시 `logs/summary.csv`가 갱신되며 엑셀로도 열린다. 노트북 없이 실행하려면 `uv run --with pandas --with matplotlib --with jupyter jupyter lab`
 - **로그 JSON 키**: `id`, `created_at`, `question`, `models`(LLM·STT·TTS·음성), `tts`, `audio`, `stt`(시간·전사문·단어 수·wpm·음원 길이), `llm`(시간·토큰 사용량 `usage`·시스템 프롬프트·피드백 전문), `server_pipeline_ms`, `client`(답변 길이·체감 시간·WS 왕복·화상 요약·실험 이름), `rating`(점수·메모)
 - **실험 문서**: 실행 1건마다 문서를 만들지 않는다. "STT 모델 2개 비교"처럼 **질문 하나에 답하는 실험 묶음**이 끝나면 `experiments/`에 문서 1개를 쓴다 ([experiments/README.md](experiments/README.md)의 양식)
-- `logs/`는 `.gitignore`로 전체 제외했다. 실제 음성·전사문·얼굴 기반 지표가 들어 있어 **커밋하지 않는다** (AGENTS.md). 노트북 출력도 같은 이유로 비운 채 커밋한다. 공유할 때는 수치만 정리해서 `experiments/` 문서에 쓴다
+- `logs/`의 JSON은 서비스 개선 자료라 저장소에 남긴다. **커밋 전에 개인정보를 걸러야 한다**: 전사문·피드백·메모에 실명, 연락처, 회사명 등 식별 정보가 없는지 확인한다 (가상 데이터만 쓰는 것이 원칙). 답변 음성(`*.webm`)은 실제 음성이라 계속 제외하고(AGENTS.md), `summary.csv`는 노트북이 다시 만드는 파생 파일이라 제외한다. 노트북은 출력(전사문 포함)을 비운 채 커밋한다
 
 ## 6. PoC에 쓴 스택
 | 영역 | 사용한 것 | 비고 |
@@ -91,7 +91,7 @@ experiments/     실험 묶음별 결론 문서 (손으로 작성)
 | `vision.html` | 화상만 보는 단독 페이지 |
 | `analysis.ipynb` | 로그 분석 노트북 |
 | `experiments/` | 실험 문서 |
-| `logs/` | 로그 누적 폴더 (git 제외) |
+| `logs/` | 로그 누적 폴더 (JSON은 개인정보를 거른 뒤 커밋, 음성·summary.csv는 제외) |
 
 ## 8. 알아둘 점
 - 답변 **중** 실시간 전사는 보여주지 않는다. 녹음이 끝난 뒤 전사와 피드백이 나온다. 실시간 전사는 화면 버벅임 원인이 될 수 있다는 강사 피드백이 있어 일부러 뺐다 (PRD·ARCHITECTURE의 [미정] 항목)

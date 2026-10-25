@@ -59,7 +59,7 @@ def ms(start: float) -> int:
 
 
 # One JSON file (+ the answer audio) per answer, all in one folder, so runs accumulate for later model comparison.
-# logs/ is gitignored: it holds a real voice and transcripts.
+# Log JSON is committed after personal info is removed; the answer audio (*.webm) is gitignored.
 LOG_DIR = Path(__file__).parent / "logs"
 
 
