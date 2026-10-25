@@ -67,7 +67,7 @@ experiments/     실험 묶음별 결론 문서 (손으로 작성)
 - **표로 보기**: VS Code에서 `analysis.ipynb`를 열고 위에서부터 실행한다. 로그가 늘면 다시 실행한다. 실행 시 `logs/summary.csv`가 갱신되며 엑셀로도 열린다. 노트북 없이 실행하려면 `uv run --with pandas --with matplotlib --with jupyter jupyter lab`
 - **로그 JSON 키**: `id`, `created_at`, `question`, `models`(LLM·STT·TTS·음성), `tts`, `audio`, `stt`(시간·전사문·단어 수·wpm·음원 길이), `llm`(시간·토큰 사용량 `usage`·시스템 프롬프트·피드백 전문), `server_pipeline_ms`, `client`(답변 길이·체감 시간·WS 왕복·화상 요약·실험 이름), `rating`(점수·메모)
 - **실험 문서**: 실행 1건마다 문서를 만들지 않는다. "STT 모델 2개 비교"처럼 **질문 하나에 답하는 실험 묶음**이 끝나면 `experiments/`에 문서 1개를 쓴다 ([experiments/README.md](experiments/README.md)의 양식)
-- `logs/`의 JSON, `summary.csv`, 답변 음성(`*.webm`)은 서비스 개선 자료라 저장소에 모은다. 음성은 DB를 도입하기 전까지만 저장소에 두는 임시 방식이고, 이 폴더에 한한 예외다 (AGENTS.md 원칙 참고). 루트 `.gitignore`는 다른 위치의 `*.webm`을 계속 막는다
+- `logs/`의 JSON, `summary.csv`, 답변 음성(`*.webm`)은 서비스 개선 자료라 저장소에 모은다. 음성은 DB를 도입하기 전까지만 저장소에 두는 임시 방식이고, 이 폴더에서만 추적한다. 루트 `.gitignore`는 다른 위치의 `*.webm`을 계속 막는다
 - **커밋 전에 개인정보를 확인한다**: 전사문·피드백·메모에 실명, 연락처, 회사명 등 식별 정보가 없는지 보고, 음성은 팀원 본인이 동의한 가상 답변만 올린다. 한번 push하면 이력에 남아 지우기 어렵다
 - `summary.csv`는 노트북을 실행하면 로그 JSON에서 전체가 다시 만들어진다. 병합 충돌이 나면 노트북을 다시 실행해 덮어쓴다. 노트북은 출력(전사문 포함)을 비운 채 커밋한다
 
