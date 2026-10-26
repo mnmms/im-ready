@@ -136,7 +136,7 @@ create unique index if not exists reports_question_uidx on public.reports (quest
 
 -- ---------------------------------------------------------------------------
 -- 8. run_logs (F0-9): 노드 호출마다 시작에 행을 만들고 종료에 결과를 채운다.
---    기록 항목은 10.23 회의록 부록 "로깅 항목 검토"를 기준으로 정한다. 아래는 초안이다.
+--    기록 항목은 10.23 회의록 부록 "로깅 항목 검토"를 기준으로 정한다 (ARCHITECTURE의 run_logs 기록 항목).
 -- ---------------------------------------------------------------------------
 create table if not exists public.run_logs (
   id             uuid primary key default gen_random_uuid(),
@@ -144,6 +144,8 @@ create table if not exists public.run_logs (
   session_id     uuid references public.sessions (id) on delete set null,
   attempt_id     uuid references public.attempts (id) on delete set null,
   node           text not null,              -- 예: stt, metrics, llm_evaluation, llm_feedback, tts, question_generation
+  llm_model      text,                       -- 노드가 쓴 모델 (attempts, reports와 같은 이름)
+  prompt_version text,                       -- 노드가 쓴 프롬프트 버전
   status         text not null default 'running' check (status in ('running', 'success', 'failed', 'timeout')),
   started_at     timestamptz not null default now(),
   ended_at       timestamptz,

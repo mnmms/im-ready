@@ -8,6 +8,7 @@ Supabase DB 스키마(F0-8)와 확인용 도구. 모든 명령은 저장소 최�
 | `seeds/dev_user.sql` | 개발용 가상 사용자 1명 (`--seed`일 때만 적용) |
 | `apply_schema.py` | SQL 파일을 DB에 적용 |
 | `q.py` | DB를 읽기 전용으로 조회 |
+| `check_run_logs.py` | 가상 노드 호출 3건(성공, 실패, 타임아웃)을 `run_logs`에 남겨 F0-9 로그 기록을 확인 |
 
 테이블 구조의 요약은 [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md)에 있다.
 
