@@ -5,7 +5,7 @@
 - 방법: [voice_metrics.ipynb](voice_metrics.ipynb)에서 기준값을 바꿔 실행한다. 계산은 모두 `backend/app/metrics.py`를 부른다. 녹음은 `whisper-1`로 전사한 뒤 같은 함수로 계산했다
 - 실행: `uv sync --group model-labs` 뒤 노트북 커널을 `.venv`로 고른다
 
-## 결과 (26.10.27, 녹음 2건, 둘 다 일부러 작게 말함)
+## 결과 (26.10.27, 이소정 녹음 2건, 둘 다 일부러 작게 말함)
 | | 1번 (습관어 넣음, 13.3초) | 2번 (습관어 없음, 10.3초) |
 |---|---|---|
 | 습관어: 기본 STT / 습관어 prompt 넣은 STT | 0개 / 3개 (어 1, 음 2) | 0개 / 0개 |
@@ -30,20 +30,21 @@
 ## 녹음 테스트 페이지 (계속 쓰는 도구)
 휴대폰으로 가상 답변을 녹음해 올리면 Claude가 전사하고 6개 지표를 계산해 같은 페이지에 결과를 채운다. 모바일에서 노트북 없이 지표를 확인하려고 만들었다.
 
-- 주소: https://claude.ai/artifact/E3Ry4eMCKdji3umW2WMgas (이소정 소유 비공개. 다른 사람은 페이지의 Share 메뉴로 공유받아야 연다)
+- 주소: https://claude.ai/artifact/E3Ry4eMCKdji3umW2WMgas (이소정 소유 비공개. 박은영은 이소정이 페이지의 Share 메뉴로 공유해야 연다)
+- **사람별 기록**: 녹음마다 올린 사람이 저장되고(사용자 ID만 저장, 이름은 화면에서 표시), 카드에 이름이 보인다. 위쪽 버튼으로 전체 또는 사람별로 걸러 본다. 각자 자기 녹음만 삭제할 수 있다
 - 원본: [recording-test/page.html](recording-test/page.html). 고친 뒤 같은 주소로 다시 게시한다 (Artifact 도구에 `url` 지정)
 - 분석: [recording-test/analyze.py](recording-test/analyze.py)
 
 **쓰는 순서**
 1. 휴대폰에서 페이지를 열고 메모, 휴지 기준, 습관어 목록을 정한다
 2. 음성 메모(아이폰)나 녹음 앱(안드로이드)으로 녹음한 파일을 **녹음 파일 올리기**로 올린다. 카메라 영상은 크고 음질이 달라 쓰지 않는다
-3. Claude에게 "녹음 올렸어"라고 알린다. 자동 분석은 없다
+3. 이소정의 Claude 세션에 "녹음 올렸어"라고 알린다. 자동 분석은 없고, 페이지 데이터는 소유자(이소정) 계정의 Claude만 읽고 쓸 수 있어 박은영의 녹음도 이소정 세션에서 분석한다
 
 **Claude가 처리하는 순서**
 1. `ArtifactData`로 `recordings` 컬렉션에서 `status == "waiting"` 문서를 읽는다
 2. 문서의 `assetId`를 `Artifact` read(`path`)로 내려받는다. `format`이 `wav-base64`면 base64 WAV 텍스트, `raw`면 원본 파일이다
 3. 문서를 JSON으로 저장하고 `uv run --with openai python model-labs/voice-metrics/recording-test/analyze.py <내려받은 파일> <문서.json> <결과.json> --filler-prompt`
-4. 결과의 `status`, `result`, `transcript`, `metricsVersion`과 `seconds`를 같은 문서에 `update`로 채운다
+4. 결과의 `status`, `result`, `transcript`, `metricsVersion`과 `seconds`를 같은 문서에 `update`로 채운다. 결과를 이 README에 정리할 때는 녹음한 사람을 함께 적는다
 
 **주의**
 - 녹음은 페이지(claude.ai)에 저장되고 분석 때 OpenAI로 전송된다. 가상 답변만 녹음하고, 다 쓴 녹음은 카드의 **녹음 삭제**로 지운다. 녹음 파일과 내려받은 파일은 저장소에 넣지 않는다
