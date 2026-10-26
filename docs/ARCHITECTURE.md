@@ -82,7 +82,33 @@ flowchart LR
 
 현재 구현(F0-4): `POST /sessions`는 이력서 파일의 앞 5바이트로 PDF 여부만 확인하고 파일을 저장하거나 외부로 보내지 않는다. 임시 토큰은 브라우저가 만든 임의 값(`crypto.randomUUID()`)이라 개인정보가 아니다. 이력서 텍스트가 LLM(외부 API)으로 나가는 것은 F1-2부터이며, 그때 전송 항목을 이 절에 적는다.
 
-`service_role` 키는 백엔드 `.env`에만 두고 프론트엔드에는 넣지 않는다. 프론트엔드는 공개용 `anon` 키와 행 수준 보안(RLS)으로만 접근한다. 개발 중에도 실제 이력서와 음성은 올리지 않고 가상 데이터만 쓴다.
+`service_role` 키는 백엔드 `.env`에만 두고 프론트엔드에는 넣지 않는다. 프론트엔드는 DB에 직접 접근하지 않는다(F7에서 로그인 방식이 정해지면 `anon` 키 사용 범위를 적는다). 개발 중에도 실제 이력서와 음성은 올리지 않고 가상 데이터만 쓴다.
+
+### DB 스키마 [제안] (F0-8)
+테이블 정의의 원본은 [backend/db/001_schema.sql](../backend/db/001_schema.sql)이다. 여기에는 테이블의 역할만 적는다. 열 목록은 SQL 파일을 본다. 스키마 변경은 `002_…`처럼 새 번호 파일로 추가한다.
+
+| 테이블 | 역할 |
+|---|---|
+| users | 사용자. F7 전에는 임시 단일 user 1명(개발 시드 `backend/db/seeds/dev_user.sql`) |
+| competencies, weakness_tags | 직무별 평가 역량과 약점 표준 키. 목록은 F1-1, F3-1에서 확정 후 채운다 |
+| sessions | 면접 한 회차. 직무, 모드, 페르소나, 구조화된 이력서·공고, 루브릭 버전, 종료 사유 |
+| questions | 세션당 질문 5개 |
+| attempts | 답변 시도. 저장 키 9개(사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각)와 전사, 단어 타임스탬프, 음성 지표, 평가, 피드백, 영상 분석과 모델·프롬프트 버전(`llm_model`, `stt_model`, `metrics_module`, `prompt_version`, 각각 문자열 열)을 담는다. 회차별 비교는 이 테이블로 한다 |
+| reports | 질문 단위·종합 리포트. 처음 만들 때 저장하고 이후엔 DB에서 읽는다 [확정: 10.26]. 만든 모델·프롬프트 버전(`llm_model`, `prompt_version`)을 별도 열에 기록한다 |
+| run_logs | 노드 호출 기록(F0-9). 기록 항목은 초안 |
+
+행 수준 보안(RLS)은 모든 테이블에 켜 두었고 정책은 없다. 백엔드가 `service_role` 키로만 접근한다. 음성·이력서 원본 파일 열은 없다. 적용은 `backend/db/apply_schema.py`로 하며 `.env`의 `SUPABASE_DB_URL`이 필요하다.
+
+API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 바꿔 준다. 응답 필드의 원본은 API.md다.
+
+| API.md 응답 | DB |
+|---|---|
+| `answer_id` | `attempts.id` |
+| `attempt` | `attempts.attempt_no` |
+| `transcript.text`, `transcript.words` | `attempts.transcript_text`, `attempts.transcript_words` |
+| `evaluation.star`, `evaluation.competency` | `attempts.evaluation`(jsonb) 안의 `star`, `competency` |
+| `GET /history`의 `competency_scores` | 열이 아니다. `attempts`의 `competency_id`, `score`를 모아 계산한다 |
+| `attempted_at`, `rubric_version`, `started_at` | 같은 이름의 열 (`attempts`, `sessions`) |
 
 ## 7. 배포 플랫폼: 프론트엔드 Vercel, 백엔드 Render
 배포는 MVP에 포함한다 [확정: 10.21]. 프론트엔드는 Vercel, 백엔드는 Render에 배포한다 [확정: 10.22]. 환경 구성은 F9-1에서 하고 설정을 이 절에 기록한다. Render의 제한(요청 크기, 실행 시간, 요금제)은 아직 조사하지 않았다.
