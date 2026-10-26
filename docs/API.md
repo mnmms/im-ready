@@ -21,7 +21,7 @@
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
 | resume | file (PDF) | 필수 | 텍스트가 있는 PDF |
-| job | string | 필수 | `server_dev`, `ai_engineer`, `data_scientist` ([확정: 10.26] `ml_engineer`를 `ai_engineer`로 변경, PRD 2번) |
+| job | string | 필수 | `ai_engineer`, `data_scientist` ([확정: 10.26] `server_dev` 제거, `ml_engineer`를 `ai_engineer`로 변경, PRD 2번) |
 | job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
 | job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
 | persona | string | 필수 | `friendly`(친절한 관리자), `strict`(엄격한 관리자) [확정: 10.26] (PRD 10번) |
@@ -37,7 +37,7 @@
 
 정상 예시 (가상 데이터):
 ```json
-{ "session_id": "s_001", "job": "server_dev", "persona": "friendly", "mode": "practice",
+{ "session_id": "s_001", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
   "questions": [ { "id": "q1", "competency_id": "problem_solving", "text": "가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요." } ] }
 ```
 
