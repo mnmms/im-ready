@@ -20,7 +20,7 @@
 | 모델 | `<제공처>/<모델 ID>` | `openai/gpt-4o-mini`, `vllm/Qwen2.5-7B-Instruct`, `openai/whisper-1`, `openai/tts-1` |
 | TTS 음색 | 모델과 별도로 | `alloy` |
 | 프롬프트·루브릭 | `<이름>-<번호>@<내용 해시 8자>` | `evaluation-v1@a3f9c1d2`, `rubric-v1@5be07a41` |
-| 음성 지표 모듈 | `metrics-v<번호>` | `metrics-v1` |
+| 음성 지표 모듈 | `v<번호>` (열 이름 `metrics_module`이 대상을 구분한다) | `v1` |
 | 영상 분석 | 라이브러리와 모델 파일 버전 | `@mediapipe/tasks-vision 0.10.14`, `face_landmarker float16 v1` (PoC 값) |
 
 - 로컬 모델(vLLM)은 양자화와 서빙 방식이 결과에 영향을 주므로 모델 ID에 포함하거나 `run_logs`에 따로 남긴다 (정할 것 3).
