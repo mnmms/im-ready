@@ -41,7 +41,7 @@
 | job, persona, mode | string | 선택한 값 |
 | questions | array | `{ id: string, competency_id: string, text: string }`. 질문 수는 5개 [확정: 10.26] |
 
-정상 예시 (가상 데이터):
+정상 예시 (가상 데이터. `session_id`와 `id` 값은 F0-4 목 데이터이고, DB에 저장하면 UUID 문자열이 된다 [제안]):
 ```json
 { "session_id": "s_001", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
   "questions": [ { "id": "q1", "competency_id": "problem_solving", "text": "가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요." } ] }
@@ -119,7 +119,7 @@
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
-| sessions | array | `{ session_id, job, mode, created_at, competency_scores }` 회차순 |
+| sessions | array | `{ session_id, job, mode, started_at, competency_scores }` 회차순 |
 | trends | object | 역량별 점수 추이, 반복되는 강점·약점 (세부 필드 [미정]) |
 
 ## 6. 세션 삭제: 두지 않음 [확정: 10.26]
