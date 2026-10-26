@@ -51,11 +51,6 @@ td:first-child { color: var(--muted); width: 38%; padding-right: 10px; }
 td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .transcript { font-size: 14px; background: var(--bg); border-radius: 6px; padding: 8px 10px; overflow-wrap: anywhere; }
 .del { font: inherit; font-size: 13px; background: none; border: none; color: var(--bad); cursor: pointer; padding: 0; justify-self: start; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.who { font-weight: 600; color: var(--accent); }
 .hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: opacity .15s; } }
 </style>
@@ -101,7 +96,6 @@ td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
   <section>
     <h2>올린 녹음</h2>
-    <div class="chips" id="people" role="group" aria-label="녹음한 사람"></div>
     <div class="list" id="list"><p class="empty">아직 올린 녹음이 없습니다. 위에서 녹음을 올리면 여기에 "분석 대기"로 나타납니다.</p></div>
   </section>
 </main>
@@ -110,7 +104,6 @@ td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 const SR = 16000, MAX_SEC = 180;
 const $ = (id) => document.getElementById(id);
 let db = null, assets = null, user = null, rows = [];
-let myId = null, names = {}, filter = "all";   // filter: "all" or an uploader id
 const confirming = new Set();
 
 function setStatus(text, isErr) { const s = $("status"); s.textContent = text; s.classList.toggle("err", !!isErr); }
@@ -198,47 +191,15 @@ function resultRows(r) {
   ];
 }
 
-const nameOf = (uid) => !uid ? "알 수 없음" : (names[uid] || "이름 없음") + (uid === myId ? " (나)" : "");
-
-// Names are resolved on every refresh from the stored ids; only ids are kept in the documents.
-async function refresh() {
-  const ids = [...new Set(rows.map((r) => r.d.uploader).filter(Boolean))];
-  if (user && ids.length) {
-    try {
-      const ps = await user.profiles(ids);
-      names = Object.fromEntries(ids.map((uid) => [uid, (ps[uid] && ps[uid].name) || ""]));
-    } catch { /* keep the previous names */ }
-  }
-  render();
-}
-
-function renderPeople() {
-  const box = $("people");
-  box.textContent = "";
-  const counts = {};
-  for (const r of rows) counts[r.d.uploader || ""] = (counts[r.d.uploader || ""] || 0) + 1;
-  const people = Object.keys(counts).sort((a, b) => (a === myId ? -1 : b === myId ? 1 : 0));
-  if (filter !== "all" && !counts[filter]) filter = "all";
-  for (const [key, label] of [["all", `전체 ${rows.length}`], ...people.map((p) => [p, `${nameOf(p)} ${counts[p]}`])]) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
-    b.textContent = label; b.setAttribute("aria-pressed", String(filter === key));
-    b.addEventListener("click", () => { filter = key; render(); });
-    box.append(b);
-  }
-}
-
 function render() {
   const list = $("list");
   list.textContent = "";
-  renderPeople();
-  const shown = filter === "all" ? rows : rows.filter((r) => (r.d.uploader || "") === filter);
-  if (!rows.length) $("people").textContent = "";
-  if (!shown.length) {
+  if (!rows.length) {
     const p = document.createElement("p"); p.className = "empty";
     p.textContent = '아직 올린 녹음이 없습니다. 위에서 녹음을 올리면 여기에 "분석 대기"로 나타납니다.';
     list.append(p); return;
   }
-  for (const { id, d } of shown) {
+  for (const { id, d } of rows) {
     const card = document.createElement("article"); card.className = "card";
     const head = document.createElement("div"); head.className = "card-head";
     const memo = document.createElement("span"); memo.className = "memo"; memo.textContent = d.memo || "메모 없음";
@@ -248,8 +209,7 @@ function render() {
     head.append(memo, pill);
     const meta = document.createElement("p"); meta.className = "meta";
     const when = d.createdAt ? new Date(d.createdAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-    const who = document.createElement("span"); who.className = "who"; who.textContent = nameOf(d.uploader);
-    meta.append(who, ` · ${when} · ${d.seconds ?? "?"}초 · 휴지 ${d.pauseMinSec}초 · 습관어 ${(d.fillers || []).join(" ")}${d.metricsVersion ? " · 지표 " + d.metricsVersion : ""}`);
+    meta.textContent = `${when} · ${d.seconds ?? "?"}초 · 휴지 ${d.pauseMinSec}초 · 습관어 ${(d.fillers || []).join(" ")}${d.metricsVersion ? " · 지표 " + d.metricsVersion : ""}`;
     card.append(head, meta);
     if (st === "done" && d.result) {
       const table = document.createElement("table");
@@ -264,12 +224,10 @@ function render() {
     } else if (st === "error") {
       const e = document.createElement("p"); e.className = "status err"; e.textContent = d.error || "분석하지 못했습니다."; card.append(e);
     }
-    if (!d.uploader || d.uploader === myId) {   // each person deletes only their own recordings
-      const del = document.createElement("button"); del.className = "del"; del.type = "button";
-      del.textContent = confirming.has(id) ? "정말 삭제합니다 (한 번 더 누르기)" : "녹음 삭제";
-      del.addEventListener("click", () => removeRow(id, d));
-      card.append(del);
-    }
+    const del = document.createElement("button"); del.className = "del"; del.type = "button";
+    del.textContent = confirming.has(id) ? "정말 삭제합니다 (한 번 더 누르기)" : "녹음 삭제";
+    del.addEventListener("click", () => removeRow(id, d));
+    card.append(del);
     list.append(card);
   }
 }
@@ -288,10 +246,9 @@ async function removeRow(id, d) {
   if (!window.claude || !window.claude.use) { setStatus("이 페이지는 claude.ai에서 열어야 녹음을 올릴 수 있습니다.", true); return; }
   [db, assets, user] = await Promise.all([claude.use("db"), claude.use("assets"), claude.use("user")]);
   if (!db) { setStatus("로그인해야 녹음을 올리고 결과를 볼 수 있습니다.", true); return; }
-  if (!assets) setStatus("녹음 올리기 권한이 없습니다. 페이지 소유자에게 공유 권한을 받아 주세요. 결과는 볼 수 있습니다.", true);
-  if (user) { try { myId = await user.id(); } catch { myId = null; } }
-  db.collection("recordings").orderBy("createdAt", "desc").limit(100).onSnapshot(
-    (snap) => { rows = snap.docs.map((x) => ({ id: x.id, d: x.data() })); refresh(); },
+  if (!assets) setStatus("녹음 올리기는 이 페이지의 편집자만 할 수 있습니다. 결과는 볼 수 있습니다.", true);
+  db.collection("recordings").orderBy("createdAt", "desc").limit(50).onSnapshot(
+    (snap) => { rows = snap.docs.map((x) => ({ id: x.id, d: x.data() })); render(); },
     (e) => setStatus(`목록을 불러오지 못했습니다: ${(e && e.message) || e}`, true),
   );
 })();
