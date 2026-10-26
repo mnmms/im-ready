@@ -4,7 +4,7 @@
 
 이력서와 채용공고를 넣으면 AI 면접관이 직무 역량에 맞춘 경험면접 질문을 음성으로 하고, 답변의 내용과 전달력을 분석해 해석형 피드백을 돌려주는 면접 준비 서비스.
 
-> 상태: 기획·문서 준비 단계 (코드 없음). 표기 **[확정]** / **[제안]** / **[미정]** 은 [docs/README.md](docs/README.md)를 따른다.
+> 상태: MVP 개발 시작. 백엔드·프론트엔드 골격만 있다 (F0-4). 표기 **[확정]** / **[제안]** / **[미정]** 은 [docs/README.md](docs/README.md)를 따른다.
 
 ## 협업자 시작하기
 1. [docs/README.md](docs/README.md)에서 문서 위치를 확인한다.
@@ -27,7 +27,7 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 
 ## 사용 기술
 - [확정] LLM(OpenAI), STT, TTS, Python(uv), 프론트엔드 React + Vite + TypeScript, 저장소 Supabase, 채용공고 원티드 API
-- [제안] 백엔드 FastAPI, 배포 Vercel
+- [확정: 10.22] 백엔드 FastAPI, 배포 프론트엔드 Vercel·백엔드 Render
 - [확정: 10.26] MVP 모델: LLM `gpt-4o-mini`, STT `whisper-1`, TTS `tts-1`(`alloy`). 후보 비교는 개발 이후 실험한다
 
 스택 상세와 선택 이유는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -58,8 +58,8 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | 에이전트 지침 |
 | `docs/` | 기획·구조·API·협업·작업 현황·보고·회의 기록 |
-| `backend/` | API 서버 (폴더만 있음) |
-| `frontend/` | 웹 화면 (폴더만 있음. `web/`은 F0-4에서 세팅, `dashboard/`는 [미정]) |
+| `backend/` | API 서버 (FastAPI 골격, [backend/README.md](backend/README.md)) |
+| `frontend/` | 웹 화면 (`web/`에 React 골격, `dashboard/`는 [미정]. [frontend/README.md](frontend/README.md)) |
 | `data-analysis/` | 데이터 분석 기록과 코드 (README만 있음) |
 | `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (README만 있음) |
 | `data/samples/` | 가상 샘플 데이터 |
@@ -67,16 +67,28 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 | `.githooks/` | 커밋 메시지 검사 훅 |
 
 ## 시작하기
-사전 준비: [uv](https://docs.astral.sh/uv/) 설치.
+사전 준비: [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 22 이상 설치.
 
+**백엔드** (저장소 루트에서)
 ```bash
 cp .env.example .env   # bash. 키를 채운다 (.env는 커밋 금지)
-uv sync                # Python 3.12 환경 생성
+uv sync                # Python 3.12 환경과 의존성 설치
+uv run pytest          # 테스트
+uv run uvicorn app.main:app --app-dir backend --reload --env-file .env
 ```
+http://localhost:8000/health 가 `{"status":"ok"}`이면 정상이다. API 문서는 http://localhost:8000/docs.
 
-PowerShell에서는 첫 줄을 `Copy-Item .env.example .env`로 바꾼다.
+**프론트엔드** (새 터미널)
+```bash
+cd frontend/web
+cp .env.example .env   # VITE_USE_MOCK=true면 백엔드 없이 목 데이터로 동작
+npm install
+npm test               # 테스트
+npm run dev
+```
+http://localhost:5173 에서 "세션 시작"을 누르면 질문 5개가 나온다. 백엔드와 연결하려면 `frontend/web/.env`의 `VITE_USE_MOCK=false`로 바꾸고 백엔드를 띄운다.
 
-프론트엔드 실행 방법은 스택 확정 후 추가한다.
+PowerShell에서는 `cp`를 `Copy-Item`으로 바꾼다.
 
 ## 개인정보 원칙
 - 회차별 비교를 위해 면접 기록을 저장한다. 음성·이력서 원본 보관 여부는 [미정]이다 ([PRD.md](docs/PRD.md) 9번).
