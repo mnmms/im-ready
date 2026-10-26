@@ -13,18 +13,18 @@
 | 기획 | PRD, 플로우, 루브릭 역량 정의, 발표 자료 |
 | BE | backend/ 중 API, 세션 관리, 파일 업로드, 이력서 PDF 텍스트 추출, 원티드 API 연동, 인증(임시 토큰 → 단일 계정 로그인), 기록 저장·조회, Supabase 연결, API.md |
 | FE | frontend/ (web/, dashboard/): 면접 화면, 녹음, 피드백·리포트, 관리 페이지 |
-| LLM | 텍스트 생성·평가: 이력서·공고 구조화, 질문 생성, BARS 평가, 피드백·리포트, 페르소나 프롬프트. `model-test/`의 rubric 보정, 프롬프트 개선 기록, 평가셋 구성, LLM 모델 비교 |
-| 음성AI | STT·TTS 연동과 음성 지표 모듈(말 속도, 휴지, 습관어, 음량, 톤, 떨림). `model-test/`의 STT·TTS 모델 비교 |
+| LLM | 텍스트 생성·평가: 이력서·공고 구조화, 질문 생성, BARS 평가, 피드백·리포트, 페르소나 프롬프트. `model-labs/`의 rubric 보정, 프롬프트 개선 기록, 평가셋 구성, LLM 모델 비교 |
+| 음성AI | STT·TTS 연동과 음성 지표 모듈(말 속도, 휴지, 습관어, 음량, 톤, 떨림). `model-labs/`의 STT·TTS 모델 비교 |
 | 인프라 | 배포(프론트엔드 Vercel, 백엔드 Render), 환경 설정, 운영 대시보드 연동(포함 여부 [미정]) |
 
-LLM과 음성AI 태그의 비중은 데이터 분석(`data-analysis/`: 입력 데이터와 음성 지표·평가 결과의 분포·오류 확인)과 모델 성능 테스트·개선(`model-test/`)에 두고, `backend/` 안의 모델 호출·음성 지표·평가 모듈과 프롬프트는 그 결과를 반영하는 범위로 구현한다.
+LLM과 음성AI 태그의 비중은 데이터 분석(`data-analysis/`: 입력 데이터와 음성 지표·평가 결과의 분포·오류 확인)과 모델 성능 테스트·개선(`model-labs/`)에 두고, `backend/` 안의 모델 호출·음성 지표·평가 모듈과 프롬프트는 그 결과를 반영하는 범위로 구현한다.
 
 ## 2. 코드·문서 작성 기준 [확정: 10.22]
 - 코드 주석과 식별자는 영어, 문서와 커밋 메시지는 한국어
 - 문서 본문의 날짜는 `YY.MM.DD`(예: 26.10.22), 연도를 생략할 때는 `MM.DD`(예: 10.22)로 쓴다. 파일명(`meetings/YYYY-MM-DD-주제.md`, `board-history/YYYY-MM-DD.md`)과 스냅샷 커밋 메시지는 정렬을 위해 `YYYY-MM-DD`를 유지한다
 - Python 환경은 uv (`uv sync`, `uv add <package>`, `uv run <command>`). 의존성을 추가하면 `pyproject.toml`과 `uv.lock`을 함께 커밋
 - Python 의존성은 저장소 루트의 `pyproject.toml` 하나에서만 관리하고, uv 명령은 루트 기준으로 실행한다. 하위 폴더에서 `uv init`은 하지 않는다
-- 분석·테스트용 패키지는 그룹으로 분리한다 (`uv add --group data-analysis <package>`, `uv add --group model-test <package>`)
+- 분석·테스트용 패키지는 그룹으로 분리한다 (`uv add --group data-analysis <package>`, `uv add --group model-labs <package>`)
 - 구조·스타일 세부 기준: [미정]
 - 변경 범위는 맡은 작업 안으로 제한한다
 
