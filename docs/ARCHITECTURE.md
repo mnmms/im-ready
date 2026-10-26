@@ -93,7 +93,7 @@ flowchart LR
 | competencies, weakness_tags | 직무별 평가 역량과 약점 표준 키. 목록은 F1-1, F3-1에서 확정 후 채운다 |
 | sessions | 면접 한 회차. 직무, 모드, 페르소나, 구조화된 이력서·공고, 루브릭 버전, 종료 사유 |
 | questions | 세션당 질문 5개 |
-| attempts | 답변 시도. 저장 키 9개(사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각)와 전사, 단어 타임스탬프, 음성 지표, 평가, 피드백, 영상 분석과 모델·프롬프트 버전(`llm_model`, `stt_model`, `metrics_module`, `prompt_version`, 각각 문자열 열)을 담는다. 회차별 비교는 이 테이블로 한다 |
+| attempts | 답변 시도. 저장 키 9개(사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각)와 전사, 단어 타임스탬프, 음성 지표, 평가, 피드백, 영상 분석(세부 항목, 저장 여부, 계산 위치 [미정])과 모델·프롬프트 버전(`llm_model`, `stt_model`, `metrics_module`, `prompt_version`, 각각 문자열 열)을 담는다. 회차별 비교는 이 테이블로 한다 |
 | reports | 질문 단위·종합 리포트. 처음 만들 때 저장하고 이후엔 DB에서 읽는다 [확정: 10.26]. 만든 모델·프롬프트 버전(`llm_model`, `prompt_version`)을 별도 열에 기록한다 |
 | run_logs | 노드 호출 기록(F0-9). 기록 항목은 초안 |
 
@@ -103,10 +103,13 @@ API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 
 
 | API.md 응답 | DB |
 |---|---|
+| `session_id` | `sessions.id` |
+| `questions[].id` | `questions.id` |
 | `answer_id` | `attempts.id` |
 | `attempt` | `attempts.attempt_no` |
 | `transcript.text`, `transcript.words` | `attempts.transcript_text`, `attempts.transcript_words` |
 | `evaluation.star`, `evaluation.competency` | `attempts.evaluation`(jsonb) 안의 `star`, `competency` |
+| `evaluation.competency.competency_id` | `attempts.competency_id` 열 (`evaluation` jsonb 안에는 없다) |
 | `GET /history`의 `competency_scores` | 열이 아니다. `attempts`의 `competency_id`, `score`를 모아 계산한다 |
 | `attempted_at`, `rubric_version`, `started_at` | 같은 이름의 열 (`attempts`, `sessions`) |
 

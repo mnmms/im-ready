@@ -104,7 +104,7 @@ create table if not exists public.attempts (
   score            smallint check (score between 1 and 5),   -- evaluation의 점수를 꺼내 둔 값 (추이 조회용)
   weakness_tags    text[] not null default '{}',               -- weakness_tags.id 목록 (추이 조회용)
   feedback         jsonb,                   -- 연습 모드만: { strengths[], improvements[], guide, previous_attempt }
-  vision           jsonb,                   -- 영상 분석 결과. 세부 항목 [미정]
+  vision           jsonb,                   -- 영상 분석 결과. 세부 항목, 저장 여부, 계산 위치 [미정] (PRD 10번)
   -- 재현을 위한 버전 기록
   llm_model        text,                    -- 이 답변을 평가한 LLM 모델
   stt_model        text,                    -- 전사에 쓴 STT 모델
