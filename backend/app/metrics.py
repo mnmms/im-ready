@@ -4,9 +4,9 @@ Input: the `transcript.words` list from API.md ([{"word": str, "start": float, "
 and, for volume / tone / tremor, the answer audio as a parselmouth.Sound (or a path to an audio file).
 Output matches the `metrics` fields of API.md.
 
-Audio metrics are read against the speaker's own earlier answers, not fixed cut-offs: phone recordings
-change the absolute level (automatic gain, mic distance), and jitter / shimmer of running speech sit above
-the sustained-vowel norms. So volume reports the change inside one answer, and nothing here is scored.
+Phone recordings change the absolute level (automatic gain, mic distance), so volume is relative to the
+answer's own level, from its start to its end. Tone and tremor only get a flag when very large. Nothing here
+is a score.
 
 The numbers here are proposals, not agreed values. Record METRICS_VERSION in attempts.metrics_module and
 bump it (v1 -> v2) whenever a rule or constant below changes (docs/VERSIONS.md).
@@ -25,7 +25,12 @@ METRICS_VERSION = "v1"
 PAUSE_MIN_SEC = 0.5   # a gap between two words at least this long counts as a pause
 FILLER_WORDS = {"음", "어", "아", "으", "엄", "흠"}   # standalone hesitation sounds only; "그", "이제" are often real words
 SILENCE_DB = 40.0     # intensity frames below this are treated as silence for volume
+VOLUME_SEGMENTS = 5   # how many parts the start-to-end loudness curve has
 PITCH_FLOOR_HZ, PITCH_CEILING_HZ = 75, 500
+# Tone and tremor are shown as numbers; only very large values get a flag that feedback can mention.
+# Provisional: about 1.5x the highest of 2 test recordings (model-labs/voice-metrics).
+TONE_FLAG_SEMITONE = 6.0
+TREMOR_FLAG_JITTER_PCT, TREMOR_FLAG_SHIMMER_PCT = 3.0, 15.0
 
 _PUNCT = re.compile(r"[\s.,!?…~\"'()\[\]-]+")
 _REPEAT = re.compile(r"(.)\1+")
@@ -56,19 +61,22 @@ def filler_words(words: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def volume(snd: parselmouth.Sound) -> dict[str, Any] | None:
-    """Loudness change inside one answer. mean_db is only for reference: the absolute level depends on the phone.
+    """Loudness from the start to the end of one answer, in dB relative to the answer's own median level.
 
-    trend_db is the last third minus the first third of the voiced frames (negative: the voice fades out).
+    The absolute level depends on the phone (automatic gain, mic distance), so it is not reported.
+    segments_db: VOLUME_SEGMENTS equal parts of the voiced frames, in time order.
+    trend_db: last third minus first third (negative: the voice fades out).
     """
     db = snd.to_intensity().values.flatten()
     db = db[db >= SILENCE_DB]
-    if db.size < 3:
+    if db.size < VOLUME_SEGMENTS:
         return None
-    third = db.size // 3
+    rel = db - np.median(db)
+    third = rel.size // 3
     return {
-        "mean_db": round(float(db.mean()), 1),
-        "std_db": round(float(db.std()), 1),
-        "trend_db": round(float(db[-third:].mean() - db[:third].mean()), 1),
+        "segments_db": [round(float(part.mean()), 1) for part in np.array_split(rel, VOLUME_SEGMENTS)],
+        "std_db": round(float(rel.std()), 1),
+        "trend_db": round(float(rel[-third:].mean() - rel[:third].mean()), 1),
     }
 
 
@@ -79,7 +87,12 @@ def tone(snd: parselmouth.Sound) -> dict[str, Any] | None:
     if f0.size < 3:
         return None
     semitones = 12 * np.log2(f0 / np.median(f0))
-    return {"f0_median_hz": round(float(np.median(f0)), 1), "f0_std_semitone": round(float(semitones.std()), 2)}
+    std = float(semitones.std())
+    return {
+        "f0_median_hz": round(float(np.median(f0)), 1),
+        "f0_std_semitone": round(std, 2),
+        "flag": "high_variation" if std >= TONE_FLAG_SEMITONE else None,
+    }
 
 
 def tremor(snd: parselmouth.Sound) -> dict[str, Any] | None:
@@ -89,7 +102,9 @@ def tremor(snd: parselmouth.Sound) -> dict[str, Any] | None:
     shimmer = call([snd, points], "Get shimmer (local)", 0, 0, 0.0001, 0.02, 1.3, 1.6)
     if np.isnan(jitter) or np.isnan(shimmer):
         return None
-    return {"jitter_pct": round(jitter * 100, 2), "shimmer_pct": round(shimmer * 100, 2)}
+    jitter_pct, shimmer_pct = jitter * 100, shimmer * 100
+    high = jitter_pct >= TREMOR_FLAG_JITTER_PCT or shimmer_pct >= TREMOR_FLAG_SHIMMER_PCT
+    return {"jitter_pct": round(jitter_pct, 2), "shimmer_pct": round(shimmer_pct, 2), "flag": "high" if high else None}
 
 
 def compute_metrics(words: list[dict[str, Any]], audio: parselmouth.Sound | str | Path | None = None) -> dict[str, Any]:

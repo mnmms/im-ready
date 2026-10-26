@@ -65,19 +65,30 @@ def voice(f0=150.0, sec=3.0, glide=0.0, jitter=0.0, amp=0.3, fade=0.0, seed=0):
     return parselmouth.Sound(gain * wave, sampling_frequency=SR)
 
 
-def test_volume_trend_shows_a_fading_voice():
+def test_volume_is_relative_to_the_answer_and_shows_a_fading_voice():
     steady, fading = volume(voice()), volume(voice(fade=0.8))
-    assert abs(steady["trend_db"]) < 1
+    assert abs(steady["trend_db"]) < 1 and all(abs(x) < 1 for x in steady["segments_db"])
     assert fading["trend_db"] < -5
+    assert len(fading["segments_db"]) == 5 and fading["segments_db"][0] > 0 > fading["segments_db"][-1]
+    assert "mean_db" not in fading
 
 
-def test_tone_separates_monotone_from_varied_pitch():
+def test_volume_does_not_depend_on_recording_level():
+    quiet, loud = volume(voice(amp=0.05, fade=0.5)), volume(voice(amp=0.5, fade=0.5))
+    assert quiet["trend_db"] == pytest.approx(loud["trend_db"], abs=0.5)
+
+
+def test_tone_separates_monotone_from_varied_pitch_and_flags_only_huge_variation():
     assert tone(voice())["f0_std_semitone"] < 0.2
-    assert tone(voice(glide=0.4))["f0_std_semitone"] > 1
+    varied = tone(voice(glide=0.4))
+    assert varied["f0_std_semitone"] > 1 and varied["flag"] is None
+    assert tone(voice(f0=100, glide=3.5))["flag"] == "high_variation"   # 100 -> 450 Hz swing
 
 
-def test_tremor_rises_with_cycle_to_cycle_pitch_noise():
-    assert tremor(voice(jitter=0.03))["jitter_pct"] > tremor(voice())["jitter_pct"] + 1
+def test_tremor_rises_with_cycle_to_cycle_pitch_noise_and_flags_only_large_values():
+    steady, shaky = tremor(voice()), tremor(voice(jitter=0.06))
+    assert shaky["jitter_pct"] > steady["jitter_pct"] + 1
+    assert steady["flag"] is None and shaky["flag"] == "high"
 
 
 def test_silence_gives_no_audio_metrics():
@@ -87,5 +98,5 @@ def test_silence_gives_no_audio_metrics():
 
 def test_compute_metrics_accepts_audio():
     m = compute_metrics([w("네", 0.0, 0.5)], audio=voice())
-    assert set(m["volume"]) == {"mean_db", "std_db", "trend_db"}
+    assert set(m["volume"]) == {"segments_db", "std_db", "trend_db"}
     assert m["tone"]["f0_median_hz"] == pytest.approx(150, abs=3)

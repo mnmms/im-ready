@@ -87,9 +87,9 @@
 | metrics.speech_rate_wpm | number | 말 속도 |
 | metrics.pauses | object | `{ count: number, total_sec: number, max_sec: number }` |
 | metrics.filler_words | object | `{ count: number, items: { [word: string]: number } }` |
-| metrics.volume | object \| null | 음량 `{ mean_db: number, std_db: number, trend_db: number }` [제안: 10.27]. mean_db는 참고용 (ARCHITECTURE 음성 지표 계산 규칙) |
-| metrics.tone | object \| null | 억양 일관성 `{ f0_median_hz: number, f0_std_semitone: number }` [제안: 10.27] |
-| metrics.tremor | object \| null | 떨림 `{ jitter_pct: number, shimmer_pct: number }` [제안: 10.27] |
+| metrics.volume | object \| null | 음량. 답변 자체의 중간 크기 대비 dB `{ segments_db: number[5], std_db: number, trend_db: number }` [제안: 10.27] (ARCHITECTURE 음성 지표 계산 규칙) |
+| metrics.tone | object \| null | 억양 일관성 `{ f0_median_hz: number, f0_std_semitone: number, flag: "high_variation" \| null }` [제안: 10.27] |
+| metrics.tremor | object \| null | 떨림 `{ jitter_pct: number, shimmer_pct: number, flag: "high" \| null }` [제안: 10.27] |
 | evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
