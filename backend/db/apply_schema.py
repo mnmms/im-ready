@@ -1,9 +1,9 @@
 """Apply the SQL files in backend/db/ to the Supabase project (F0-8).
 
-Run from the repo root (nothing is added to pyproject.toml):
+Run from the repo root (psycopg, python-dotenv and httpx are dev dependencies, so `uv sync` first):
 
-  uv run --with httpx --with "psycopg[binary]" --with python-dotenv python backend/db/apply_schema.py --dry-run
-  uv run --with httpx --with "psycopg[binary]" --with python-dotenv python backend/db/apply_schema.py
+  uv run python backend/db/apply_schema.py --dry-run
+  uv run python backend/db/apply_schema.py
 
 Set ONE of these in the repo root .env (see .env.example):
   SUPABASE_ACCESS_TOKEN  personal access token. SQL is sent over HTTPS to the Supabase Management API.

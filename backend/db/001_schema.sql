@@ -1,8 +1,8 @@
 -- i'm ready DB schema (F0-8) [제안]
 --
 -- 실행 방법 1: 저장소 루트에서 backend/db/apply_schema.py 실행 (.env에 SUPABASE_DB_URL 또는 SUPABASE_ACCESS_TOKEN 필요).
---   uv run --with httpx --with "psycopg[binary]" --with python-dotenv python backend/db/apply_schema.py --dry-run
---   uv run --with httpx --with "psycopg[binary]" --with python-dotenv python backend/db/apply_schema.py
+--   uv run python backend/db/apply_schema.py --dry-run
+--   uv run python backend/db/apply_schema.py
 -- 실행 방법 2: Supabase 대시보드 > SQL Editor > New query에 이 파일 전체를 붙여넣고 Run.
 -- 여러 번 실행해도 되도록 create ... if not exists 로 썼다. 이미 있는 테이블은 건드리지 않는다.
 -- 처음부터 다시 만들고 싶으면 맨 아래 "개발용 초기화"를 따로 실행한다.
