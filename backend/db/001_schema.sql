@@ -106,7 +106,10 @@ create table if not exists public.attempts (
   feedback         jsonb,                   -- 연습 모드만: { strengths[], improvements[], guide, previous_attempt }
   vision           jsonb,                   -- 영상 분석 결과. 세부 항목 [미정]
   -- 재현을 위한 버전 기록
-  versions         jsonb,                   -- { llm_model, stt_model, metrics_module, prompt_version }
+  llm_model        text,                    -- 이 답변을 평가한 LLM 모델
+  stt_model        text,                    -- 전사에 쓴 STT 모델
+  metrics_module   text,                    -- 음성 지표 계산 모듈 버전
+  prompt_version   text,                    -- 평가 프롬프트 버전
   unique (question_id, attempt_no)
 );
 create index if not exists attempts_trend_idx on public.attempts (user_id, job, competency_id, attempted_at);
@@ -114,8 +117,8 @@ create index if not exists attempts_session_idx on public.attempts (session_id);
 create index if not exists attempts_weakness_idx on public.attempts using gin (weakness_tags);
 
 -- ---------------------------------------------------------------------------
--- 7. reports: 연습은 질문 단위 리포트, 실전은 종합 리포트. 저장할지 매번 계산할지는 [미정].
---    저장하지 않기로 하면 이 테이블은 만들지 않아도 된다.
+-- 7. reports: 연습은 질문 단위 리포트, 실전은 종합 리포트. 처음 만들 때 저장하고 이후엔 DB에서 읽는다 [확정: 10.26].
+--    같은 세션·질문의 리포트를 다시 만들면 insert가 아니라 upsert로 저장한다 (부분 유니크 인덱스).
 -- ---------------------------------------------------------------------------
 create table if not exists public.reports (
   id          uuid primary key default gen_random_uuid(),
@@ -123,6 +126,8 @@ create table if not exists public.reports (
   type        text not null check (type in ('question', 'session')),
   question_id uuid references public.questions (id) on delete cascade,   -- type = 'question' 일 때만
   content     jsonb not null,
+  llm_model      text,                  -- 리포트를 만든 LLM 모델 (attempts와 같은 이름)
+  prompt_version text,                  -- 리포트 프롬프트 버전
   created_at  timestamptz not null default now(),
   check ((type = 'question' and question_id is not null) or (type = 'session' and question_id is null))
 );
