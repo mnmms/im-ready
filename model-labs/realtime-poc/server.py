@@ -59,7 +59,7 @@ def ms(start: float) -> int:
 
 
 # One JSON file (+ the answer audio) per answer, all in one folder, so runs accumulate for later model comparison.
-# Log JSON and the answer audio are collected in this folder (committed after personal info is checked) until a DB is introduced.
+# Log JSON is committed after personal info is checked; the answer audio stays local (gitignored), as the service keeps no raw audio.
 LOG_DIR = Path(__file__).parent / "logs"
 
 
