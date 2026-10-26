@@ -208,5 +208,5 @@
 ## 다음 행동과 막힌 지점
 - PR #1 병합 뒤 두 사람 모두 pull하고 훅이 켜져 있는지 확인 (`git config core.hooksPath .githooks`). 그전에는 옛 훅이 F·P 작업 ID 커밋을 거절하므로 scope 없는 커밋을 쓴다
 - 착수할 태스크부터 담당자·검토자 배정
-- 10.19 회의록 두 건의 반영 담당과 기한 지정 (앞으로 정함. [AI 페르소나 피드백](meetings/2026-10-19-ai-persona-feedback.md), [피드백 이후 아이데이션](meetings/2026-10-19-ideation-after-feedback.md))
+- 10.19 회의록 두 건의 반영 담당과 기한 지정 (앞으로 정함. [AI 페르소나 피드백](feedback/2026-10-19-ai-persona-feedback.md), [피드백 이후 아이데이션](feedback/2026-10-19-ideation-after-feedback.md))
 - 작업판(artiboard) 도입 단계 진행 ([CHECKLIST.md](CHECKLIST.md) 참고)
