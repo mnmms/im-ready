@@ -117,7 +117,7 @@ API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 
 |---|---|
 | `node` | 노드 이름 (예: stt, metrics, llm_evaluation, llm_feedback, tts, question_generation) |
 | `user_id`, `session_id`, `attempt_id` | 어느 사용자·회차·시도의 호출인지. 세션 전에 도는 노드는 비워 둔다 |
-| `llm_model`, `prompt_version` | 노드가 쓴 모델과 프롬프트 버전 (`attempts`, `reports`와 같은 이름) |
+| `model`, `prompt_version` | 노드가 쓴 모델(LLM, STT, TTS 모두. 역할은 `node`로 구분)과 프롬프트 버전. 값 형식은 [VERSIONS.md](VERSIONS.md) |
 | `status` | `running`, `success`, `failed`, `timeout` |
 | `started_at`, `ended_at`, `duration_ms` | 시작·종료 시각과 소요시간 |
 | `input_summary`, `output_summary` | 원문이 아니라 요약(길이, 해시, 개수). 실제 개인정보와 API 키는 남기지 않는다 |

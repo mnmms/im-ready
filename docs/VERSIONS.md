@@ -53,8 +53,8 @@
 4. **모드·플로우별 모델 선택 설정**: 어디에 둘지(코드 상수, 설정 파일, 환경변수)와 실험용 덮어쓰기 방법. 이를 정해야 동시 실험이 서비스 기본값과 섞이지 않는다.
 5. **TTS 버전 기록 위치와 `run_logs` 모델 열 이름**
    - 질문 음성은 저장하지 않고 요청 때 만든다. 그 호출이 쓴 TTS 모델과 음색은 `run_logs`의 `tts` 노드 행에 남긴다 (제안). `questions`에 TTS 열은 두지 않는다.
-   - `run_logs.llm_model`은 STT·TTS 노드에 맞지 않으므로 `model`로 바꾼다 (제안). `attempts`·`reports`는 역할이 분명해 `llm_model`, `stt_model`을 유지한다.
-6. **실험 식별: `run_logs.tags` (text 배열)** (제안, 이소정 의견)
+   - `run_logs`의 모델 열은 `model`로 한다. STT·TTS 노드에도 쓰기 때문이다 [결정: 10.27 이소정, 반영함]. `attempts`·`reports`는 역할이 분명해 `llm_model`, `stt_model`을 유지한다.
+6. **실험 식별: `run_logs.tags` (text 배열)** [보류: 10.27]. 실험을 DB로 돌리기 시작할 때 다시 정한다
    - 호출에 태그를 여러 개 붙인다. 예: `{exp-sj-strict-persona, vllm}`. 태그가 비어 있으면 서비스 기본 호출이다.
    - 실험 태그는 4번 규칙대로 `exp-<이니셜>-<주제>`로 쓴다. 그 밖의 태그(예: `vllm`, `demo`)는 자유롭게 붙이되, 자주 쓰는 태그는 이 문서에 목록으로 적는다.
    - 비교한 다른 안: 실험 여부 true/false는 동시 실험이 섞여 어떤 실험인지 구분하지 못한다. 실험 ID 열 하나는 실험당 하나만 붙일 수 있다. 실험을 DB에 남기지 않으면 실험 호출과 서비스 호출이 `run_logs`에 섞인다.
@@ -70,7 +70,7 @@
 | 26.10.26 | LLM, STT, TTS | `gpt-4o-mini`, `whisper-1`, `tts-1`(`alloy`)로 시작 | 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 (PRD 7번, F0-5 PoC) | 팀 |
 
 ## 8. 결정되면 바뀌는 곳
-- `backend/db/001_schema.sql`: `run_logs` 열 이름(`model`), `tags` 열과 인덱스, 로컬 모델 항목. 개발 중이라 마이그레이션 없이 고치고 `run_logs`를 다시 만든다.
-- `backend/app/run_log.py`: `llm_model` 인자를 `model`로 바꾸고 값 형식을 맞춘다.
+- `backend/db/001_schema.sql`: `tags` 열과 인덱스(보류 해제 시), 로컬 모델 항목. 개발 중이라 마이그레이션 없이 고치고 `run_logs`를 다시 만든다.
+- `backend/app/run_log.py`: 값 형식(`<제공처>/<모델 ID>`)을 맞춘다. 열 이름 `model`은 반영했다.
 - [ARCHITECTURE.md](ARCHITECTURE.md) 4번과 `run_logs` 기록 항목: 이 문서를 링크한다.
 - 프롬프트·루브릭 파일이 생기면(F1-2, F3-1, F3-4) 해시 계산과 위치를 이 문서에 적는다.

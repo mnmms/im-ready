@@ -91,11 +91,11 @@ def test_timeout_is_recorded_as_timeout(db):
 def test_model_and_prompt_version_can_be_set_inside_the_block(db):
     async def go():
         async with run_log.log_node("llm_feedback", prompt_version="v1") as run:
-            run.llm_model = "gpt-4o-mini"
+            run.model = "openai/gpt-4o-mini"
 
     asyncio.run(go())
     row = only_row(db)
-    assert row["llm_model"] == "gpt-4o-mini" and row["prompt_version"] == "v1"
+    assert row["model"] == "openai/gpt-4o-mini" and row["prompt_version"] == "v1"
 
 
 def test_log_write_failure_does_not_break_the_node(monkeypatch):

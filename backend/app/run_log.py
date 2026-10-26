@@ -29,7 +29,7 @@ class NodeRun:
 
     output_summary: dict[str, Any] | None = None
     tokens: dict[str, Any] | None = None   # { prompt_tokens, completion_tokens, total_tokens, cached_tokens }
-    llm_model: str | None = None
+    model: str | None = None   # any node's model: LLM, STT or TTS (the node name tells the role)
     prompt_version: str | None = None
 
 
@@ -53,14 +53,14 @@ async def log_node(
     user_id: str | None = None,
     session_id: str | None = None,
     attempt_id: str | None = None,
-    llm_model: str | None = None,
+    model: str | None = None,
     prompt_version: str | None = None,
     input_summary: dict[str, Any] | None = None,
 ):
-    run = NodeRun(llm_model=llm_model, prompt_version=prompt_version)
+    run = NodeRun(model=model, prompt_version=prompt_version)
     start = {
         "node": node, "status": "running", "user_id": user_id, "session_id": session_id, "attempt_id": attempt_id,
-        "llm_model": llm_model, "prompt_version": prompt_version, "input_summary": input_summary,
+        "model": model, "prompt_version": prompt_version, "input_summary": input_summary,
     }
     row_id = None
     try:
@@ -84,7 +84,7 @@ async def log_node(
                 "status": status, "error": error, "ended_at": datetime.now(timezone.utc).isoformat(),
                 "duration_ms": round((time.perf_counter() - began) * 1000),
                 "output_summary": run.output_summary, "tokens": run.tokens,
-                "llm_model": run.llm_model, "prompt_version": run.prompt_version,
+                "model": run.model, "prompt_version": run.prompt_version,
             }
             try:
                 await asyncio.to_thread(_update, row_id, end)

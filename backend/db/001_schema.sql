@@ -144,7 +144,7 @@ create table if not exists public.run_logs (
   session_id     uuid references public.sessions (id) on delete set null,
   attempt_id     uuid references public.attempts (id) on delete set null,
   node           text not null,              -- 예: stt, metrics, llm_evaluation, llm_feedback, tts, question_generation
-  llm_model      text,                       -- 노드가 쓴 모델 (attempts, reports와 같은 이름)
+  model          text,                       -- 노드가 쓴 모델 (LLM, STT, TTS 모두. 역할은 node로 구분)
   prompt_version text,                       -- 노드가 쓴 프롬프트 버전
   status         text not null default 'running' check (status in ('running', 'success', 'failed', 'timeout')),
   started_at     timestamptz not null default now(),
