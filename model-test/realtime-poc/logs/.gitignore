@@ -1,0 +1,4 @@
+# Answer audio (*.webm) is collected here for service improvement until a DB is introduced.
+# The root .gitignore excludes *.webm, so it is re-included for this folder only.
+# Log JSON and summary.csv are committed after personal info is removed.
+!*.webm
