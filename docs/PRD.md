@@ -3,7 +3,7 @@
 표기: [확정] / [제안] / [미정]. 문서 상태: **2차 초안, 10.26 설계 점검 결정 반영**
 
 - 서비스명: **i'm ready** [확정: 10.22]. 기획발표부터 이 이름으로 발표한다
-- 근거: [26.10.26 회의록](meetings/2026-10-26-pre-dev-design-decisions.md), [26.10.22 회의록](meetings/2026-10-22-doc-review.md), [26.10.21 회의록](meetings/2026-10-21-mvp-scope-and-milestones.md), 경험면접 AI 코칭 설계안(26.10.21, 저장소 미등록, 요약은 8번), 26.10.20 회의록 두 건([주제 확정](meetings/2026-10-20-topic-decision.md), [강사 피드백](meetings/2026-10-20-instructor-feedback-realtime-simulation.md))
+- 근거: [26.10.26 회의록](meetings/2026-10-26-pre-dev-design-decisions.md), [26.10.22 회의록](meetings/2026-10-22-doc-review.md), [26.10.21 회의록](meetings/2026-10-21-mvp-scope-and-milestones.md), 경험면접 AI 코칭 설계안(26.10.21, 저장소 미등록, 요약은 8번), 26.10.20 회의록 두 건([주제 확정](meetings/2026-10-20-topic-decision.md), [강사 피드백](feedback/2026-10-20-instructor-feedback-realtime-simulation.md))
 - [확정: 10.21]은 26.10.21 박은영이 정하고 26.10.22 회의에서 이소정이 동의한 항목이다. [확정: 10.22]는 26.10.22 회의에서 두 사람이 함께 정한 항목이다. [확정: 10.26]은 26.10.26 개발 전 설계 점검에서 정한 항목이다
 
 ## 1. 서비스 개요 [확정]
