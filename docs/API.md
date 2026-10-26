@@ -41,7 +41,7 @@
 | job, persona, mode | string | 선택한 값 |
 | questions | array | `{ id: string, competency_id: string, text: string }`. 질문 수는 5개 [확정: 10.26] |
 
-정상 예시 (가상 데이터):
+정상 예시 (가상 데이터. `session_id`와 `id` 값은 F0-4 목 데이터이고, DB에 저장하면 UUID 문자열이 된다 [제안]):
 ```json
 { "session_id": "s_001", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
   "questions": [ { "id": "q1", "competency_id": "problem_solving", "text": "가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요." } ] }
@@ -72,7 +72,7 @@
 | question_id | string | 필수 | 답하는 질문 ID |
 | audio | file | 필수 | 녹음 파일 `audio/webm` [제안: 10.26]. 크롬 MediaRecorder 기본 포맷이라 변환 없이 올리고, STT `whisper-1`이 webm을 받는다 (PoC `model-labs/realtime-poc`에서 같은 경로로 동작) |
 
-평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 한도를 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` [제안: 10.26]. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
+평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 질문당 첫 답변을 포함한 전체 시도가 5번이다(`attempt_no` 1~5, 10.26 회의록). 한도를 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` [제안: 10.26]. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
 
 응답 `200`
 
@@ -119,7 +119,7 @@
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
-| sessions | array | `{ session_id, job, mode, created_at, competency_scores }` 회차순 |
+| sessions | array | `{ session_id, job, mode, started_at, competency_scores }` 회차순 |
 | trends | object | 역량별 점수 추이, 반복되는 강점·약점 (세부 필드 [미정]) |
 
 ## 6. 세션 삭제: 두지 않음 [확정: 10.26]
