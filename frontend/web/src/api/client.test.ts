@@ -46,6 +46,16 @@ test('createSession throws the API error message on failure', async () => {
   await expect(createSession(input)).rejects.toThrow('공고를 입력해 주세요.')
 })
 
+test('createSession shows a Korean message when the server is unreachable', async () => {
+  fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+  await expect(createSession(input)).rejects.toThrow('서버에 연결하지 못했습니다.')
+})
+
+test('createSession shows a Korean message when the error body is not JSON', async () => {
+  fetchMock.mockResolvedValue(new Response('Internal Server Error', { status: 500 }))
+  await expect(createSession(input)).rejects.toThrow('요청에 실패했습니다.')
+})
+
 test('createSession returns five mock questions without fetch in mock mode', async () => {
   vi.stubEnv('VITE_USE_MOCK', 'true')
   const res = await createSession(input)
