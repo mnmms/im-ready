@@ -11,7 +11,7 @@ Proof of Concept(개념 증명)의 약자로, "이게 실제로 되는지"를 �
 1. 저장소 루트 `.env`에 `LLM_API_KEY`(또는 `OPENAI_API_KEY`)를 채운다. STT·TTS도 같은 키를 쓴다. `LLM_MODEL`이 비면 `gpt-4o-mini`
 2. 저장소 루트에서 실행한다 (`pyproject.toml`을 건드리지 않는다). `Address already in use`가 나오면 `--port 8001`로 바꾼다.
    ```
-   uv run --with fastapi --with "uvicorn[standard]" --with openai --with python-dotenv uvicorn server:app --app-dir model-test/realtime-poc --port 8000
+   uv run --with fastapi --with "uvicorn[standard]" --with openai --with python-dotenv uvicorn server:app --app-dir model-labs/realtime-poc --port 8000
    ```
 3. 크롬에서 http://localhost:8000 (화상만: `/vision`). `localhost`여야 카메라·마이크 권한이 뜬다
 4. 카메라·마이크 권한 허용 → `화상: 측정 중` 확인 (모델 로딩에 몇 초)

@@ -1,4 +1,6 @@
-# interview-ai
+# i'm ready
+
+서비스명은 i'm ready다 [확정: 10.22]. 저장소 이름은 아직 `interview-ai`이며 바꾸기로 했으나 새 이름은 [미정]이다.
 
 이력서와 채용공고를 넣으면 AI 면접관이 직무 역량에 맞춘 경험면접 질문을 음성으로 하고, 답변의 내용과 전달력을 분석해 해석형 피드백을 돌려주는 면접 준비 서비스.
 
@@ -26,7 +28,7 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 ## 사용 기술
 - [확정] LLM(OpenAI), STT, TTS, Python(uv), 프론트엔드 React + Vite + TypeScript, 저장소 Supabase, 채용공고 원티드 API
 - [제안] 백엔드 FastAPI, 배포 Vercel
-- [미정] STT·TTS 업체 (한국어 샘플 비교 후 결정)
+- [확정: 10.26] MVP 모델: LLM `gpt-4o-mini`, STT `whisper-1`, TTS `tts-1`(`alloy`). 후보 비교는 개발 이후 실험한다
 
 스택 상세와 선택 이유는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -41,14 +43,15 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 | REQ-04 | BARS 루브릭 평가 (STAR 추출, 역량별 1~5점, 근거 문장) |
 | REQ-05 | TTS 질문 읽기 |
 | REQ-06 | 면접관 페르소나 선택 |
-| REQ-07 | 종합 리포트 화면 |
+| REQ-07 | 종합 리포트 화면 (실전 모드) |
 | REQ-08 | 채용공고 입력 (원티드 API) |
-| REQ-09, 10 | 연습 모드(답변별 피드백) / 실전 모드(종합 리포트) |
+| REQ-09, 10 | 연습 모드(질문 선택 반복, 답변별 피드백, 질문 단위 리포트) / 실전 모드(종합 리포트) |
 | REQ-11, 12 | 단일 계정 로그인과 기록 저장, 회차별·직무별 관리 페이지 |
 | REQ-13 | 평가 검증 (사람-AI 채점 일치도) |
 | REQ-14 | 배포 |
+| REQ-15 | 영상(비전) 분석 (시선·정면 응시 등) |
 
-꼬리질문, 비전(시선·자세), 면접관 꾸미기는 확장 단계다.
+영상(비전)은 MVP에 포함해 개발하기로 했다 [확정: 10.26]. 꼬리질문과 면접관 꾸미기는 확장 단계다.
 
 ## 구조
 | 경로 | 설명 |
@@ -58,7 +61,7 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 | `backend/` | API 서버 (폴더만 있음) |
 | `frontend/` | 웹 화면 (폴더만 있음. `web/`은 F0-4에서 세팅, `dashboard/`는 [미정]) |
 | `data-analysis/` | 데이터 분석 기록과 코드 (README만 있음) |
-| `model-test/` | 모델 성능 테스트와 개선 기록과 코드 (README만 있음) |
+| `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (README만 있음) |
 | `data/samples/` | 가상 샘플 데이터 |
 | `scripts/` | 보조 스크립트 (훅 설치 `setup-hooks.*` 포함) |
 | `.githooks/` | 커밋 메시지 검사 훅 |

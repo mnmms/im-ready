@@ -8,4 +8,4 @@
 - **결론**: 서비스에 영향이 있으면 [ARCHITECTURE.md](../docs/ARCHITECTURE.md)나 [PRD.md](../docs/PRD.md)에 링크로 반영한다
 - **의존성**: 루트 `pyproject.toml`의 그룹으로 관리한다. `uv add --group data-analysis <package>`
 - **노트북**: 쓰는 경우 출력(음성 내용, 결과)을 지운 뒤 커밋한다
-- 모델 성능 테스트와 개선 기록은 [model-test/](../model-test/README.md)에 둔다
+- 모델 성능 테스트와 개선 기록은 [model-labs/](../model-labs/README.md)에 둔다

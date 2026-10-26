@@ -4,6 +4,7 @@
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
+- 실시간 통신: 실시간 전사 표시는 하지 않고, 실시간 통신이 필요한 곳에는 WebSocket을 쓴다 [확정: 10.26]. 엔드포인트와 메시지 형식은 F0-4에서 정한다 [미정]
 - 인증: 모든 요청 헤더에 토큰을 담는다 (`Authorization: Bearer <token>`) [제안]
   - **F7 전까지 (임시)** [확정: 10.21]: 로그인된 것으로 가정한다. 브라우저 localStorage에 임의 값을 저장해 토큰으로 쓴다 [확정: 10.22] (F0-4)
   - **F7 이후**: 실제 로그인으로 받은 토큰으로 바꾸고 임시 토큰은 없앤다. 방식은 Supabase Auth [제안] (PRD REQ-11)
@@ -20,10 +21,10 @@
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
 | resume | file (PDF) | 필수 | 텍스트가 있는 PDF |
-| job | string | 필수 | `server_dev`, `ml_engineer`, `data_scientist` |
+| job | string | 필수 | `ai_engineer`, `data_scientist` ([확정: 10.26] `server_dev` 제거, `ml_engineer`를 `ai_engineer`로 변경, PRD 2번) |
 | job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
 | job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
-| persona | string | 필수 | 친절한/엄격한 관리자 2종 [확정: 10.22] (PRD 10번). 값 이름은 [미정] |
+| persona | string | 필수 | `friendly`(친절한 관리자), `strict`(엄격한 관리자) [확정: 10.26] (PRD 10번) |
 | mode | string | 필수 | `practice`(연습) 또는 `real`(실전) |
 
 응답 `201`
@@ -32,11 +33,11 @@
 |---|---|---|
 | session_id | string | 세션 ID |
 | job, persona, mode | string | 선택한 값 |
-| questions | array | `{ id: string, competency_id: string, text: string }`. 질문 수 [미정] |
+| questions | array | `{ id: string, competency_id: string, text: string }`. 질문 수는 5개 [확정: 10.26] |
 
 정상 예시 (가상 데이터):
 ```json
-{ "session_id": "s_001", "job": "server_dev", "persona": "p1", "mode": "practice",
+{ "session_id": "s_001", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
   "questions": [ { "id": "q1", "competency_id": "problem_solving", "text": "가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요." } ] }
 ```
 
@@ -64,7 +65,7 @@
 | question_id | string | 필수 | 답하는 질문 ID |
 | audio | file | 필수 | 녹음 파일 (포맷 [미정]) |
 
-같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다.
+평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 한도를 넘었을 때의 오류 코드는 [미정]이다. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
 
 응답 `200`
 
@@ -72,6 +73,8 @@
 |---|---|---|
 | answer_id | string | |
 | attempt | number | 같은 질문의 몇 번째 시도인지 (1부터) |
+| rubric_version | string | 평가에 쓴 루브릭 버전 [확정: 10.26] |
+| attempted_at | string | 시도 시각 (ISO 8601) [확정: 10.26] |
 | transcript.text | string | 전사 텍스트 |
 | transcript.words | array | `{ word: string, start: number, end: number }` (초 단위) |
 | metrics.speech_rate_wpm | number | 말 속도 |
@@ -86,8 +89,8 @@
 
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
-## 4. 종합 리포트
-관련 요구사항: REQ-07, REQ-09, REQ-10 · 관련 기능: F4, F5
+## 4. 종합 리포트 (실전 모드)
+관련 요구사항: REQ-07, REQ-10 · 관련 기능: F5. 연습 모드의 질문 단위 리포트는 REQ-09, F4다
 
 `GET /sessions/{session_id}/report`
 
@@ -100,7 +103,7 @@
 | filler_word_correction | string | 습관어 교정 |
 | items | array | 질문별 `{ question_id, transcript, evaluation_feedback: string, model_answer: string }` |
 
-연습·실전 모드 모두 종료 후 리포트를 만든다 (PRD 3번). 연습 모드는 질문마다 마지막 시도를 기준으로 한다 [확정: 10.22]. 세부 필드는 [미정]. 내용 점수와 음성 지표 합산 방식도 [미정] (PRD 10번). 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트의 엔드포인트와 필드는 [미정]이다 (F0-4). 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
 
 ## 5. 회차별·직무별 기록
 관련 요구사항: REQ-11, REQ-12 · 관련 기능: F7
@@ -112,5 +115,5 @@
 | sessions | array | `{ session_id, job, mode, created_at, competency_scores }` 회차순 |
 | trends | object | 역량별 점수 추이, 반복되는 강점·약점 (세부 필드 [미정]) |
 
-## 6. 세션 삭제 [미정]
-기록 저장으로 원칙을 바꿔(PRD 9번) 자동 삭제는 하지 않는다. 사용자가 직접 지우는 기능을 둘지는 [미정]이다. 둔다면 `DELETE /sessions/{session_id}` → `204`.
+## 6. 세션 삭제: 두지 않음 [확정: 10.26]
+기록 저장으로 원칙을 바꿔(PRD 9번) 자동 삭제는 하지 않는다. 사용자가 직접 지우는 기능(`DELETE /sessions/{session_id}`)도 두지 않는다.

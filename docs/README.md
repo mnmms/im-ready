@@ -1,5 +1,7 @@
 # 문서 안내
 
+서비스명: **i'm ready** [확정: 10.22]
+
 표기: **[확정]** 팀이 정한 것 · **[제안]** 제안만 있고 합의 전 · **[미정]** 아직 정하지 않은 것
 
 ## 문서 목록
@@ -16,7 +18,7 @@
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | 프로젝트 관리, 일일 진행, 피드백, 회고 |
 | [meetings/](meetings/README.md) | 실제 회의의 결정과 반영 기록 |
 | [feedback/](feedback/) | 강사 피드백 상세 (양식과 절차는 [meetings/README.md](meetings/README.md), 반영 상태는 PROJECT_REPORT 6번 표) |
-| [model-test/rubric/](../model-test/rubric/README.md) | 평가 rubric 원본 (F1-1·F3-1에서 작성 예정, PRD REQ-04·REQ-13과 연결). 모델 성능 테스트 폴더에서 관리하고 backend가 읽는다 |
+| [model-labs/rubric/](../model-labs/rubric/README.md) | 평가 rubric 원본 (F1-1·F3-1에서 작성 예정, PRD REQ-04·REQ-13과 연결). 모델 성능 테스트 폴더에서 관리하고 backend가 읽는다 |
 | [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료 2건 (작업판과 산출물 연결 방식, 프로젝트 구조) |
 
 ## 작업별로 먼저 볼 문서

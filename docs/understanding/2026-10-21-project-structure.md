@@ -21,7 +21,7 @@
 | 묶음 | 폴더·파일 | 한마디 |
 |---|---|---|
 | 서비스 | `backend/`, `frontend/` | 사용자가 쓰는 앱을 만드는 곳 |
-| 분석·테스트 | `data-analysis/`, `model-test/`, `data/samples/` | 데이터를 살펴보고 모델 성능을 재고 개선하는 곳 |
+| 분석·테스트 | `data-analysis/`, `model-labs/`, `data/samples/` | 데이터를 살펴보고 모델 성능을 재고 개선하는 곳 |
 | 문서 | `docs/`, `README.md`, `AGENTS.md`, `CLAUDE.md` | 무엇을 왜 어떻게 만드는지 적는 곳 |
 | 개발 도구 | `.githooks/`, `scripts/`, `pyproject.toml`, `.env.example` | 같은 환경과 규칙으로 일하게 돕는 곳 |
 
@@ -32,7 +32,7 @@
 | [backend/](../../backend/README.md) | API 서버(세션, 업로드, 리포트, 기록), 이력서 PDF 텍스트 추출, 원티드 API 연동, 인증, 모델 호출·음성 지표·평가 모듈, 프롬프트 | README만 있음 [제안] | BE, 연결은 AI |
 | [frontend/](../../frontend/README.md) | 화면. 하위 `web/`(사용자용: 면접 진행, 피드백·리포트, 회차별·직무별 관리 페이지)과 `dashboard/`(운영용) | `web/` 생성 전, `dashboard/`는 [미정] | FE |
 | [data-analysis/](../../data-analysis/README.md) | 데이터 분석 기록과 코드 | README만 있음 [제안] | AI |
-| [model-test/](../../model-test/README.md) | 모델 성능 테스트와 개선 기록. 하위 [rubric/](../../model-test/rubric/README.md)가 평가 기준 원본 | README와 rubric/ 있음 [제안] | AI |
+| [model-labs/](../../model-labs/README.md) | 모델 성능 테스트와 개선 기록. 하위 [rubric/](../../model-labs/rubric/README.md)가 평가 기준 원본 | README와 rubric/ 있음 [제안] | AI |
 | [data/samples/](../../data/samples/README.md) | 분석·테스트에 쓰는 **가상** 샘플 데이터 | README만 있음 | 모두 |
 | [docs/](../README.md) | 기획, 구조, 입출력, 협업 규칙, 작업 현황, 회의록, 설명 자료 | 초안 있음 | 모두 |
 | `scripts/` | 훅 설치 같은 설치·유틸 스크립트 | `setup-hooks.*` 있음 | 모두 |
@@ -56,13 +56,13 @@
 
 꼬리질문과 영상(시선·자세) 분석은 확장 단계라 이 흐름에 없다. 로그인은 F7 전까지 로그인된 것으로 가정하고 임시 토큰을 쓴다 (**확인**: PRD 6번, API.md 공통).
 
-평가 단계에서 backend는 [model-test/rubric/](../../model-test/rubric/README.md)의 기준을 읽어서 평가 프롬프트를 만든다. 그래서 이 파일은 서비스가 실행 중에 쓰는 파일이다.
+평가 단계에서 backend는 [model-labs/rubric/](../../model-labs/rubric/README.md)의 기준을 읽어서 평가 프롬프트를 만든다. 그래서 이 파일은 서비스가 실행 중에 쓰는 파일이다.
 
 **개선이 돌아가는 길** (**의도**)
 
 ```
 data-analysis/ 에서 데이터와 결과를 살펴본다
-model-test/    에서 모델 후보, 프롬프트, rubric을 시험하고 비교한다
+model-labs/    에서 모델 후보, 프롬프트, rubric을 시험하고 비교한다
    → 좋은 결과가 나오면 backend/ 의 프롬프트를 고치거나 rubric을 개정한다
    → 판단과 이유는 ARCHITECTURE.md 4번(선택 이유)에 적는다
 ```
@@ -77,16 +77,16 @@ model-test/    에서 모델 후보, 프롬프트, rubric을 시험하고 비교
 
 ## 3. 이렇게 나눈 이유 (**의도**)
 
-- **서비스와 실험을 나눴다.** 분석·실험용 패키지가 서비스 환경에 섞이지 않게 uv 그룹(`data-analysis`, `model-test`)으로 분리하고, 실제 음성과 이력서 같은 개인정보가 서비스 코드 폴더에 들어오지 않게 하기 위해서다.
+- **서비스와 실험을 나눴다.** 분석·실험용 패키지가 서비스 환경에 섞이지 않게 uv 그룹(`data-analysis`, `model-labs`)으로 분리하고, 실제 음성과 이력서 같은 개인정보가 서비스 코드 폴더에 들어오지 않게 하기 위해서다.
 - **`ai/` 폴더가 없다.** 모델 호출 코드는 backend가 직접 부르는 구조라 따로 폴더를 두지 않고 `backend/` 안에서 구현한다.
-- **rubric 원본은 `model-test/`에 있다.** 기준은 개선과 보정이 반복되는 대상이어서 실험 쪽에서 관리하고, 프롬프트는 서비스 코드에 가까워서 `backend/`에 둔다.
+- **rubric 원본은 `model-labs/`에 있다.** 기준은 개선과 보정이 반복되는 대상이어서 실험 쪽에서 관리하고, 프롬프트는 서비스 코드에 가까워서 `backend/`에 둔다.
 - **Python 환경은 루트 하나다.** 하위 폴더에서 `uv` 명령을 실행해도 루트의 환경을 쓰고(`--dry-run`으로 확인), 의존성은 루트 `pyproject.toml`에서만 관리한다.
 - **문서 이름은 가이드를 따른다.** `docs/`의 파일 이름과 구성이 프로젝트 문서 준비 가이드와 같다.
 
 ## 4. 아직 비어 있거나 조심할 곳
 
 - **구현 코드가 없다.** `frontend/web/`도 아직 만들기 전이다. (**확인**)
-- **배포는 MVP에 포함됐지만 플랫폼은 [미정]이고, 운영 대시보드도 [미정]이다.** (**확인**) `backend/`만 배포하면 폴더 밖의 `model-test/rubric/`을 못 읽을 수 있어 위치를 다시 정해야 한다. (**추정**)
+- **배포는 MVP에 포함됐지만 플랫폼은 [미정]이고, 운영 대시보드도 [미정]이다.** (**확인**) `backend/`만 배포하면 폴더 밖의 `model-labs/rubric/`을 못 읽을 수 있어 위치를 다시 정해야 한다. (**추정**)
 - **backend가 폴더 밖 파일을 읽는 방식**(루트에서 실행하면 되는지)은 첫 구현 때 확인해야 한다. (**추정**)
 - **작업판**은 artiboard로 정했지만 설치와 보드 생성 전이라, 지금은 [TEAM_BOARD.md](../TEAM_BOARD.md)가 임시 원본이다. (**확인**)
 - **개인정보**: 음성과 PDF는 `.gitignore`가 막고 `data/samples/`만 예외다. 가상 데이터만 넣는다. (**확인**)
@@ -99,6 +99,6 @@ model-test/    에서 모델 후보, 프롬프트, rubric을 시험하고 비교
 | 커밋이 거절된다 | [COLLABORATION.md](../COLLABORATION.md) 5번, `.githooks/commit-msg` |
 | 훅이 동작하지 않는다 | 클론마다 `git config core.hooksPath .githooks`를 했는지 |
 | 내 작업과 선행 작업을 모르겠다 | [TEAM_BOARD.md](../TEAM_BOARD.md) |
-| 평가 점수가 이상하다 | [model-test/rubric/](../../model-test/rubric/README.md) |
+| 평가 점수가 이상하다 | [model-labs/rubric/](../../model-labs/rubric/README.md) |
 | 환경이 안 만들어진다 | [README.md](../../README.md)의 "시작하기", 루트 `pyproject.toml` |
 | 개인정보가 들어간 것 같다 | `.gitignore`, [AGENTS.md](../../AGENTS.md)의 원칙 |

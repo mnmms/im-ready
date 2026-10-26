@@ -52,7 +52,7 @@
 - 꼬리질문·비전 확장 이동: 26.10.20 강사 피드백(우선순위를 정하고 비전은 후순위로)에 맞춰 평가와 반복 연습을 먼저 완성하기 위해서다
 - 기록 저장: 회차별·직무별 비교를 하려면 기록이 남아야 하기 때문이다
 - 기능 단위 마일스톤: artiboard 보드에서 기능별로 묶고 선후행을 그래프로 보기 쉽기 때문이다
-- 영향받은 문서: [PRD.md](../PRD.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [API.md](../API.md), [TEAM_BOARD.md](../TEAM_BOARD.md), [COLLABORATION.md](../COLLABORATION.md), [model-test/rubric/](../../model-test/rubric/README.md), `.githooks/commit-msg`
+- 영향받은 문서: [PRD.md](../PRD.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [API.md](../API.md), [TEAM_BOARD.md](../TEAM_BOARD.md), [COLLABORATION.md](../COLLABORATION.md), [model-labs/rubric/](../../model-labs/rubric/README.md), `.githooks/commit-msg`
 
 ## 반영
 
