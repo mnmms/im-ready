@@ -16,6 +16,11 @@ dev = [
     "pytest>=9.1.1",
     "python-dotenv>=1.2.4",
 ]
+model-labs = [
+    "ipykernel>=7.4.0",
+    "numpy>=2.5.4",
+    "praat-parselmouth>=0.4.7",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

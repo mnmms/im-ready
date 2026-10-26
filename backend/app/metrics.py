@@ -5,13 +5,14 @@ Output matches the `metrics` fields of API.md. volume, tone and tremor need the 
 fields are still undecided, so they are None for now.
 
 The numbers here are proposals, not agreed values. Record METRICS_VERSION in attempts.metrics_module and
-bump it whenever a rule or constant below changes (docs/VERSIONS.md).
+bump it whenever a rule or constant below changes: MAJOR when old values are no longer comparable,
+MINOR when a metric is added, PATCH for fixes that keep the values (docs/VERSIONS.md).
 """
 import re
 from collections import Counter
 from typing import Any
 
-METRICS_VERSION = "metrics-v1"
+METRICS_VERSION = "v0.1.0"
 
 PAUSE_MIN_SEC = 0.5   # a gap between two words at least this long counts as a pause
 FILLER_WORDS = {"음", "어", "아", "으", "엄", "흠"}   # standalone hesitation sounds only; "그", "이제" are often real words
