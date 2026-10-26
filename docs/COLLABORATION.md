@@ -88,9 +88,15 @@ LLM과 음성AI 태그의 비중은 데이터 분석(`data-analysis/`: 입력 �
 | 사용자 | 스킬·플러그인 | 용도 | 출처·설치 | 상태 | 공유 |
 |---|---|---|---|---|---|
 | 팀원 모두 | ELI5 플러그인 (`eli5@claude-community`) | 프로젝트·기능 이해, 교차 설명 자료 생성 | 커뮤니티 플러그인(gymcoding 글 기준). 소스 미검증, 미설치 | 도입 결정 (10.22 공통 스킬), 설치 전 | 팀 공유 |
-| 팀원 모두 | ponytail 스킬 | 구현 전 작업 범위 점검 (AGENTS.md "작업 시작 순서"에 반영) | 출처 미확인, 미설치 | 도입 결정 (10.22 공통 스킬), 설치 전 | 팀 공유 |
+| 팀원 모두 | ponytail 플러그인 (`ponytail@ponytail`) | 구현 전 작업 범위 점검 (AGENTS.md "작업 시작 순서"에 반영). PR 전 `/ponytail-review` | [github.com/DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), MIT, v5.3.2. 10.23 소스 확인: 훅 3개(SessionStart, SubagentStart, UserPromptSubmit)가 자체 스크립트와 `git ls-files`만 실행, 외부 전송은 webhook 설정 시에만(기본 꺼짐). 설치: `/plugin marketplace add DietrichGebert/ponytail` → `/plugin install ponytail@ponytail` | 도입 결정 (10.22 공통 스킬), 출처 확인 (10.23), 각자 설치 | 팀 공유 |
 | 팀원 모두 | artiboard | 공유 작업판 (보드가 원본) | github.com/yulmucoffee/artiboard. 도입 결정, 설치·게시 전 | 도입 예정 | 팀 공유 |
 | (추가) | | | | | |
+
+#### ponytail 설치 (각자 한 번)
+1. 대화형 `claude` 터미널에서 `/plugin marketplace add DietrichGebert/ponytail`을 실행한다.
+2. `/plugin install ponytail@ponytail`을 실행한다.
+3. 설정 화면이 나오면 Webhook URL과 Webhook token은 **비워 둔다**. 비어 있으면 작업 기록이 PC 밖으로 나가지 않는다. Task board(`~/.config/ponytail/band/`에 로컬 기록)와 Send task names는 기본값으로 둔다.
+4. Save configuration으로 저장하고 새 세션을 연다. 세션이 시작될 때 ponytail이 자동으로 켜진다. `/ponytail-help`로 확인한다.
 
 ## 7. 진행 공유·점검 방법
 ### 작업판 [확정: 10.20 결정, 10.22 공유]
