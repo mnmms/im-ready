@@ -125,7 +125,7 @@ API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 
 | `started_at`, `ended_at`, `duration_ms` | 시작·종료 시각과 소요시간 |
 | `input_summary`, `output_summary` | 원문이 아니라 요약(길이, 해시, 개수). 실제 개인정보와 API 키는 남기지 않는다 |
 | `tokens` | `{ prompt_tokens, completion_tokens, total_tokens, cached_tokens }` |
-| `error` | 실패·타임아웃 때 `예외이름: 메시지` (500자까지) |
+| `error` | 실패·타임아웃 때 `예외이름: 메시지` (500자까지). 바깥의 `asyncio.timeout()`·`wait_for()`가 노드를 취소하면 상태는 `timeout`, 오류는 `CancelledError` |
 
 부록의 나머지 후보(재시도 이력, 호출 위치, 비용, 사용자 행동 등)는 해당 기능을 만들 때 정한다 [미정]. 지금은 필요해지면 `input_summary`, `output_summary` JSON에 임시로 넣는다.
 

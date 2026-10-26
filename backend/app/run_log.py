@@ -75,6 +75,9 @@ async def log_node(
     except TimeoutError as e:   # asyncio.TimeoutError is the same class since Python 3.11
         status, error = "timeout", f"{type(e).__name__}: {e}"[:500]
         raise
+    except asyncio.CancelledError:   # an outer asyncio.timeout()/wait_for() cancels the node; BaseException, not Exception
+        status, error = "timeout", "CancelledError"
+        raise
     except Exception as e:
         status, error = "failed", f"{type(e).__name__}: {e}"[:500]
         raise

@@ -113,3 +113,16 @@ def test_log_write_failure_does_not_break_the_node(monkeypatch):
 def test_text_summary_has_length_and_hash_but_not_the_text():
     s = run_log.text_summary("가상 답변")
     assert s["chars"] == 5 and len(s["sha256"]) == 12 and "가상" not in str(s)
+
+
+def test_outer_timeout_cancelling_the_node_is_recorded_as_timeout(db):
+    # asyncio.timeout() cancels the inner work with CancelledError (a BaseException), then raises TimeoutError outside.
+    async def go():
+        async with asyncio.timeout(0.05):
+            async with run_log.log_node("stt"):
+                await asyncio.sleep(1)
+
+    with pytest.raises(TimeoutError):
+        asyncio.run(go())
+    row = only_row(db)
+    assert row["status"] == "timeout" and row["error"] == "CancelledError"
