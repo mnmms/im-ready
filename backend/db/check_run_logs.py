@@ -22,7 +22,7 @@ DEV_USER_ID = "00000000-0000-0000-0000-000000000001"   # seeds/dev_user.sql
 
 
 async def main():
-    async with log_node("check_success", user_id=DEV_USER_ID, model="fake/fake-model", prompt_version="v0",
+    async with log_node("check_success", user_id=DEV_USER_ID, model="fake/fake-model", prompt_version="v1",
                         input_summary=text_summary("가상 입력")) as run:
         await asyncio.sleep(0.2)
         run.output_summary = {"fake": True}
