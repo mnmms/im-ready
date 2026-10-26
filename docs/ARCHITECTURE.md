@@ -67,16 +67,19 @@ flowchart LR
 선택 이유는 [model-labs/](../model-labs/README.md)의 테스트 결과를 링크해서 적는다.
 
 ### 음성 지표 계산 규칙 [제안] (F3-3)
-`backend/app/metrics.py`의 `compute_metrics`가 STT 단어별 타임스탬프(API.md `transcript.words`)로 계산한다. 결과는 API.md `metrics` 형식이고, 규칙을 바꾸면 `METRICS_VERSION`을 올린다 ([VERSIONS.md](VERSIONS.md)).
+`backend/app/metrics.py`의 `compute_metrics`가 STT 단어별 타임스탬프(API.md `transcript.words`)와 답변 오디오로 계산한다. 결과는 API.md `metrics` 형식이고, 규칙을 바꾸면 `METRICS_VERSION`을 올린다 ([VERSIONS.md](VERSIONS.md)). 오디오 지표는 Praat(`praat-parselmouth`)로 계산한다.
 
 | 지표 | 계산 | 상태 |
 |---|---|---|
 | 말 속도 `speech_rate_wpm` | 단어 수 ÷ (마지막 단어 끝 − 첫 단어 시작) × 60. 한국어 단어는 STT가 나눈 단위(대개 어절)다 | 구현 |
 | 휴지 `pauses` | 이웃한 두 단어 사이 간격이 0.5초 이상이면 휴지로 센다. 개수, 합계, 최댓값 | 구현. 기준 0.5초는 [제안] |
 | 습관어 `filler_words` | 문장부호와 반복 글자를 정리한 뒤(`음...`, `어어`) 단독 소리 `음, 어, 아, 으, 엄, 흠`만 센다. `그`, `이제`처럼 실제 단어로도 쓰이는 말은 뺐다 | 구현. 목록은 [제안] |
-| 음량, 톤, 떨림 | 오디오 신호가 필요하다. 계산 방법과 세부 필드는 [미정] | 미구현 (값 없음) |
+| 음량 `volume` | 약 10ms 구간별 세기(dB)에서 40dB 미만은 무음으로 뺀다. 평균 `mean_db`(참고용), 변동 `std_db`, 흐름 `trend_db`(후반 1/3 − 전반 1/3, 음수면 끝이 작아짐) | 구현. 절대 크기는 판단에 쓰지 않는다 |
+| 톤 `tone` | 음높이(F0, 75~500Hz)의 중앙값 `f0_median_hz`와, 중앙값 대비 반음 단위 표준편차 `f0_std_semitone`(작으면 단조로움) | 구현 |
+| 떨림 `tremor` | Praat local jitter `jitter_pct`(주기마다 음높이 흔들림), local shimmer `shimmer_pct`(주기마다 크기 흔들림) | 구현 |
 
-- STT(`whisper-1`)가 `음`, `어` 같은 소리를 전사에서 빼는 경우가 있어 습관어가 실제보다 적게 잡힐 수 있다 (일반 지식, 이 저장소에서 측정하지 않음). F2-4 연동 뒤 가상 녹음으로 확인한다.
+- 음량·톤·떨림은 고정 기준으로 점수를 매기지 않고 **본인 이전 답변과 비교**해 보여 준다 [제안]. 휴대폰 녹음은 자동 음량 조절과 마이크 거리 때문에 절대 dB가 달라지고, 문장 발화의 jitter·shimmer는 "아—" 발성 기준(1.04%, 3.81%, 일반 지식)보다 원래 높다. 근거: [voice-metrics 실험](../model-labs/voice-metrics/README.md)
+- `whisper-1`은 기본 설정에서 `음`, `어`를 전사에서 지웠다. STT 요청에 습관어가 든 예시 문장을 `prompt`로 넣으면 남았고, 습관어 없는 녹음에서는 없는 습관어를 만들지 않았다 (녹음 2건). 이 방식을 STT 연동(F2-4)에 넣을지는 박은영과 정한다 [제안].
 
 ## 5. 구성요소 사이에서 전달되는 정보
 
