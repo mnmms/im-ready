@@ -21,7 +21,7 @@
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
 | resume | file (PDF) | 필수 | 텍스트가 있는 PDF |
-| job | string | 필수 | `server_dev`, `ml_engineer`, `data_scientist` |
+| job | string | 필수 | `server_dev`, `ai_engineer`, `data_scientist` ([확정: 10.26] `ml_engineer`를 `ai_engineer`로 변경, PRD 2번) |
 | job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
 | job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
 | persona | string | 필수 | `friendly`(친절한 관리자), `strict`(엄격한 관리자) [확정: 10.26] (PRD 10번) |
@@ -65,7 +65,7 @@
 | question_id | string | 필수 | 답하는 질문 ID |
 | audio | file | 필수 | 녹음 파일 (포맷 [미정]) |
 
-같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 한도를 넘었을 때의 오류 코드는 [미정]이다. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
+평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 한도를 넘었을 때의 오류 코드는 [미정]이다. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
 
 응답 `200`
 
@@ -73,6 +73,8 @@
 |---|---|---|
 | answer_id | string | |
 | attempt | number | 같은 질문의 몇 번째 시도인지 (1부터) |
+| rubric_version | string | 평가에 쓴 루브릭 버전 [확정: 10.26] |
+| attempted_at | string | 시도 시각 (ISO 8601) [확정: 10.26] |
 | transcript.text | string | 전사 텍스트 |
 | transcript.words | array | `{ word: string, start: number, end: number }` (초 단위) |
 | metrics.speech_rate_wpm | number | 말 속도 |
@@ -87,8 +89,8 @@
 
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
-## 4. 종합 리포트
-관련 요구사항: REQ-07, REQ-09, REQ-10 · 관련 기능: F4, F5
+## 4. 종합 리포트 (실전 모드)
+관련 요구사항: REQ-07, REQ-10 · 관련 기능: F5. 연습 모드의 질문 단위 리포트는 REQ-09, F4다
 
 `GET /sessions/{session_id}/report`
 
@@ -101,7 +103,7 @@
 | filler_word_correction | string | 습관어 교정 |
 | items | array | 질문별 `{ question_id, transcript, evaluation_feedback: string, model_answer: string }` |
 
-연습·실전 모드 모두 종료 후 리포트를 만든다 (PRD 3번). 연습 모드는 질문마다 마지막 시도를 기준으로 한다 [확정: 10.22]. 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트의 엔드포인트와 필드는 [미정]이다 (F0-4). 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
 
 ## 5. 회차별·직무별 기록
 관련 요구사항: REQ-11, REQ-12 · 관련 기능: F7
