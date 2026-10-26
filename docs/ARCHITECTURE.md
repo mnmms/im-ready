@@ -99,6 +99,17 @@ flowchart LR
 
 행 수준 보안(RLS)은 모든 테이블에 켜 두었고 정책은 없다. 백엔드가 `service_role` 키로만 접근한다. 음성·이력서 원본 파일 열은 없다. 적용은 `backend/db/apply_schema.py`로 하며 `.env`의 `SUPABASE_DB_URL`이 필요하다.
 
+API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 바꿔 준다. 응답 필드의 원본은 API.md다.
+
+| API.md 응답 | DB |
+|---|---|
+| `answer_id` | `attempts.id` |
+| `attempt` | `attempts.attempt_no` |
+| `transcript.text`, `transcript.words` | `attempts.transcript_text`, `attempts.transcript_words` |
+| `evaluation.star`, `evaluation.competency` | `attempts.evaluation`(jsonb) 안의 `star`, `competency` |
+| `GET /history`의 `competency_scores` | 열이 아니다. `attempts`의 `competency_id`, `score`를 모아 계산한다 |
+| `attempted_at`, `rubric_version`, `started_at` | 같은 이름의 열 (`attempts`, `sessions`) |
+
 ## 7. 배포 플랫폼: 프론트엔드 Vercel, 백엔드 Render
 배포는 MVP에 포함한다 [확정: 10.21]. 프론트엔드는 Vercel, 백엔드는 Render에 배포한다 [확정: 10.22]. 환경 구성은 F9-1에서 하고 설정을 이 절에 기록한다. Render의 제한(요청 크기, 실행 시간, 요금제)은 아직 조사하지 않았다.
 
