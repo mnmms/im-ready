@@ -4,6 +4,8 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.162.0",
+    "numpy>=2.5.4",
+    "praat-parselmouth>=0.4.7",
     "python-multipart>=0.0.32",
     "supabase>=2.33.0",
     "uvicorn[standard]>=0.54.0",
@@ -18,8 +20,6 @@ dev = [
 ]
 model-labs = [
     "ipykernel>=7.4.0",
-    "numpy>=2.5.4",
-    "praat-parselmouth>=0.4.7",
 ]
 
 [tool.pytest.ini_options]

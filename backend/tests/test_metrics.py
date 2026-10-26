@@ -1,4 +1,8 @@
-from app.metrics import METRICS_VERSION, compute_metrics
+import numpy as np
+import parselmouth
+import pytest
+
+from app.metrics import METRICS_VERSION, compute_metrics, tone, tremor, volume
 
 
 def w(word, start, end):
@@ -35,7 +39,53 @@ def test_empty_or_zero_length_answer_does_not_crash():
     assert compute_metrics([w("네", 1.0, 1.0)])["speech_rate_wpm"] is None
 
 
-def test_audio_based_metrics_are_left_empty_and_version_is_set():
+def test_audio_metrics_are_empty_without_audio_and_version_is_set():
     m = compute_metrics([w("네", 0.0, 0.5)])
     assert m["volume"] is None and m["tone"] is None and m["tremor"] is None
     assert METRICS_VERSION == "v1"
+
+
+SR = 16000
+
+
+def voice(f0=150.0, sec=3.0, glide=0.0, jitter=0.0, amp=0.3, fade=0.0, seed=0):
+    """Synthetic voiced sound: one random pitch per glottal cycle (jitter), optional pitch glide and fade-out."""
+    rng = np.random.default_rng(seed)
+    n = int(SR * sec)
+    f = np.empty(n)
+    i = 0
+    while i < n:
+        cycle = f0 * (1 + glide * i / n) * (1 + jitter * rng.standard_normal())
+        size = int(SR / cycle)
+        f[i:i + size] = cycle
+        i += size
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    wave = sum(np.sin(k * phase) / k for k in range(1, 6)) / 3
+    gain = amp * (1 - fade * np.arange(n) / n)
+    return parselmouth.Sound(gain * wave, sampling_frequency=SR)
+
+
+def test_volume_trend_shows_a_fading_voice():
+    steady, fading = volume(voice()), volume(voice(fade=0.8))
+    assert abs(steady["trend_db"]) < 1
+    assert fading["trend_db"] < -5
+
+
+def test_tone_separates_monotone_from_varied_pitch():
+    assert tone(voice())["f0_std_semitone"] < 0.2
+    assert tone(voice(glide=0.4))["f0_std_semitone"] > 1
+
+
+def test_tremor_rises_with_cycle_to_cycle_pitch_noise():
+    assert tremor(voice(jitter=0.03))["jitter_pct"] > tremor(voice())["jitter_pct"] + 1
+
+
+def test_silence_gives_no_audio_metrics():
+    silent = parselmouth.Sound(np.zeros(SR), sampling_frequency=SR)
+    assert volume(silent) is None and tone(silent) is None
+
+
+def test_compute_metrics_accepts_audio():
+    m = compute_metrics([w("네", 0.0, 0.5)], audio=voice())
+    assert set(m["volume"]) == {"mean_db", "std_db", "trend_db"}
+    assert m["tone"]["f0_median_hz"] == pytest.approx(150, abs=3)
