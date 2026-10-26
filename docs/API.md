@@ -1,10 +1,12 @@
 # API: 입출력 명세
 
-전체가 **제안**이다. 코드가 없고 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. 오디오 포맷 같은 [미정] 값은 F0-4(API 스키마 합의)에서 정한다.
+전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
+
+구현 상태 (F0-4): `POST /sessions`만 코드가 있다. 인증과 입력 검증은 실제로 하고, 질문은 고정 목 데이터 5개를 돌려준다 (`backend/app/sessions.py`). 실제 질문 생성은 F1-4, 세션 저장은 F2-1에서 바꾼다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
-- 실시간 통신: 실시간 전사 표시는 하지 않고, 실시간 통신이 필요한 곳에는 WebSocket을 쓴다 [확정: 10.26]. 엔드포인트와 메시지 형식은 F0-4에서 정한다 [미정]
+- 실시간 통신: 실시간 전사 표시는 하지 않고, 실시간 통신이 필요한 곳에는 WebSocket을 쓴다 [확정: 10.26]. 엔드포인트와 메시지 형식은 처음 쓰는 F4-1(연습 모드 피드백)에서 정한다 [제안: 10.26]. F0-4 골격에는 WebSocket을 쓰는 화면이 없어, 쓰임새 없이 형식을 먼저 정하지 않았다
 - 인증: 모든 요청 헤더에 토큰을 담는다 (`Authorization: Bearer <token>`) [제안]
   - **F7 전까지 (임시)** [확정: 10.21]: 로그인된 것으로 가정한다. 브라우저 localStorage에 임의 값을 저장해 토큰으로 쓴다 [확정: 10.22] (F0-4)
   - **F7 이후**: 실제 로그인으로 받은 토큰으로 바꾸고 임시 토큰은 없앤다. 방식은 Supabase Auth [제안] (PRD REQ-11)
@@ -12,6 +14,9 @@
 ```json
 { "error": { "code": "NO_TEXT_EXTRACTED", "message": "이력서에서 텍스트를 추출하지 못했습니다." } }
 ```
+- 공통 오류 코드 [제안: 10.26] (F0-4 구현)
+  - 401 `UNAUTHORIZED`: 토큰이 없거나 `Bearer <값>` 형식이 아님. 다른 검사보다 먼저 확인한다
+  - 400 `INVALID_REQUEST`: 필수 필드 누락, 허용하지 않는 값(예: 10.26에 제거된 `job=server_dev`). FastAPI 기본 422 응답 대신 위 오류 형식 하나로 통일하려고 400으로 바꿨다
 
 ## 1. 세션 생성 + 질문 생성
 관련 요구사항: REQ-01, REQ-06, REQ-08 · 관련 기능: F0, F1(질문 생성), F2(세션 관리), F6
@@ -43,7 +48,8 @@
 
 | 오류 | code |
 |---|---|
-| 400 | INVALID_FILE (PDF가 아님), JOB_POSTING_REQUIRED |
+| 400 | INVALID_FILE (PDF가 아님. 확장자가 아니라 파일 앞부분 `%PDF-`로 판정), JOB_POSTING_REQUIRED (공백만 있는 공고 텍스트도 없는 것으로 봄), INVALID_REQUEST |
+| 401 | UNAUTHORIZED |
 | 422 | NO_TEXT_EXTRACTED |
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
@@ -52,7 +58,7 @@
 
 `GET /sessions/{session_id}/questions/{question_id}/audio`
 
-응답 `200`: 오디오 본문 (포맷 [미정], 예: `audio/mpeg`)
+응답 `200`: 오디오 본문 `audio/mpeg` [제안: 10.26]. TTS `tts-1`의 기본 출력이 mp3이고 모든 브라우저가 재생한다
 오류: 404 NOT_FOUND, 502 TTS_FAILED
 
 ## 3. 답변 업로드와 분석
@@ -63,9 +69,9 @@
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
 | question_id | string | 필수 | 답하는 질문 ID |
-| audio | file | 필수 | 녹음 파일 (포맷 [미정]) |
+| audio | file | 필수 | 녹음 파일 `audio/webm` [제안: 10.26]. 크롬 MediaRecorder 기본 포맷이라 변환 없이 올리고, STT `whisper-1`이 webm을 받는다 (PoC `model-labs/realtime-poc`에서 같은 경로로 동작) |
 
-평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 한도를 넘었을 때의 오류 코드는 [미정]이다. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
+평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 한도를 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` [제안: 10.26]. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
 
 응답 `200`
 
@@ -87,7 +93,7 @@
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
 
-오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
+오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
 ## 4. 종합 리포트 (실전 모드)
 관련 요구사항: REQ-07, REQ-10 · 관련 기능: F5. 연습 모드의 질문 단위 리포트는 REQ-09, F4다
@@ -103,7 +109,7 @@
 | filler_word_correction | string | 습관어 교정 |
 | items | array | 질문별 `{ question_id, transcript, evaluation_feedback: string, model_answer: string }` |
 
-종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트의 엔드포인트와 필드는 [미정]이다 (F0-4). 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트의 엔드포인트는 `GET /sessions/{session_id}/questions/{question_id}/report` [제안: 10.26]이고, 필드는 F4-1에서 정한다 [미정]. 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
 
 ## 5. 회차별·직무별 기록
 관련 요구사항: REQ-11, REQ-12 · 관련 기능: F7
