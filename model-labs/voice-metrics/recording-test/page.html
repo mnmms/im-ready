@@ -1,0 +1,255 @@
+<title>음성 지표 테스트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column — settings, two upload buttons, then a list of recordings with their measured metrics */
+:root {
+  --bg: #f4f6f6; --surface: #ffffff; --fg: #18211f; --muted: #5b6764; --line: #d8dfdd;
+  --accent: #0f6b5c; --accent-fg: #ffffff; --warn: #9a5b00; --bad: #b3261e; --ok: #1e7a3a;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --surface: #18211f; --fg: #e4ebe9; --muted: #9aa8a4; --line: #2c3835;
+  --accent: #4fc2ab; --accent-fg: #0b1412; --warn: #e3a64a; --bad: #f08a80; --ok: #6fd18d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --surface: #18211f; --fg: #e4ebe9; --muted: #9aa8a4; --line: #2c3835;
+  --accent: #4fc2ab; --accent-fg: #0b1412; --warn: #e3a64a; --bad: #f08a80; --ok: #6fd18d; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+main { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 22px; margin: 0; text-wrap: balance; }
+h2 { font-size: 13px; letter-spacing: .06em; color: var(--muted); margin: 0; font-weight: 600; }
+p { margin: 0; }
+.lead { color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+section { display: grid; gap: 10px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+input[type=text], input[type=number] { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-width: 0; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 420px) { .row { grid-template-columns: 1fr; } }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 16px; cursor: pointer; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.secondary { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { font-size: 14px; min-height: 1.5em; }
+.status.err { color: var(--bad); }
+.list { display: grid; gap: 12px; }
+.empty { color: var(--muted); font-size: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.memo { font-weight: 600; }
+.meta { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.pill.waiting { color: var(--warn); } .pill.done { color: var(--ok); } .pill.error { color: var(--bad); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td { padding: 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td:first-child { color: var(--muted); width: 38%; padding-right: 10px; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.transcript { font-size: 14px; background: var(--bg); border-radius: 6px; padding: 8px 10px; overflow-wrap: anywhere; }
+.del { font: inherit; font-size: 13px; background: none; border: none; color: var(--bad); cursor: pointer; padding: 0; justify-self: start; }
+.hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: opacity .15s; } }
+</style>
+
+<main>
+  <header style="display:grid;gap:6px">
+    <h1>음성 지표 테스트</h1>
+    <p class="lead">녹음을 올리면 Claude가 STT(whisper-1)로 전사하고 6개 지표를 계산해 이 페이지에 결과를 채웁니다.</p>
+  </header>
+
+  <p class="note">가상 답변만 말해 주세요. 녹음은 이 비공개 페이지에 저장되고 분석 때 OpenAI로 전송됩니다. 다 쓴 녹음은 카드에서 삭제하세요.</p>
+
+  <section>
+    <h2>기준값</h2>
+    <div class="panel">
+      <label for="memo">메모 (무엇을 테스트하는지)
+        <input type="text" id="memo" placeholder="예: 일부러 '음, 어' 많이 넣기">
+      </label>
+      <div class="row">
+        <label for="pause">휴지 기준 (초)
+          <input type="number" id="pause" value="0.5" min="0.1" max="3" step="0.1" inputmode="decimal">
+        </label>
+        <label for="fillers">습관어 (쉼표로 구분)
+          <input type="text" id="fillers" value="음, 어, 아, 으, 엄, 흠">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>녹음 올리기</h2>
+    <ol class="note" style="margin:0;padding-left:28px;border-left:none">
+      <li>아이폰: <b>음성 메모</b> 앱으로 녹음 → 공유 → <b>파일에 저장</b></li>
+      <li>안드로이드: 기본 <b>녹음</b> 앱으로 녹음</li>
+      <li>아래 버튼으로 그 녹음 파일을 고릅니다 (최대 3분, 20MB)</li>
+    </ol>
+    <div class="buttons">
+      <button class="btn primary" id="pickBtn" type="button">녹음 파일 올리기</button>
+    </div>
+    <input class="hidden-input" type="file" id="pickInput" accept="audio/*,.m4a,.mp3,.wav,.aac,.amr,.ogg,.webm" aria-hidden="true" tabindex="-1">
+    <p class="status" id="status" role="status">카메라 영상이 아니라 음성 녹음 파일을 올려 주세요.</p>
+  </section>
+
+  <section>
+    <h2>올린 녹음</h2>
+    <div class="list" id="list"><p class="empty">아직 올린 녹음이 없습니다. 위에서 녹음을 올리면 여기에 "분석 대기"로 나타납니다.</p></div>
+  </section>
+</main>
+
+<script>
+const SR = 16000, MAX_SEC = 180;
+const $ = (id) => document.getElementById(id);
+let db = null, assets = null, user = null, rows = [];
+const confirming = new Set();
+
+function setStatus(text, isErr) { const s = $("status"); s.textContent = text; s.classList.toggle("err", !!isErr); }
+
+$("pickBtn").addEventListener("click", () => $("pickInput").click());
+$("pickInput").addEventListener("change", (e) => handleFile(e.target.files[0], e.target));
+
+// Decode any format the browser can play, mix to mono 16 kHz, and wrap as WAV.
+async function toWav(file) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const audio = await ctx.decodeAudioData(await file.arrayBuffer());
+  ctx.close();
+  if (audio.duration > MAX_SEC) throw new Error(`녹음이 ${Math.round(audio.duration)}초입니다. 3분 이하로 올려 주세요.`);
+  const off = new OfflineAudioContext(1, Math.ceil(audio.duration * SR), SR);
+  const src = off.createBufferSource();
+  src.buffer = audio; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, SR, true);
+  v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 0x7fff, true);
+  return { bytes: new Uint8Array(buf), seconds: audio.duration };
+}
+
+function toBase64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function handleFile(file, input) {
+  input.value = "";
+  if (!file) return;
+  if (!db || !assets) { setStatus("저장 기능을 아직 쓸 수 없습니다. 페이지를 다시 열어 주세요 (로그인한 편집자만 올릴 수 있습니다).", true); return; }
+  const pauseMin = parseFloat($("pause").value);
+  if (!(pauseMin > 0)) { setStatus("휴지 기준은 0보다 큰 숫자로 넣어 주세요.", true); return; }
+  const fillers = $("fillers").value.split(",").map((x) => x.trim()).filter(Boolean);
+  $("pickBtn").disabled = true;
+  try {
+    setStatus("녹음을 변환하는 중…");
+    let up, format, seconds = null;
+    try {
+      const w = await toWav(file);
+      seconds = w.seconds;
+      setStatus("올리는 중…");
+      up = await assets.upload(new Blob([toBase64(w.bytes)], { type: "text/plain" }));
+      format = "wav-base64";
+    } catch (decodeErr) {
+      if (decodeErr && /3분/.test(decodeErr.message || "")) throw decodeErr;
+      // The browser could not decode it: send the original bytes and Claude converts them with ffmpeg.
+      if (file.size > 20 * 1024 * 1024) throw new Error("파일이 20MB보다 큽니다. 카메라 영상이 아니라 음성 녹음 파일을 올려 주세요.");
+      setStatus("원본 그대로 올리는 중…");
+      up = await assets.upload(file, { type: /webm/.test(file.type) ? "video/webm" : "video/mp4" });
+      format = "raw";
+    }
+    await db.collection("recordings").add({
+      assetId: up.id, format, originalName: file.name || "", originalType: file.type || "",
+      sampleRate: SR, seconds: seconds === null ? null : Math.round(seconds * 10) / 10,
+      memo: $("memo").value.trim(), pauseMinSec: pauseMin, fillers,
+      status: "waiting", createdAt: new Date().toISOString(), uploader: user ? await user.id() : null,
+    });
+    setStatus(`올렸습니다${seconds === null ? "" : ` (${seconds.toFixed(1)}초)`}. Claude에게 "녹음 올렸어"라고 알려 주세요.`);
+  } catch (e) {
+    const msg = e && e.code === "unsupported_type" ? "이 형식은 올릴 수 없습니다." : (e && e.message) || String(e);
+    setStatus(e && e.name === "EncodingError" ? "이 파일은 브라우저에서 열 수 없는 형식입니다. 다른 녹음 앱이나 형식으로 시도해 주세요." : `실패: ${msg}`, true);
+  } finally {
+    $("pickBtn").disabled = false;
+  }
+}
+
+const fmt = (n, unit) => (n === null || n === undefined) ? "—" : `${n}${unit || ""}`;
+function resultRows(r) {
+  const p = r.pauses || {}, f = r.filler_words || {}, vo = r.volume || {}, t = r.tone || {}, tr = r.tremor || {};
+  const items = Object.entries(f.items || {}).map(([k, c]) => `${k} ${c}`).join(", ");
+  return [
+    ["말 속도", `${fmt(r.speech_rate_wpm, " 단어/분")}${r.syllables_per_min ? ` · ${r.syllables_per_min} 음절/분` : ""}`],
+    ["휴지", `${fmt(p.count, "회")} · 합계 ${fmt(p.total_sec, "초")} · 최대 ${fmt(p.max_sec, "초")}`],
+    ["습관어", `${fmt(f.count, "개")}${items ? ` (${items})` : ""}`],
+    ["음량 (답변 안 상대값)", `흐름 ${fmt(vo.trend_db, " dB")} · 변동 ${fmt(vo.std_db, " dB")}${vo.segments_db ? ` · 5구간 ${vo.segments_db.join(" / ")}` : ""}`],
+    ["톤", `기준 음높이 ${fmt(t.f0_median_hz, " Hz")} · 변동 ${fmt(t.f0_std_semitone, " 반음")}${t.flag ? " · ⚑ 변동 큼" : ""}`],
+    ["떨림", `jitter ${fmt(tr.jitter_pct, "%")} · shimmer ${fmt(tr.shimmer_pct, "%")}${tr.flag ? " · ⚑ 떨림 큼" : ""}`],
+  ];
+}
+
+function render() {
+  const list = $("list");
+  list.textContent = "";
+  if (!rows.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = '아직 올린 녹음이 없습니다. 위에서 녹음을 올리면 여기에 "분석 대기"로 나타납니다.';
+    list.append(p); return;
+  }
+  for (const { id, d } of rows) {
+    const card = document.createElement("article"); card.className = "card";
+    const head = document.createElement("div"); head.className = "card-head";
+    const memo = document.createElement("span"); memo.className = "memo"; memo.textContent = d.memo || "메모 없음";
+    const pill = document.createElement("span");
+    const st = d.status === "done" ? "done" : d.status === "error" ? "error" : "waiting";
+    pill.className = "pill " + st; pill.textContent = { done: "분석 완료", error: "오류", waiting: "분석 대기" }[st];
+    head.append(memo, pill);
+    const meta = document.createElement("p"); meta.className = "meta";
+    const when = d.createdAt ? new Date(d.createdAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    meta.textContent = `${when} · ${d.seconds ?? "?"}초 · 휴지 ${d.pauseMinSec}초 · 습관어 ${(d.fillers || []).join(" ")}${d.metricsVersion ? " · 지표 " + d.metricsVersion : ""}`;
+    card.append(head, meta);
+    if (st === "done" && d.result) {
+      const table = document.createElement("table");
+      for (const [k, val] of resultRows(d.result)) {
+        const tr = document.createElement("tr");
+        const a = document.createElement("td"); a.textContent = k;
+        const b = document.createElement("td"); b.className = "num"; b.textContent = val;
+        tr.append(a, b); table.append(tr);
+      }
+      card.append(table);
+      if (d.transcript) { const t = document.createElement("p"); t.className = "transcript"; t.textContent = d.transcript; card.append(t); }
+    } else if (st === "error") {
+      const e = document.createElement("p"); e.className = "status err"; e.textContent = d.error || "분석하지 못했습니다."; card.append(e);
+    }
+    const del = document.createElement("button"); del.className = "del"; del.type = "button";
+    del.textContent = confirming.has(id) ? "정말 삭제합니다 (한 번 더 누르기)" : "녹음 삭제";
+    del.addEventListener("click", () => removeRow(id, d));
+    card.append(del);
+    list.append(card);
+  }
+}
+
+async function removeRow(id, d) {
+  if (!confirming.has(id)) { confirming.add(id); render(); return; }
+  confirming.delete(id);
+  try {
+    if (assets && d.assetId) await assets.delete(d.assetId).catch(() => {});
+    await db.collection("recordings").doc(id).delete();
+    setStatus("녹음을 삭제했습니다.");
+  } catch (e) { setStatus(`삭제하지 못했습니다: ${(e && e.message) || e}`, true); }
+}
+
+(async () => {
+  if (!window.claude || !window.claude.use) { setStatus("이 페이지는 claude.ai에서 열어야 녹음을 올릴 수 있습니다.", true); return; }
+  [db, assets, user] = await Promise.all([claude.use("db"), claude.use("assets"), claude.use("user")]);
+  if (!db) { setStatus("로그인해야 녹음을 올리고 결과를 볼 수 있습니다.", true); return; }
+  if (!assets) setStatus("녹음 올리기는 이 페이지의 편집자만 할 수 있습니다. 결과는 볼 수 있습니다.", true);
+  db.collection("recordings").orderBy("createdAt", "desc").limit(50).onSnapshot(
+    (snap) => { rows = snap.docs.map((x) => ({ id: x.id, d: x.data() })); render(); },
+    (e) => setStatus(`목록을 불러오지 못했습니다: ${(e && e.message) || e}`, true),
+  );
+})();
+</script>

@@ -26,3 +26,25 @@
 - 음성 지표는 점수가 아니다
 - 습관어는 STT에 습관어 예시 prompt를 넣는다 (F2-4에서 박은영과 결정)
 - 한계: 녹음 2건, 한 사람·한 기기, 아이폰 카메라 영상(.MOV)의 압축 음성이다. 평소 크기 녹음과 더 긴 답변으로 다시 확인한다
+
+## 녹음 테스트 페이지 (계속 쓰는 도구)
+휴대폰으로 가상 답변을 녹음해 올리면 Claude가 전사하고 6개 지표를 계산해 같은 페이지에 결과를 채운다. 모바일에서 노트북 없이 지표를 확인하려고 만들었다.
+
+- 주소: https://claude.ai/artifact/E3Ry4eMCKdji3umW2WMgas (이소정 소유 비공개. 다른 사람은 페이지의 Share 메뉴로 공유받아야 연다)
+- 원본: [recording-test/page.html](recording-test/page.html). 고친 뒤 같은 주소로 다시 게시한다 (Artifact 도구에 `url` 지정)
+- 분석: [recording-test/analyze.py](recording-test/analyze.py)
+
+**쓰는 순서**
+1. 휴대폰에서 페이지를 열고 메모, 휴지 기준, 습관어 목록을 정한다
+2. 음성 메모(아이폰)나 녹음 앱(안드로이드)으로 녹음한 파일을 **녹음 파일 올리기**로 올린다. 카메라 영상은 크고 음질이 달라 쓰지 않는다
+3. Claude에게 "녹음 올렸어"라고 알린다. 자동 분석은 없다
+
+**Claude가 처리하는 순서**
+1. `ArtifactData`로 `recordings` 컬렉션에서 `status == "waiting"` 문서를 읽는다
+2. 문서의 `assetId`를 `Artifact` read(`path`)로 내려받는다. `format`이 `wav-base64`면 base64 WAV 텍스트, `raw`면 원본 파일이다
+3. 문서를 JSON으로 저장하고 `uv run --with openai python model-labs/voice-metrics/recording-test/analyze.py <내려받은 파일> <문서.json> <결과.json> --filler-prompt`
+4. 결과의 `status`, `result`, `transcript`, `metricsVersion`과 `seconds`를 같은 문서에 `update`로 채운다
+
+**주의**
+- 녹음은 페이지(claude.ai)에 저장되고 분석 때 OpenAI로 전송된다. 가상 답변만 녹음하고, 다 쓴 녹음은 카드의 **녹음 삭제**로 지운다. 녹음 파일과 내려받은 파일은 저장소에 넣지 않는다
+- `ffmpeg`가 PATH에 있어야 `raw` 업로드를 변환한다
