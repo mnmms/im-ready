@@ -1,0 +1,54 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createSession } from './client'
+import { getToken } from './token'
+import type { CreateSessionInput } from './types'
+
+const input: CreateSessionInput = {
+  resume: new File(['%PDF-'], 'mock.pdf', { type: 'application/pdf' }),
+  job: 'ai_engineer',
+  persona: 'friendly',
+  mode: 'practice',
+  jobPostingText: '가상 공고: AI 엔지니어',
+}
+
+const fetchMock = vi.fn()
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock)
+  vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000')
+  vi.stubEnv('VITE_USE_MOCK', 'false')
+})
+
+afterEach(() => {
+  fetchMock.mockReset()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+test('createSession sends bearer token and form fields to /sessions', async () => {
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify({ session_id: 's_1', job: 'ai_engineer', persona: 'friendly', mode: 'practice', questions: [] }), {
+      status: 201,
+    }),
+  )
+  await createSession(input)
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe('http://localhost:8000/sessions')
+  expect(init.headers.Authorization).toBe(`Bearer ${getToken()}`)
+  expect((init.body as FormData).get('job')).toBe('ai_engineer')
+  expect((init.body as FormData).get('job_posting_text')).toBe('가상 공고: AI 엔지니어')
+})
+
+test('createSession throws the API error message on failure', async () => {
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify({ error: { code: 'JOB_POSTING_REQUIRED', message: '공고를 입력해 주세요.' } }), { status: 400 }),
+  )
+  await expect(createSession(input)).rejects.toThrow('공고를 입력해 주세요.')
+})
+
+test('createSession returns five mock questions without fetch in mock mode', async () => {
+  vi.stubEnv('VITE_USE_MOCK', 'true')
+  const res = await createSession(input)
+  expect(res.questions).toHaveLength(5)
+  expect(fetchMock).not.toHaveBeenCalled()
+})
