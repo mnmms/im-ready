@@ -38,4 +38,4 @@ def test_empty_or_zero_length_answer_does_not_crash():
 def test_audio_based_metrics_are_left_empty_and_version_is_set():
     m = compute_metrics([w("네", 0.0, 0.5)])
     assert m["volume"] is None and m["tone"] is None and m["tremor"] is None
-    assert METRICS_VERSION == "v0.1.0"
+    assert METRICS_VERSION == "v1"
