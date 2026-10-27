@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 
-from app import resume
+from app import resume_parser
 from app.auth import require_token
 from app.errors import ApiError
 
@@ -19,12 +19,12 @@ class ResumeRedacted(BaseModel):
 
 
 class ResumeConfirmed(BaseModel):
-    text: str = Field(min_length=resume.MIN_TEXT_CHARS, max_length=resume.MAX_TEXT_CHARS)
+    text: str = Field(min_length=resume_parser.MIN_TEXT_CHARS, max_length=resume_parser.MAX_TEXT_CHARS)
 
 
 class ResumeStructured(BaseModel):
     prompt_version: str
-    resume: dict[str, Any]   # resume.RESUME_SCHEMA
+    resume: dict[str, Any]   # resume_parser.RESUME_SCHEMA
 
 
 router = APIRouter(dependencies=[Depends(require_token)])
@@ -36,11 +36,11 @@ async def redact_resume(file: UploadFile = File(...)) -> ResumeRedacted:
     pdf = await file.read()
     if not pdf.startswith(b"%PDF-"):
         raise ApiError(400, "INVALID_FILE", "PDF 파일만 올릴 수 있습니다.")
-    text, removed = resume.redact(resume.extract_text(pdf))
+    text, removed = resume_parser.redact(resume_parser.extract_text(pdf))
     return ResumeRedacted(text=text, removed=removed)
 
 
 # Step 2: only the text the user confirmed goes to the LLM (redacted once more on the way).
 @router.post("/resumes/structure", response_model=ResumeStructured)
 async def structure_resume(body: ResumeConfirmed) -> ResumeStructured:
-    return ResumeStructured(prompt_version=resume.PROMPT_VERSION, resume=await resume.structure_resume(body.text))
+    return ResumeStructured(prompt_version=resume_parser.PROMPT_VERSION, resume=await resume_parser.structure_resume(body.text))

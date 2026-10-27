@@ -8,7 +8,7 @@ import pytest
 from openai import OpenAIError
 from pypdf import PdfWriter
 
-from app import resume
+from app import resume_parser
 from app.errors import ApiError
 
 
@@ -41,20 +41,20 @@ def blank_pdf() -> bytes:
 
 
 def test_extract_text_reads_a_text_pdf():
-    text = resume.extract_text(text_pdf("Backend developer, bootcamp graduate", "Skills: Java, Spring Boot, Redis"))
+    text = resume_parser.extract_text(text_pdf("Backend developer, bootcamp graduate", "Skills: Java, Spring Boot, Redis"))
     assert "Backend developer" in text and "Spring Boot" in text
 
 
 @pytest.mark.parametrize("pdf", [blank_pdf(), b"%PDF-1.4 broken"], ids=["scanned_or_blank", "broken"])
 def test_pdf_without_text_raises_no_text_extracted(pdf):
     with pytest.raises(ApiError) as e:
-        resume.extract_text(pdf)
+        resume_parser.extract_text(pdf)
     assert e.value.status_code == 422 and e.value.code == "NO_TEXT_EXTRACTED"
 
 
 def test_contacts_are_masked_but_periods_and_numbers_stay():
     text = "kim.sy@example.com / 010-1234-5678 / +82 10 9876 5432 / 02-123-4567 / 2023.10 - 2023.11 / 응답 300ms"
-    masked, _ = resume.redact(text)
+    masked, _ = resume_parser.redact(text)
     assert "example.com" not in masked and "1234-5678" not in masked and "9876" not in masked and "123-4567" not in masked
     assert masked.count("[전화번호]") == 3 and "[이메일]" in masked
     assert "2023.10 - 2023.11" in masked and "300ms" in masked
@@ -71,7 +71,7 @@ jihoon.park@example.com · github.com/example-jihoon · https://blog.example.com
 
 
 def test_redact_removes_personal_details_and_keeps_the_work():
-    text, removed = resume.redact(RESUME)
+    text, removed = resume_parser.redact(RESUME)
     for secret in ["1995.03.12", "만 31세", "가상로 12", "example.com", "example-jihoon", "950312"]:
         assert secret not in text, secret
     for kept in ["(주)가상헬스케어", "2023.07 - 현재", "62%에서 81%", "Python, PyTorch, 백엔드 API"]:
@@ -90,7 +90,7 @@ def test_schema_is_strict_everywhere():
         if "items" in node:
             walk(node["items"])
 
-    walk(resume.RESUME_SCHEMA)
+    walk(resume_parser.RESUME_SCHEMA)
 
 
 class FakeClient:
@@ -111,7 +111,7 @@ SAMPLE = {"summary": "부트캠프 출신 신입 백엔드 개발자", "total_ex
 
 def test_structure_resume_sends_masked_text_with_the_strict_schema():
     client = FakeClient(content=json.dumps(SAMPLE, ensure_ascii=False))
-    out = asyncio.run(resume.structure_resume("연락처 010-1234-5678\n기술: Java", client, today=date(2026, 10, 27)))
+    out = asyncio.run(resume_parser.structure_resume("연락처 010-1234-5678\n기술: Java", client, today=date(2026, 10, 27)))
     assert out == SAMPLE
     sent = client.sent
     assert sent["messages"][1]["content"].startswith("기준일: 2026-10-27")
@@ -123,7 +123,7 @@ def test_structure_resume_sends_masked_text_with_the_strict_schema():
                          ids=["api_error", "bad_json"])
 def test_llm_failure_raises_llm_failed(client):
     with pytest.raises(ApiError) as e:
-        asyncio.run(resume.structure_resume("기술: Java", client))
+        asyncio.run(resume_parser.structure_resume("기술: Java", client))
     assert e.value.status_code == 502 and e.value.code == "LLM_FAILED"
 
 
@@ -145,7 +145,7 @@ def test_redact_endpoint_returns_text_and_removed_without_calling_the_llm(monkey
     async def must_not_run(*args, **kwargs):
         raise AssertionError("the LLM must not be called before the user confirms")
 
-    monkeypatch.setattr(resume, "structure_resume", must_not_run)
+    monkeypatch.setattr(resume_parser, "structure_resume", must_not_run)
     res = post_pdf(text_pdf("Contact kim@example.com 010-1234-5678", "Skills: Java, Spring Boot"))
     assert res.status_code == 200
     body = res.json()
@@ -158,15 +158,15 @@ def test_structure_endpoint_returns_structured_resume(monkeypatch):
         assert "Spring" in text
         return SAMPLE
 
-    monkeypatch.setattr(resume, "structure_resume", fake_structure)
+    monkeypatch.setattr(resume_parser, "structure_resume", fake_structure)
     res = api.post("/resumes/structure", json={"text": "[이름] | 백엔드\n기술: Java, Spring, MySQL"}, headers=AUTH)
     assert res.status_code == 200
-    assert res.json() == {"prompt_version": resume.PROMPT_VERSION, "resume": SAMPLE}
+    assert res.json() == {"prompt_version": resume_parser.PROMPT_VERSION, "resume": SAMPLE}
 
 
 def test_structure_resume_redacts_text_typed_back_in():
     client = FakeClient(content=json.dumps(SAMPLE, ensure_ascii=False))
-    asyncio.run(resume.structure_resume("다시 넣은 연락처 kim@example.com 010-1234-5678\n기술: Java", client))
+    asyncio.run(resume_parser.structure_resume("다시 넣은 연락처 kim@example.com 010-1234-5678\n기술: Java", client))
     content = client.sent["messages"][1]["content"]
     assert "kim@example.com" not in content and "010-1234-5678" not in content
 

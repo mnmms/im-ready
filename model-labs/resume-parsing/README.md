@@ -1,6 +1,6 @@
 # resume-parsing (F1-2)
 
-- 목적: 텍스트 PDF 이력서에서 텍스트를 뽑고, LLM으로 경력·기술 스택 JSON을 만드는 모듈(`backend/app/resume.py`)이 가상 이력서에서 쓸 만한 결과를 내는지 확인한다
+- 목적: 텍스트 PDF 이력서에서 텍스트를 뽑고, LLM으로 경력·기술 스택 JSON을 만드는 모듈(`backend/app/resume_parser.py`)이 가상 이력서에서 쓸 만한 결과를 내는지 확인한다
 - 입력: [data/samples/](../../data/samples/README.md)의 가상 이력서 3종(마크다운)을 reportlab과 맑은 고딕으로 텍스트 PDF로 만든 것 (`pdfs/`, 커밋하지 않음)
 - 방법: `uv run --group model-labs python model-labs/resume-parsing/run.py`. PDF 생성 → `extract_text` → `structure_resume` (gpt-4o-mini, temperature 0, JSON 스키마 strict, 프롬프트 v1). 결과는 [results/](results/)
 - 26.10.27, 이소정
@@ -27,7 +27,7 @@
 7. 6번 규칙 뒤 03의 "담당" 문장이 사라지고 설명이 과제 제목만 남았다. 스키마에 "한 일"을 담을 칸이 없었다 → `tasks` 칸을 추가했다. 그러자 01의 부트캠프 팀 프로젝트가 다시 경력으로 들어가고 성과 문장이 0개가 됐다 → 회사명 예시와 "팀·개인·석사 프로젝트는 projects", 성과로 볼 표현(단축, 개선, 유지 등)과 예시를 넣었다
 
 ## 개인정보 지우기 (LLM 전에)
-`resume.redact`가 규칙으로 지운다: 이메일, 전화번호, 링크(GitHub·블로그 등), 주민등록번호, 생년월일, 나이, 주소. **이름은 지우지 않는다** (이력서마다 위치와 형식이 달라 찾기 어렵다. 이름 규칙 코드는 주석 처리해 두었다). 이름이 LLM으로 나가는 것은 한계다.
+`resume_parser.redact`가 규칙으로 지운다: 이메일, 전화번호, 링크(GitHub·블로그 등), 주민등록번호, 생년월일, 나이, 주소. **이름은 지우지 않는다** (이력서마다 위치와 형식이 달라 찾기 어렵다. 이름 규칙 코드는 주석 처리해 두었다). 이름이 LLM으로 나가는 것은 한계다.
 
 | 이력서 | 지운 항목 |
 |---|---|

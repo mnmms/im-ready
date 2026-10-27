@@ -158,7 +158,7 @@
 | 필드 | 자료형 | 설명 |
 |---|---|---|
 | prompt_version | string | 구조화 프롬프트 버전 (예: `v1`) |
-| resume | object | 구조화된 이력서. 필드의 원본은 `backend/app/resume.py`의 `RESUME_SCHEMA`: `education`, `experiences`(회사 안 과제마다 한 항목), `projects`(회사 밖 프로젝트), `skills`, `certifications`, `total_experience_months`, `summary`. 이름·연락처는 없다 |
+| resume | object | 구조화된 이력서. 필드의 원본은 `backend/app/resume_parser.py`의 `RESUME_SCHEMA`: `education`, `experiences`(회사 안 과제마다 한 항목), `projects`(회사 밖 프로젝트), `skills`, `certifications`, `total_experience_months`, `summary`. 이름·연락처는 없다 |
 
 오류: 400 INVALID_REQUEST (텍스트가 너무 짧거나 김), 401 UNAUTHORIZED, 502 LLM_FAILED
 

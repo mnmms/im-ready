@@ -23,7 +23,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 load_dotenv(ROOT / ".env")
-from app import resume  # noqa: E402
+from app import resume_parser  # noqa: E402
 
 FONT = os.getenv("RESUME_FONT", r"C:\Windows\Fonts\malgun.ttf")
 
@@ -57,17 +57,17 @@ async def main():
     for md in sorted((ROOT / "data" / "samples").glob("resume_*.md")):
         pdf = HERE / "pdfs" / f"{md.stem}.pdf"
         make_pdf(md, pdf)
-        text = resume.extract_text(pdf.read_bytes())
+        text = resume_parser.extract_text(pdf.read_bytes())
         source = md.read_text(encoding="utf-8")
         start = time.perf_counter()
-        data = await resume.structure_resume(text)
+        data = await resume_parser.structure_resume(text)
         out = {
             "source": f"data/samples/{md.name}",
             "extracted_chars": len(text),
             "source_chars": len(source),
             "llm_ms": round((time.perf_counter() - start) * 1000),
             "model": os.getenv("LLM_MODEL") or "gpt-4o-mini",
-            "prompt_version": resume.PROMPT_VERSION,
+            "prompt_version": resume_parser.PROMPT_VERSION,
             "result": data,
         }
         (HERE / "results" / f"{md.stem}.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
