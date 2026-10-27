@@ -127,6 +127,13 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
+`evaluation`을 만드는 모듈 [제안: 10.28] (F3-4): `backend/app/evaluation.py`의 `evaluate_answer(job, competency_id, question, transcript)`. 엔드포인트 연결은 답변 저장 쪽에서 붙인다.
+- 질문의 역량 하나만 채점한다 (위 `evaluation.competency`가 객체 하나. PRD 10번 "A안"은 [미정]). 그 역량의 정의·행동지표·반증지표·앵커와 직무의 채점 규칙을 `backend/app/rubric/`에서 읽는다
+- LLM 호출 1회, strict JSON. 출력 순서는 STAR → 근거 → comment → score (읽고 앵커와 비교한 뒤 점수)
+- 코드 검사: STAR 구절과 `evidence`는 답변 전사에 실제로 있는 것만 남긴다(띄어쓰기·문장부호 차이는 허용). 행동 구절의 주어가 다른 사람("저희 팀이", "팀장님이")이면 본인 행동이 아니다. 본인 행동과 결과가 함께 없으면 3점 이상을 2점으로 낮추고 comment에 그 이유를 덧붙인다 (루브릭 채점 규칙)
+- 반환에 `rubric_version`, `prompt_version`, `llm_model`을 같이 돌려준다 (`attempts` 저장 열). 페르소나는 받지 않는다 (F6 검수 기준)
+- `run_logs`에는 `answer_evaluation` 노드로 점수, STAR, 근거 수, 답변에 없어 버린 구절 수만 남기고 답변 원문은 남기지 않는다
+
 ## 4. 종합 리포트 (실전 모드)
 관련 요구사항: REQ-07, REQ-10 · 관련 기능: F5. 연습 모드의 질문 단위 리포트는 REQ-09, F4다
 

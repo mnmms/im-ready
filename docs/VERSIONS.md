@@ -67,6 +67,7 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.28 | 답변 평가 prompt (`run_logs` `answer_evaluation` 노드의 `prompt_version`) | `v1`: 답변 하나를 질문의 역량 하나로 채점하는 시스템 프롬프트와 STAR → 근거 → comment → score 순서의 strict JSON 스키마, 코드 검사(인용 대조, 본인 행동, 3점 이상 조건) (`backend/app/evaluation.py`) | 점수대별 가상 답변 12개 × 3회로 고쳐 가며 정함 ([model-labs/rubric/llm-scoring](../model-labs/rubric/llm-scoring/README.md)) | 이소정 |
 | 26.10.27 | 이력서 구조화 prompt (`PROMPT_VERSION`) | `v1`: 이력서 텍스트를 `RESUME_SCHEMA`(학력, 경력, 프로젝트, 기술, 자격, 경력 개월 수, 요약)로 구조화하는 시스템 프롬프트와 strict JSON 스키마 (`backend/app/resume_parser.py`) | 가상 이력서로 7번 고쳐 가며 정함 ([model-labs/resume-parsing](../model-labs/resume-parsing/README.md) "실패와 수정") | 이소정 |
 | 26.10.27 | 질문 생성 prompt (`run_logs` `question_generation` 노드의 `prompt_version`) | `v1`: 역량마다 메인 질문 1개, 이력서·공고 근거(`resume_basis`, `posting_basis`)를 먼저 쓰고 질문을 쓰는 시스템 프롬프트와 역량 ID별 필수 키 스키마 (`backend/app/question_generation.py`) | 가상 이력서 3개로 4번 고쳐 가며 정함 ([model-labs/question-generation](../model-labs/question-generation/README.md) "실패와 수정") | 이소정 |
 | 26.10.27 | 공고 구조화 prompt (`run_logs` `posting_structuring` 노드의 `prompt_version`) | `v1`: `SYSTEM_PROMPT`와 JSON 스키마 `SCHEMA` (`backend/app/job_posting.py`), 모델 `gpt-4o-mini`, temperature 0 | 원티드 공고와 붙여넣기 텍스트를 같은 구조로 만든다. 원티드 394235와 가상 텍스트 1건으로 확인 | 박은영 (F1-3) |
