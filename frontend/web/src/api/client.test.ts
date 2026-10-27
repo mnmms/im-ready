@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { createSession } from './client'
+import { createSession, submitAnswer } from './client'
 import { getToken } from './token'
 import type { CreateSessionInput } from './types'
 
@@ -61,4 +61,13 @@ test('createSession returns five mock questions without fetch in mock mode', asy
   const res = await createSession(input)
   expect(res.questions).toHaveLength(5)
   expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('submitAnswer posts question_id and audio to /sessions/{id}/answers', async () => {
+  fetchMock.mockResolvedValue(new Response('{}', { status: 200 }))
+  await submitAnswer('s_1', 'q_1', new Blob(['x']))
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe('http://localhost:8000/sessions/s_1/answers')
+  expect((init.body as FormData).get('question_id')).toBe('q_1')
+  expect((init.body as FormData).get('audio')).toBeInstanceOf(Blob)
 })
