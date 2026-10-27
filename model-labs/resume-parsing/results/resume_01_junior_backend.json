@@ -2,16 +2,16 @@
   "source": "data/samples/resume_01_junior_backend.md",
   "extracted_chars": 575,
   "source_chars": 576,
-  "llm_ms": 3633,
+  "llm_ms": 4663,
   "model": "gpt-4o-mini",
   "prompt_version": "v1",
   "result": {
     "education": [
       {
-        "school": "부트캠프 6개월 수료",
+        "school": "부트캠프",
         "major": null,
         "degree": "수료",
-        "period": null
+        "period": "6개월"
       }
     ],
     "experiences": [],
@@ -21,11 +21,15 @@
         "role": "백엔드 개발자",
         "period": "2023.10 - 2023.11",
         "description": "선착순 쿠폰 발급 및 커머스 플랫폼",
+        "tasks": [
+          "Redis 기반 선착순 쿠폰 발급 로직 구현",
+          "동시성 이슈 처리 및 주문/결제 시스템 개발"
+        ],
         "achievements": [],
         "skills": [
-          "Redis",
           "Java 17",
-          "Spring Boot"
+          "Spring Boot",
+          "Redis"
         ]
       },
       {
@@ -33,12 +37,16 @@
         "role": "백엔드 개발자",
         "period": "2023.11 - 2023.12",
         "description": "실시간 채팅 기반 중고거래 플랫폼",
+        "tasks": [
+          "WebSocket & STOMP 기반 실시간 1:1 채팅 구축",
+          "JPA 기반 중고 물품 검색/조회 기능 개발 및 query 튜닝"
+        ],
         "achievements": [],
         "skills": [
-          "WebSocket",
-          "STOMP",
           "Java 17",
-          "Spring Data JPA"
+          "Spring Boot",
+          "Spring Data JPA",
+          "WebSocket"
         ]
       },
       {
@@ -46,11 +54,16 @@
         "role": "백엔드 개발자 (1인 개발)",
         "period": "2023.09",
         "description": "공공데이터 API 연동 대용량 날씨/기상 알림 서비스",
+        "tasks": [
+          "기상청 Open API 외부 연동",
+          "대용량 트래픽 대비 응답 캐싱(Redis) 및 Spring Batch 기반 예보 데이터 주기적 갱신 구축"
+        ],
         "achievements": [],
         "skills": [
+          "Java 17",
+          "Spring Boot",
           "Redis",
-          "Spring Batch",
-          "Java 17"
+          "Spring Batch"
         ]
       }
     ],

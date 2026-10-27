@@ -125,12 +125,13 @@
 ## 6. 세션 삭제: 두지 않음 [확정: 10.26]
 기록 저장으로 원칙을 바꿔(PRD 9번) 자동 삭제는 하지 않는다. 사용자가 직접 지우는 기능(`DELETE /sessions/{session_id}`)도 두지 않는다.
 
-## 7. 이력서 분석 단독 실행 [제안: 10.27]
+## 7. 이력서: 개인정보 확인 후 분석 [제안: 10.27]
 관련 요구사항: REQ-01 · 관련 기능: F1-2
 
-`POST /resumes/parse` (multipart/form-data)
+이력서는 두 단계로 처리한다. 먼저 개인정보를 지운 텍스트를 사용자에게 보여 주고, 사용자가 확인한 텍스트만 LLM으로 보낸다. 규칙 기반이라 놓친 개인정보가 있을 수 있어 사용자가 확인하게 한다.
 
-이력서 처리(F1-2)를 세션 생성과 따로 실행해 보는 개발용 입구다. 세션 생성(`POST /sessions`)에 연결되면(F2-1, F1-4) 지울지 정한다.
+### 7-1. 개인정보 지우기 (AI 호출 없음)
+`POST /resumes/redact` (multipart/form-data)
 
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
@@ -140,7 +141,25 @@
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
-| prompt_version | string | 구조화 프롬프트 버전 (예: `v1`) |
-| resume | object | 구조화된 이력서. 필드의 원본은 `backend/app/resume.py`의 `RESUME_SCHEMA`: `education`, `experiences`, `projects`, `skills`, `certifications`, `total_experience_months`, `summary`. 이름·연락처는 없다 |
+| text | string | 개인정보를 `[이름]`, `[이메일]`, `[전화번호]`, `[링크]`, `[주민번호]`, `[생년월일]`, `[나이]`, `[주소]`로 바꾼 이력서 텍스트. 화면에서 사용자가 확인·수정한다 |
+| removed | array | 지운 항목 `{ type: string, value: string }`. `value`는 원래 값이라 사용자에게만 보여 주고 LLM이나 로그로 보내지 않는다 |
 
-오류: 400 INVALID_FILE, 401 UNAUTHORIZED, 422 NO_TEXT_EXTRACTED, 502 LLM_FAILED
+오류: 400 INVALID_FILE, 401 UNAUTHORIZED, 422 NO_TEXT_EXTRACTED
+
+### 7-2. 확인한 텍스트 분석
+`POST /resumes/structure` (JSON)
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| text | string | 필수 | 사용자가 확인한 텍스트 (20~20,000자). 서버가 LLM으로 보내기 전에 한 번 더 개인정보를 지운다 |
+
+응답 `200`
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| prompt_version | string | 구조화 프롬프트 버전 (예: `v1`) |
+| resume | object | 구조화된 이력서. 필드의 원본은 `backend/app/resume.py`의 `RESUME_SCHEMA`: `education`, `experiences`(회사 안 과제마다 한 항목), `projects`(회사 밖 프로젝트), `skills`, `certifications`, `total_experience_months`, `summary`. 이름·연락처는 없다 |
+
+오류: 400 INVALID_REQUEST (텍스트가 너무 짧거나 김), 401 UNAUTHORIZED, 502 LLM_FAILED
+
+세션 생성(`POST /sessions`)은 지금 PDF를 받는다. 이 두 단계를 쓰려면 세션 생성이 확인한 텍스트나 구조화 결과를 받도록 바뀌어야 한다. 화면(F1-5)과 세션 저장(F2-1) 때 정한다 [미정].

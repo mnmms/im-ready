@@ -54,10 +54,38 @@ def test_pdf_without_text_raises_no_text_extracted(pdf):
 
 def test_contacts_are_masked_but_periods_and_numbers_stay():
     text = "kim.sy@example.com / 010-1234-5678 / +82 10 9876 5432 / 02-123-4567 / 2023.10 - 2023.11 / 응답 300ms"
-    masked = resume.mask_contacts(text)
+    masked, _ = resume.redact(text)
     assert "example.com" not in masked and "1234-5678" not in masked and "9876" not in masked and "123-4567" not in masked
     assert masked.count("[전화번호]") == 3 and "[이메일]" in masked
     assert "2023.10 - 2023.11" in masked and "300ms" in masked
+
+
+RESUME = """박지훈 | AI 엔지니어
+성별: 남 · 생년월일: 1995.03.12 (만 31세)
+주소: 서울특별시 가상구 가상로 12
+jihoon.park@example.com · github.com/example-jihoon · https://blog.example.com/jihoon
+주민등록번호 950312-1234567
+(주)가상헬스케어 · ML 엔지니어 · 2023.07 - 현재
+- 박지훈이 RAG 파이프라인을 설계, 정확도 62%에서 81%로 개선
+기술: Python, PyTorch, 백엔드 API"""
+
+
+def test_redact_removes_personal_details_and_keeps_the_work():
+    text, removed = resume.redact(RESUME)
+    for secret in ["박지훈", "1995.03.12", "만 31세", "가상로 12", "example.com", "example-jihoon", "950312"]:
+        assert secret not in text, secret
+    for kept in ["(주)가상헬스케어", "2023.07 - 현재", "62%에서 81%", "Python, PyTorch, 백엔드 API"]:
+        assert kept in text, kept
+    assert text.startswith("[이름] | AI 엔지니어") and "[이름]이 RAG" in text
+    types = {r["type"] for r in removed}
+    assert {"이름", "이메일", "링크", "주민번호", "생년월일", "나이", "주소"} <= types
+    assert {"type": "이름", "value": "박지훈"} in removed
+
+
+@pytest.mark.parametrize("first_line", ["이력서", "백엔드 개발자 지원", "AI 엔지니어 | 신입"])
+def test_first_line_that_is_not_a_name_is_kept(first_line):
+    text, removed = resume.redact(first_line + "\n기술: Java")
+    assert text.startswith(first_line) and not removed
 
 
 def test_schema_is_strict_everywhere():
@@ -106,7 +134,7 @@ def test_llm_failure_raises_llm_failed(client):
     assert e.value.status_code == 502 and e.value.code == "LLM_FAILED"
 
 
-# --- POST /resumes/parse ---------------------------------------------------------------------------------
+# --- POST /resumes/redact, POST /resumes/structure ------------------------------------------------------
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -116,19 +144,38 @@ api = TestClient(app)
 AUTH = {"Authorization": "Bearer test-token"}
 
 
-def post_resume(content, headers=AUTH):
-    return api.post("/resumes/parse", files={"file": ("resume.pdf", content, "application/pdf")}, headers=headers)
+def post_pdf(content, headers=AUTH):
+    return api.post("/resumes/redact", files={"file": ("resume.pdf", content, "application/pdf")}, headers=headers)
 
 
-def test_parse_endpoint_returns_structured_resume(monkeypatch):
+def test_redact_endpoint_returns_text_and_removed_without_calling_the_llm(monkeypatch):
+    async def must_not_run(*args, **kwargs):
+        raise AssertionError("the LLM must not be called before the user confirms")
+
+    monkeypatch.setattr(resume, "structure_resume", must_not_run)
+    res = post_pdf(text_pdf("Contact kim@example.com 010-1234-5678", "Skills: Java, Spring Boot"))
+    assert res.status_code == 200
+    body = res.json()
+    assert "[이메일]" in body["text"] and "[전화번호]" in body["text"] and "Spring Boot" in body["text"]
+    assert {"type": "이메일", "value": "kim@example.com"} in body["removed"]
+
+
+def test_structure_endpoint_returns_structured_resume(monkeypatch):
     async def fake_structure(text, client=None, today=None):
-        assert "Spring Boot" in text
+        assert "Spring" in text
         return SAMPLE
 
     monkeypatch.setattr(resume, "structure_resume", fake_structure)
-    res = post_resume(text_pdf("Skills: Java, Spring Boot, Redis, MySQL, Git"))
+    res = api.post("/resumes/structure", json={"text": "[이름] | 백엔드\n기술: Java, Spring, MySQL"}, headers=AUTH)
     assert res.status_code == 200
     assert res.json() == {"prompt_version": resume.PROMPT_VERSION, "resume": SAMPLE}
+
+
+def test_structure_resume_redacts_text_typed_back_in():
+    client = FakeClient(content=json.dumps(SAMPLE, ensure_ascii=False))
+    asyncio.run(resume.structure_resume("다시 넣은 연락처 kim@example.com 010-1234-5678\n기술: Java", client))
+    content = client.sent["messages"][1]["content"]
+    assert "kim@example.com" not in content and "010-1234-5678" not in content
 
 
 @pytest.mark.parametrize("content,headers,status,code", [
@@ -136,6 +183,11 @@ def test_parse_endpoint_returns_structured_resume(monkeypatch):
     (blank_pdf(), AUTH, 422, "NO_TEXT_EXTRACTED"),
     (b"%PDF-1.4", {}, 401, "UNAUTHORIZED"),
 ], ids=["not_pdf", "scanned", "no_token"])
-def test_parse_endpoint_errors(content, headers, status, code):
-    res = post_resume(content, headers)
+def test_redact_endpoint_errors(content, headers, status, code):
+    res = post_pdf(content, headers)
     assert res.status_code == status and res.json()["error"]["code"] == code
+
+
+def test_structure_endpoint_rejects_too_short_text():
+    res = api.post("/resumes/structure", json={"text": "짧음"}, headers=AUTH)
+    assert res.status_code == 400 and res.json()["error"]["code"] == "INVALID_REQUEST"
