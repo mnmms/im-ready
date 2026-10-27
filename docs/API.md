@@ -26,7 +26,7 @@
 
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
-| resume | file (PDF) | 필수 | 텍스트가 있는 PDF |
+| resume_text | string | 필수 | 사용자가 확인한 이력서 텍스트 (20~20,000자) [제안: 10.27]. `POST /resumes/redact`(7번)가 PDF에서 뽑아 개인정보를 지운 텍스트를 사용자가 확인·수정한 것이다. 예전에는 PDF 파일(`resume`)을 받았다 |
 | job | string | 필수 | `ai_engineer`, `data_scientist` ([확정: 10.26] `server_dev` 제거, `ml_engineer`를 `ai_engineer`로 변경, PRD 2번) |
 | job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
 | job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
@@ -49,9 +49,9 @@
 
 | 오류 | code |
 |---|---|
-| 400 | INVALID_FILE (PDF가 아님. 확장자가 아니라 파일 앞부분 `%PDF-`로 판정), JOB_POSTING_REQUIRED (공백만 있는 공고 텍스트도 없는 것으로 봄), INVALID_REQUEST |
+| 400 | JOB_POSTING_REQUIRED (공백만 있는 공고 텍스트도 없는 것으로 봄), INVALID_REQUEST (`resume_text`가 없거나 20자 미만, 20,000자 초과 포함) |
 | 401 | UNAUTHORIZED |
-| 422 | NO_TEXT_EXTRACTED |
+| 422 | (없음. 스캔 PDF의 `NO_TEXT_EXTRACTED`는 PDF를 받는 `POST /resumes/redact`가 낸다) |
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
 ## 2. 질문 음성(TTS)
@@ -162,4 +162,4 @@
 
 오류: 400 INVALID_REQUEST (텍스트가 너무 짧거나 김), 401 UNAUTHORIZED, 502 LLM_FAILED
 
-세션 생성(`POST /sessions`)은 지금 PDF를 받는다. 이 두 단계를 쓰려면 세션 생성이 확인한 텍스트나 구조화 결과를 받도록 바뀌어야 한다. 화면(F1-5)과 세션 저장(F2-1) 때 정한다 [미정].
+세션 생성(`POST /sessions`)은 PDF 대신 사용자가 확인한 텍스트(`resume_text`)를 받는다 [제안: 10.27] (1번). 서버는 세션을 시작할 때 이 텍스트를 한 번 더 지우고 구조화해 `sessions.resume_structured`에 저장한다. 구조화 호출과 저장은 세션 저장(F2-1)과 질문 생성(F1-4)에서 붙이고, 지금은 필드만 받아 길이를 확인한다. 구조화를 확인 직후에 미리 해 두는 방식(프론트가 구조화 결과를 시작 요청에 담는 안)은 시작 대기가 길 때 다시 검토한다 [미정].
