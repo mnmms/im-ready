@@ -7,7 +7,7 @@
 - 방법: [measure.py](measure.py)로 질문마다 3회씩 두 방식을 번갈아 호출했다. 순서 영향을 줄이려고 회차마다 먼저 부르는 방식을 바꿨다
   - 전체 응답: `audio.speech.create`가 mp3 전체를 돌려줄 때까지 (`backend/app/tts.py`가 지금 기다리는 시간)
   - 스트리밍: `audio.speech.with_streaming_response.create`에서 첫 바이트와 마지막 바이트가 올 때까지
-- 환경: 박은영 로컬 PC(Windows)에서 OpenAI API를 직접 호출했다. 우리 서버(Render)와 브라우저를 거친 시간은 아니다
+- 환경: 1·2번은 박은영 로컬 PC(Windows)에서 OpenAI API를 직접 호출했다. 4번은 같은 PC에서 Render `im-ready-api`(이 브랜치 `fa51c88` 배포)의 엔드포인트를 호출했다. 브라우저를 거친 시간은 아니다
 - 날짜: 26.10.27
 
 ## 결과
@@ -42,13 +42,29 @@
 ### 3. 엔드포인트로 받은 경우 (1회, 관찰)
 같은 날 로컬 uvicorn에서 `GET /sessions/s_001/questions/q1/audio`를 1회 호출했을 때 HTTP 전체는 3.39초였고, `run_logs` `tts` 행의 `duration_ms`(TTS 호출 구간)는 1,914ms였다. 차이 약 1.5초는 `log_node`가 TTS 호출 전에 Supabase에 행을 넣고 끝난 뒤 갱신하는 시간으로 추정한다. 구간별로 나눠 재지 않았다.
 
+### 4. Render 엔드포인트로 받은 경우 (목 질문 5개 × 3회)
+26.10.27 21:23(KST)에 로컬 PC에서 `curl`로 `GET https://im-ready-api.onrender.com/sessions/s_001/questions/<q1~q5>/audio`를 질문 순서대로 3바퀴 호출했다. 15회 모두 200 `audio/mpeg`(67~85KB)였다.
+
+| | 중앙값 | 최소~최대 |
+|---|---|---|
+| 응답 전체 (`time_total`) | 2.62초 | 1.86~4.17초 |
+| 첫 바이트 (`time_starttransfer`) | 2.51초 | 1.71~4.01초 |
+
+- 서버가 mp3 전체를 받은 뒤 보내므로 첫 바이트와 끝의 차이는 0.03~0.16초다
+- 로컬에서 OpenAI를 직접 부른 1번(중앙값 1.95초)보다 0.7초쯤 길다. 로컬 PC → Render → OpenAI 왕복이 더해진 시간이다. 구간별로 나눠 재지 않았다
+- **잠든 서버의 첫 요청**: 측정 전 `/health` 첫 요청이 42.5초 걸렸다. 깨어난 뒤에는 0.27초였다. Render 무료 인스턴스는 한동안 요청이 없으면 멈추는 것으로 보인다 (요금제는 확인하지 않음). 이 상태에서 세션을 시작하면 질문 음성이 아니라 첫 API 요청부터 40초 넘게 기다린다
+- **`run_logs`가 남지 않음**: 이 15회의 `tts` 행이 Supabase `run_logs`에 하나도 없다. 지금까지 있는 행(stt, posting_structuring, tts)도 모두 로컬에서 남긴 것이다. Render에 `SUPABASE_URL`·`SUPABASE_SERVICE_ROLE_KEY`가 없어 기록이 조용히 실패하는 것으로 추정한다 (`log_node`는 기록 실패로 노드를 멈추지 않는다). Render 환경변수와 로그는 확인하지 않았다. 그래서 4번에는 3번에서 본 기록 비용(약 1.5초)이 들어 있지 않을 수 있다
+- 배포 직후 처음 두 번은 Render에 TTS 키가 없어 0.3~0.45초 만에 502 `TTS_FAILED`였다. `TTS_API_KEY`를 넣고 다시 배포한 뒤 쟀다
+
 ## 결론 [제안]
-- 질문 음성 전체를 받는 데 보통 2초 안팎, 느릴 때 4~5초가 걸린다. 94자까지는 질문 길이와 거의 관계없다. 질문이 화면에 뜬 뒤 음성을 요청하면 그만큼 말없이 기다린다
+- 질문 음성 전체를 받는 데 보통 2초 안팎(Render를 거치면 2.6초), 느릴 때 4~5초가 걸린다. 94자까지는 질문 길이와 거의 관계없다. 질문이 화면에 뜬 뒤 음성을 요청하면 그만큼 말없이 기다린다
 - 다음 질문의 음성을 앞 질문의 답변 중에 미리 받아 두면 이 대기를 없앨 수 있다. 답변 시간(최대 2분)이 TTS 시간보다 훨씬 길어 F2-3에서 가장 간단한 방법이다
 - 스트리밍은 첫 바이트를 0.5~0.7초 앞당길 뿐이고, 브라우저가 받는 도중 재생을 시작하는지와 서버 `StreamingResponse` 구현은 확인하지 않았다. 미리 받기로 충분하면 쓰지 않는다
 - 첫 질문은 미리 받을 앞 답변이 없으므로 세션 생성 직후 받아 두거나, "준비 중" 표시를 둔다 (F2-3에서 정한다)
+- 잠든 Render 서버의 첫 요청 40초 남짓이 TTS보다 훨씬 크다. 시연 전에 서버를 미리 깨우거나, 요금제·설정으로 멈추지 않게 할지 인프라(F9)에서 정한다
+- Render에서 `run_logs`가 남지 않는 것으로 보인다. 배포 환경변수를 확인해야 한다 (F0-9·F9 범위)
 - `run_logs` 기록이 엔드포인트 응답을 약 1.5초 늦추는 것으로 보인다. 미리 받기를 하면 체감 문제는 아니지만, 다른 노드(STT·평가)에도 같은 비용이 붙으므로 따로 재 볼 필요가 있다
-- 한계: 한 PC, 한 시간대(26.10.27 저녁)다. 실제 질문은 가상 이력서 3개로 만든 15개뿐이고, 꼬리질문이나 100자 넘는 질문은 없었다. Render에서 OpenAI까지의 시간은 재지 않았다
+- 한계: 한 PC, 한 시간대(26.10.27 저녁)다. 실제 질문은 가상 이력서 3개로 만든 15개뿐이고, 꼬리질문이나 100자 넘는 질문은 없었다. Render 측정은 목 질문 15회뿐이고 Render 지역과 요금제는 확인하지 않았다
 
 ## 다시 실행
 저장소 루트에서 (워크트리라면 `--env-file`로 루트 `.env` 경로를 넘긴다):
@@ -60,4 +76,10 @@ uv run python model-labs/tts-latency/measure.py --repeat 3
 실제 생성 질문으로 재려면 F1-4 [run.py](../question-generation/README.md)를 먼저 실행한 뒤:
 ```bash
 uv run python model-labs/tts-latency/measure.py --repeat 3 --questions model-labs/question-generation/results/questions.json
+```
+
+Render 엔드포인트 (4번, 배포 브랜치에 질문 음성 엔드포인트가 있어야 한다):
+```bash
+for r in 1 2 3; do for q in q1 q2 q3 q4 q5; do curl -s -o /dev/null -w "$q r$r %{http_code} first=%{time_starttransfer} total=%{time_total}
+" -H "Authorization: Bearer test-token" https://im-ready-api.onrender.com/sessions/s_001/questions/$q/audio; done; done
 ```
