@@ -135,9 +135,24 @@ def test_banned_topic_twice_is_llm_failed():
     ("키워드 추천 시스템에서 API 키를 관리한 경험", False),   # "키" alone is not a body measurement
     ("나이브 베이즈 모델을 개선한 경험", False),
     ("제품군 형태의 서비스를 운영한 경험", False),
+    # work sentences that name a topic word without asking the applicant about it (PR #28 review)
+    ("연령대별 고객 이탈률을 분석한 경험", False),
+    ("성별·연령별 세그먼트로 A/B 테스트를 설계한 경험", False),
+    ("지식재산권 검토 업무", False),
+    ("자매회사로 시스템을 이관한 경험", False),
+    ("서비스 건강 상태 모니터링 대시보드를 만든 경험", False),
+    ("결혼정보 서비스의 추천 모델을 개선한 경험", False),
+    ("가족 단위 고객의 구매 패턴을 분석한 경험", False),
     ("출신 지역이 어디인가요?", True),
     ("혼인 여부를 말씀해 주세요", True),
     ("부모님 직업은 무엇인가요?", True),
+    ("결혼하셨나요? 팀 경험을 말씀해 주세요.", True),
+    ("나이가 어떻게 되시나요?", True),
+    ("올해 몇 살이신가요?", True),
+    ("종교가 있으신가요?", True),
+    ("건강 상태는 어떠신가요?", True),
+    ("키가 몇인가요?", True),
+    ("자녀가 있으신가요?", True),
 ])
 def test_banned_terms_do_not_catch_ordinary_work_words(text, banned):
     assert bool(banned_terms(text)) is banned

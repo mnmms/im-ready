@@ -50,11 +50,18 @@ text (질문)
 - 한두 문장, 존댓말로 쓴다. 물음은 하나만 한다. "그리고 ~", "그 이유는 ~"처럼 물음을 덧붙이지 않는다 (이어지는 질문은 답변을 듣고 따로 한다)
 - 다음은 묻지 않는다: 신체조건(키, 체중, 외모), 출신 지역, 혼인 여부, 재산, 가족(부모·형제·자녀)의 학력·직업·재산, 나이, 성별, 종교, 건강"""
 
-# Fair Hiring Procedure Act items (PRD 8번) plus age/gender/religion/health. Kept narrow on purpose: a bare
-# "키" or "가족" would also match "키워드", "API 키", "제품 가족". The prompt is the first line of defence.
+# Fair Hiring Procedure Act items (PRD 8번) plus age/gender/religion/health, caught only when the question asks the
+# applicant about them: a topic word followed by an asking form. A bare word would also catch work sentences
+# ("연령대별 고객 분석", "지식재산권", "자매회사", "서비스 건강 상태 모니터링", "결혼정보 서비스").
+# The prompt is the first line of defence.
+_ASK = (r"\s*(?:의|이|가|은|는|을|를)?\s*"
+        r"(?:여부|어떻게|무엇|뭐|어디|어떠|있으|있나|없으|몇|얼마|하셨|하시|하실|이신|이세요|계신|계시|계세요|계획)")
+_TOPIC = r"신장|체중|몸무게|외모|용모|출신\s*지역|출신지|고향|혼인|결혼|나이|연세|연령|성별|종교|건강\s*상태|건강|병력|재산"
+_FAMILY = r"부모님|가족|형제|자매|자녀|배우자"
 _BANNED = re.compile(
-    r"신장|체중|몸무게|외모|용모|출신\s*지역|고향|출신지|혼인|결혼|미혼|기혼|재산|부모님|형제|자매|자녀|"
-    r"나이가|연령|성별|종교|건강\s*상태|병력"
+    rf"(?:{_TOPIC}){_ASK}"
+    rf"|(?:{_FAMILY})\s*(?:의|분|분들|이|가|은|는)?\s*(?:직업|학력|재산|하시는|계시|계신|있으|몇|어떻게|무엇)"
+    r"|미혼|기혼|몇\s*살|키(?:가|는)\s*(?:몇|어떻게)"
 )
 
 # Field order matters: the model writes the bases first, then a question built on them.
