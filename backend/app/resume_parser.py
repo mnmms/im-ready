@@ -7,8 +7,7 @@
 
 Only text PDFs are supported (PRD REQ-01); a scanned PDF has no text layer and raises NO_TEXT_EXTRACTED.
 Redaction is rule based and can miss unusual formats, which is why the user confirms the result.
-Names are NOT redacted: resume layouts vary too much to find them reliably (the name rules below are
-disabled). The name reaches the LLM, but the schema has no field for name or contact details, so it is not stored.
+Names are NOT redacted: resume layouts vary too much to find them reliably. The name reaches the LLM, but the schema has no field for name or contact details, so it is not stored.
 """
 import io
 import json
@@ -36,12 +35,6 @@ _BIRTH = re.compile(r"(생년월일|생일|출생)\s*[:：]?\s*\d{2,4}\s*[.\-/�
 _AGE = re.compile(r"만\s*\d{1,2}\s*세|\d{4}\s*년생")
 _ADDRESS_LABELED = re.compile(r"(주소|거주지)\s*[:：]?\s*[^\n|·]+")
 _ADDRESS = re.compile(r"[가-힣]+(?:특별시|광역시|특별자치시|도)\s+[가-힣]+(?:시|군|구)(?:\s+[가-힣]+(?:구|읍|면))?\s+[가-힣0-9]+(?:로|길|동|리)(?:\s*\d+(?:-\d+)?(?:번?길)?)?")
-_NAME_LABELED = re.compile(r"(이름|성명)\s*[:：]\s*([가-힣]{2,4})")
-# A name on the first line, followed by a separator or the end of the line: "김서연 | 신입", "한서준".
-_NAME_HEADER = re.compile(r"^\s*([가-힣]{2,4})(?=\s*(?:[|·,/(]|$))")
-_SURNAMES = set("김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용예경봉사부") | {
-    "남궁", "황보", "제갈", "선우", "독고", "사공", "서문"}
-_NOT_NAMES = {"이력서", "경력기술서", "자기소개서", "포트폴리오", "지원서"}
 
 SYSTEM_PROMPT = (
     "너는 채용 면접 준비를 돕는 도우미다. 이력서 텍스트를 주어진 JSON 스키마로 구조화한다.\n"
@@ -103,15 +96,6 @@ def extract_text(pdf: bytes) -> str:
     return text
 
 
-def _names(text: str) -> set[str]:
-    found = {m.group(2) for m in _NAME_LABELED.finditer(text)}
-    first = next((line for line in text.splitlines() if line.strip()), "")
-    m = _NAME_HEADER.match(first)
-    if m and m.group(1) not in _NOT_NAMES and (m.group(1)[0] in _SURNAMES or m.group(1)[:2] in _SURNAMES):
-        found.add(m.group(1))
-    return found
-
-
 def redact(text: str) -> tuple[str, list[dict[str, str]]]:
     """Replace personal details with labels. Returns the text and what was removed ({"type", "value"}, once each)."""
     removed: list[dict[str, str]] = []
@@ -124,9 +108,6 @@ def redact(text: str) -> tuple[str, list[dict[str, str]]]:
             return f"{m.group(1)}: [{label}]" if keep_label_group else f"[{label}]"
         return pattern.sub(repl, s)
 
-    # for name in sorted(_names(text), key=len, reverse=True):
-    #     removed.append({"type": "이름", "value": name})
-    #     text = text.replace(name, "[이름]")
     text = sub(_URL, "링크", text)
     text = sub(_EMAIL, "이메일", text)
     text = sub(_RRN, "주민번호", text)

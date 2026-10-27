@@ -14,7 +14,7 @@ class Removed(BaseModel):
 
 
 class ResumeRedacted(BaseModel):
-    text: str                # resume text with personal details replaced by labels like [이름]
+    text: str                # resume text with personal details replaced by labels like [이메일]
     removed: list[Removed]
 
 
