@@ -22,7 +22,6 @@
 | [backend/app/rubric/](../backend/app/rubric/README.md) | 평가 기준(BARS 루브릭) 원본. 직무별 TOML, 버전 포함. backend가 평가 때마다 읽는다 (PRD REQ-04·REQ-13) [제안: 10.27] |
 | [research/](research/competency-basis.md) | 역량 근거 조사 (NCS, 원티드 공고) |
 | [model-labs/rubric/](../model-labs/rubric/README.md) | 평가 기준 검증·보정 실험 (사람 채점 대 AI 채점) |
-| testing/ | 기능별 테스트 기록 (단위 테스트 범위, 개발 DB 스모크 결과, 발견한 점). 첫 기록: [F2-1 세션 저장](testing/2026-10-27-F2-1-session-storage.md) |
 | [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료 2건 (작업판과 산출물 연결 방식, 프로젝트 구조) |
 
 ## 작업별로 먼저 볼 문서

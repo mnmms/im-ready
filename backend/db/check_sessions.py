@@ -1,6 +1,6 @@
 """Runs the session API against the dev Supabase with real Wanted and LLM calls (F2-1). Only fake data is written.
 
-Run from the repo root, then look at the rows with q.py (queries in docs/testing/2026-10-27-F2-1-session-storage.md):
+Run from the repo root, then look at the rows with q.py (queries in model-labs/f2-1-session-smoke/README.md):
   uv run python backend/db/check_sessions.py
 
 Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, LLM_API_KEY, WANTED_CLIENT_ID and WANTED_CLIENT_SECRET in the repo root .env.
