@@ -8,8 +8,21 @@ import pytest
 from openai import OpenAIError
 from pypdf import PdfWriter
 
-from app import resume_parser
+from app import resume_parser, run_log
 from app.errors import ApiError
+
+
+@pytest.fixture(autouse=True)
+def logs(monkeypatch):
+    rows = {}
+
+    def insert(row):
+        rows[f"r{len(rows) + 1}"] = dict(row)
+        return f"r{len(rows)}"
+
+    monkeypatch.setattr(run_log, "_insert", insert)
+    monkeypatch.setattr(run_log, "_update", lambda rid, row: rows[rid].update(row))
+    return rows
 
 
 def text_pdf(*lines: str) -> bytes:
@@ -125,6 +138,23 @@ def test_structure_resume_sends_masked_text_with_the_strict_schema():
     assert sent["messages"][1]["content"].startswith("기준일: 2026-10-27")
     assert "010-1234-5678" not in sent["messages"][1]["content"] and "[전화번호]" in sent["messages"][1]["content"]
     assert sent["response_format"]["json_schema"]["strict"] is True and sent["temperature"] == 0
+
+
+def test_run_log_links_the_session_and_keeps_counts_not_the_resume(logs):
+    client = FakeClient(content=json.dumps(SAMPLE, ensure_ascii=False))
+    asyncio.run(resume_parser.structure_resume("연락처 010-1234-5678\n기술: Java", client, session_id="s-1", user_id="u-1"))
+    row = logs["r1"]
+    assert (row["node"], row["prompt_version"], row["session_id"], row["user_id"]) == (
+        "resume_structuring", resume_parser.PROMPT_VERSION, "s-1", "u-1")
+    assert row["status"] == "success" and row["output_summary"]["skills"] == 1
+    dumped = json.dumps(row, ensure_ascii=False)
+    assert "Java" not in dumped and "010-1234-5678" not in dumped and "sha256" in dumped
+
+
+def test_llm_failure_is_logged_as_failed(logs):
+    with pytest.raises(ApiError):
+        asyncio.run(resume_parser.structure_resume("기술: Java", FakeClient(error=OpenAIError("down"))))
+    assert logs["r1"]["status"] == "failed"
 
 
 @pytest.mark.parametrize("client", [FakeClient(error=OpenAIError("down")), FakeClient(content="not json")],

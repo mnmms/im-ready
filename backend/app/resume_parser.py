@@ -21,6 +21,7 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 from app.errors import ApiError
+from app.run_log import log_node, text_summary
 
 PROMPT_VERSION = "v1"       # bump when SYSTEM_PROMPT or RESUME_SCHEMA changes (docs/VERSIONS.md)
 MIN_TEXT_CHARS = 20         # less than this is treated as "no text layer"
@@ -120,24 +121,43 @@ def redact(text: str) -> tuple[str, list[dict[str, str]]]:
     return text, removed
 
 
-async def structure_resume(text: str, client: AsyncOpenAI | None = None, today: date | None = None) -> dict[str, Any]:
+async def structure_resume(
+    text: str,
+    client: AsyncOpenAI | None = None,
+    today: date | None = None,
+    *,
+    user_id: str | None = None,
+    session_id: str | None = None,
+) -> dict[str, Any]:
     """Structured resume JSON (RESUME_SCHEMA). Raises LLM_FAILED when the model call or its output fails.
 
     today: the reference date for periods written as '현재' (the model does not know the date).
+    Each call is a `resume_structuring` row in run_logs (F0-9) with sizes and counts only, never the resume text.
     """
-    client = client or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"))
-    try:
-        res = await client.chat.completions.create(
-            model=os.getenv("LLM_MODEL") or "gpt-4o-mini",
-            temperature=0,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"기준일: {(today or date.today()).isoformat()}\n\n{redact(text)[0][:MAX_TEXT_CHARS]}"},
-            ],
-            response_format={"type": "json_schema",
-                             "json_schema": {"name": "resume", "strict": True, "schema": RESUME_SCHEMA}},
-        )
-        return json.loads(res.choices[0].message.content)
-    except (OpenAIError, json.JSONDecodeError, IndexError, TypeError) as e:
-        raise ApiError(502, "LLM_FAILED", "이력서를 분석하지 못했습니다. 잠시 후 다시 시도해 주세요.") from e
+    model = os.getenv("LLM_MODEL") or "gpt-4o-mini"
+    masked = redact(text)[0][:MAX_TEXT_CHARS]
+    async with log_node(
+        "resume_structuring", user_id=user_id, session_id=session_id,
+        model=model, prompt_version=PROMPT_VERSION, input_summary=text_summary(masked),
+    ) as run:
+        client = client or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"))
+        try:
+            res = await client.chat.completions.create(
+                model=model,
+                temperature=0,
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": f"기준일: {(today or date.today()).isoformat()}\n\n{masked}"},
+                ],
+                response_format={"type": "json_schema",
+                                 "json_schema": {"name": "resume", "strict": True, "schema": RESUME_SCHEMA}},
+            )
+            result = json.loads(res.choices[0].message.content)
+        except (OpenAIError, json.JSONDecodeError, IndexError, TypeError) as e:
+            raise ApiError(502, "LLM_FAILED", "이력서를 분석하지 못했습니다. 잠시 후 다시 시도해 주세요.") from e
+        u = getattr(res, "usage", None)
+        if u:
+            run.tokens = {"prompt_tokens": u.prompt_tokens, "completion_tokens": u.completion_tokens, "total_tokens": u.total_tokens}
+        run.output_summary = {k: len(result[k]) for k in ("education", "experiences", "projects", "skills", "certifications")}
+    return result
 
