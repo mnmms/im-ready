@@ -59,7 +59,7 @@
 - [x] 백엔드 테스트 통과 (26.10.27. `uv run pytest` 39개 통과. DB는 테스트 안의 가짜 DB로 대체)
 - [x] 개발용 Supabase에서 세션 생성 → 답변 2회 → 종료까지 동작 (26.10.27. 박은영 PC, 가상 데이터 스모크 스크립트. 세션 생성 201, 시도 1·2번 저장, 종료 200, 종료 후 답변 409 `SESSION_ENDED`. `q.py`로 테이블도 조회함: sessions 1행(종료 사유·시각 기록), questions 5행(position 1~5), attempts 2행(저장 키 값이 세션과 같음), competencies data_scientist 5행)
 - [x] 공고 구조화 결과를 `sessions.posting_structured`에 저장 (26.10.27. 테스트로만 확인: 저장, 원티드 실패 후 텍스트 대체 시 `posting_source=text`, 구조화 실패 시 세션 미생성. F1-3은 가짜 함수로 대체)
-- [ ] 공고 저장 연결 후 개발용 Supabase 스모크 (원티드·LLM 실제 호출 포함). 위 스모크는 연결 전 코드 기준이다
+- [x] 공고 저장 연결 후 개발용 Supabase 스모크, 원티드·LLM 실제 호출 (26.10.27. 가상 텍스트와 원티드 394235. 원티드 ID → `wanted`·posting_id 394235, 텍스트만 → `text`, 없는 ID(`1`)+텍스트 → `text`로 대체, 없는 ID만 → 502 `JOB_POSTING_FAILED`이고 세션 미생성. `q.py`로 세 세션의 `posting_structured`, 질문 5개씩, `run_logs` `posting_structuring` 3건 success 확인. 구조화가 세션 저장보다 먼저라 이 로그의 `session_id`는 비어 있다)
 - [ ] 원티드 본문 가공 저장 [제안: 10.27]의 약관 확인과 이소정 확인 (PRD 10번)
 - [ ] API.md [제안: 10.27] 값(시도 한도의 실전 모드 1번, `SESSION_ENDED`, 세션 종료 엔드포인트) BE·FE 두 사람 확인
 
