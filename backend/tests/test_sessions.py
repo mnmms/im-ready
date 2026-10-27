@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from app import sessions
+from app import rubric, sessions
 from app.errors import ApiError
 from app.main import app
 
@@ -105,6 +105,31 @@ def posting(monkeypatch):
     return state
 
 
+@pytest.fixture(autouse=True)
+def llm(monkeypatch):
+    """Stands in for resume structuring (F1-2) and question generation (F1-4)."""
+    state = {"resume_error": None, "questions_error": None, "session_ids": []}
+
+    async def fake_structure_resume(text, *, session_id=None, **_):
+        state["resume_text"] = text
+        state["session_ids"].append(session_id)
+        if state["resume_error"]:
+            raise state["resume_error"]
+        return {"experiences": ["가상 경험"]}
+
+    async def fake_generate_questions(job, resume, posting, *, session_id=None, **_):
+        state["questions_input"] = (resume, posting)
+        state["session_ids"].append(session_id)
+        if state["questions_error"]:
+            raise state["questions_error"]
+        return [{"competency_id": c["id"], "text": f"가상 질문 {i}", "resume_basis": None, "posting_basis": None}
+                for i, c in enumerate(rubric.load(job)["competencies"], start=1)]
+
+    monkeypatch.setattr(sessions, "structure_resume", fake_structure_resume)
+    monkeypatch.setattr(sessions, "generate_questions", fake_generate_questions)
+    return state
+
+
 def post_session(form=base_form, headers=AUTH):
     return client.post("/sessions", data=form, headers=headers)
 
@@ -192,6 +217,25 @@ def test_failed_question_insert_leaves_no_session(db):
     db.fail_insert.add("questions")
     with pytest.raises(RuntimeError):   # TestClient re-raises unhandled errors; the server answers 500
         post_session()
+    assert db.tables["sessions"] == []
+
+
+def test_resume_is_structured_and_questions_come_from_generation(db, llm):
+    body = post_session().json()
+    session = db.tables["sessions"][0]
+    assert session["resume_structured"] == {"experiences": ["가상 경험"]}
+    assert "resume_text" not in session   # only the structured resume is stored
+    assert llm["resume_text"] == RESUME_TEXT
+    assert llm["session_ids"] == [body["session_id"]] * 2
+    assert llm["questions_input"] == ({"experiences": ["가상 경험"]}, session["posting_structured"])
+    assert [q["text"] for q in body["questions"]] == [f"가상 질문 {i}" for i in range(1, 6)]
+
+
+@pytest.mark.parametrize("step", ["resume_error", "questions_error"])
+def test_failed_resume_or_question_generation_leaves_no_session(db, llm, step):
+    llm[step] = ApiError(502, "LLM_FAILED", "실패")
+    res = post_session()
+    assert (res.status_code, res.json()["error"]["code"]) == (502, "LLM_FAILED")
     assert db.tables["sessions"] == []
 
 

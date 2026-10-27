@@ -2,7 +2,7 @@
 
 전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
 
-구현 상태 (F2-1, 26.10.27): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 공고를 구조화(F1-3, [구조화된 공고](#구조화된-공고-job_posting-제안-1027))해 `sessions.posting_structured`에 저장한다. 질문 문구는 아직 루브릭 역량마다 하나씩 만든 고정 문구이고 실제 질문 생성은 F1-4에서 바꾼다. 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
+구현 상태 (F2-1, 26.10.27): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 확인된 이력서 텍스트(`resume_text`)와 공고를 함께 구조화(F1-2, F1-3)해 `sessions.resume_structured`, `sessions.posting_structured`에 저장하고, 그 결과로 질문 5개를 만든다(F1-4). 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
@@ -55,7 +55,7 @@
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
 ### 구조화된 공고 (`job_posting`) [제안: 10.27]
-F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. `POST /sessions`가 세션 행을 먼저 저장한 뒤 그 `session_id`를 넘겨 부르고(구조화 로그가 세션에 연결되게), 결과 전체를 `sessions.posting_structured`에, `source`를 `sessions.posting_source`에 저장한다 (F2-1). 원티드 조회가 실패해 텍스트로 이어 간 경우 `source`는 `text`다. 구조화나 질문 저장이 실패하면 만든 세션 행을 지우고 오류를 돌려준다. 사용자 기능인 세션 삭제(6번)와 다른 내부 롤백이며, 이때 실패한 노드의 로그는 `session_id`가 null이 된다 [제안: 10.27]. 원티드 본문을 가공한 결과도 저장한다 [제안: 10.27, 박은영 결정, 이소정 확인 전. 원티드 약관 확인 전, PRD 9번]. 원문(원티드 응답, 붙여넣은 텍스트)은 저장하지 않는다. F1-4 질문 생성에 넘기는 연결은 아직이다. 원티드 경로와 붙여넣기 경로의 키가 같다.
+F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. `POST /sessions`가 세션 행을 먼저 저장한 뒤 그 `session_id`를 넘겨 부르고(구조화 로그가 세션에 연결되게), 결과 전체를 `sessions.posting_structured`에, `source`를 `sessions.posting_source`에 저장한다 (F2-1). 원티드 조회가 실패해 텍스트로 이어 간 경우 `source`는 `text`다. 이력서·공고 구조화, 질문 생성, 질문 저장 중 하나가 실패하면 만든 세션 행을 지우고 오류를 돌려준다. 사용자 기능인 세션 삭제(6번)와 다른 내부 롤백이며, 이때 실패한 노드의 로그는 `session_id`가 null이 된다 [제안: 10.27]. 원티드 본문을 가공한 결과도 저장한다 [제안: 10.27, 박은영 결정, 이소정 확인 전. 원티드 약관 확인 전, PRD 9번]. 원문(원티드 응답, 붙여넣은 텍스트)은 저장하지 않는다. 구조화 결과는 F1-4 질문 생성에 넘긴다. 원티드 경로와 붙여넣기 경로의 키가 같다.
 
 - `job_posting_id`는 공고 ID 숫자 또는 `https://www.wanted.co.kr/wd/<ID>` URL(쿼리·해시 무시)을 받는다. 원티드 조회가 실패했을 때 `job_posting_text`가 있으면 텍스트로 이어 가고, 없으면 502 `JOB_POSTING_FAILED`다. 원티드가 아닌 URL도 `JOB_POSTING_FAILED`다
 - 공고 텍스트는 20,000자까지 받는다. 넘으면 400 `INVALID_REQUEST`다
@@ -70,7 +70,7 @@ F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. 
 | annual_from, annual_to | integer \| null | 요구 경력 연수. 원티드 경로는 API 값이고 `annual_to=100`(n년 이상)은 null로 바꾼다. 텍스트 경로는 LLM이 본문에서 읽는다 |
 
 ### 질문 생성 (`questions`) [제안: 10.27]
-F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, resume, posting)`이 만든다. 입력은 구조화된 이력서(7-2 `resume`)와 구조화된 공고(위 `job_posting`)다. 아직 `POST /sessions`에 연결하지 않았다 (세션 저장 F2-1, 이력서 입력 F1-2가 병합된 뒤 연결).
+F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, resume, posting)`이 만든다. 입력은 구조화된 이력서(7-2 `resume`)와 구조화된 공고(위 `job_posting`)다. `POST /sessions`가 이력서·공고 구조화 뒤에 부른다. 질문은 `competency_id`, `text`만 `questions`에 저장하고 `resume_basis`, `posting_basis`는 저장하지 않는다 (컬럼 없음).
 
 - 한 번의 LLM 호출로 직무 역량 5개(`backend/app/rubric/`)마다 질문 1개를 만든다. 순서는 루브릭 순서다
 - 채용절차법 금지 항목(PRD 8번)이 질문에 들어가면 경고를 붙여 1회 다시 만들고, 그래도 있으면 502 `LLM_FAILED`다
@@ -212,4 +212,4 @@ F2-1 구현 [제안: 10.27]:
 
 오류: 400 INVALID_REQUEST (텍스트가 너무 짧거나 김), 401 UNAUTHORIZED, 502 LLM_FAILED
 
-세션 생성(`POST /sessions`)은 PDF 대신 사용자가 확인한 텍스트(`resume_text`)를 받는다 [제안: 10.27] (1번). 서버는 세션을 시작할 때 이 텍스트를 한 번 더 지우고 구조화해 `sessions.resume_structured`에 저장한다. 구조화 호출과 저장은 세션 저장(F2-1)과 질문 생성(F1-4)에서 붙이고, 지금은 필드만 받아 길이를 확인한다. 구조화를 확인 직후에 미리 해 두는 방식(프론트가 구조화 결과를 시작 요청에 담는 안)은 시작 대기가 길 때 다시 검토한다 [미정].
+세션 생성(`POST /sessions`)은 PDF 대신 사용자가 확인한 텍스트(`resume_text`)를 받는다 [제안: 10.27] (1번). 서버는 세션을 시작할 때 이 텍스트를 한 번 더 지우고 구조화해 `sessions.resume_structured`에 저장한다. 이 텍스트는 저장하지 않는다. 구조화를 확인 직후에 미리 해 두는 방식(프론트가 구조화 결과를 시작 요청에 담는 안)은 시작 대기가 길 때 다시 검토한다 [미정].

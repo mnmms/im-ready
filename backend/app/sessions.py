@@ -13,7 +13,8 @@ from app.auth import require_token
 from app.db import get_db
 from app.errors import ApiError
 from app.job_posting import structure_posting
-from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS
+from app.question_generation import generate_questions
+from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
 
 log = logging.getLogger(__name__)
 
@@ -61,14 +62,6 @@ class SessionEnded(BaseModel):
     ended_at: str
 
 
-# shortcut: one fixed question per rubric competency, replaced by LLM generation in F1-4
-def mock_questions(job: Job) -> list[dict[str, str]]:
-    return [
-        {"competency_id": c["id"], "text": f"'{c['name']}' 역량을 보여 준 경험을 구체적으로 말씀해 주세요."}
-        for c in rubric.load(job)["competencies"]
-    ]
-
-
 @cache
 def ensure_competencies(job: Job) -> None:
     """questions.competency_id references competencies, so copy the rubric (the source of truth) into the table once per process."""
@@ -107,13 +100,16 @@ async def create_session(
 ) -> SessionCreated:
     if not (job_posting_id or "").strip() and not (job_posting_text or "").strip():
         raise ApiError(400, "JOB_POSTING_REQUIRED", "채용공고 ID나 공고 텍스트 중 하나를 입력해 주세요.")
-    # resume_text is what the user confirmed after POST /resumes/redact. Structuring it (resume_parser.structure_resume)
-    # and saving it in sessions.resume_structured come with question generation (F1-4).
-    # The session row comes first so that run_logs of the structuring calls can point at it (FK run_logs.session_id).
+    # The session row comes first so that run_logs of the LLM calls can point at it (FK run_logs.session_id).
     session_id = await asyncio.to_thread(_insert_session, job, persona, mode)
     try:
-        posting = await structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID, session_id=session_id)
-        return await asyncio.to_thread(_fill_session, session_id, job, persona, mode, posting)
+        # resume_text is what the user confirmed after POST /resumes/redact; structure_resume redacts it once more.
+        resume, posting = await asyncio.gather(
+            structure_resume(resume_text, user_id=DEV_USER_ID, session_id=session_id),
+            structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID, session_id=session_id),
+        )
+        questions = await generate_questions(job, resume, posting, user_id=DEV_USER_ID, session_id=session_id)
+        return await asyncio.to_thread(_fill_session, session_id, job, persona, mode, resume, posting, questions)
     except Exception:
         # Roll back so no half-made session stays (not the user-facing delete that API.md 6번 rules out).
         # The failed node's run_logs row keeps its time and user, but its session_id becomes null (on delete set null).
@@ -135,12 +131,19 @@ def _delete_session(session_id: str) -> None:
     get_db().table("sessions").delete().eq("id", session_id).execute()   # questions cascade
 
 
-def _fill_session(session_id: str, job: Job, persona: Persona, mode: Mode, posting: dict[str, Any]) -> SessionCreated:
+def _fill_session(
+    session_id: str, job: Job, persona: Persona, mode: Mode,
+    resume: dict[str, Any], posting: dict[str, Any], generated: list[dict[str, Any]],
+) -> SessionCreated:
     db = get_db()
-    # The structured posting (not the raw Wanted body or pasted text) is stored [제안: 10.27], API.md 1번
-    db.table("sessions").update({"posting_structured": posting, "posting_source": posting["source"]})         .eq("id", session_id).execute()
+    # Only structured results are stored, never the resume text or the raw posting [제안: 10.27], API.md 1번
+    db.table("sessions").update({
+        "resume_structured": resume, "posting_structured": posting, "posting_source": posting["source"],
+    }).eq("id", session_id).execute()
+    # resume_basis/posting_basis have no column yet; they only steer the generation
     questions = db.table("questions").insert([
-        {"session_id": session_id, "position": i, **q} for i, q in enumerate(mock_questions(job), start=1)
+        {"session_id": session_id, "position": i, "competency_id": q["competency_id"], "text": q["text"]}
+        for i, q in enumerate(generated, start=1)
     ]).execute().data
     questions.sort(key=lambda q: q["position"])
     return SessionCreated(
