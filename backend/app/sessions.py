@@ -1,11 +1,12 @@
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from pydantic import BaseModel
 
 from app.auth import require_token
 from app.errors import ApiError
+from app.tts import synthesize
 
 Job = Literal["ai_engineer", "data_scientist"]
 Persona = Literal["friendly", "strict"]
@@ -54,3 +55,13 @@ async def create_session(
     return SessionCreated(
         session_id="s_" + uuid4().hex[:12], job=job, persona=persona, mode=mode, questions=MOCK_QUESTIONS
     )
+
+
+@router.get("/sessions/{session_id}/questions/{question_id}/audio")
+async def question_audio(session_id: str, question_id: str) -> Response:
+    # shortcut: any session_id reads the mock questions and is not logged (run_logs.session_id is a uuid FK);
+    # look up the stored session and pass its id in F2-1
+    question = next((q for q in MOCK_QUESTIONS if q.id == question_id), None)
+    if question is None:
+        raise ApiError(404, "NOT_FOUND", "질문을 찾을 수 없습니다.")
+    return Response(await synthesize(question.text), media_type="audio/mpeg")
