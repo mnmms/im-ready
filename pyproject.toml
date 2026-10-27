@@ -4,6 +4,8 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.162.0",
+    "openai>=3.39.0",
+    "pypdf>=6.21.2",
     "python-multipart>=0.0.32",
     "supabase>=2.33.0",
     "uvicorn[standard]>=0.54.0",
@@ -15,6 +17,9 @@ dev = [
     "psycopg[binary]>=3.3.6",
     "pytest>=9.1.1",
     "python-dotenv>=1.2.4",
+]
+model-labs = [
+    "reportlab>=5.1.0",
 ]
 
 [tool.pytest.ini_options]
