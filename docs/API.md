@@ -2,7 +2,7 @@
 
 전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
 
-구현 상태 (F2-1, 26.10.27): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 질문 문구는 아직 루브릭 역량마다 하나씩 만든 고정 문구이고 실제 질문 생성은 F1-4에서 바꾼다. 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
+구현 상태 (F2-1, 26.10.27): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 공고를 구조화(F1-3, [구조화된 공고](#구조화된-공고-job_posting-제안-1027))해 `sessions.posting_structured`에 저장한다. 질문 문구는 아직 루브릭 역량마다 하나씩 만든 고정 문구이고 실제 질문 생성은 F1-4에서 바꾼다. 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
@@ -53,6 +53,21 @@
 | 401 | UNAUTHORIZED |
 | 422 | NO_TEXT_EXTRACTED |
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
+
+### 구조화된 공고 (`job_posting`) [제안: 10.27]
+F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. `POST /sessions`가 세션을 저장하기 전에 부르고, 결과 전체를 `sessions.posting_structured`에, `source`를 `sessions.posting_source`에 저장한다 (F2-1). 원티드 조회가 실패해 텍스트로 이어 간 경우 `source`는 `text`다. 원티드 본문을 가공한 결과도 저장한다 [제안: 10.27, 박은영 결정, 이소정 확인 전. 원티드 약관 확인 전, PRD 9번]. 원문(원티드 응답, 붙여넣은 텍스트)은 저장하지 않는다. F1-4 질문 생성에 넘기는 연결은 아직이다. 원티드 경로와 붙여넣기 경로의 키가 같다.
+
+- `job_posting_id`는 공고 ID 숫자 또는 `https://www.wanted.co.kr/wd/<ID>` URL(쿼리·해시 무시)을 받는다. 원티드 조회가 실패했을 때 `job_posting_text`가 있으면 텍스트로 이어 가고, 없으면 502 `JOB_POSTING_FAILED`다. 원티드가 아닌 URL도 `JOB_POSTING_FAILED`다
+- 공고 텍스트는 20,000자까지 받는다. 넘으면 400 `INVALID_REQUEST`다
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| source | string | `wanted` 또는 `text` |
+| posting_id | string \| null | 원티드 공고 ID. 텍스트 경로는 null |
+| position, company | string \| null | 포지션명, 회사명. 원티드 경로는 API 값(`detail.name`, `company.name`) |
+| main_tasks, requirements, preferred | string[] | 주요업무, 자격요건, 우대사항 항목. 신입·경력 구분이 있는 공고는 항목 앞에 `[신입] `, `[경력] ` |
+| keywords | string[] | 기술·도구·도메인 용어 (LLM 추출, 최대 15개 요청) |
+| annual_from, annual_to | integer \| null | 요구 경력 연수. 원티드 경로는 API 값이고 `annual_to=100`(n년 이상)은 null로 바꾼다. 텍스트 경로는 LLM이 본문에서 읽는다 |
 
 ## 2. 질문 음성(TTS)
 관련 요구사항: REQ-05 · 관련 기능: F2
