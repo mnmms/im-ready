@@ -8,8 +8,9 @@ import pytest
 
 from app import rubric, run_log
 from app.errors import ApiError
+from app.llm_config import llm_model
 from app.question_generation import (
-    LLM_MODEL, QUESTION_PROMPT_VERSION, SYSTEM_PROMPT, banned_terms, generate_questions, schema,
+    QUESTION_PROMPT_VERSION, SYSTEM_PROMPT, banned_terms, generate_questions, schema,
 )
 
 # Fake structured resume (resume_parser.RESUME_SCHEMA) and posting (job_posting.structure_posting) with private markers
@@ -100,7 +101,7 @@ def test_llm_gets_competencies_without_anchors_and_the_strict_schema():
     assert first["anchors"]["5"] not in user   # the question must not hint at the top answer
     assert "가상 추천 프로젝트" in user and "추천 모델 개발" in user
     assert "SUMMARY-MARKER" not in user and "123456" not in user
-    assert sent["messages"][0]["content"] == SYSTEM_PROMPT and sent["model"] == LLM_MODEL
+    assert sent["messages"][0]["content"] == SYSTEM_PROMPT and sent["model"] == llm_model()
     assert sent["response_format"]["json_schema"]["strict"] is True and sent["temperature"] == 0
 
 
@@ -169,7 +170,7 @@ def test_llm_error_is_llm_failed_and_logged(logs):
 def test_run_log_keeps_counts_not_the_resume_or_questions(logs):
     run(FakeLLM(), session_id="s-1")
     row = logs["r1"]
-    assert (row["node"], row["model"], row["prompt_version"]) == ("question_generation", LLM_MODEL, QUESTION_PROMPT_VERSION)
+    assert (row["node"], row["model"], row["prompt_version"]) == ("question_generation", llm_model(), QUESTION_PROMPT_VERSION)
     assert row["session_id"] == "s-1" and row["input_summary"]["job"] == "ai_engineer"
     assert row["output_summary"]["questions"] == 5 and row["output_summary"]["with_resume_basis"] == 5
     assert row["tokens"]["total_tokens"] == 150

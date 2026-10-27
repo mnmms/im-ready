@@ -19,9 +19,9 @@ from openai import AsyncOpenAI, OpenAIError
 
 from app import rubric
 from app.errors import ApiError
+from app.llm_config import llm_model
 from app.run_log import log_node, text_summary
 
-LLM_MODEL = "gpt-4o-mini"
 QUESTION_PROMPT_VERSION = "v1"   # bump with SYSTEM_PROMPT/schema and add a row to docs/VERSIONS.md 7번
 MAX_TRIES = 2                    # a second try only when a banned topic or an overused resume item slipped through
 MAX_SAME_BASIS = 2               # one resume item may back at most this many of the 5 questions
@@ -143,13 +143,14 @@ async def generate_questions(
 
 
 async def _call(llm: AsyncOpenAI, job: str, message: str, *, user_id: str | None, session_id: str | None) -> dict:
+    model = llm_model()
     async with log_node(
         "question_generation", user_id=user_id, session_id=session_id,
-        model=LLM_MODEL, prompt_version=QUESTION_PROMPT_VERSION, input_summary={"job": job, **text_summary(message)},
+        model=model, prompt_version=QUESTION_PROMPT_VERSION, input_summary={"job": job, **text_summary(message)},
     ) as run:
         try:
             res = await llm.chat.completions.create(
-                model=LLM_MODEL, temperature=0,
+                model=model, temperature=0,
                 messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": message}],
                 response_format={"type": "json_schema",
                                  "json_schema": {"name": "questions", "strict": True, "schema": schema(job)}},
