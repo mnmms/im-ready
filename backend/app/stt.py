@@ -14,7 +14,7 @@ STT_MODEL = "whisper-1"
 STT_PROMPT_VERSION = "v1"   # bump with FILLER_PROMPT and add a row to docs/VERSIONS.md 7번
 # Without a prompt whisper-1 drops "음"/"어" and stretches the neighbouring word over their time, which skews
 # pauses and speech rate. whisper copies the prompt's style, so fillers must sit inside a sentence: a list of
-# fillers alone kept 0-1 of 6, this sentence kept 6 and 5 (5 fake recordings, 26.10.27, ARCHITECTURE 4번).
+# fillers alone kept 0-1 of 6, this sentence kept 6 and 5 (5 fake recordings, model-labs/stt-filler-prompt).
 # The sentence never showed up in a transcript. Proposal: confirm on the F3-2 recordings.
 FILLER_PROMPT = "음, 어... 그러니까 음, 저는 어, 그 프로젝트에서 음... 리더를 맡았습니다."
 # whisper invents text ("시청해주셔서 감사합니다") for silence, noise and very short clips. A segment is dropped when
