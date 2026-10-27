@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timezone
 from functools import cache
 from typing import Any, Literal
@@ -10,6 +11,7 @@ from app import rubric
 from app.auth import require_token
 from app.db import get_db
 from app.errors import ApiError
+from app.job_posting import structure_posting
 
 Job = Literal["ai_engineer", "data_scientist"]
 Persona = Literal["friendly", "strict"]
@@ -91,7 +93,7 @@ router = APIRouter(dependencies=[Depends(require_token)])
 
 
 @router.post("/sessions", status_code=201, response_model=SessionCreated)
-def create_session(
+async def create_session(
     resume: UploadFile = File(...),
     job: Job = Form(...),
     persona: Persona = Form(...),
@@ -101,14 +103,20 @@ def create_session(
 ) -> SessionCreated:
     if not (job_posting_id or "").strip() and not (job_posting_text or "").strip():
         raise ApiError(400, "JOB_POSTING_REQUIRED", "채용공고 ID나 공고 텍스트 중 하나를 입력해 주세요.")
-    if resume.file.read(5) != b"%PDF-":
+    if await resume.read(5) != b"%PDF-":
         raise ApiError(400, "INVALID_FILE", "PDF 파일만 올릴 수 있습니다.")
+    # Before any insert, so a failed lookup or LLM call leaves no half-made session
+    posting = await structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID)
+    return await asyncio.to_thread(_save_session, job, persona, mode, posting)
 
+
+def _save_session(job: Job, persona: Persona, mode: Mode, posting: dict[str, Any]) -> SessionCreated:
     ensure_competencies(job)
     db = get_db()
+    # The structured posting (not the raw Wanted body or pasted text) is stored [제안: 10.27], API.md 1번
     session = db.table("sessions").insert({
         "user_id": DEV_USER_ID, "job": job, "mode": mode, "persona": persona,
-        "posting_source": "wanted" if (job_posting_id or "").strip() else "text",
+        "posting_structured": posting, "posting_source": posting["source"],
         "rubric_version": rubric.version(job),
     }).execute().data[0]
     # shortcut: two inserts without a transaction; a failed question insert leaves a session with no questions until we add an RPC

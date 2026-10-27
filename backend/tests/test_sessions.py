@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import sessions
+from app.errors import ApiError
 from app.main import app
 
 client = TestClient(app)
@@ -78,6 +79,21 @@ def db(monkeypatch):
     return fake
 
 
+@pytest.fixture(autouse=True)
+def posting(monkeypatch):
+    """Stands in for F1-3 (Wanted + LLM). `source` follows the module: an ID wins unless `wanted_down` is set."""
+    state = {"wanted_down": False, "error": None}
+
+    async def fake_structure_posting(posting_id=None, text=None, **_):
+        if state["error"]:
+            raise state["error"]
+        source = "wanted" if (posting_id or "").strip() and not state["wanted_down"] else "text"
+        return {"source": source, "posting_id": posting_id if source == "wanted" else None, "main_tasks": ["가상 업무"]}
+
+    monkeypatch.setattr(sessions, "structure_posting", fake_structure_posting)
+    return state
+
+
 def post_session(form=base_form, headers=AUTH, file=("resume.pdf", PDF_BYTES, "application/pdf")):
     return client.post("/sessions", data=form, files={"resume": file}, headers=headers)
 
@@ -134,6 +150,25 @@ def test_create_session_accepts_job_posting_id_only(db):
     res = post_session(form=base_form_without_posting | {"job_posting_id": "123456"})
     assert res.status_code == 201
     assert db.tables["sessions"][0]["posting_source"] == "wanted"
+
+
+def test_create_session_saves_structured_posting(db):
+    post_session()
+    session = db.tables["sessions"][0]
+    assert session["posting_structured"] == {"source": "text", "posting_id": None, "main_tasks": ["가상 업무"]}
+
+
+def test_posting_source_is_text_when_wanted_falls_back(db, posting):
+    posting["wanted_down"] = True
+    post_session(form=base_form | {"job_posting_id": "123456"})
+    assert db.tables["sessions"][0]["posting_source"] == "text"
+
+
+def test_failed_posting_leaves_no_session(db, posting):
+    posting["error"] = ApiError(502, "JOB_POSTING_FAILED", "원티드 공고를 가져오지 못했습니다.")
+    res = post_session(form=base_form_without_posting | {"job_posting_id": "1"})
+    assert (res.status_code, res.json()["error"]["code"]) == (502, "JOB_POSTING_FAILED")
+    assert "sessions" not in db.tables
 
 
 def test_create_session_rejects_non_pdf_named_pdf(db):
