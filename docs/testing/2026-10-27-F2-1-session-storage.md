@@ -1,0 +1,64 @@
+# F2-1 세션 저장 테스트 기록 (26.10.27)
+
+- 대상: PR #26 (`feature/F2-1-session-storage`, #27 F1-3 위에 쌓음). 세션·질문 저장, 답변 시도 저장, 세션 종료, 공고 구조화 결과 저장
+- 담당: 박은영. 에이전트(Claude Code)가 실행·조회하고 박은영 PC에서 함께 확인
+- 데이터: 가상 데이터만. 이력서는 `%PDF-` 헤더만 있는 가짜 파일, 녹음은 1바이트 가짜 webm, 공고는 가상 텍스트와 공개 원티드 공고 1건(394235)
+- 환경: 개발용 Supabase, `gpt-4o-mini`(공고 구조화), 원티드 OpenAPI v1
+
+## 1. 단위 테스트 (`uv run pytest`)
+
+72개 통과 (#27의 F1-3 테스트 포함). DB는 테스트 안의 가짜 DB, 공고 구조화는 가짜 함수로 대체했다. F2-1 테스트(`backend/tests/test_sessions.py`)가 확인하는 것:
+
+| 항목 | 기대 |
+|---|---|
+| 세션 생성 | 201, 질문 5개, sessions 1행·questions 5행(position 1~5), 질문 역량이 competencies 행과 같음 |
+| 공고 저장 | `posting_structured`에 구조화 결과 전체, 원티드 실패 후 텍스트 대체 시 `posting_source=text`, 구조화 실패(502) 시 세션 없음 |
+| 입력 검사 | 토큰 없음 401, 공고 없음 400 `JOB_POSTING_REQUIRED`, PDF 아님 400 `INVALID_FILE`(세션 없음), 허용하지 않는 값 400 `INVALID_REQUEST` |
+| 답변 시도 | 같은 질문 시도 1·2번, 다른 질문은 1번부터. 저장 키가 세션·질문 값과 같음 |
+| 시도 한도 | 연습 5번, 실전 1번. 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` |
+| 잘못된 답변 | 다른 세션의 질문 404, 없는·형식이 틀린 세션 ID 400/404, 빈 녹음 400 `INVALID_AUDIO` |
+| 세션 종료 | 200 `ended`, `ended_at` 기록, 이후 답변·재종료 409 `SESSION_ENDED`, 허용하지 않는 사유 400 |
+
+## 2. 개발용 Supabase 스모크
+
+다시 돌릴 때는 `uv run python backend/db/check_sessions.py` (아래 두 실행을 합친 스크립트. 합친 뒤에는 아직 돌려 보지 않았다).
+
+### 2-1. 답변 흐름 (공고 연결 전 코드)
+박은영 PC에서 실행. `data_scientist`, 연습 모드, 붙여넣기 공고.
+
+| 단계 | 기대 | 결과 |
+|---|---|---|
+| 세션 생성 | 201, 질문 5개 | 201, 역량 `problem_definition` 외 4개 |
+| 같은 질문 답변 2회 | 200, attempt 1·2 | 200, 1·2 |
+| 종료 (`user_stop`) | 200 `ended` | 200 `ended` |
+| 종료 후 답변 | 409 `SESSION_ENDED` | 409 `SESSION_ENDED` |
+
+테이블 조회 (`q.py`): sessions 1행(`status=ended`, `end_reason=user_stop`, `rubric_version=v1`, `ended_at` 있음), questions 5행, attempts 2행(사용자·직무·모드·역량·루브릭 버전이 세션과 같고 전사는 비어 있음), competencies data_scientist 5행.
+
+### 2-2. 공고 경우별 (공고 연결 후, 원티드·LLM 실제 호출)
+`ai_engineer`, 실전 모드.
+
+| 경우 | 기대 | 결과 응답 | `posting_source` | 구조화 결과 |
+|---|---|---|---|---|
+| 원티드 ID 394235 | 201 `wanted` | 201 | `wanted` | posting_id 394235, 주요업무 4, 자격요건 6, 키워드 16, 질문 5 |
+| 텍스트만 | 201 `text` | 201 | `text` | 주요업무 2, 자격요건 1, 키워드 5, 질문 5 |
+| 없는 ID `1` + 텍스트 | 201 `text`(대체) | 201 | `text` | 텍스트와 같음, 질문 5 |
+| 없는 ID `1`만 | 502, 세션 없음 | 502 `JOB_POSTING_FAILED` | - | 최근 5분 세션 3개뿐이라 세션이 만들어지지 않음 |
+
+`run_logs`: `posting_structuring` 3건 모두 `success`. 원문 대신 길이(653자, 86자), 항목 수, 토큰(1075, 464, 472)만 남았다. competencies는 ai_engineer 5행이 추가됐다.
+
+조회에 쓴 SQL (세션 ID는 실행 결과로 바꾼다):
+```sql
+select posting_source, posting_structured->>'posting_id', jsonb_array_length(posting_structured->'keywords'),
+       (select count(*) from questions q where q.session_id = s.id)
+from sessions s where id in ('<session_id>', ...);
+select node, status, input_summary, output_summary, tokens from run_logs
+where node = 'posting_structuring' and started_at > now() - interval '5 minutes';
+```
+
+## 3. 발견한 점과 남은 일
+- `posting_structuring` 로그의 `session_id`가 비어 있다. 구조화가 세션 저장보다 먼저라서다. 세션별로 추적하려면 저장 뒤 로그에 세션 ID를 채워야 한다
+- 원티드 공고의 키워드가 16개 나왔다 (15개 요청). #27에 이미 적힌 문제와 같다
+- 원티드 본문 가공 저장은 약관 확인 전 [제안: 10.27]이다 (PRD 10번)
+- 확인하지 않은 것: 같은 질문 동시 업로드(500 가능), 세션·질문 insert 중간 실패, 마감된 원티드 공고
+- DB에 남은 가상 세션 4개: `b84bbbb8`(2-1), `62df90af`, `aac6424b`, `66126b7a`(2-2). 세션 삭제 기능이 없어 그대로 둔다
