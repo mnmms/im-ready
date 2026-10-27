@@ -64,7 +64,7 @@ flowchart LR
 | 음성 지표 모듈 | 말 속도, 휴지 길이, 습관어 카운트, 음량, 톤(억양 일관성), 떨림 계산. 모델이 아니라 STT 타임스탬프와 오디오 신호로 계산한다. 톤·떨림 계산 방법은 [미정] (F3-3) | [제안] |
 | 영상(비전) 분석 | 웹캠으로 시선·정면 응시 등 관찰 (REQ-15). 담당 역할 `비전AI` [확정: 10.26] | PoC는 MediaPipe Face Landmarker를 브라우저에서 실행한다. 모델과 계산 위치는 [미정] |
 
-선택 이유는 [model-labs/](../model-labs/README.md)의 테스트 결과를 링크해서 적는다.
+선택 이유는 [model-labs/](../model-labs/README.md)의 테스트 결과를 링크해서 적는다. DB에 남기는 버전 값의 형식과 변경 이력은 [VERSIONS.md](VERSIONS.md)에 있다 [제안].
 
 ## 5. 구성요소 사이에서 전달되는 정보
 
@@ -112,6 +112,22 @@ API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 
 | `evaluation.competency.competency_id` | `attempts.competency_id` 열 (`evaluation` jsonb 안에는 없다) |
 | `GET /history`의 `competency_scores` | 열이 아니다. `attempts`의 `competency_id`, `score`를 모아 계산한다 |
 | `attempted_at`, `rubric_version`, `started_at` | 같은 이름의 열 (`attempts`, `sessions`) |
+
+### run_logs 기록 항목 [제안] (F0-9)
+노드 호출마다 `backend/app/run_log.py`의 `log_node`로 감싸 시작에 행을 만들고 종료에 결과를 채운다. 실패와 타임아웃도 남기고, 로그를 쓰다 실패해도 노드 실행은 막지 않는다. 기준은 10.23 회의록 부록 "로깅 항목 검토"이며 팀 합의 전이다.
+
+| 열 | 내용 |
+|---|---|
+| `node` | 노드 이름 (예: stt, metrics, llm_evaluation, llm_feedback, tts, question_generation) |
+| `user_id`, `session_id`, `attempt_id` | 어느 사용자·회차·시도의 호출인지. 세션 전에 도는 노드는 비워 둔다 |
+| `model`, `prompt_version` | 노드가 쓴 모델(LLM, STT, TTS 모두. 역할은 `node`로 구분)과 프롬프트 버전. 값 형식은 [VERSIONS.md](VERSIONS.md) |
+| `status` | `running`, `success`, `failed`, `timeout` |
+| `started_at`, `ended_at`, `duration_ms` | 시작·종료 시각과 소요시간 |
+| `input_summary`, `output_summary` | 원문이 아니라 요약(길이, 해시, 개수). 실제 개인정보와 API 키는 남기지 않는다 |
+| `tokens` | `{ prompt_tokens, completion_tokens, total_tokens, cached_tokens }` |
+| `error` | 실패·타임아웃 때 `예외이름: 메시지` (500자까지). 바깥의 `asyncio.timeout()`·`wait_for()`가 노드를 취소하면 상태는 `timeout`, 오류는 `CancelledError` |
+
+부록의 나머지 후보(재시도 이력, 호출 위치, 비용, 사용자 행동 등)는 해당 기능을 만들 때 정한다 [미정]. 지금은 필요해지면 `input_summary`, `output_summary` JSON에 임시로 넣는다.
 
 ## 7. 배포 플랫폼: 프론트엔드 Vercel, 백엔드 Render
 배포는 MVP에 포함한다 [확정: 10.21]. 프론트엔드는 Vercel, 백엔드는 Render에 배포한다 [확정: 10.22]. 환경 구성은 F9-1에서 하고 설정을 이 절에 기록한다. Render의 제한(요청 크기, 실행 시간, 요금제)은 아직 조사하지 않았다.

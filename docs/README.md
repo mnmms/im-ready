@@ -12,6 +12,7 @@
 | [PRD.md](PRD.md) | 서비스 기획, 플로우, 요구사항(REQ), 범위 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 폴더 구조, 화면·서버·모델 연결, 모델별 역할 |
 | [API.md](API.md) | 요청·응답과 데이터 연결 약속 |
+| [VERSIONS.md](VERSIONS.md) | 모델·프롬프트·루브릭 버전 기록 방식과 변경 이력 [제안] |
 | [COLLABORATION.md](COLLABORATION.md) | 협업·코드 작성·검토·커밋 규칙 |
 | [TEAM_BOARD.md](TEAM_BOARD.md) | 팀원의 작업·진행·검토 현황 (보드 스냅샷, 원본은 artiboard 보드) |
 | board-history/ | 날짜별 보드 변경 기록 (첫 스냅샷 때 생성) |
