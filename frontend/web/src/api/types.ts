@@ -18,7 +18,7 @@ export interface SessionCreated {
 }
 
 export interface CreateSessionInput {
-  resume: File
+  resumeText: string // the text the user confirmed after POST /resumes/redact
   job: Job
   persona: Persona
   mode: Mode
