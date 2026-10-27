@@ -4,7 +4,7 @@ import type { CreateSessionInput, Question } from './api/types'
 
 // Fixed fake input until the real setup screen (F1-5)
 const MOCK_INPUT: CreateSessionInput = {
-  resume: new File(['%PDF-'], 'mock.pdf', { type: 'application/pdf' }),
+  resumeText: '가상 이력서: 백엔드 개발자, 가상회사 2022.03-현재, 기술 Java Spring',
   job: 'ai_engineer',
   persona: 'friendly',
   mode: 'practice',

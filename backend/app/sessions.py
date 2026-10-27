@@ -1,11 +1,12 @@
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
+from fastapi import APIRouter, Depends, Form, Response
 from pydantic import BaseModel
 
 from app.auth import require_token
 from app.errors import ApiError
+from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS
 from app.tts import synthesize
 
 Job = Literal["ai_engineer", "data_scientist"]
@@ -41,7 +42,7 @@ router = APIRouter(dependencies=[Depends(require_token)])
 
 @router.post("/sessions", status_code=201, response_model=SessionCreated)
 async def create_session(
-    resume: UploadFile = File(...),
+    resume_text: str = Form(..., min_length=MIN_TEXT_CHARS, max_length=MAX_TEXT_CHARS),
     job: Job = Form(...),
     persona: Persona = Form(...),
     mode: Mode = Form(...),
@@ -50,8 +51,8 @@ async def create_session(
 ) -> SessionCreated:
     if not (job_posting_id or "").strip() and not (job_posting_text or "").strip():
         raise ApiError(400, "JOB_POSTING_REQUIRED", "채용공고 ID나 공고 텍스트 중 하나를 입력해 주세요.")
-    if await resume.read(5) != b"%PDF-":
-        raise ApiError(400, "INVALID_FILE", "PDF 파일만 올릴 수 있습니다.")
+    # resume_text is what the user confirmed after POST /resumes/redact. Structuring it (resume_parser.structure_resume)
+    # and saving it in sessions.resume_structured come with session storage (F2-1) and question generation (F1-4).
     return SessionCreated(
         session_id="s_" + uuid4().hex[:12], job=job, persona=persona, mode=mode, questions=MOCK_QUESTIONS
     )
