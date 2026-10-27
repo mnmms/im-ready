@@ -67,6 +67,7 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.27 | 이력서 구조화 prompt (`PROMPT_VERSION`) | `v1`: 이력서 텍스트를 `RESUME_SCHEMA`(학력, 경력, 프로젝트, 기술, 자격, 경력 개월 수, 요약)로 구조화하는 시스템 프롬프트와 strict JSON 스키마 (`backend/app/resume_parser.py`) | 가상 이력서로 7번 고쳐 가며 정함 ([model-labs/resume-parsing](../model-labs/resume-parsing/README.md) "실패와 수정") | 이소정 |
 | 26.10.27 | STT prompt (`run_logs` `stt` 노드의 `prompt_version`) | `v1`: 습관어가 섞인 문장 `음, 어... 그러니까 음, 저는 어, 그 프로젝트에서 음... 리더를 맡았습니다.` (`backend/app/stt.py`) | prompt가 없으면 whisper-1이 습관어를 지운다. 가상 녹음 5개 비교 결과 ([model-labs/stt-filler-prompt](../model-labs/stt-filler-prompt/README.md)) | 박은영 (F2-4) |
 | 26.10.26 | LLM, STT, TTS | `gpt-4o-mini`, `whisper-1`, `tts-1`(`alloy`)로 시작 | 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 (PRD 7번, F0-5 PoC) | 팀 |
 
