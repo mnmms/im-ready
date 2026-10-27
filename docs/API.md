@@ -26,7 +26,7 @@
 
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
-| resume | file (PDF) | 필수 | 텍스트가 있는 PDF |
+| resume_text | string | 필수 | 사용자가 확인한 이력서 텍스트 (20~20,000자) [제안: 10.27]. `POST /resumes/redact`(7번)가 PDF에서 뽑아 개인정보를 지운 텍스트를 사용자가 확인·수정한 것이다. 예전에는 PDF 파일(`resume`)을 받았다 |
 | job | string | 필수 | `ai_engineer`, `data_scientist` ([확정: 10.26] `server_dev` 제거, `ml_engineer`를 `ai_engineer`로 변경, PRD 2번) |
 | job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
 | job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
@@ -49,9 +49,9 @@
 
 | 오류 | code |
 |---|---|
-| 400 | INVALID_FILE (PDF가 아님. 확장자가 아니라 파일 앞부분 `%PDF-`로 판정), JOB_POSTING_REQUIRED (공백만 있는 공고 텍스트도 없는 것으로 봄), INVALID_REQUEST |
+| 400 | JOB_POSTING_REQUIRED (공백만 있는 공고 텍스트도 없는 것으로 봄), INVALID_REQUEST (`resume_text`가 없거나 20자 미만, 20,000자 초과 포함) |
 | 401 | UNAUTHORIZED |
-| 422 | NO_TEXT_EXTRACTED |
+| 422 | (없음. 스캔 PDF의 `NO_TEXT_EXTRACTED`는 PDF를 받는 `POST /resumes/redact`가 낸다) |
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
 ### 구조화된 공고 (`job_posting`) [제안: 10.27]
@@ -115,12 +115,12 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 | attempted_at | string | 시도 시각 (ISO 8601) [확정: 10.26] |
 | transcript.text | string | 전사 텍스트 |
 | transcript.words | array | `{ word: string, start: number, end: number }` (초 단위) |
-| metrics.speech_rate_wpm | number | 말 속도 |
+| metrics.speech_rate_wpm | number \| null | 말 속도. 단어가 없거나 길이가 0이면 null |
 | metrics.pauses | object | `{ count: number, total_sec: number, max_sec: number }` |
 | metrics.filler_words | object | `{ count: number, items: { [word: string]: number } }` |
-| metrics.volume | object | 음량 (세부 필드 [미정]) |
-| metrics.tone | object | 억양 일관성 (세부 필드 [미정]) |
-| metrics.tremor | object | 떨림 (세부 필드 [미정]) |
+| metrics.volume | object \| null | 음량. 답변 자체의 중간 크기 대비 dB `{ segments_db: number[5], std_db: number, trend_db: number }` [제안: 10.27] (ARCHITECTURE 음성 지표 계산 규칙) |
+| metrics.tone | object \| null | 억양 일관성 `{ f0_median_hz: number, f0_std_semitone: number, flag: "high" \| null }` [제안: 10.27] |
+| metrics.tremor | object \| null | 떨림 `{ jitter_pct: number, shimmer_pct: number, flag: "high" \| null }` [제안: 10.27] |
 | evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
@@ -155,3 +155,43 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 
 ## 6. 세션 삭제: 두지 않음 [확정: 10.26]
 기록 저장으로 원칙을 바꿔(PRD 9번) 자동 삭제는 하지 않는다. 사용자가 직접 지우는 기능(`DELETE /sessions/{session_id}`)도 두지 않는다.
+
+## 7. 이력서: 개인정보 확인 후 분석 [제안: 10.27]
+관련 요구사항: REQ-01 · 관련 기능: F1-2
+
+이력서는 두 단계로 처리한다. 먼저 개인정보를 지운 텍스트를 사용자에게 보여 주고, 사용자가 확인한 텍스트만 LLM으로 보낸다. 규칙 기반이라 놓친 개인정보가 있을 수 있어 사용자가 확인하게 한다.
+
+### 7-1. 개인정보 지우기 (AI 호출 없음)
+`POST /resumes/redact` (multipart/form-data)
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| file | file (PDF) | 필수 | 텍스트가 있는 PDF |
+
+응답 `200`
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| text | string | 개인정보를 `[이메일]`, `[전화번호]`, `[링크]`, `[주민번호]`, `[생년월일]`, `[나이]`, `[주소]`로 바꾼 이력서 텍스트. 주소는 "주소:", "거주지:"처럼 콜론이 붙은 표기와 시·도부터 쓴 도로명 주소만 지운다 ("IP 주소 검증" 같은 경력 문장은 두고). 이름은 형식이 제각각이라 지우지 않는다. 화면에서 사용자가 확인·수정한다 |
+| removed | array | 지운 항목 `{ type: string, value: string }`. `value`는 원래 값이라 사용자에게만 보여 주고 LLM이나 로그로 보내지 않는다 |
+| truncated | boolean | 20,000자를 넘어 잘랐으면 `true`. 7-2와 `POST /sessions`가 받는 길이 상한에 맞춘 것이라, 화면은 이때 "이력서가 길어 뒷부분은 잘렸습니다"를 안내한다 |
+
+오류: 400 INVALID_FILE, 401 UNAUTHORIZED, 422 NO_TEXT_EXTRACTED
+
+### 7-2. 확인한 텍스트 분석
+`POST /resumes/structure` (JSON)
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| text | string | 필수 | 사용자가 확인한 텍스트 (20~20,000자). 서버가 LLM으로 보내기 전에 한 번 더 개인정보를 지운다 |
+
+응답 `200`
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| prompt_version | string | 구조화 프롬프트 버전 (예: `v1`) |
+| resume | object | 구조화된 이력서. 필드의 원본은 `backend/app/resume_parser.py`의 `RESUME_SCHEMA`: `education`, `experiences`(회사 안 과제마다 한 항목), `projects`(회사 밖 프로젝트), `skills`, `certifications`, `total_experience_months`, `summary`. 이름·연락처는 없다 |
+
+오류: 400 INVALID_REQUEST (텍스트가 너무 짧거나 김), 401 UNAUTHORIZED, 502 LLM_FAILED
+
+세션 생성(`POST /sessions`)은 PDF 대신 사용자가 확인한 텍스트(`resume_text`)를 받는다 [제안: 10.27] (1번). 서버는 세션을 시작할 때 이 텍스트를 한 번 더 지우고 구조화해 `sessions.resume_structured`에 저장한다. 구조화 호출과 저장은 세션 저장(F2-1)과 질문 생성(F1-4)에서 붙이고, 지금은 필드만 받아 길이를 확인한다. 구조화를 확인 직후에 미리 해 두는 방식(프론트가 구조화 결과를 시작 요청에 담는 안)은 시작 대기가 길 때 다시 검토한다 [미정].

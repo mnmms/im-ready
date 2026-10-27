@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.errors import install_error_handlers
+from app.resumes import router as resumes_router
 from app.sessions import router as sessions_router
 
 app = FastAPI(title="i'm ready API")
@@ -15,6 +16,7 @@ app.add_middleware(
 )
 install_error_handlers(app)
 app.include_router(sessions_router)
+app.include_router(resumes_router)
 
 
 @app.get("/health")
