@@ -67,6 +67,7 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.27 | STT prompt (`run_logs` `stt` 노드의 `prompt_version`) | `v1`: 습관어가 섞인 문장 `음, 어... 그러니까 음, 저는 어, 그 프로젝트에서 음... 리더를 맡았습니다.` (`backend/app/stt.py`) | prompt가 없으면 whisper-1이 습관어를 지운다. 가상 녹음 5개 비교 결과 ([ARCHITECTURE](ARCHITECTURE.md) 4번 STT 행) | 박은영 (F2-4) |
 | 26.10.26 | LLM, STT, TTS | `gpt-4o-mini`, `whisper-1`, `tts-1`(`alloy`)로 시작 | 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 (PRD 7번, F0-5 PoC) | 팀 |
 
 ## 8. 결정되면 바뀌는 곳
