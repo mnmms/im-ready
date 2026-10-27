@@ -24,13 +24,15 @@ METRICS_VERSION = "v1"
 
 PAUSE_MIN_SEC = 0.5   # a gap between two words at least this long counts as a pause
 FILLER_WORDS = {"음", "어", "아", "으", "엄", "흠"}   # standalone hesitation sounds only; "그", "이제" are often real words
-SILENCE_DB = 40.0     # intensity frames below this are treated as silence for volume
 VOLUME_SEGMENTS = 5   # how many parts the start-to-end loudness curve has
+WORD_MARGIN_SEC = 0.05    # volume is measured inside the spoken words, widened by this much on both sides
+VOLUME_RANGE_DB = 25.0    # without word times: frames more than this below the loudest frame count as silence
 PITCH_FLOOR_HZ, PITCH_CEILING_HZ = 75, 500
 # Tone and tremor are shown as numbers; only very large values get a flag that feedback can mention.
-# Provisional: about 1.5x the highest of 2 test recordings (model-labs/voice-metrics).
+# Provisional: about 1.5x the highest value of the test recordings (model-labs/voice-metrics). Tone: 2 recordings.
+# Tremor: 5 read-aloud recordings had jitter 2.55-3.2% and shimmer 10.1-13.6%, so 3% / 15% flagged ordinary speech.
 TONE_FLAG_SEMITONE = 6.0
-TREMOR_FLAG_JITTER_PCT, TREMOR_FLAG_SHIMMER_PCT = 3.0, 15.0
+TREMOR_FLAG_JITTER_PCT, TREMOR_FLAG_SHIMMER_PCT = 5.0, 20.0
 
 _PUNCT = re.compile(r"[\s.,!?…~\"'()\[\]-]+")
 _REPEAT = re.compile(r"(.)\1+")
@@ -60,15 +62,25 @@ def filler_words(words: list[dict[str, Any]]) -> dict[str, Any]:
     return {"count": sum(items.values()), "items": dict(items)}
 
 
-def volume(snd: parselmouth.Sound) -> dict[str, Any] | None:
+def volume(snd: parselmouth.Sound, words: list[dict[str, Any]] | None = None) -> dict[str, Any] | None:
     """Loudness from the start to the end of one answer, in dB relative to the answer's own median level.
 
     The absolute level depends on the phone (automatic gain, mic distance), so it is not reported.
-    segments_db: VOLUME_SEGMENTS equal parts of the voiced frames, in time order.
+    Only frames inside the spoken words count (their times come from STT), so background noise between words
+    and in a silent answer is left out; with no words, volume is None. Without `words` (a sound alone), frames
+    within VOLUME_RANGE_DB of the loudest frame count instead.
+    segments_db: VOLUME_SEGMENTS equal parts of those frames, in time order.
     trend_db: last third minus first third (negative: the voice fades out).
     """
-    db = snd.to_intensity().values.flatten()
-    db = db[db >= SILENCE_DB]
+    intensity = snd.to_intensity()
+    db, times = intensity.values.flatten(), intensity.xs()
+    if words is None:
+        keep = db >= db.max() - VOLUME_RANGE_DB
+    else:
+        keep = np.zeros(db.size, dtype=bool)
+        for w in words:
+            keep |= (times >= w["start"] - WORD_MARGIN_SEC) & (times <= w["end"] + WORD_MARGIN_SEC)
+    db = db[keep & np.isfinite(db) & (db > 0)]   # > 0 dB only drops digital silence
     if db.size < VOLUME_SEGMENTS:
         return None
     rel = db - np.median(db)
@@ -91,7 +103,7 @@ def tone(snd: parselmouth.Sound) -> dict[str, Any] | None:
     return {
         "f0_median_hz": round(float(np.median(f0)), 1),
         "f0_std_semitone": round(std, 2),
-        "flag": "high_variation" if std >= TONE_FLAG_SEMITONE else None,
+        "flag": "high" if std >= TONE_FLAG_SEMITONE else None,
     }
 
 
@@ -114,7 +126,7 @@ def compute_metrics(words: list[dict[str, Any]], audio: parselmouth.Sound | str 
         "speech_rate_wpm": speech_rate_wpm(words),
         "pauses": pauses(words),
         "filler_words": filler_words(words),
-        "volume": volume(snd) if snd is not None else None,
+        "volume": volume(snd, words) if snd is not None else None,
         "tone": tone(snd) if snd is not None else None,
         "tremor": tremor(snd) if snd is not None else None,
     }

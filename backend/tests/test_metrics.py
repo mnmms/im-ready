@@ -82,11 +82,11 @@ def test_tone_separates_monotone_from_varied_pitch_and_flags_only_huge_variation
     assert tone(voice())["f0_std_semitone"] < 0.2
     varied = tone(voice(glide=0.4))
     assert varied["f0_std_semitone"] > 1 and varied["flag"] is None
-    assert tone(voice(f0=100, glide=3.5))["flag"] == "high_variation"   # 100 -> 450 Hz swing
+    assert tone(voice(f0=100, glide=3.5))["flag"] == "high"   # 100 -> 450 Hz swing
 
 
 def test_tremor_rises_with_cycle_to_cycle_pitch_noise_and_flags_only_large_values():
-    steady, shaky = tremor(voice()), tremor(voice(jitter=0.06))
+    steady, shaky = tremor(voice()), tremor(voice(jitter=0.1))
     assert shaky["jitter_pct"] > steady["jitter_pct"] + 1
     assert steady["flag"] is None and shaky["flag"] == "high"
 
@@ -94,6 +94,31 @@ def test_tremor_rises_with_cycle_to_cycle_pitch_noise_and_flags_only_large_value
 def test_silence_gives_no_audio_metrics():
     silent = parselmouth.Sound(np.zeros(SR), sampling_frequency=SR)
     assert volume(silent) is None and tone(silent) is None
+
+
+def noisy_answer(noise_amp=0.05):
+    """1.5 s of voice followed by 1.5 s of background noise (the noise is loud enough to pass the no-words range rule)."""
+    voiced = voice(sec=1.5).values.flatten()
+    noise = np.random.default_rng(1).uniform(-noise_amp, noise_amp, voiced.size)
+    return parselmouth.Sound(np.concatenate([voiced, noise]), sampling_frequency=SR)
+
+
+def test_volume_with_words_ignores_noise_outside_the_spoken_part():
+    snd, spoken = noisy_answer(), [w("가나다", 0.0, 1.5)]
+    assert abs(volume(snd, spoken)["trend_db"]) < 1                         # only the voice counts
+    assert volume(snd)["trend_db"] < -5                                      # the noise tail pulls the end down
+
+
+def test_volume_is_none_for_noise_only_audio_when_no_word_was_recognized():
+    noise = parselmouth.Sound(np.random.default_rng(2).uniform(-0.01, 0.01, SR * 3), sampling_frequency=SR)
+    assert volume(noise, []) is None
+    assert compute_metrics([], audio=noise)["volume"] is None
+
+
+def test_tremor_does_not_flag_a_calm_jitter_of_about_three_percent():
+    # read-aloud recordings had jitter 2.55-3.2%: ordinary speech, not a flag
+    calm = tremor(voice(jitter=0.04))
+    assert 3 < calm["jitter_pct"] < 3.3 and calm["flag"] is None
 
 
 def test_compute_metrics_accepts_audio():
