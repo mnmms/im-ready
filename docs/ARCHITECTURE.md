@@ -74,7 +74,7 @@ flowchart LR
 | 백엔드 → 원티드 API | 공고 ID | |
 | 백엔드 → LLM | 구조화된 이력서·공고, 직무 역량 세트, 질문, 답변 텍스트, 루브릭, 음성 지표, 페르소나 프롬프트 | |
 | 백엔드 → STT | 음성 파일 | |
-| STT → 지표 모듈 | 단어별 타임스탬프, 음성 | 단어는 `transcribe` 결과의 `words`를 그대로 넘긴다. 음성은 Praat가 webm을 읽지 못해 `backend/app/audio.py`의 `decode_audio`가 PyAV로 모노 float 배열(−1~1, 원래 샘플링 레이트)로 풀고, 호출하는 쪽이 `parselmouth.Sound(samples, sampling_frequency=rate)`로 넘긴다 [제안: 10.27]. PyAV는 ffmpeg를 패키지에 담고 있어 서버에 ffmpeg를 따로 설치하지 않는다. 가상 녹음 5개에서 ffmpeg로 만든 WAV를 읽은 경우와 음량·톤·떨림 값이 같았다(차이 음량 0.1dB, shimmer 0.11%p 이하) |
+| STT → 지표 모듈 | 단어별 타임스탬프, 음성 | 단어는 `transcribe` 결과의 `words`를 그대로 넘긴다. 음성은 Praat가 webm을 읽지 못해 `backend/app/audio.py`의 `decode_audio`가 PyAV로 모노 float 배열(−1~1, 원래 샘플링 레이트)로 풀고, 호출하는 쪽이 `parselmouth.Sound(samples, sampling_frequency=rate)`로 넘긴다 [제안: 10.27]. PyAV는 ffmpeg를 패키지에 담고 있어 서버에 ffmpeg를 따로 설치하지 않는다. 26.10.27 Render `im-ready-api`에 `feature/F2-4-stt`(`9be4a5a`)를 배포해 빌드 로그에서 `av 19.0.2`, `numpy 2.5.4` 설치와 빌드 성공을, 배포 뒤 `/health` 200을 확인했다 (박은영). 서버 시작 때 `audio.py`를 불러오지 않아 Render에서 실제 디코드는 확인하지 않았다. 가상 녹음 5개에서 ffmpeg로 만든 WAV를 읽은 경우와 음량·톤·떨림 값이 같았다(차이 음량 0.1dB, shimmer 0.11%p 이하) |
 | 백엔드 → 프론트 | 질문, 음성 URL, 전사, 지표, 평가, 답변별 피드백(연습 모드), 리포트, 회차별 기록 | API.md |
 
 ## 6. 개인정보 처리
