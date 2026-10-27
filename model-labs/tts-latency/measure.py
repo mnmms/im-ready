@@ -1,13 +1,15 @@
 """Measure tts-1 latency on the 5 mock questions (model-labs/tts-latency/README.md).
 
-  uv run python model-labs/tts-latency/measure.py [--repeat N]
+  uv run python model-labs/tts-latency/measure.py [--repeat N] [--questions <F1-4 results/questions.json>]
 
 Per question and run: whole-response time (what backend/app/tts.py waits for) and, with a streaming request,
 time to the first audio byte and to the last one. Calls alternate between the two ways so neither always goes first.
-Only the fake mock questions are sent to OpenAI.
+Without --questions it reads the 5 mock questions; with it, the questions F1-4 model-labs/question-generation/run.py
+generated from the fake resumes. Only question texts are sent to OpenAI, and only ids and lengths are printed.
 """
 import argparse
 import io
+import json
 import os
 import statistics
 import sys
@@ -49,28 +51,37 @@ def streamed(client, text):
     return {"first": first, "total": time.perf_counter() - t, "mp3": b"".join(chunks)}
 
 
+def load_questions(path: str | None) -> list[tuple[str, str]]:
+    if not path:
+        return [(q.id, q.text) for q in MOCK_QUESTIONS]
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [(f"{name[:9]}:{q['competency_id']}", q["text"]) for name, run in data.items() for q in run["questions"]]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeat", type=int, default=3)
+    ap.add_argument("--questions", help="F1-4 results/questions.json; the mock questions when omitted")
     args = ap.parse_args()
+    questions = load_questions(args.questions)
     sys.stdout.reconfigure(encoding="utf-8")
     client = OpenAI(api_key=os.getenv("TTS_API_KEY") or os.getenv("OPENAI_API_KEY"))
 
     rows = []
-    for q in MOCK_QUESTIONS:
+    for qid, text in questions:
         for i in range(args.repeat):
             runs = (whole, streamed) if i % 2 == 0 else (streamed, whole)
-            r = {f.__name__: f(client, q.text) for f in runs}
+            r = {f.__name__: f(client, text) for f in runs}
             sec = audio_sec(r["whole"]["mp3"])
-            rows.append((q.id, len(q.text), sec, r["whole"]["total"], r["streamed"]["first"], r["streamed"]["total"]))
-            print(f"{q.id} {len(q.text)}자 음성 {sec:.2f}s | 전체 {r['whole']['total']:.2f}s | "
+            rows.append((qid, len(text), sec, r["whole"]["total"], r["streamed"]["first"], r["streamed"]["total"]))
+            print(f"{qid} {len(text)}자 음성 {sec:.2f}s | 전체 {r['whole']['total']:.2f}s | "
                   f"스트리밍 첫 바이트 {r['streamed']['first']:.2f}s, 끝 {r['streamed']['total']:.2f}s")
 
     print("\n질문 | 글자 | 음성 길이 | 전체 응답 중앙값 (최소~최대) | 스트리밍 첫 바이트 중앙값 (최소~최대)")
-    for q in MOCK_QUESTIONS:
-        mine = [r for r in rows if r[0] == q.id]
+    for qid, _ in questions:
+        mine = [r for r in rows if r[0] == qid]
         w, f = [r[3] for r in mine], [r[4] for r in mine]
-        print(f"{q.id} | {mine[0][1]} | {statistics.median(r[2] for r in mine):.2f}s | "
+        print(f"{qid} | {mine[0][1]} | {statistics.median(r[2] for r in mine):.2f}s | "
               f"{statistics.median(w):.2f}s ({min(w):.2f}~{max(w):.2f}) | "
               f"{statistics.median(f):.2f}s ({min(f):.2f}~{max(f):.2f})")
     w, f = [r[3] for r in rows], [r[4] for r in rows]
