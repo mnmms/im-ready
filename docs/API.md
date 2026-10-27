@@ -75,6 +75,7 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 - 한 번의 LLM 호출로 직무 역량 5개(`backend/app/rubric/`)마다 질문 1개를 만든다. 순서는 루브릭 순서다
 - 채용절차법 금지 항목(PRD 8번)이 질문에 들어가면 경고를 붙여 1회 다시 만들고, 그래도 있으면 502 `LLM_FAILED`다
 - `run_logs`에는 `question_generation` 노드로 길이·해시·질문 수·토큰만 남기고 질문과 이력서 원문은 남기지 않는다
+- 페르소나(F6-1) [제안: 10.27]: `persona`(`friendly`, `strict`)를 넘기면 위 결과의 `text`만 페르소나 말투로 바꾸는 LLM 호출이 한 번 더 있다 (`run_logs` `question_persona` 노드). 역량과 두 근거는 바뀌지 않는다. 바꾼 문장에 금지 항목 단어가 생기면 그 질문은 중립 문장을 쓴다. 페르소나 정의의 원본은 `backend/app/persona.py`다. 답변 채점(F3-4)에는 페르소나를 넘기지 않는다 (페르소나를 바꿔도 점수는 같다, F6 검수 기준)
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
