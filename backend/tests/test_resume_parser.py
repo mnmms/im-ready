@@ -81,6 +81,14 @@ def test_redact_removes_personal_details_and_keeps_the_work():
     assert {"이메일", "링크", "주민번호", "생년월일", "나이", "주소"} <= types and "이름" not in types
 
 
+def test_address_label_needs_a_colon_so_work_history_stays():
+    text = "- 주소 검색 API 연동 개발\n- IP 주소 검증 모듈 구현\n거주지: 서울 가상구 가상동"
+    masked, removed = resume_parser.redact(text)
+    assert "주소 검색 API 연동 개발" in masked and "IP 주소 검증 모듈 구현" in masked
+    assert "가상동" not in masked and "거주지: [주소]" in masked
+    assert [r["type"] for r in removed] == ["주소"]
+
+
 def test_schema_is_strict_everywhere():
     def walk(node):
         if node.get("type") == "object":
@@ -151,6 +159,22 @@ def test_redact_endpoint_returns_text_and_removed_without_calling_the_llm(monkey
     body = res.json()
     assert "[이메일]" in body["text"] and "[전화번호]" in body["text"] and "Spring Boot" in body["text"]
     assert {"type": "이메일", "value": "kim@example.com"} in body["removed"]
+
+
+def test_redact_endpoint_cuts_text_to_the_limit_the_next_steps_accept(monkeypatch):
+    async def fake_structure(text, client=None, today=None):
+        return SAMPLE
+
+    monkeypatch.setattr(resume_parser, "extract_text", lambda pdf: "가나다 " * 8000)   # 32,000 chars
+    monkeypatch.setattr(resume_parser, "structure_resume", fake_structure)
+    body = post_pdf(b"%PDF-1.4").json()
+    assert len(body["text"]) == resume_parser.MAX_TEXT_CHARS and body["truncated"] is True
+    confirmed = api.post("/resumes/structure", json={"text": body["text"]}, headers=AUTH)
+    assert confirmed.status_code == 200   # the cut text is not rejected for its length
+
+
+def test_redact_endpoint_does_not_flag_a_short_resume_as_truncated():
+    assert post_pdf(text_pdf("Skills: Java, Spring Boot, MySQL")).json()["truncated"] is False
 
 
 def test_structure_endpoint_returns_structured_resume(monkeypatch):

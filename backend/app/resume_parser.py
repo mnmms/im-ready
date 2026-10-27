@@ -33,7 +33,8 @@ _URL = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+\.github\.io\S*|\b(?:github\.
 _RRN = re.compile(r"(?<!\d)\d{6}[-\s]?[1-4]\d{6}(?!\d)")
 _BIRTH = re.compile(r"(생년월일|생일|출생)\s*[:：]?\s*\d{2,4}\s*[.\-/년]\s*\d{1,2}\s*[.\-/월]\s*\d{1,2}\s*일?")
 _AGE = re.compile(r"만\s*\d{1,2}\s*세|\d{4}\s*년생")
-_ADDRESS_LABELED = re.compile(r"(주소|거주지)\s*[:：]?\s*[^\n|·]+")
+# The colon is required: without it "주소 검색 API 연동 개발" or "IP 주소 검증" (work history) would be wiped.
+_ADDRESS_LABELED = re.compile(r"(주소|거주지)\s*[:：]\s*[^\n|·]+")
 _ADDRESS = re.compile(r"[가-힣]+(?:특별시|광역시|특별자치시|도)\s+[가-힣]+(?:시|군|구)(?:\s+[가-힣]+(?:구|읍|면))?\s+[가-힣0-9]+(?:로|길|동|리)(?:\s*\d+(?:-\d+)?(?:번?길)?)?")
 
 SYSTEM_PROMPT = (

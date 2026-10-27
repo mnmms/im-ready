@@ -16,6 +16,7 @@ class Removed(BaseModel):
 class ResumeRedacted(BaseModel):
     text: str                # resume text with personal details replaced by labels like [이메일]
     removed: list[Removed]
+    truncated: bool          # true when the text was cut to MAX_TEXT_CHARS, the limit /resumes/structure and /sessions accept
 
 
 class ResumeConfirmed(BaseModel):
@@ -37,7 +38,9 @@ async def redact_resume(file: UploadFile = File(...)) -> ResumeRedacted:
     if not pdf.startswith(b"%PDF-"):
         raise ApiError(400, "INVALID_FILE", "PDF 파일만 올릴 수 있습니다.")
     text, removed = resume_parser.redact(resume_parser.extract_text(pdf))
-    return ResumeRedacted(text=text, removed=removed)
+    # Cut here so the user confirms exactly what the next steps accept, instead of being rejected after confirming.
+    truncated = len(text) > resume_parser.MAX_TEXT_CHARS
+    return ResumeRedacted(text=text[:resume_parser.MAX_TEXT_CHARS], removed=removed, truncated=truncated)
 
 
 # Step 2: only the text the user confirmed goes to the LLM (redacted once more on the way).
