@@ -69,6 +69,22 @@ F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. 
 | keywords | string[] | 기술·도구·도메인 용어 (LLM 추출, 최대 15개 요청) |
 | annual_from, annual_to | integer \| null | 요구 경력 연수. 원티드 경로는 API 값이고 `annual_to=100`(n년 이상)은 null로 바꾼다. 텍스트 경로는 LLM이 본문에서 읽는다 |
 
+### 질문 생성 (`questions`) [제안: 10.27]
+F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, resume, posting)`이 만든다. 입력은 구조화된 이력서(7-2 `resume`)와 구조화된 공고(위 `job_posting`)다. 아직 `POST /sessions`에 연결하지 않았다 (세션 저장 F2-1, 이력서 입력 F1-2가 병합된 뒤 연결).
+
+- 한 번의 LLM 호출로 직무 역량 5개(`backend/app/rubric/`)마다 질문 1개를 만든다. 순서는 루브릭 순서다
+- 채용절차법 금지 항목(PRD 8번)이 질문에 들어가면 경고를 붙여 1회 다시 만들고, 그래도 있으면 502 `LLM_FAILED`다
+- `run_logs`에는 `question_generation` 노드로 길이·해시·질문 수·토큰만 남기고 질문과 이력서 원문은 남기지 않는다
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| competency_id | string | 역량 ID (루브릭) |
+| text | string | 질문 문구. 1번 응답의 `questions[].text`가 된다 |
+| resume_basis | string \| null | 질문에 쓴 이력서 항목 `"name: description"`. 맞는 항목이 없으면 null |
+| posting_basis | string \| null | 질문에 연결한 공고 항목·키워드 원문. 없으면 null |
+
+`resume_basis`, `posting_basis`는 질문이 왜 나왔는지 확인하고 시연에서 "공고 자격요건 → 질문" 연결을 보여 주는 용도다. 1번 응답에 넣을지, `questions` 테이블에 저장할지는 [미정]이다. 실험 결과는 [model-labs/question-generation](../model-labs/question-generation/README.md)
+
 ## 2. 질문 음성(TTS)
 관련 요구사항: REQ-05 · 관련 기능: F2
 
