@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402
 
 H = {"Authorization": "Bearer dev"}
-PDF = {"resume": ("r.pdf", b"%PDF-1.4 fake", "application/pdf")}
+RESUME = {"resume_text": "가상 이력서 (F2-1 스모크). 가상회사 AI 엔지니어 2022.03-현재, RAG 기반 사내 검색 구축, Python, PyTorch"}
 AUDIO = {"audio": ("a.webm", b"x", "audio/webm")}
 TEXT = "가상 공고 (F2-1 스모크). [주요업무] LLM 기반 추천 기능 개발, RAG 파이프라인 구축 [자격요건] Python, PyTorch 경험 2년 이상"
 WANTED_ID = "394235"   # a real open posting at 26.10.27; replace it if it closes
@@ -37,14 +37,14 @@ def main():
         "bad_id_with_text": {"job_posting_id": "1", "job_posting_text": TEXT},
         "bad_id_only": {"job_posting_id": "1"},
     }.items():
-        r = c.post("/sessions", headers=H, files=PDF, data={"job": "ai_engineer", "persona": "friendly", "mode": "real"} | posting)
+        r = c.post("/sessions", headers=H, data=RESUME | {"job": "ai_engineer", "persona": "friendly", "mode": "real"} | posting)
         body = r.json()
         sessions[name] = body
         print(name, r.status_code, body.get("session_id") or body.get("error"))
 
     print("== 2. answer flow on a practice session (expect attempt 1, 2 / end 200 / 409 SESSION_ENDED)")
-    r = c.post("/sessions", headers=H, files=PDF,
-               data={"job": "data_scientist", "persona": "strict", "mode": "practice", "job_posting_text": TEXT})
+    r = c.post("/sessions", headers=H,
+               data=RESUME | {"job": "data_scientist", "persona": "strict", "mode": "practice", "job_posting_text": TEXT})
     s = r.json()
     print("create", r.status_code, s["session_id"])
     q = s["questions"][0]["id"]

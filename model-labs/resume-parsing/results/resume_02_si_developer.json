@@ -1,0 +1,90 @@
+{
+  "source": "data/samples/resume_02_si_developer.md",
+  "extracted_chars": 272,
+  "source_chars": 275,
+  "llm_ms": 4018,
+  "model": "gpt-4o-mini",
+  "prompt_version": "v1",
+  "result": {
+    "education": [],
+    "experiences": [
+      {
+        "name": "(주)SI솔루션",
+        "role": "사원",
+        "period": "2022.03-현재",
+        "description": "공공기관 차세대 시스템",
+        "tasks": [
+          "사용자관리",
+          "권한",
+          "게시판"
+        ],
+        "achievements": [],
+        "skills": [
+          "Java",
+          "Spring",
+          "Oracle",
+          "MyBatis",
+          "JSP",
+          "jQuery",
+          "SVN"
+        ]
+      },
+      {
+        "name": "(주)SI솔루션",
+        "role": "사원",
+        "period": "2022.03-현재",
+        "description": "은행 인터넷뱅킹 고도화",
+        "tasks": [
+          "계좌 조회",
+          "이체 화면"
+        ],
+        "achievements": [],
+        "skills": [
+          "Java",
+          "Spring",
+          "Oracle",
+          "MyBatis",
+          "JSP",
+          "jQuery",
+          "SVN"
+        ]
+      },
+      {
+        "name": "(주)SI솔루션",
+        "role": "사원",
+        "period": "2022.03-현재",
+        "description": "카드사 CRM 시스템",
+        "tasks": [
+          "고객 조회",
+          "상담 이력"
+        ],
+        "achievements": [],
+        "skills": [
+          "Java",
+          "Spring",
+          "Oracle",
+          "MyBatis",
+          "JSP",
+          "jQuery",
+          "SVN"
+        ]
+      }
+    ],
+    "projects": [],
+    "skills": [
+      "Java",
+      "Spring",
+      "Oracle",
+      "MyBatis",
+      "JSP",
+      "jQuery",
+      "SVN"
+    ],
+    "certifications": [
+      "정보처리기사",
+      "SQLD"
+    ],
+    "total_experience_months": 56,
+    "summary": "Java, Spring 기반의 웹 애플리케이션 개발에 주력하며, 공공기관 및 금융 시스템 프로젝트 경험이 있습니다."
+  }
+}

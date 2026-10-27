@@ -6,7 +6,7 @@ export async function createSession(input: CreateSessionInput): Promise<SessionC
   if (import.meta.env.VITE_USE_MOCK === 'true') return mockCreateSession(input)
 
   const body = new FormData()
-  body.append('resume', input.resume)
+  body.append('resume_text', input.resumeText)
   body.append('job', input.job)
   body.append('persona', input.persona)
   body.append('mode', input.mode)

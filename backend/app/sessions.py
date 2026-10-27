@@ -13,6 +13,7 @@ from app.auth import require_token
 from app.db import get_db
 from app.errors import ApiError
 from app.job_posting import structure_posting
+from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS
 
 log = logging.getLogger(__name__)
 
@@ -97,7 +98,7 @@ router = APIRouter(dependencies=[Depends(require_token)])
 
 @router.post("/sessions", status_code=201, response_model=SessionCreated)
 async def create_session(
-    resume: UploadFile = File(...),
+    resume_text: str = Form(..., min_length=MIN_TEXT_CHARS, max_length=MAX_TEXT_CHARS),
     job: Job = Form(...),
     persona: Persona = Form(...),
     mode: Mode = Form(...),
@@ -106,8 +107,8 @@ async def create_session(
 ) -> SessionCreated:
     if not (job_posting_id or "").strip() and not (job_posting_text or "").strip():
         raise ApiError(400, "JOB_POSTING_REQUIRED", "채용공고 ID나 공고 텍스트 중 하나를 입력해 주세요.")
-    if await resume.read(5) != b"%PDF-":
-        raise ApiError(400, "INVALID_FILE", "PDF 파일만 올릴 수 있습니다.")
+    # resume_text is what the user confirmed after POST /resumes/redact. Structuring it (resume_parser.structure_resume)
+    # and saving it in sessions.resume_structured come with question generation (F1-4).
     # The session row comes first so that run_logs of the structuring calls can point at it (FK run_logs.session_id).
     session_id = await asyncio.to_thread(_insert_session, job, persona, mode)
     try:
@@ -137,8 +138,7 @@ def _delete_session(session_id: str) -> None:
 def _fill_session(session_id: str, job: Job, persona: Persona, mode: Mode, posting: dict[str, Any]) -> SessionCreated:
     db = get_db()
     # The structured posting (not the raw Wanted body or pasted text) is stored [제안: 10.27], API.md 1번
-    db.table("sessions").update({"posting_structured": posting, "posting_source": posting["source"]}) \
-        .eq("id", session_id).execute()
+    db.table("sessions").update({"posting_structured": posting, "posting_source": posting["source"]})         .eq("id", session_id).execute()
     questions = db.table("questions").insert([
         {"session_id": session_id, "position": i, **q} for i, q in enumerate(mock_questions(job), start=1)
     ]).execute().data

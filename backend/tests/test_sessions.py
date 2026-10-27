@@ -9,9 +9,9 @@ from app.main import app
 
 client = TestClient(app)
 
-PDF_BYTES = b"%PDF-1.4\n%fake\n"
 AUTH = {"Authorization": "Bearer test-token"}
-base_form_without_posting = {"job": "ai_engineer", "persona": "friendly", "mode": "practice"}
+RESUME_TEXT = "가상 이력서: 백엔드 개발자, 가상회사 2022.03-현재, 기술 Java Spring"
+base_form_without_posting = {"job": "ai_engineer", "persona": "friendly", "mode": "practice", "resume_text": RESUME_TEXT}
 base_form = base_form_without_posting | {"job_posting_text": "가상 공고: AI 엔지니어"}
 AUDIO = ("answer.webm", b"fake-webm", "audio/webm")
 
@@ -105,8 +105,8 @@ def posting(monkeypatch):
     return state
 
 
-def post_session(form=base_form, headers=AUTH, file=("resume.pdf", PDF_BYTES, "application/pdf")):
-    return client.post("/sessions", data=form, files={"resume": file}, headers=headers)
+def post_session(form=base_form, headers=AUTH):
+    return client.post("/sessions", data=form, headers=headers)
 
 
 def post_answer(session_id, question_id, file=AUDIO):
@@ -195,11 +195,14 @@ def test_failed_question_insert_leaves_no_session(db):
     assert db.tables["sessions"] == []
 
 
-def test_create_session_rejects_non_pdf_named_pdf(db):
-    res = post_session(file=("resume.pdf", b"hello", "application/pdf"))
+@pytest.mark.parametrize("resume_text", [None, "짧음", "가" * 20001], ids=["missing", "too_short", "too_long"])
+def test_create_session_requires_confirmed_resume_text_of_valid_length(resume_text):
+    form = {k: v for k, v in base_form.items() if k != "resume_text"}
+    if resume_text is not None:
+        form["resume_text"] = resume_text
+    res = post_session(form=form)
     assert res.status_code == 400
-    assert res.json()["error"]["code"] == "INVALID_FILE"
-    assert "sessions" not in db.tables
+    assert res.json()["error"]["code"] == "INVALID_REQUEST"
 
 
 @pytest.mark.parametrize("override", [{"job": "server_dev"}, {"persona": "nice"}, {"mode": "test"}])
