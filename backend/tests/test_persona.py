@@ -75,6 +75,12 @@ def test_a_banned_term_added_by_the_rewording_falls_back_to_the_neutral_text():
     assert questions[0]["text"] == answer()[IDS[0]]["text"] and questions[1]["text"] == f"말투 {IDS[1]} 질문"
 
 
+def test_only_friendly_calls_the_user_applicant():
+    assert "\"지원자님이\"" in persona.style("friendly", "question")
+    assert "첫 문장을 \"지원자님,\"" in persona.style("friendly", "feedback")
+    assert not any("지원자님" in persona.style("strict", part) for part in ("question", "feedback"))
+
+
 def test_no_persona_is_one_neutral_call():
     questions, llm = run(None, answer())
     assert len(llm.calls) == 1 and questions[0]["text"] == answer()[IDS[0]]["text"]
