@@ -58,7 +58,7 @@ flowchart LR
 
 | 모델·모듈 | 역할 | 선택 이유 |
 |---|---|---|
-| LLM | 이력서·공고 구조화(F1-2, F1-3), 역량별 맞춤 질문 생성(F1-4), BARS 평가(STAR 추출, 근거 문장 인용, F3-4), 답변별 피드백·질문 단위 리포트(F4-1), 종합 리포트(F5-1) 문장, 페르소나 말투(시스템 프롬프트 차이, F6-1) | OpenAI [확정] (PRD 7번). `gpt-4o-mini` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 |
+| LLM | 이력서·공고 구조화(F1-2, F1-3), 역량별 맞춤 질문 생성(F1-4), BARS 평가(STAR 추출, 근거 문장 인용, F3-4), 답변별 피드백·질문 단위 리포트(F4-1), 종합 리포트(F5-1) 문장, 페르소나 말투(시스템 프롬프트 차이, F6-1) | OpenAI [확정] (PRD 7번). `gpt-4o-mini` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택<br>**공고 구조화 [제안: 10.27]**: `backend/app/job_posting.py`의 `structure_posting`이 호출하고, 호출마다 `run_logs`에 `posting_structuring` 노드 행(모델, prompt 버전, 입력 길이·해시, 항목 수, 토큰)을 남긴다. 공고 본문은 남기지 않는다. 출력 형식은 [API.md](API.md) 1번 "구조화된 공고" |
 | STT | 음성 답변을 텍스트와 단어별 타임스탬프로 변환 (F2-4) | `whisper-1` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택. `backend/app/stt.py`의 `transcribe`가 호출하고, 호출마다 `run_logs`에 `stt` 노드 행(모델, prompt 버전, 오디오 크기, 단어·구간 수, 버린 구간 수)을 남긴다. 오디오와 전사문은 남기지 않는다. 실험 조건과 결과는 [model-labs/stt-filler-prompt](../model-labs/stt-filler-prompt/README.md)가 원본이다.<br>**습관어 prompt [제안: 10.27]**: 습관어가 섞인 문장(`v1`, [VERSIONS.md](VERSIONS.md) 7번)을 넣는다. prompt가 없으면 습관어가 지워지고 그 시간이 이웃 단어에 붙어 휴지·말 속도가 틀어진다. 습관어만 나열한 prompt는 효과가 거의 없었고, 작게 말한 습관어는 어느 prompt로도 거의 남지 않았다.<br>**지어낸 문장 거르기 [제안: 10.27]**: whisper는 무음·잡음·짧은 녹음에 "시청해주셔서 감사합니다" 같은 문장을 지어낸다. 구간(segment)의 `no_speech_prob`가 0.3 이상이면서 `avg_logprob`가 −0.5 이하이면 그 구간의 단어를 버리고, 모든 구간이 버려지면 422 `EMPTY_SPEECH`다.<br>한 사람·한 대본·한 기기 결과라 습관어 연출 녹음(F3-2)으로 다시 확인한다 |
 | TTS | 질문을 음성으로 읽기 (F2-2) | `tts-1`, 음색 `alloy` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 |
 | 음성 지표 모듈 | 말 속도, 휴지 길이, 습관어 카운트, 음량, 톤(억양 일관성), 떨림 계산. 모델이 아니라 STT 타임스탬프와 오디오 신호로 계산한다. 톤·떨림 계산 방법은 [미정] (F3-3) | [제안] |
@@ -120,7 +120,7 @@ API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 
 
 | 열 | 내용 |
 |---|---|
-| `node` | 노드 이름 (예: stt, metrics, llm_evaluation, llm_feedback, tts, question_generation) |
+| `node` | 노드 이름 (예: stt, posting_structuring, metrics, llm_evaluation, llm_feedback, tts, question_generation) |
 | `user_id`, `session_id`, `attempt_id` | 어느 사용자·회차·시도의 호출인지. 세션 전에 도는 노드는 비워 둔다 |
 | `model`, `prompt_version` | 노드가 쓴 모델(LLM, STT, TTS 모두. 역할은 `node`로 구분)과 프롬프트 버전. 값 형식은 [VERSIONS.md](VERSIONS.md) |
 | `status` | `running`, `success`, `failed`, `timeout` |
