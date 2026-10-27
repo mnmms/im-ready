@@ -29,12 +29,12 @@ F0-4에서 백엔드·프론트엔드 골격만 만들었다. 아래 구조는 *
 | `frontend/web/` | 사용자용 웹 화면: 면접 진행, 마이크 녹음·업로드, 피드백·리포트, 회차별·직무별 관리 페이지 | 골격 있음 (F0-4: 임시 토큰, API 클라이언트, 목 데이터 질문 표시 화면 1장) |
 | `frontend/dashboard/` | 운영 대시보드 (사용자용 관리 페이지와 다름) | [미정] 대시보드 범위가 확정된 뒤 생성 |
 | `data-analysis/` | 데이터 분석 기록과 코드 (입력 데이터, 음성 지표·평가 결과의 분포·오류 확인) | README만 있음 [제안] |
-| `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (rubric 원본과 보정, 모델 후보 비교 실험, 프롬프트 개선 기록, 평가셋, 개선 전후 비교) | README와 `rubric/` 있음 [제안] |
+| `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (rubric 검증·보정 실험, 모델 후보 비교 실험, 프롬프트 개선 기록, 평가셋, 개선 전후 비교) | README, `rubric/`, `realtime-poc/` 있음 [제안] |
 | `docs/` | 기획·명세·기록 | 있음 |
 | `data/samples/` | 가상 샘플 데이터만 | 있음 |
 | `scripts/` | 설치·유틸 스크립트 (훅 설치 등) | `setup-hooks.*` 있음 |
 
-모델 호출, 음성 지표, 평가 모듈과 프롬프트는 `backend/` 안에서 구현한다 (질문 생성, STT, TTS, 지표, 평가). 평가 기준(rubric)의 원본은 [model-labs/rubric/](../model-labs/rubric/README.md)이고, backend가 이를 읽어 평가 프롬프트를 만든다. 하위 구성은 [미정]이며 구현을 시작할 때 정한다.
+모델 호출, 음성 지표, 평가 모듈과 프롬프트는 `backend/` 안에서 구현한다 (질문 생성, STT, TTS, 지표, 평가). 평가 기준(rubric)의 원본은 [backend/app/rubric/](../backend/app/rubric/README.md)의 직무별 TOML(버전 포함)이고, backend가 평가할 때마다 이를 읽어 평가 프롬프트를 만들고 `rubric_version`을 기록한다 [제안: 10.27]. 근거 조사는 [docs/research/](research/competency-basis.md), 검증 실험은 [model-labs/rubric/](../model-labs/rubric/README.md)에 둔다. 서비스가 매번 읽는 설정을 실험 폴더에 두면 `backend/`만 배포할 때 읽지 못하기 때문이다. 하위 구성은 [미정]이며 구현을 시작할 때 정한다.
 
 ## 3. 구성요소 연결 [제안]
 
@@ -59,12 +59,12 @@ flowchart LR
 | 모델·모듈 | 역할 | 선택 이유 |
 |---|---|---|
 | LLM | 이력서·공고 구조화(F1-2, F1-3), 역량별 맞춤 질문 생성(F1-4), BARS 평가(STAR 추출, 근거 문장 인용, F3-4), 답변별 피드백·질문 단위 리포트(F4-1), 종합 리포트(F5-1) 문장, 페르소나 말투(시스템 프롬프트 차이, F6-1) | OpenAI [확정] (PRD 7번). `gpt-4o-mini` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 |
-| STT | 음성 답변을 텍스트와 단어별 타임스탬프로 변환 (F2-4) | `whisper-1` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 |
+| STT | 음성 답변을 텍스트와 단어별 타임스탬프로 변환 (F2-4) | `whisper-1` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택. `backend/app/stt.py`의 `transcribe`가 호출하고, 호출마다 `run_logs`에 `stt` 노드 행(모델, prompt 버전, 오디오 크기, 단어·구간 수, 버린 구간 수)을 남긴다. 오디오와 전사문은 남기지 않는다. 실험 조건과 결과는 [model-labs/stt-filler-prompt](../model-labs/stt-filler-prompt/README.md)가 원본이다.<br>**습관어 prompt [제안: 10.27]**: 습관어가 섞인 문장(`v1`, [VERSIONS.md](VERSIONS.md) 7번)을 넣는다. prompt가 없으면 습관어가 지워지고 그 시간이 이웃 단어에 붙어 휴지·말 속도가 틀어진다. 습관어만 나열한 prompt는 효과가 거의 없었고, 작게 말한 습관어는 어느 prompt로도 거의 남지 않았다.<br>**지어낸 문장 거르기 [제안: 10.27]**: whisper는 무음·잡음·짧은 녹음에 "시청해주셔서 감사합니다" 같은 문장을 지어낸다. 구간(segment)의 `no_speech_prob`가 0.3 이상이면서 `avg_logprob`가 −0.5 이하이면 그 구간의 단어를 버리고, 모든 구간이 버려지면 422 `EMPTY_SPEECH`다.<br>한 사람·한 대본·한 기기 결과라 습관어 연출 녹음(F3-2)으로 다시 확인한다 |
 | TTS | 질문을 음성으로 읽기 (F2-2) | `tts-1`, 음색 `alloy` [확정: 10.26]. 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 |
 | 음성 지표 모듈 | 말 속도, 휴지 길이, 습관어 카운트, 음량, 톤(억양 일관성), 떨림 계산. 모델이 아니라 STT 타임스탬프와 오디오 신호로 계산한다. 톤·떨림 계산 방법은 [미정] (F3-3) | [제안] |
 | 영상(비전) 분석 | 웹캠으로 시선·정면 응시 등 관찰 (REQ-15). 담당 역할 `비전AI` [확정: 10.26] | PoC는 MediaPipe Face Landmarker를 브라우저에서 실행한다. 모델과 계산 위치는 [미정] |
 
-선택 이유는 [model-labs/](../model-labs/README.md)의 테스트 결과를 링크해서 적는다.
+선택 이유는 [model-labs/](../model-labs/README.md)의 테스트 결과를 링크해서 적는다. DB에 남기는 버전 값의 형식과 변경 이력은 [VERSIONS.md](VERSIONS.md)에 있다 [제안].
 
 ## 5. 구성요소 사이에서 전달되는 정보
 
@@ -74,7 +74,7 @@ flowchart LR
 | 백엔드 → 원티드 API | 공고 ID | |
 | 백엔드 → LLM | 구조화된 이력서·공고, 직무 역량 세트, 질문, 답변 텍스트, 루브릭, 음성 지표, 페르소나 프롬프트 | |
 | 백엔드 → STT | 음성 파일 | |
-| STT → 지표 모듈 | 단어별 타임스탬프, 음성 | |
+| STT → 지표 모듈 | 단어별 타임스탬프, 음성 | 단어는 `transcribe` 결과의 `words`를 그대로 넘긴다. 음성은 Praat가 webm을 읽지 못해 `backend/app/audio.py`의 `decode_audio`가 PyAV로 모노 float 배열(−1~1, 원래 샘플링 레이트)로 풀고, 호출하는 쪽이 `parselmouth.Sound(samples, sampling_frequency=rate)`로 넘긴다 [제안: 10.27]. PyAV는 ffmpeg를 패키지에 담고 있어 서버에 ffmpeg를 따로 설치하지 않는다. 26.10.27 Render `im-ready-api`에 `feature/F2-4-stt`(`9be4a5a`)를 배포해 빌드 로그에서 `av 19.0.2`, `numpy 2.5.4` 설치와 빌드 성공을, 배포 뒤 `/health` 200을 확인했다 (박은영). 서버 시작 때 `audio.py`를 불러오지 않아 Render에서 실제 디코드는 확인하지 않았다. 가상 녹음 5개에서 ffmpeg로 만든 WAV를 읽은 경우와 음량·톤·떨림 값이 같았다(차이 음량 0.1dB, shimmer 0.11%p 이하) |
 | 백엔드 → 프론트 | 질문, 음성 URL, 전사, 지표, 평가, 답변별 피드백(연습 모드), 리포트, 회차별 기록 | API.md |
 
 ## 6. 개인정보 처리
@@ -117,6 +117,22 @@ API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 
 | `evaluation.competency.competency_id` | `attempts.competency_id` 열 (`evaluation` jsonb 안에는 없다) |
 | `GET /history`의 `competency_scores` | 열이 아니다. `attempts`의 `competency_id`, `score`를 모아 계산한다 |
 | `attempted_at`, `rubric_version`, `started_at` | 같은 이름의 열 (`attempts`, `sessions`) |
+
+### run_logs 기록 항목 [제안] (F0-9)
+노드 호출마다 `backend/app/run_log.py`의 `log_node`로 감싸 시작에 행을 만들고 종료에 결과를 채운다. 실패와 타임아웃도 남기고, 로그를 쓰다 실패해도 노드 실행은 막지 않는다. 기준은 10.23 회의록 부록 "로깅 항목 검토"이며 팀 합의 전이다.
+
+| 열 | 내용 |
+|---|---|
+| `node` | 노드 이름 (예: stt, metrics, llm_evaluation, llm_feedback, tts, question_generation) |
+| `user_id`, `session_id`, `attempt_id` | 어느 사용자·회차·시도의 호출인지. 세션 전에 도는 노드는 비워 둔다 |
+| `model`, `prompt_version` | 노드가 쓴 모델(LLM, STT, TTS 모두. 역할은 `node`로 구분)과 프롬프트 버전. 값 형식은 [VERSIONS.md](VERSIONS.md) |
+| `status` | `running`, `success`, `failed`, `timeout` |
+| `started_at`, `ended_at`, `duration_ms` | 시작·종료 시각과 소요시간 |
+| `input_summary`, `output_summary` | 원문이 아니라 요약(길이, 해시, 개수). 실제 개인정보와 API 키는 남기지 않는다 |
+| `tokens` | `{ prompt_tokens, completion_tokens, total_tokens, cached_tokens }` |
+| `error` | 실패·타임아웃 때 `예외이름: 메시지` (500자까지). 바깥의 `asyncio.timeout()`·`wait_for()`가 노드를 취소하면 상태는 `timeout`, 오류는 `CancelledError` |
+
+부록의 나머지 후보(재시도 이력, 호출 위치, 비용, 사용자 행동 등)는 해당 기능을 만들 때 정한다 [미정]. 지금은 필요해지면 `input_summary`, `output_summary` JSON에 임시로 넣는다.
 
 ## 7. 배포 플랫폼: 프론트엔드 Vercel, 백엔드 Render
 배포는 MVP에 포함한다 [확정: 10.21]. 프론트엔드는 Vercel, 백엔드는 Render에 배포한다 [확정: 10.22]. 환경 구성은 F9-1에서 하고 설정을 이 절에 기록한다. Render의 제한(요청 크기, 실행 시간, 요금제)은 아직 조사하지 않았다.
