@@ -1,6 +1,9 @@
+from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app import sessions
 from app.main import app
 
 client = TestClient(app)
@@ -9,20 +12,103 @@ PDF_BYTES = b"%PDF-1.4\n%fake\n"
 AUTH = {"Authorization": "Bearer test-token"}
 base_form_without_posting = {"job": "ai_engineer", "persona": "friendly", "mode": "practice"}
 base_form = base_form_without_posting | {"job_posting_text": "가상 공고: AI 엔지니어"}
+AUDIO = ("answer.webm", b"fake-webm", "audio/webm")
+
+
+class FakeQuery:
+    """The slice of the supabase query builder that sessions.py uses, backed by in-memory lists."""
+
+    DEFAULTS = {"sessions": {"status": "in_progress"}, "attempts": {"attempted_at": "2026-10-27T00:00:00+00:00"}}
+
+    def __init__(self, db, table):
+        self.rows, self.table, self.filters, self.op = db.tables.setdefault(table, []), table, [], ("select", None)
+
+    def select(self, _columns):
+        return self
+
+    def eq(self, column, value):
+        self.filters.append((column, value))
+        return self
+
+    def insert(self, data):
+        self.op = ("insert", data)
+        return self
+
+    def upsert(self, data):
+        self.op = ("upsert", data)
+        return self
+
+    def update(self, data):
+        self.op = ("update", data)
+        return self
+
+    def execute(self):
+        kind, data = self.op
+        matched = [r for r in self.rows if all(r.get(c) == v for c, v in self.filters)]
+        if kind == "select":
+            out = matched
+        elif kind == "update":
+            for r in matched:
+                r.update(data)
+            out = matched
+        else:
+            out = []
+            for row in data if isinstance(data, list) else [data]:
+                if kind == "upsert":
+                    self.rows[:] = [r for r in self.rows if r["id"] != row["id"]]
+                new = {"id": str(uuid4())} | self.DEFAULTS.get(self.table, {}) | row
+                self.rows.append(new)
+                out.append(new)
+        return type("Result", (), {"data": [dict(r) for r in out]})
+
+
+class FakeDb:
+    def __init__(self):
+        self.tables = {}
+
+    def table(self, name):
+        return FakeQuery(self, name)
+
+
+@pytest.fixture(autouse=True)
+def db(monkeypatch):
+    fake = FakeDb()
+    monkeypatch.setattr(sessions, "get_db", lambda: fake)
+    sessions.ensure_competencies.cache_clear()
+    return fake
 
 
 def post_session(form=base_form, headers=AUTH, file=("resume.pdf", PDF_BYTES, "application/pdf")):
     return client.post("/sessions", data=form, files={"resume": file}, headers=headers)
 
 
+def post_answer(session_id, question_id, file=AUDIO):
+    return client.post(f"/sessions/{session_id}/answers", data={"question_id": question_id}, files={"audio": file}, headers=AUTH)
+
+
+def end(session_id, reason="user_stop"):
+    return client.post(f"/sessions/{session_id}/end", data={"end_reason": reason}, headers=AUTH)
+
+
 def test_create_session_returns_five_questions():
     res = post_session()
     assert res.status_code == 201
     body = res.json()
-    assert body["session_id"].startswith("s_")
     assert (body["job"], body["persona"], body["mode"]) == ("ai_engineer", "friendly", "practice")
     assert len(body["questions"]) == 5
     assert set(body["questions"][0]) == {"id", "competency_id", "text"}
+
+
+def test_create_session_saves_session_questions_and_competencies(db):
+    body = post_session().json()
+    (session,) = db.tables["sessions"]
+    assert session["id"] == body["session_id"]
+    assert (session["user_id"], session["rubric_version"], session["posting_source"]) == (sessions.DEV_USER_ID, "v1", "text")
+    saved = sorted(db.tables["questions"], key=lambda q: q["position"])
+    assert [q["position"] for q in saved] == [1, 2, 3, 4, 5]
+    assert [q["id"] for q in saved] == [q["id"] for q in body["questions"]]
+    # every question points at a competency row copied from the rubric (FK questions.competency_id)
+    assert {q["competency_id"] for q in saved} == {c["id"] for c in db.tables["competencies"]}
 
 
 @pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer "}, {"Authorization": "Basic abc"}])
@@ -44,15 +130,17 @@ def test_create_session_requires_job_posting(posting):
     assert res.json()["error"]["code"] == "JOB_POSTING_REQUIRED"
 
 
-def test_create_session_accepts_job_posting_id_only():
+def test_create_session_accepts_job_posting_id_only(db):
     res = post_session(form=base_form_without_posting | {"job_posting_id": "123456"})
     assert res.status_code == 201
+    assert db.tables["sessions"][0]["posting_source"] == "wanted"
 
 
-def test_create_session_rejects_non_pdf_named_pdf():
+def test_create_session_rejects_non_pdf_named_pdf(db):
     res = post_session(file=("resume.pdf", b"hello", "application/pdf"))
     assert res.status_code == 400
     assert res.json()["error"]["code"] == "INVALID_FILE"
+    assert "sessions" not in db.tables
 
 
 @pytest.mark.parametrize("override", [{"job": "server_dev"}, {"persona": "nice"}, {"mode": "test"}])
@@ -60,3 +148,59 @@ def test_create_session_rejects_unknown_enum(override):
     res = post_session(form=base_form | override)
     assert res.status_code == 400
     assert res.json()["error"]["code"] == "INVALID_REQUEST"
+
+
+def test_answers_are_saved_as_numbered_attempts(db):
+    body = post_session().json()
+    q1, q2 = body["questions"][0], body["questions"][1]
+    first, second, other = (post_answer(body["session_id"], q["id"]).json() for q in (q1, q1, q2))
+    assert (first["attempt"], second["attempt"], other["attempt"]) == (1, 2, 1)
+    assert first["rubric_version"] == "v1" and first["transcript"] is None
+    row = next(a for a in db.tables["attempts"] if a["id"] == second["answer_id"])
+    assert (row["question_id"], row["competency_id"], row["mode"], row["user_id"]) == (
+        q1["id"], q1["competency_id"], "practice", sessions.DEV_USER_ID)
+
+
+@pytest.mark.parametrize(("mode", "limit"), [("practice", 5), ("real", 1)])
+def test_attempt_limit_per_mode(mode, limit):
+    body = post_session(form=base_form | {"mode": mode}).json()
+    qid = body["questions"][0]["id"]
+    for _ in range(limit):
+        assert post_answer(body["session_id"], qid).status_code == 200
+    res = post_answer(body["session_id"], qid)
+    assert res.status_code == 409
+    assert res.json()["error"]["code"] == "ATTEMPT_LIMIT_EXCEEDED"
+
+
+def test_answer_rejects_question_of_another_session():
+    a, b = post_session().json(), post_session().json()
+    res = post_answer(a["session_id"], b["questions"][0]["id"])
+    assert res.status_code == 404
+
+
+@pytest.mark.parametrize("session_id", [str(uuid4()), "s_001"])
+def test_answer_to_unknown_or_malformed_session(session_id):
+    res = post_answer(session_id, str(uuid4()))
+    assert res.status_code in (400, 404)
+
+
+def test_answer_rejects_empty_audio():
+    body = post_session().json()
+    res = post_answer(body["session_id"], body["questions"][0]["id"], file=("answer.webm", b"", "audio/webm"))
+    assert res.status_code == 400
+    assert res.json()["error"]["code"] == "INVALID_AUDIO"
+
+
+def test_end_session_then_no_more_answers(db):
+    body = post_session().json()
+    res = end(body["session_id"], "time_limit")
+    assert res.status_code == 200
+    assert (res.json()["status"], res.json()["end_reason"]) == ("ended", "time_limit")
+    assert db.tables["sessions"][0]["ended_at"]
+    assert post_answer(body["session_id"], body["questions"][0]["id"]).json()["error"]["code"] == "SESSION_ENDED"
+    assert end(body["session_id"]).status_code == 409
+
+
+def test_end_session_rejects_unknown_reason():
+    body = post_session().json()
+    assert end(body["session_id"], "bored").json()["error"]["code"] == "INVALID_REQUEST"

@@ -1,15 +1,25 @@
-from typing import Literal
-from uuid import uuid4
+from datetime import datetime, timezone
+from functools import cache
+from typing import Any, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from pydantic import BaseModel
 
+from app import rubric
 from app.auth import require_token
+from app.db import get_db
 from app.errors import ApiError
 
 Job = Literal["ai_engineer", "data_scientist"]
 Persona = Literal["friendly", "strict"]
 Mode = Literal["practice", "real"]
+EndReason = Literal["user_stop", "time_limit", "silence"]
+
+# shortcut: every request is the first dev user (backend/db/seeds/dev_user.sql), replace with the logged-in user in F7-1
+DEV_USER_ID = "00000000-0000-0000-0000-000000000001"
+# Total attempts per question including the first answer (API.md 3번, PRD 3번). Real mode has no retry.
+ATTEMPT_LIMIT = {"practice": 5, "real": 1}
 
 
 class Question(BaseModel):
@@ -26,20 +36,62 @@ class SessionCreated(BaseModel):
     questions: list[Question]
 
 
-# shortcut: fixed mock questions, replaced by LLM generation in F1-4 / session storage in F2-1
-MOCK_QUESTIONS = [
-    Question(id="q1", competency_id="problem_solving", text="가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요."),
-    Question(id="q2", competency_id="collaboration", text="팀원과 의견이 달랐을 때 어떻게 합의했는지 말씀해 주세요."),
-    Question(id="q3", competency_id="technical_depth", text="가장 자신 있는 모델이나 기술을 깊이 다뤄 본 경험을 말씀해 주세요."),
-    Question(id="q4", competency_id="data_handling", text="데이터 품질 문제를 발견하고 개선했던 경험을 말씀해 주세요."),
-    Question(id="q5", competency_id="learning_agility", text="새로운 기술을 짧은 기간에 익혀 적용했던 경험을 말씀해 주세요."),
-]
+class AnswerSaved(BaseModel):
+    answer_id: str
+    attempt: int
+    rubric_version: str
+    attempted_at: str
+    # Filled by STT (F2-4), voice metrics (F3-3), evaluation (F3-4) and practice feedback (F4-1)
+    transcript: dict[str, Any] | None = None
+    metrics: dict[str, Any] | None = None
+    evaluation: dict[str, Any] | None = None
+    feedback: dict[str, Any] | None = None
+
+
+class SessionEnded(BaseModel):
+    session_id: str
+    status: Literal["ended"]
+    end_reason: EndReason
+    ended_at: str
+
+
+# shortcut: one fixed question per rubric competency, replaced by LLM generation in F1-4
+def mock_questions(job: Job) -> list[dict[str, str]]:
+    return [
+        {"competency_id": c["id"], "text": f"'{c['name']}' 역량을 보여 준 경험을 구체적으로 말씀해 주세요."}
+        for c in rubric.load(job)["competencies"]
+    ]
+
+
+@cache
+def ensure_competencies(job: Job) -> None:
+    """questions.competency_id references competencies, so copy the rubric (the source of truth) into the table once per process."""
+    rows = [{"id": c["id"], "job": job, "name": c["name"], "definition": c["definition"]} for c in rubric.load(job)["competencies"]]
+    get_db().table("competencies").upsert(rows).execute()
+
+
+def _one(table: str, **filters: str) -> dict[str, Any] | None:
+    query = get_db().table(table).select("*")
+    for column, value in filters.items():
+        query = query.eq(column, value)
+    rows = query.execute().data
+    return rows[0] if rows else None
+
+
+def _session_in_progress(session_id: UUID) -> dict[str, Any]:
+    session = _one("sessions", id=str(session_id))
+    if session is None:
+        raise ApiError(404, "NOT_FOUND", "세션을 찾을 수 없습니다.")
+    if session["status"] != "in_progress":
+        raise ApiError(409, "SESSION_ENDED", "이미 종료된 세션입니다.")
+    return session
+
 
 router = APIRouter(dependencies=[Depends(require_token)])
 
 
 @router.post("/sessions", status_code=201, response_model=SessionCreated)
-async def create_session(
+def create_session(
     resume: UploadFile = File(...),
     job: Job = Form(...),
     persona: Persona = Form(...),
@@ -49,8 +101,58 @@ async def create_session(
 ) -> SessionCreated:
     if not (job_posting_id or "").strip() and not (job_posting_text or "").strip():
         raise ApiError(400, "JOB_POSTING_REQUIRED", "채용공고 ID나 공고 텍스트 중 하나를 입력해 주세요.")
-    if await resume.read(5) != b"%PDF-":
+    if resume.file.read(5) != b"%PDF-":
         raise ApiError(400, "INVALID_FILE", "PDF 파일만 올릴 수 있습니다.")
+
+    ensure_competencies(job)
+    db = get_db()
+    session = db.table("sessions").insert({
+        "user_id": DEV_USER_ID, "job": job, "mode": mode, "persona": persona,
+        "posting_source": "wanted" if (job_posting_id or "").strip() else "text",
+        "rubric_version": rubric.version(job),
+    }).execute().data[0]
+    # shortcut: two inserts without a transaction; a failed question insert leaves a session with no questions until we add an RPC
+    questions = db.table("questions").insert([
+        {"session_id": session["id"], "position": i, **q} for i, q in enumerate(mock_questions(job), start=1)
+    ]).execute().data
+    questions.sort(key=lambda q: q["position"])
     return SessionCreated(
-        session_id="s_" + uuid4().hex[:12], job=job, persona=persona, mode=mode, questions=MOCK_QUESTIONS
+        session_id=session["id"], job=job, persona=persona, mode=mode,
+        questions=[Question(id=q["id"], competency_id=q["competency_id"], text=q["text"]) for q in questions],
     )
+
+
+@router.post("/sessions/{session_id}/answers", response_model=AnswerSaved)
+def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: UploadFile = File(...)) -> AnswerSaved:
+    session = _session_in_progress(session_id)
+    question = _one("questions", id=str(question_id), session_id=session["id"])
+    if question is None:
+        raise ApiError(404, "NOT_FOUND", "이 세션의 질문을 찾을 수 없습니다.")
+    # The audio is never stored (PRD 9번). STT (F2-4) will read it here; for now only reject an empty upload.
+    if not audio.file.read(1):
+        raise ApiError(400, "INVALID_AUDIO", "녹음 파일이 비어 있습니다.")
+
+    db = get_db()
+    done = db.table("attempts").select("attempt_no").eq("question_id", question["id"]).execute().data
+    attempt_no = max((a["attempt_no"] for a in done), default=0) + 1
+    if attempt_no > ATTEMPT_LIMIT[session["mode"]]:
+        raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.")
+    # shortcut: two parallel uploads for one question can race; unique (question_id, attempt_no) rejects the second with a 500
+    attempt = db.table("attempts").insert({
+        "user_id": session["user_id"], "job": session["job"], "session_id": session["id"], "mode": session["mode"],
+        "question_id": question["id"], "competency_id": question["competency_id"], "attempt_no": attempt_no,
+        "rubric_version": session["rubric_version"],
+    }).execute().data[0]
+    return AnswerSaved(
+        answer_id=attempt["id"], attempt=attempt_no, rubric_version=attempt["rubric_version"],
+        attempted_at=attempt["attempted_at"],
+    )
+
+
+@router.post("/sessions/{session_id}/end", response_model=SessionEnded)
+def end_session(session_id: UUID, end_reason: EndReason = Form(...)) -> SessionEnded:
+    session = _session_in_progress(session_id)
+    ended = get_db().table("sessions").update({
+        "status": "ended", "end_reason": end_reason, "ended_at": datetime.now(timezone.utc).isoformat(),
+    }).eq("id", session["id"]).execute().data[0]
+    return SessionEnded(session_id=ended["id"], status="ended", end_reason=end_reason, ended_at=ended["ended_at"])
