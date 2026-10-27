@@ -29,12 +29,12 @@ F0-4에서 백엔드·프론트엔드 골격만 만들었다. 아래 구조는 *
 | `frontend/web/` | 사용자용 웹 화면: 면접 진행, 마이크 녹음·업로드, 피드백·리포트, 회차별·직무별 관리 페이지 | 골격 있음 (F0-4: 임시 토큰, API 클라이언트, 목 데이터 질문 표시 화면 1장) |
 | `frontend/dashboard/` | 운영 대시보드 (사용자용 관리 페이지와 다름) | [미정] 대시보드 범위가 확정된 뒤 생성 |
 | `data-analysis/` | 데이터 분석 기록과 코드 (입력 데이터, 음성 지표·평가 결과의 분포·오류 확인) | README만 있음 [제안] |
-| `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (rubric 원본과 보정, 모델 후보 비교 실험, 프롬프트 개선 기록, 평가셋, 개선 전후 비교) | README와 `rubric/` 있음 [제안] |
+| `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (rubric 검증·보정 실험, 모델 후보 비교 실험, 프롬프트 개선 기록, 평가셋, 개선 전후 비교) | README, `rubric/`, `realtime-poc/` 있음 [제안] |
 | `docs/` | 기획·명세·기록 | 있음 |
 | `data/samples/` | 가상 샘플 데이터만 | 있음 |
 | `scripts/` | 설치·유틸 스크립트 (훅 설치 등) | `setup-hooks.*` 있음 |
 
-모델 호출, 음성 지표, 평가 모듈과 프롬프트는 `backend/` 안에서 구현한다 (질문 생성, STT, TTS, 지표, 평가). 평가 기준(rubric)의 원본은 [model-labs/rubric/](../model-labs/rubric/README.md)이고, backend가 이를 읽어 평가 프롬프트를 만든다. 하위 구성은 [미정]이며 구현을 시작할 때 정한다.
+모델 호출, 음성 지표, 평가 모듈과 프롬프트는 `backend/` 안에서 구현한다 (질문 생성, STT, TTS, 지표, 평가). 평가 기준(rubric)의 원본은 [backend/app/rubric/](../backend/app/rubric/README.md)의 직무별 TOML(버전 포함)이고, backend가 평가할 때마다 이를 읽어 평가 프롬프트를 만들고 `rubric_version`을 기록한다 [제안: 10.27]. 근거 조사는 [docs/research/](research/competency-basis.md), 검증 실험은 [model-labs/rubric/](../model-labs/rubric/README.md)에 둔다. 서비스가 매번 읽는 설정을 실험 폴더에 두면 `backend/`만 배포할 때 읽지 못하기 때문이다. 하위 구성은 [미정]이며 구현을 시작할 때 정한다.
 
 ## 3. 구성요소 연결 [제안]
 
