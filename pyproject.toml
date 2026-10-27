@@ -8,6 +8,7 @@ dependencies = [
     "httpx>=0.28.1",
     "numpy>=2.5.4",
     "openai>=3.39.0",
+    "praat-parselmouth>=0.4.7",
     "python-multipart>=0.0.32",
     "supabase>=2.33.0",
     "uvicorn[standard]>=0.54.0",
@@ -19,6 +20,9 @@ dev = [
     "psycopg[binary]>=3.3.6",
     "pytest>=9.1.1",
     "python-dotenv>=1.2.4",
+]
+model-labs = [
+    "ipykernel>=7.4.0",
 ]
 
 [tool.pytest.ini_options]
