@@ -22,7 +22,8 @@ class FakeQuery:
     DEFAULTS = {"sessions": {"status": "in_progress"}, "attempts": {"attempted_at": "2026-10-27T00:00:00+00:00"}}
 
     def __init__(self, db, table):
-        self.rows, self.table, self.filters, self.op = db.tables.setdefault(table, []), table, [], ("select", None)
+        self.db, self.rows, self.table = db, db.tables.setdefault(table, []), table
+        self.filters, self.op = [], ("select", None)
 
     def select(self, _columns):
         return self
@@ -43,10 +44,19 @@ class FakeQuery:
         self.op = ("update", data)
         return self
 
+    def delete(self):
+        self.op = ("delete", None)
+        return self
+
     def execute(self):
         kind, data = self.op
+        if kind == "insert" and self.table in self.db.fail_insert:
+            raise RuntimeError(f"insert into {self.table} failed")
         matched = [r for r in self.rows if all(r.get(c) == v for c, v in self.filters)]
         if kind == "select":
+            out = matched
+        elif kind == "delete":
+            self.rows[:] = [r for r in self.rows if r not in matched]
             out = matched
         elif kind == "update":
             for r in matched:
@@ -65,7 +75,7 @@ class FakeQuery:
 
 class FakeDb:
     def __init__(self):
-        self.tables = {}
+        self.tables, self.fail_insert = {}, set()
 
     def table(self, name):
         return FakeQuery(self, name)
@@ -82,9 +92,10 @@ def db(monkeypatch):
 @pytest.fixture(autouse=True)
 def posting(monkeypatch):
     """Stands in for F1-3 (Wanted + LLM). `source` follows the module: an ID wins unless `wanted_down` is set."""
-    state = {"wanted_down": False, "error": None}
+    state = {"wanted_down": False, "error": None, "session_id": None}
 
-    async def fake_structure_posting(posting_id=None, text=None, **_):
+    async def fake_structure_posting(posting_id=None, text=None, *, session_id=None, **_):
+        state["session_id"] = session_id
         if state["error"]:
             raise state["error"]
         source = "wanted" if (posting_id or "").strip() and not state["wanted_down"] else "text"
@@ -168,7 +179,20 @@ def test_failed_posting_leaves_no_session(db, posting):
     posting["error"] = ApiError(502, "JOB_POSTING_FAILED", "원티드 공고를 가져오지 못했습니다.")
     res = post_session(form=base_form_without_posting | {"job_posting_id": "1"})
     assert (res.status_code, res.json()["error"]["code"]) == (502, "JOB_POSTING_FAILED")
-    assert "sessions" not in db.tables
+    assert db.tables["sessions"] == []
+    assert posting["session_id"]   # the row existed while structuring, so its run_logs could point at it
+
+
+def test_posting_is_structured_with_the_saved_session_id(db, posting):
+    body = post_session().json()
+    assert posting["session_id"] == body["session_id"] == db.tables["sessions"][0]["id"]
+
+
+def test_failed_question_insert_leaves_no_session(db):
+    db.fail_insert.add("questions")
+    with pytest.raises(RuntimeError):   # TestClient re-raises unhandled errors; the server answers 500
+        post_session()
+    assert db.tables["sessions"] == []
 
 
 def test_create_session_rejects_non_pdf_named_pdf(db):

@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from datetime import datetime, timezone
 from functools import cache
 from typing import Any, Literal
@@ -12,6 +13,8 @@ from app.auth import require_token
 from app.db import get_db
 from app.errors import ApiError
 from app.job_posting import structure_posting
+
+log = logging.getLogger(__name__)
 
 Job = Literal["ai_engineer", "data_scientist"]
 Persona = Literal["friendly", "strict"]
@@ -105,27 +108,43 @@ async def create_session(
         raise ApiError(400, "JOB_POSTING_REQUIRED", "채용공고 ID나 공고 텍스트 중 하나를 입력해 주세요.")
     if await resume.read(5) != b"%PDF-":
         raise ApiError(400, "INVALID_FILE", "PDF 파일만 올릴 수 있습니다.")
-    # Before any insert, so a failed lookup or LLM call leaves no half-made session
-    posting = await structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID)
-    return await asyncio.to_thread(_save_session, job, persona, mode, posting)
+    # The session row comes first so that run_logs of the structuring calls can point at it (FK run_logs.session_id).
+    session_id = await asyncio.to_thread(_insert_session, job, persona, mode)
+    try:
+        posting = await structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID, session_id=session_id)
+        return await asyncio.to_thread(_fill_session, session_id, job, persona, mode, posting)
+    except Exception:
+        # Roll back so no half-made session stays (not the user-facing delete that API.md 6번 rules out).
+        # The failed node's run_logs row keeps its time and user, but its session_id becomes null (on delete set null).
+        try:
+            await asyncio.to_thread(_delete_session, session_id)
+        except Exception:
+            log.warning("could not delete half-made session %s", session_id, exc_info=True)
+        raise
 
 
-def _save_session(job: Job, persona: Persona, mode: Mode, posting: dict[str, Any]) -> SessionCreated:
+def _insert_session(job: Job, persona: Persona, mode: Mode) -> str:
     ensure_competencies(job)
+    return get_db().table("sessions").insert({
+        "user_id": DEV_USER_ID, "job": job, "mode": mode, "persona": persona, "rubric_version": rubric.version(job),
+    }).execute().data[0]["id"]
+
+
+def _delete_session(session_id: str) -> None:
+    get_db().table("sessions").delete().eq("id", session_id).execute()   # questions cascade
+
+
+def _fill_session(session_id: str, job: Job, persona: Persona, mode: Mode, posting: dict[str, Any]) -> SessionCreated:
     db = get_db()
     # The structured posting (not the raw Wanted body or pasted text) is stored [제안: 10.27], API.md 1번
-    session = db.table("sessions").insert({
-        "user_id": DEV_USER_ID, "job": job, "mode": mode, "persona": persona,
-        "posting_structured": posting, "posting_source": posting["source"],
-        "rubric_version": rubric.version(job),
-    }).execute().data[0]
-    # shortcut: two inserts without a transaction; a failed question insert leaves a session with no questions until we add an RPC
+    db.table("sessions").update({"posting_structured": posting, "posting_source": posting["source"]}) \
+        .eq("id", session_id).execute()
     questions = db.table("questions").insert([
-        {"session_id": session["id"], "position": i, **q} for i, q in enumerate(mock_questions(job), start=1)
+        {"session_id": session_id, "position": i, **q} for i, q in enumerate(mock_questions(job), start=1)
     ]).execute().data
     questions.sort(key=lambda q: q["position"])
     return SessionCreated(
-        session_id=session["id"], job=job, persona=persona, mode=mode,
+        session_id=session_id, job=job, persona=persona, mode=mode,
         questions=[Question(id=q["id"], competency_id=q["competency_id"], text=q["text"]) for q in questions],
     )
 
