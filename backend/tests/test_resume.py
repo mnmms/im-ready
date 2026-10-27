@@ -104,3 +104,38 @@ def test_llm_failure_raises_llm_failed(client):
     with pytest.raises(ApiError) as e:
         asyncio.run(resume.structure_resume("기술: Java", client))
     assert e.value.status_code == 502 and e.value.code == "LLM_FAILED"
+
+
+# --- POST /resumes/parse ---------------------------------------------------------------------------------
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import app  # noqa: E402
+
+api = TestClient(app)
+AUTH = {"Authorization": "Bearer test-token"}
+
+
+def post_resume(content, headers=AUTH):
+    return api.post("/resumes/parse", files={"file": ("resume.pdf", content, "application/pdf")}, headers=headers)
+
+
+def test_parse_endpoint_returns_structured_resume(monkeypatch):
+    async def fake_structure(text, client=None, today=None):
+        assert "Spring Boot" in text
+        return SAMPLE
+
+    monkeypatch.setattr(resume, "structure_resume", fake_structure)
+    res = post_resume(text_pdf("Skills: Java, Spring Boot, Redis, MySQL, Git"))
+    assert res.status_code == 200
+    assert res.json() == {"prompt_version": resume.PROMPT_VERSION, "resume": SAMPLE}
+
+
+@pytest.mark.parametrize("content,headers,status,code", [
+    (b"hello", AUTH, 400, "INVALID_FILE"),
+    (blank_pdf(), AUTH, 422, "NO_TEXT_EXTRACTED"),
+    (b"%PDF-1.4", {}, 401, "UNAUTHORIZED"),
+], ids=["not_pdf", "scanned", "no_token"])
+def test_parse_endpoint_errors(content, headers, status, code):
+    res = post_resume(content, headers)
+    assert res.status_code == status and res.json()["error"]["code"] == code

@@ -124,3 +124,23 @@
 
 ## 6. 세션 삭제: 두지 않음 [확정: 10.26]
 기록 저장으로 원칙을 바꿔(PRD 9번) 자동 삭제는 하지 않는다. 사용자가 직접 지우는 기능(`DELETE /sessions/{session_id}`)도 두지 않는다.
+
+## 7. 이력서 분석 단독 실행 [제안: 10.27]
+관련 요구사항: REQ-01 · 관련 기능: F1-2
+
+`POST /resumes/parse` (multipart/form-data)
+
+이력서 처리(F1-2)를 세션 생성과 따로 실행해 보는 개발용 입구다. 세션 생성(`POST /sessions`)에 연결되면(F2-1, F1-4) 지울지 정한다.
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| file | file (PDF) | 필수 | 텍스트가 있는 PDF |
+
+응답 `200`
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| prompt_version | string | 구조화 프롬프트 버전 (예: `v1`) |
+| resume | object | 구조화된 이력서. 필드의 원본은 `backend/app/resume.py`의 `RESUME_SCHEMA`: `education`, `experiences`, `projects`, `skills`, `certifications`, `total_experience_months`, `summary`. 이름·연락처는 없다 |
+
+오류: 400 INVALID_FILE, 401 UNAUTHORIZED, 422 NO_TEXT_EXTRACTED, 502 LLM_FAILED
