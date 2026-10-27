@@ -9,7 +9,7 @@ from app.errors import ApiError
 
 
 class Removed(BaseModel):
-    type: str    # 이름, 이메일, 전화번호, 링크, 주민번호, 생년월일, 나이, 주소
+    type: str    # 이메일, 전화번호, 링크, 주민번호, 생년월일, 나이, 주소
     value: str   # the original text, shown back to the user only (never sent to the LLM or logged)
 
 

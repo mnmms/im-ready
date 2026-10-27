@@ -1,13 +1,14 @@
 """Resume parsing (F1-2) in two steps, so the user sees what leaves the server before any AI call:
 
-1. extract_text + redact: text PDF -> plain text with personal details replaced by labels like [이름].
+1. extract_text + redact: text PDF -> plain text with personal details replaced by labels like [이메일].
    No AI call. The user checks (and may edit) this text.
 2. structure_resume: the confirmed text -> structured JSON by the LLM. The text is redacted again here, so
    details the user typed back in are still removed.
 
 Only text PDFs are supported (PRD REQ-01); a scanned PDF has no text layer and raises NO_TEXT_EXTRACTED.
-Redaction is rule based and can miss unusual formats (a name that is not on the first line, for example),
-which is why the user confirms the result. The schema has no field for name or contact details either.
+Redaction is rule based and can miss unusual formats, which is why the user confirms the result.
+Names are NOT redacted: resume layouts vary too much to find them reliably (the name rules below are
+disabled). The name reaches the LLM, but the schema has no field for name or contact details, so it is not stored.
 """
 import io
 import json
@@ -123,9 +124,9 @@ def redact(text: str) -> tuple[str, list[dict[str, str]]]:
             return f"{m.group(1)}: [{label}]" if keep_label_group else f"[{label}]"
         return pattern.sub(repl, s)
 
-    for name in sorted(_names(text), key=len, reverse=True):
-        removed.append({"type": "이름", "value": name})
-        text = text.replace(name, "[이름]")
+    # for name in sorted(_names(text), key=len, reverse=True):
+    #     removed.append({"type": "이름", "value": name})
+    #     text = text.replace(name, "[이름]")
     text = sub(_URL, "링크", text)
     text = sub(_EMAIL, "이메일", text)
     text = sub(_RRN, "주민번호", text)
