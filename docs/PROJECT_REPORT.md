@@ -11,7 +11,7 @@
 | 프로젝트명 | i'm ready [확정: 10.22] (저장소 이름은 `interview-ai`, 변경 예정이며 새 이름 [미정]) |
 | 트랙·팀 | [미정] |
 | 팀원 | 박은영, 이소정 (2명) |
-| 저장소 | [github.com/mnmms/interview-ai](https://github.com/mnmms/interview-ai) (기본 브랜치 `master`) |
+| 저장소 | [github.com/mnmms/im-ready](https://github.com/mnmms/im-ready) (기본 브랜치 `master`) |
 | 주요 문서 | [docs/README.md](README.md) |
 
 ## 1. 기획 배경
