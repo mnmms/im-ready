@@ -5,8 +5,10 @@ requires-python = ">=3.12"
 dependencies = [
     "av>=19.0.2",
     "fastapi>=0.162.0",
+    "httpx>=0.28.1",
     "numpy>=2.5.4",
     "openai>=3.39.0",
+    "praat-parselmouth>=0.4.7",
     "pypdf>=6.21.2",
     "python-multipart>=0.0.32",
     "supabase>=2.33.0",
@@ -21,6 +23,7 @@ dev = [
     "python-dotenv>=1.2.4",
 ]
 model-labs = [
+    "ipykernel>=7.4.0",
     "reportlab>=5.1.0",
 ]
 

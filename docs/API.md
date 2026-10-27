@@ -2,7 +2,7 @@
 
 전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
 
-구현 상태 (F0-4): `POST /sessions`만 코드가 있다. 인증과 입력 검증은 실제로 하고, 질문은 고정 목 데이터 5개를 돌려준다 (`backend/app/sessions.py`). 실제 질문 생성은 F1-4, 세션 저장은 F2-1에서 바꾼다.
+구현 상태 (F0-4): `POST /sessions`만 코드가 있다. 공고 구조화(F1-3)는 모듈만 있다 ([구조화된 공고](#구조화된-공고-job_posting-제안-1027)). 인증과 입력 검증은 실제로 하고, 질문은 고정 목 데이터 5개를 돌려준다 (`backend/app/sessions.py`). 실제 질문 생성은 F1-4, 세션 저장은 F2-1에서 바꾼다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
@@ -54,6 +54,21 @@
 | 422 | (없음. 스캔 PDF의 `NO_TEXT_EXTRACTED`는 PDF를 받는 `POST /resumes/redact`가 낸다) |
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
+### 구조화된 공고 (`job_posting`) [제안: 10.27]
+F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. 아직 `POST /sessions`에 연결하지 않았다 (F1-4 질문 생성, F2-1 세션 저장에서 연결). 원티드 경로와 붙여넣기 경로의 키가 같다.
+
+- `job_posting_id`는 공고 ID 숫자 또는 `https://www.wanted.co.kr/wd/<ID>` URL(쿼리·해시 무시)을 받는다. 원티드 조회가 실패했을 때 `job_posting_text`가 있으면 텍스트로 이어 가고, 없으면 502 `JOB_POSTING_FAILED`다. 원티드가 아닌 URL도 `JOB_POSTING_FAILED`다
+- 공고 텍스트는 20,000자까지 받는다. 넘으면 400 `INVALID_REQUEST`다
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| source | string | `wanted` 또는 `text` |
+| posting_id | string \| null | 원티드 공고 ID. 텍스트 경로는 null |
+| position, company | string \| null | 포지션명, 회사명. 원티드 경로는 API 값(`detail.name`, `company.name`) |
+| main_tasks, requirements, preferred | string[] | 주요업무, 자격요건, 우대사항 항목. 신입·경력 구분이 있는 공고는 항목 앞에 `[신입] `, `[경력] ` |
+| keywords | string[] | 기술·도구·도메인 용어 (LLM 추출, 최대 15개 요청) |
+| annual_from, annual_to | integer \| null | 요구 경력 연수. 원티드 경로는 API 값이고 `annual_to=100`(n년 이상)은 null로 바꾼다. 텍스트 경로는 LLM이 본문에서 읽는다 |
+
 ## 2. 질문 음성(TTS)
 관련 요구사항: REQ-05 · 관련 기능: F2
 
@@ -84,12 +99,12 @@
 | attempted_at | string | 시도 시각 (ISO 8601) [확정: 10.26] |
 | transcript.text | string | 전사 텍스트 |
 | transcript.words | array | `{ word: string, start: number, end: number }` (초 단위) |
-| metrics.speech_rate_wpm | number | 말 속도 |
+| metrics.speech_rate_wpm | number \| null | 말 속도. 단어가 없거나 길이가 0이면 null |
 | metrics.pauses | object | `{ count: number, total_sec: number, max_sec: number }` |
 | metrics.filler_words | object | `{ count: number, items: { [word: string]: number } }` |
-| metrics.volume | object | 음량 (세부 필드 [미정]) |
-| metrics.tone | object | 억양 일관성 (세부 필드 [미정]) |
-| metrics.tremor | object | 떨림 (세부 필드 [미정]) |
+| metrics.volume | object \| null | 음량. 답변 자체의 중간 크기 대비 dB `{ segments_db: number[5], std_db: number, trend_db: number }` [제안: 10.27] (ARCHITECTURE 음성 지표 계산 규칙) |
+| metrics.tone | object \| null | 억양 일관성 `{ f0_median_hz: number, f0_std_semitone: number, flag: "high" \| null }` [제안: 10.27] |
+| metrics.tremor | object \| null | 떨림 `{ jitter_pct: number, shimmer_pct: number, flag: "high" \| null }` [제안: 10.27] |
 | evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
