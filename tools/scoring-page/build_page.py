@@ -1,11 +1,11 @@
-"""Blind scoring page (F8-1): the F3-2 sample answers and the rubric anchors, without the intended scores.
+"""Sample answer scoring page: the F3-2 sample answers and the rubric anchors, without the intended scores.
 
 Run from the repo root:
 
-    uv run python model-labs/rubric/human-scoring/build_page.py
+    uv run python tools/scoring-page/build_page.py
 
-Writes page.html (published as a claude.ai artifact, raters score there) and key.json (blind label -> answer
-id). The answer ids (ai-ps-3 ...) end in the intended score, so the page shows only "답변 01" ... in a fixed
+Writes page.html (published as a claude.ai artifact, see README) and model-labs/rubric/human-scoring/key.json (label -> answer
+id, read by the F8-1 agreement script). The answer ids (ai-ps-3 ...) end in the intended score, so the page shows only "답변 01" ... in a fixed
 shuffled order; `expected` and `why` never reach the page. The order is seeded so a rebuild keeps the labels.
 """
 import json
@@ -13,12 +13,13 @@ import random
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app import rubric  # noqa: E402
 
 HERE = Path(__file__).parent
+KEY = ROOT / "model-labs" / "rubric" / "human-scoring" / "key.json"   # the F8-1 agreement script maps S01 ... back with it
 ANSWERS = ROOT / "data" / "samples" / "score-delivery-samples" / "answers.json"
 SEED = 281   # changing it relabels every answer and breaks ratings already saved
 JOB_NAMES = {"ai_engineer": "AI 엔지니어", "data_scientist": "데이터 사이언티스트"}
@@ -47,7 +48,7 @@ def main() -> None:
     data = json.dumps({"items": items, "jobs": jobs}, ensure_ascii=False).replace("</", "<\\/")
     page = (HERE / "page.template.html").read_text(encoding="utf-8").replace("__DATA__", data)
     (HERE / "page.html").write_text(page, encoding="utf-8")
-    (HERE / "key.json").write_text(json.dumps({"seed": SEED, "key": key}, ensure_ascii=False, indent=1) + "\n",
+    KEY.write_text(json.dumps({"seed": SEED, "key": key}, ensure_ascii=False, indent=1) + "\n",
                                    encoding="utf-8")
     print(f"page.html: {len(items)} answers, key.json written")
 
