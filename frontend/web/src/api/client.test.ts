@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { createSession, submitAnswer } from './client'
+import { createSession, redactResume, submitAnswer } from './client'
 import { getToken } from './token'
 import type { CreateSessionInput } from './types'
 
@@ -71,4 +71,22 @@ test('submitAnswer posts question_id and audio to /sessions/{id}/answers', async
   expect(url).toBe('http://localhost:8000/sessions/s_1/answers')
   expect((init.body as FormData).get('question_id')).toBe('q_1')
   expect((init.body as FormData).get('audio')).toBeInstanceOf(Blob)
+})
+
+test('redactResume posts the PDF to /resumes/redact', async () => {
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({ text: '가상 이력서', removed: [], truncated: false }), { status: 200 }))
+  const file = new File(['%PDF-1.4'], 'resume.pdf', { type: 'application/pdf' })
+  const res = await redactResume(file)
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe('http://localhost:8000/resumes/redact')
+  expect(init.headers.Authorization).toBe(`Bearer ${getToken()}`)
+  expect((init.body as FormData).get('file')).toBeInstanceOf(File)
+  expect(res.text).toBe('가상 이력서')
+})
+
+test('redactResume throws the API error message for a scanned PDF', async () => {
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify({ error: { code: 'NO_TEXT_EXTRACTED', message: '이력서에서 텍스트를 추출하지 못했습니다.' } }), { status: 422 }),
+  )
+  await expect(redactResume(new File(['x'], 'a.pdf'))).rejects.toThrow('이력서에서 텍스트를 추출하지 못했습니다.')
 })

@@ -14,7 +14,8 @@ Vite는 `VITE_`로 시작하는 환경 변수를 브라우저 코드에 그대�
 |---|---|
 | `src/api/types.ts` | API.md 요청·응답 타입 (세션 생성, 세션 종료 사유) |
 | `src/api/token.ts` | 임시 토큰. localStorage `imready.token`에 임의 값을 저장하고, 저장이 막힌 브라우저에서는 메모리에 둔다 |
-| `src/api/client.ts` | API 호출: 세션 생성, 질문 음성, 답변 업로드, 세션 종료. `VITE_USE_MOCK=true`면 `src/api/mock.ts`의 목 데이터를 돌려주고 나머지 호출은 바로 성공한다 |
+| `src/Setup.tsx` | 준비 화면 (F1-5): 직무 선택, 이력서 PDF → `POST /resumes/redact` 결과 확인·수정, 공고(원티드 링크 또는 텍스트), 모드 선택 → `POST /sessions`. 페르소나는 F6-2 전까지 `friendly` 고정 |
+| `src/api/client.ts` | API 호출: 이력서 개인정보 지우기, 세션 생성, 질문 음성, 답변 업로드, 세션 종료. `VITE_USE_MOCK=true`면 `src/api/mock.ts`의 목 데이터를 돌려주고 나머지 호출은 바로 성공한다 |
 | `src/Interview.tsx` | 문답 화면 (F2-3): 질문 음성 재생, 마이크 녹음(최대 2분), 답변 업로드, 다음 질문, 마지막 질문 뒤 세션 종료. 업로드 실패 시 다시 올리기·다시 녹음 |
 | `src/silence.ts` | 무음 10초 감지 (PRD 3번). 말한 뒤 10초 침묵이면 답변을 끝내고, 한 번도 말하지 않았으면 다시 녹음하게 한다. 기준값 근거는 [model-labs/f2-3-qa-screen-check](../model-labs/f2-3-qa-screen-check/README.md) 4번 |
 | `src/index.css` | 디자인 토큰(색, 글꼴, 모서리)과 공통 스타일 |

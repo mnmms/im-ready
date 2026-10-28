@@ -28,3 +28,10 @@ export interface CreateSessionInput {
   jobPostingId?: string
   jobPostingText?: string
 }
+
+// docs/API.md section 7-1 (POST /resumes/redact)
+export interface ResumeRedacted {
+  text: string
+  removed: { type: string; value: string }[]
+  truncated: boolean
+}

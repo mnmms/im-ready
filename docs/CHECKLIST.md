@@ -84,6 +84,13 @@
 - [x] 세션 시작 중 버튼 문구와 안내 한 줄 표시 (12초 넘게 걸리는 구간. 26.10.28. 통합 환경 실서버에서 사용자가 문구 표시 확인)
 - 디자인 시안은 F2-3 범위가 아니다. 실전 화면(시안 `Real`)은 F5-2, 연습 화면(시안 `Practice` 등)은 F4-2에서 화면까지 구성한다 (26.10.28. 박은영 판단). `Real` 적용 시도(역량 이름 `competency_name` 응답 추가, 카메라 미리보기 자리 포함)는 로컬 브랜치 `feature/F5-2-real-screen-design`에 보존했다
 
+## 준비 화면 (F1-5)
+상세 기록: [model-labs/f1-5-setup-screen-check/](../model-labs/f1-5-setup-screen-check/README.md)
+- [x] 프론트엔드 테스트·빌드 통과 (26.10.28. `npm test` 11개, `tsc -b`, `oxlint`, `npm run build`. #38(F2-3) 위로 옮긴 뒤 `npm test` 20개 통과)
+- [x] 목 데이터로 업로드 → 설정 → 질문 5개 표시 (26.10.28. `App.test.tsx`, `VITE_USE_MOCK=true`)
+- [x] 실제 API로 동작 (26.10.28. 박은영 PC 에이전트 확인, 가상 이력서 PDF. `POST /resumes/redact` 200, 없는 원티드 번호 → 502 안내 문구 표시, 텍스트 공고로 바꿔 `POST /sessions` 201 질문 5개 표시, DB 세션 `data_scientist`·`real`·`text`)
+- [ ] 캔버스 3번 준비 루틴(카메라·마이크 확인, 호흡) 담당 태스크 확인 (이소정)
+
 ## 적용 제외 항목
 - 별도 외부 API 문서: 서비스가 외부 STT·LLM·TTS를 쓰므로 API.md에 우리 서버 API를 기록하고, 외부 서비스 호출 형식은 업체 확정 후 추가한다
 - 작업판 외부 도구: artiboard를 도입한다 (보드를 원본으로 둠, 26.10.20 결정). 설치·보드 생성 전이라 위 "도입 단계" 항목으로 관리한다

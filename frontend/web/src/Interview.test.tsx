@@ -1,7 +1,8 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import App from './App'
+import { mockCreateSession } from './api/mock'
+import Interview from './Interview'
 
 const watch = vi.hoisted(() => ({ onSilence: (_heard: boolean) => {} }))
 vi.mock('./silence', () => ({
@@ -37,8 +38,8 @@ afterEach(() => {
 })
 
 async function startRecording() {
-  render(<App />)
-  await userEvent.click(screen.getByRole('button', { name: '세션 시작' }))
+  const session = mockCreateSession({ resumeText: '가상 이력서', job: 'ai_engineer', persona: 'friendly', mode: 'practice' })
+  render(<Interview session={session} />)
   await userEvent.click(await screen.findByRole('button', { name: '답변 시작' }))
   await screen.findByRole('button', { name: '답변 끝내기' })
 }

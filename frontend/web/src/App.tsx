@@ -1,33 +1,10 @@
 import { useState } from 'react'
-import { createSession } from './api/client'
-import type { CreateSessionInput, SessionCreated } from './api/types'
+import type { SessionCreated } from './api/types'
 import Interview from './Interview'
-
-// Fixed fake input until the real setup screen (F1-5)
-const MOCK_INPUT: CreateSessionInput = {
-  resumeText: '가상 이력서: 백엔드 개발자, 가상회사 2022.03-현재, 기술 Java Spring',
-  job: 'ai_engineer',
-  persona: 'friendly',
-  mode: 'practice',
-  jobPostingText: '가상 공고: AI 엔지니어',
-}
+import Setup from './Setup'
 
 export default function App() {
   const [session, setSession] = useState<SessionCreated | null>(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  async function start() {
-    setLoading(true)
-    setError('')
-    try {
-      setSession(await createSession(MOCK_INPUT))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '요청에 실패했습니다.')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   return (
     <>
@@ -46,21 +23,13 @@ export default function App() {
         </div>
       </header>
       <main className="container">
-        <h1>면접 질문</h1>
         {session ? (
-          <Interview session={session} />
-        ) : (
           <>
-            <button type="button" className="btn-primary" onClick={start} disabled={loading}>
-              {loading ? '세션 만드는 중…' : '세션 시작'}
-            </button>
-            {loading && <p role="status">질문을 만들고 있습니다. 10초 넘게 걸릴 수 있습니다.</p>}
-            {error && (
-              <p role="alert" className="error">
-                {error}
-              </p>
-            )}
+            <h1>면접 질문</h1>
+            <Interview session={session} />
           </>
+        ) : (
+          <Setup onCreated={setSession} />
         )}
       </main>
     </>

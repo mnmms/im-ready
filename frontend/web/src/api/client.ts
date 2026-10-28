@@ -1,6 +1,6 @@
-import { mockCreateSession } from './mock'
+import { mockCreateSession, mockRedactResume } from './mock'
 import { getToken } from './token'
-import type { CreateSessionInput, EndReason, SessionCreated } from './types'
+import type { CreateSessionInput, EndReason, ResumeRedacted, SessionCreated } from './types'
 
 const isMock = () => import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -33,6 +33,14 @@ export async function createSession(input: CreateSessionInput): Promise<SessionC
   if (input.jobPostingText) body.append('job_posting_text', input.jobPostingText)
 
   return (await call('/sessions', { method: 'POST', body })).json()
+}
+
+// API.md 7-1: PDF -> text with personal details replaced, for the user to confirm before any AI call
+export async function redactResume(file: File): Promise<ResumeRedacted> {
+  if (isMock()) return mockRedactResume()
+  const body = new FormData()
+  body.append('file', file)
+  return (await call('/resumes/redact', { method: 'POST', body })).json()
 }
 
 // Returns an object URL for the question audio (API.md section 2). Caller revokes it.
