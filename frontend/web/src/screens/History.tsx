@@ -1,0 +1,131 @@
+import { Chip, Gnb, PageTitle, Placeholder } from '../components/Layout'
+import { to } from '../router'
+
+// TODO(F7-2): all values come from the history API (sessions, per-job filter, trend of the last runs)
+const SUMMARY = [
+  ['반복 강점', '기술 깊이', 'ok'],
+  ['반복 약점', '데이터 이해', 'warn'],
+] as const
+
+const METRICS = [
+  ['말 속도(분당 단어)', '165', '158', '152'],
+  ['습관어', '14회', '11회', '9회'],
+  ['3초 넘는 멈춤', '9회', '8회', '6회'],
+  ['정면 응시', '70%', '78%', '84%'],
+]
+
+const PRACTICED = [
+  ['모델 성능 문제를 찾아 개선한 경험 · 문제 해결', '4회 · 10.25~10.26', '2 → 4'],
+  ['RAG 검색 품질 개선 · 기술 깊이', '1회 · 10.25', '4'],
+  ['학습 데이터 품질 문제 · 데이터 이해', '2회 · 10.25', '2 → 2'],
+]
+
+const SESSIONS = [
+  ['26.10.26', '엄격한 관리자', '3 · 4 · 2 · 3 · 4'],
+  ['26.10.25', '친절한 관리자', '2 · 3 · 2 · 3 · 3'],
+  ['26.10.24', '친절한 관리자', '2 · 3 · 2 · 3 · 3'],
+]
+
+export default function History() {
+  return (
+    <>
+      <Gnb active="history" />
+      <main className="container">
+        <PageTitle title="면접 기록" lead="실전 회차별 점수와 연습한 질문의 변화를 한눈에 봐요." />
+        <section className="card" aria-labelledby="trend-t">
+          <div className="row-between">
+            <h2 id="trend-t">역량 추이</h2>
+            <span className="row">
+              {SUMMARY.map(([label, name, kind]) => (
+                <Chip key={label} kind={kind}>
+                  {label} · {name}
+                </Chip>
+              ))}
+            </span>
+          </div>
+          {/* TODO(F7-2): line chart of competency scores per session with a job filter */}
+          <Placeholder label="역량별 점수 추이 차트" task="F7-2" className="video" />
+          <p className="row">
+            <span>&quot;데이터 이해&quot;가 최근 실전 2번 연속 가장 낮아요.</span>
+            <a href={to('practice')}>이 역량 질문 연습하기</a>
+          </p>
+        </section>
+        <div className="cols">
+          <section className="card col" aria-labelledby="voice-t">
+            <h2 id="voice-t">말하기 · 시선 변화 (실전)</h2>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>지표</th>
+                    <th>10.24</th>
+                    <th>10.25</th>
+                    <th>10.26</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {METRICS.map(([name, ...vals]) => (
+                    <tr key={name}>
+                      <td>{name}</td>
+                      {vals.map((v, i) => (
+                        <td key={i}>{v}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section className="card col" aria-labelledby="prac-t">
+            <h2 id="prac-t">연습한 질문</h2>
+            <ul className="item-list stack-sm">
+              {PRACTICED.map(([name, meta, range]) => (
+                <li key={name}>
+                  <span className="stack-sm" style={{ flex: 1, minWidth: 200 }}>
+                    <strong>{name}</strong>
+                    <span className="sub">{meta}</span>
+                  </span>
+                  <span className="row">
+                    <strong>{range}</strong>
+                    <a className="btn" href={to('improve')}>
+                      비교 보기
+                    </a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <section className="card" aria-labelledby="sess-t">
+          <h2 id="sess-t">실전 회차</h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>날짜</th>
+                  <th>모드</th>
+                  <th>면접관</th>
+                  <th>역량 점수</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {SESSIONS.map(([date, persona, scores]) => (
+                  <tr key={date}>
+                    <td>{date}</td>
+                    <td>실전용</td>
+                    <td>{persona}</td>
+                    <td>{scores}</td>
+                    <td>
+                      <a href={to('report')}>리포트 보기</a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </>
+  )
+}

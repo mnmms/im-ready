@@ -1,14 +1,23 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import App from './App'
+import { SCREENS } from './screens'
 
-beforeEach(() => vi.stubEnv('VITE_USE_MOCK', 'true'))
-afterEach(() => vi.unstubAllEnvs())
+afterEach(() => {
+  location.hash = ''
+})
 
-test('clicking start shows five questions', async () => {
+test('every screen route renders a page heading', () => {
+  for (const route of Object.keys(SCREENS)) {
+    location.hash = `#/${route}`
+    const { unmount } = render(<App />)
+    expect(screen.getAllByRole('heading', { level: 1 }), route).toHaveLength(1)
+    unmount()
+  }
+})
+
+test('unknown route falls back to the upload screen', () => {
+  location.hash = '#/nope'
   render(<App />)
-  await userEvent.click(screen.getByRole('button', { name: '세션 시작' }))
-  const list = await screen.findByRole('list', { name: '질문 목록' })
-  expect(list.querySelectorAll('li')).toHaveLength(5)
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('서류를 올리면')
 })

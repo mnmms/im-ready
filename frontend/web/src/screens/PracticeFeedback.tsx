@@ -1,0 +1,135 @@
+import { Chip, FlowHeader } from '../components/Layout'
+import { to } from '../router'
+import { QUESTIONS } from './sample'
+
+// TODO(F4-2): all values come from the evaluation (BARS score, STAR, quotes) and voice metrics APIs
+const STAR = [
+  ['상황', true],
+  ['과제', true],
+  ['행동', true],
+  ['결과', false],
+] as const
+
+const METRICS = [
+  ['말 속도', '분당 146단어 · 조금 빠름', '지난 시도(165단어)보다 느려졌어요. 문장 사이에 한 박자 쉬면 더 또렷해요.'],
+  ['멈춤', '3초 넘는 멈춤 2회', '결과를 말하기 직전에 길게 멈췄어요. 결과를 미리 한 문장으로 정해 두세요.'],
+  ['습관어', '음 3 · 그러니까 2', '지난 시도보다 2회 줄었어요.'],
+  ['음량', '적당', '처음부터 끝까지 고르게 들렸어요.'],
+  ['톤', '일정', '높낮이가 안정 구간 안에 머물렀어요.'],
+  ['떨림', '조금 있음', '첫 10초에 목소리가 떨렸어요. 첫 문장을 천천히 시작해 보세요.'],
+  ['시선', '정면 응시 81%', '기억을 떠올릴 때 시선이 아래로 내려갔어요.'],
+]
+
+export default function PracticeFeedback() {
+  return (
+    <>
+      <FlowHeader
+        step={3}
+        meta={
+          <>
+            <Chip>친절한 관리자</Chip>
+            <Chip kind="primary">질문 1 / 5 · 시도 3 / 5 피드백</Chip>
+            <Chip>답변 후 3.6초 만에 도착</Chip>
+          </>
+        }
+      />
+      <main className="container">
+        <div className="cols">
+          <div className="col-main stack">
+            <section className="card" aria-labelledby="score-t">
+              <div className="row-between">
+                <div className="stack-sm">
+                  <h1 id="score-t" style={{ fontSize: 18 }}>
+                    답변 내용 · 문제 해결 역량
+                  </h1>
+                  <span className="sub">BARS 루브릭 기준 1~5점</span>
+                </div>
+                <span className="row">
+                  <span className="score">
+                    3<small> / 5</small>
+                  </span>
+                  <Chip kind="ok">지난 시도보다 +1</Chip>
+                </span>
+              </div>
+              <p className="sub">
+                3점 기준 · 원인을 찾은 과정과 행동은 구체적이지만, 결과를 수치나 변화로 보여주지 못했어요.
+              </p>
+              <div className="stack-sm">
+                <h3>답변 구조 (STAR)</h3>
+                <div className="chips">
+                  {STAR.map(([label, ok]) => (
+                    <Chip key={label} kind={ok ? 'ok' : 'err'}>
+                      {ok ? '✓' : '✕'} {label}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <section className="card">
+              <div className="stack-sm">
+                <h3>잘한 점 · 유지하세요</h3>
+                <p>원인을 데이터로 확인한 과정이 분명해요.</p>
+                <p className="quote">“클래스별 정확도를 나눠 보니 부정 리뷰에서만 성능이 낮았고, 라벨이 섞여 있는 걸 확인했습니다.”</p>
+              </div>
+              <div className="stack-sm">
+                <h3>고칠 점 · 이것 하나만 바꿔 보세요</h3>
+                <p>개선 결과가 빠졌어요.</p>
+                <p className="quote">“라벨을 다시 정리하고 학습을 다시 돌렸습니다.”</p>
+                <p className="quote">이렇게 바꿔 말해 보세요: &quot;라벨을 정리한 뒤 정확도가 71%에서 84%로 올랐습니다.&quot;</p>
+              </div>
+              <div className="row">
+                {/* TODO(F4-2): retry (max 5 per question) / next question / question report */}
+                <a className="btn-primary" href={to('practice')}>
+                  다시 말하기 · 2번 남음
+                </a>
+                <a className="btn" href={to('practice')}>
+                  다음 질문
+                </a>
+                <a className="btn" href={to('practice/report')}>
+                  질문 리포트 보기
+                </a>
+              </div>
+            </section>
+          </div>
+          <aside className="col-side stack">
+            <section className="card" aria-labelledby="mq-t">
+              <div className="row">
+                <Chip kind="primary">질문 1</Chip>
+                <Chip>역량 · {QUESTIONS[0].competency}</Chip>
+              </div>
+              <h2 id="mq-t" style={{ fontSize: 16, lineHeight: 1.5 }}>
+                {QUESTIONS[0].text}
+              </h2>
+              <button type="button" className="btn" style={{ alignSelf: 'flex-start' }}>
+                질문 다시 듣기
+              </button>
+              <h3>내 답변 전사</h3>
+              <p className="quote">
+                졸업 프로젝트로 영화 리뷰 감성 분류 모델을 만들었는데, 검증 정확도가 목표보다 낮았습니다. 클래스별
+                정확도를 나눠 보니 부정 리뷰에서만 성능이 낮았고, 라벨이 섞여 있는 걸 확인했습니다. 음, 그래서 라벨을
+                다시 정리하고 학습을 다시 돌렸습니다.
+              </p>
+            </section>
+            <section className="card" aria-labelledby="voice-t">
+              <div className="stack-sm">
+                <h2 id="voice-t">말하기 · 시선</h2>
+                <span className="sub">점수에 더하지 않아요. 고칠 수 있는 부분만 알려줘요.</span>
+              </div>
+              <ul className="stack">
+                {METRICS.map(([name, value, tip]) => (
+                  <li key={name} className="stack-sm">
+                    <span className="row-between">
+                      <strong>{name}</strong>
+                      <span className="sub">{value}</span>
+                    </span>
+                    <span className="sub">{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </>
+  )
+}

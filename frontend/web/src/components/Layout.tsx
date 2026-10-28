@@ -1,0 +1,76 @@
+import type { ReactNode } from 'react'
+import { to } from '../router'
+
+type Tab = 'interview' | 'history' | 'improve'
+
+export function Gnb({ active }: { active?: Tab }) {
+  const link = (tab: Tab, route: string, label: string) => (
+    <a href={to(route)} aria-current={active === tab ? 'page' : undefined}>
+      {label}
+    </a>
+  )
+  return (
+    <header className="gnb">
+      <div className="container">
+        <div className="gnb-left">
+          <a className="logo" href={to('upload')}>
+            I&apos;m Ready
+          </a>
+          <nav aria-label="주요 메뉴">
+            {link('interview', 'upload', '모의 면접')}
+            {link('history', 'history', '면접 기록')}
+            {link('improve', 'improve', '개선 결과')}
+          </nav>
+        </div>
+        <a className="gnb-account" href={to('login')}>
+          <span>내 계정</span>
+        </a>
+      </div>
+    </header>
+  )
+}
+
+const STEPS = ['면접 설정', '준비', '면접', '리포트']
+
+export function FlowHeader({ step, meta }: { step: 1 | 2 | 3 | 4; meta?: ReactNode }) {
+  return (
+    <div className="container flow-header">
+      <ol className="steps" aria-label="면접 진행 단계">
+        {STEPS.map((label, i) => (
+          <li key={label} aria-current={i + 1 === step ? 'step' : undefined}>
+            <b>{i + 1}</b>
+            {label}
+          </li>
+        ))}
+      </ol>
+      <div className="flow-meta">
+        {meta}
+        <a className="btn" href={to('upload')}>
+          나가기
+        </a>
+      </div>
+    </div>
+  )
+}
+
+export function PageTitle({ title, lead }: { title: string; lead?: string }) {
+  return (
+    <div className="stack-sm">
+      <h1 className="page-title">{title}</h1>
+      {lead && <p className="lead">{lead}</p>}
+    </div>
+  )
+}
+
+// A reserved slot for something wired later; `task` is the board task that fills it
+export function Placeholder({ label, task, className = '' }: { label: string; task: string; className?: string }) {
+  return (
+    <div className={`placeholder ${className}`} role="img" aria-label={`${label} 자리 (${task})`}>
+      {label} · {task}에서 연결
+    </div>
+  )
+}
+
+export const Chip = ({ kind = '', children }: { kind?: 'primary' | 'ok' | 'warn' | 'err' | ''; children: ReactNode }) => (
+  <span className={`chip ${kind}`}>{children}</span>
+)
