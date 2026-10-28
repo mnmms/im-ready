@@ -318,6 +318,43 @@ main.narrow {
   aspect-ratio: 16 / 9;
 }
 
+.breath {
+  position: relative;
+  align-self: center;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  background: #f1eefc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.breath-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: #dcd5fa;
+  transition: transform 4s ease-in-out;
+}
+
+.breath-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary-strong);
+}
+
+.breath-text strong {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
 .chip {
   display: inline-block;
   font-size: 12px;

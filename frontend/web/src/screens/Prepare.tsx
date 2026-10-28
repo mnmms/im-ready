@@ -1,5 +1,51 @@
+import { useEffect, useState } from 'react'
 import { Chip, FlowHeader, PageTitle, Placeholder } from '../components/Layout'
 import { to } from '../router'
+
+const PHASES = [
+  { label: '들이쉬기', scale: 1 },
+  { label: '멈추기', scale: 1 },
+  { label: '내쉬기', scale: 0.62 },
+]
+
+// 4s in / 4s hold / 4s out, repeating; the circle grows and shrinks with the phase
+function BreathingGuide() {
+  const [tick, setTick] = useState(0)
+  const [running, setRunning] = useState(true)
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(() => setTick((t) => t + 1), 1000)
+    return () => clearInterval(id)
+  }, [running])
+  const phase = PHASES[Math.floor(tick / 4) % 3]
+  const round = (Math.floor(tick / 12) % 3) + 1
+  return (
+    <div className="inset">
+      <div className="row-between">
+        <strong>1 호흡 고르기</strong>
+        <button
+          type="button"
+          className="btn"
+          aria-label={running ? '호흡 안내 일시정지' : '호흡 안내 재생'}
+          onClick={() => setRunning(!running)}
+        >
+          {running ? '❚❚' : '▶'}
+        </button>
+      </div>
+      <div className="breath">
+        <div className="breath-ring" aria-hidden="true" style={{ transform: `scale(${phase.scale})` }} />
+        <div className="breath-text" aria-live="polite">
+          <span>{phase.label}</span>
+          <strong>{4 - (tick % 4)}</strong>
+        </div>
+      </div>
+      <div className="row-between sub">
+        <span>4초 들이쉬고 · 4초 멈추고 · 4초 내쉬기</span>
+        <span>{round}/3회</span>
+      </div>
+    </div>
+  )
+}
 
 export default function Prepare() {
   return (
@@ -36,11 +82,7 @@ export default function Prepare() {
               <h2 id="routine-t">준비 루틴</h2>
               <Chip>약 1분</Chip>
             </div>
-            <div className="inset">
-              <strong>1 호흡 고르기</strong>
-              {/* TODO(F1-5): breathing timer (4s in / 4s hold / 4s out, 3 rounds) */}
-              <span className="sub">4초 들이쉬고 · 4초 멈추고 · 4초 내쉬기 · 0/3회</span>
-            </div>
+            <BreathingGuide />
             <div className="inset">
               <strong>2 마이크 테스트</strong>
               <span className="sub">아래 문장을 소리 내어 읽어보세요. “안녕하세요, 오늘 면접 잘 부탁드립니다.”</span>
