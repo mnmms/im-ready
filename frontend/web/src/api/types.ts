@@ -21,7 +21,7 @@ export interface SessionCreated {
 export type EndReason = 'user_stop' | 'time_limit' | 'silence'
 
 export interface CreateSessionInput {
-  resume: File
+  resumeText: string // the text the user confirmed after POST /resumes/redact
   job: Job
   persona: Persona
   mode: Mode

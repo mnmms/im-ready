@@ -43,7 +43,7 @@
 | TTS | `tts-1`, 음색 `alloy` | 버전 기록 위치는 정할 것 5 |
 | 음성 지표 모듈 | 아직 없음 (F3-3) | |
 | 영상 분석 | MediaPipe Face Landmarker (PoC) | 모델·계산 위치·저장 여부 [미정] |
-| 프롬프트 | 아직 없음 (F1-2부터) | |
+| 프롬프트 | STT `v1`, 공고 구조화 `v1` (7번) | |
 | 루브릭 | 초안 (F3-1, `model-labs/rubric/`) | |
 
 ## 6. 정할 것 (회의 안건)
@@ -67,6 +67,10 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.27 | 면접관 페르소나 (`run_logs` `question_persona` 노드의 `prompt_version`) | `v1`: `friendly`(실무 팀장, 부드럽게 열고 강점 먼저), `strict`(임원·인사 평가자, 본인 역할 중심, 부족한 근거 먼저). 말투만 바꾸고 내용·점수는 바꾸지 않는다 (`backend/app/persona.py`) | 질문에 바로 넣으면 내용이 일반화되고 근거가 바뀌어, 중립 생성 뒤 말투만 바꾸는 두 단계로 정함 ([model-labs/persona](../model-labs/persona/README.md)) | 이소정 |
+| 26.10.27 | 이력서 구조화 prompt (`PROMPT_VERSION`) | `v1`: 이력서 텍스트를 `RESUME_SCHEMA`(학력, 경력, 프로젝트, 기술, 자격, 경력 개월 수, 요약)로 구조화하는 시스템 프롬프트와 strict JSON 스키마 (`backend/app/resume_parser.py`) | 가상 이력서로 7번 고쳐 가며 정함 ([model-labs/resume-parsing](../model-labs/resume-parsing/README.md) "실패와 수정") | 이소정 |
+| 26.10.27 | 질문 생성 prompt (`run_logs` `question_generation` 노드의 `prompt_version`) | `v1`: 역량마다 메인 질문 1개, 이력서·공고 근거(`resume_basis`, `posting_basis`)를 먼저 쓰고 질문을 쓰는 시스템 프롬프트와 역량 ID별 필수 키 스키마 (`backend/app/question_generation.py`) | 가상 이력서 3개로 4번 고쳐 가며 정함 ([model-labs/question-generation](../model-labs/question-generation/README.md) "실패와 수정") | 이소정 |
+| 26.10.27 | 공고 구조화 prompt (`run_logs` `posting_structuring` 노드의 `prompt_version`) | `v1`: `SYSTEM_PROMPT`와 JSON 스키마 `SCHEMA` (`backend/app/job_posting.py`), 모델 `gpt-4o-mini`, temperature 0 | 원티드 공고와 붙여넣기 텍스트를 같은 구조로 만든다. 원티드 394235와 가상 텍스트 1건으로 확인 | 박은영 (F1-3) |
 | 26.10.27 | STT prompt (`run_logs` `stt` 노드의 `prompt_version`) | `v1`: 습관어가 섞인 문장 `음, 어... 그러니까 음, 저는 어, 그 프로젝트에서 음... 리더를 맡았습니다.` (`backend/app/stt.py`) | prompt가 없으면 whisper-1이 습관어를 지운다. 가상 녹음 5개 비교 결과 ([model-labs/stt-filler-prompt](../model-labs/stt-filler-prompt/README.md)) | 박은영 (F2-4) |
 | 26.10.26 | LLM, STT, TTS | `gpt-4o-mini`, `whisper-1`, `tts-1`(`alloy`)로 시작 | 빠르게 프로토타입을 완성해 기준 성능을 측정하려는 선택 (PRD 7번, F0-5 PoC) | 팀 |
 

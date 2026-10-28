@@ -86,7 +86,7 @@ npm install
 npm test               # 테스트
 npm run dev
 ```
-http://localhost:5173 에서 "세션 시작"을 누르면 첫 질문이 나오고, 마이크로 녹음해 올린 뒤 "다음 질문"으로 5개를 진행한다 (마이크 허용 필요, 크롬 기준). 백엔드와 연결하려면 `frontend/web/.env`의 `VITE_USE_MOCK=false`로 바꾸고 백엔드를 띄운다.
+http://localhost:5173 에서 "세션 시작"을 누르면 첫 질문이 나오고, 마이크로 녹음해 올린 뒤 "다음 질문"으로 5개를 진행한다 (마이크 허용 필요, 크롬 기준). 백엔드와 연결하려면 `frontend/web/.env`의 `VITE_USE_MOCK=false`로 바꾸고 백엔드를 띄운다. 백엔드는 세션을 Supabase에 저장하므로(F2-1) 루트 `.env`에 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`가 있어야 하고, 세션을 만들 때 LLM과 원티드를 부르므로 `LLM_API_KEY`(없으면 `OPENAI_API_KEY`), `WANTED_CLIENT_ID`, `WANTED_CLIENT_SECRET`도 필요하다. 또 개발용 사용자 시드(`apply_schema.py --seed`)가 적용돼 있어야 한다. 테스트(`uv run pytest`)는 DB 없이 돈다.
 
 PowerShell에서는 `cp`를 `Copy-Item`으로 바꾼다.
 

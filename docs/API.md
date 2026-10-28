@@ -2,7 +2,7 @@
 
 전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
 
-구현 상태 (F0-4): `POST /sessions`만 코드가 있다. 인증과 입력 검증은 실제로 하고, 질문은 고정 목 데이터 5개를 돌려준다 (`backend/app/sessions.py`). 실제 질문 생성은 F1-4, 세션 저장은 F2-1에서 바꾼다.
+구현 상태 (F2-1, 26.10.28): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 확인된 이력서 텍스트(`resume_text`)와 공고를 함께 구조화(F1-2, F1-3)해 `sessions.resume_structured`, `sessions.posting_structured`에 저장하고, 그 결과로 질문 5개를 만들고 선택한 페르소나 말투로 바꾼다(F1-4, F6-1). 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
@@ -26,7 +26,7 @@
 
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
-| resume | file (PDF) | 필수 | 텍스트가 있는 PDF |
+| resume_text | string | 필수 | 사용자가 확인한 이력서 텍스트 (20~20,000자) [제안: 10.27]. `POST /resumes/redact`(7번)가 PDF에서 뽑아 개인정보를 지운 텍스트를 사용자가 확인·수정한 것이다. 예전에는 PDF 파일(`resume`)을 받았다 |
 | job | string | 필수 | `ai_engineer`, `data_scientist` ([확정: 10.26] `server_dev` 제거, `ml_engineer`를 `ai_engineer`로 변경, PRD 2번) |
 | job_posting_id | string | 선택 | 원티드 공고 ID. `job_posting_text`와 둘 중 하나는 필수 |
 | job_posting_text | string | 선택 | 공고 텍스트 직접 입력 |
@@ -41,18 +41,50 @@
 | job, persona, mode | string | 선택한 값 |
 | questions | array | `{ id: string, competency_id: string, text: string }`. 질문 수는 5개 [확정: 10.26] |
 
-정상 예시 (가상 데이터. `session_id`와 `id` 값은 F0-4 목 데이터이고, DB에 저장하면 UUID 문자열이 된다 [제안]):
+정상 예시 (가상 데이터). `session_id`와 질문 `id`는 DB의 UUID 문자열이다 (F2-1). 질문은 직무 루브릭의 역량 5개에 하나씩, `questions.position` 1~5 순서로 돌려준다:
 ```json
-{ "session_id": "s_001", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
-  "questions": [ { "id": "q1", "competency_id": "problem_solving", "text": "가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요." } ] }
+{ "session_id": "6f1c2a4e-0b7d-4c1e-9a53-2d8e7f10c3b1", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
+  "questions": [ { "id": "0c9e5d12-7a3b-4f60-8e21-5b4d9c7a1f02", "competency_id": "problem_solving", "text": "지원자님이 가상회사에서 RAG 기반 사내 검색을 만들 때 검색 품질 문제를 어떻게 정의하고 원인을 찾으셨는지 말씀해 주세요." } ] }
 ```
 
 | 오류 | code |
 |---|---|
-| 400 | INVALID_FILE (PDF가 아님. 확장자가 아니라 파일 앞부분 `%PDF-`로 판정), JOB_POSTING_REQUIRED (공백만 있는 공고 텍스트도 없는 것으로 봄), INVALID_REQUEST |
+| 400 | JOB_POSTING_REQUIRED (공백만 있는 공고 텍스트도 없는 것으로 봄), INVALID_REQUEST (`resume_text`가 없거나 20자 미만, 20,000자 초과 포함) |
 | 401 | UNAUTHORIZED |
-| 422 | NO_TEXT_EXTRACTED |
+| 422 | (없음. 스캔 PDF의 `NO_TEXT_EXTRACTED`는 PDF를 받는 `POST /resumes/redact`가 낸다) |
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
+
+### 구조화된 공고 (`job_posting`) [제안: 10.27]
+F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. `POST /sessions`가 세션 행을 먼저 저장한 뒤 그 `session_id`를 넘겨 부르고(구조화 로그가 세션에 연결되게), 결과 전체를 `sessions.posting_structured`에, `source`를 `sessions.posting_source`에 저장한다 (F2-1). 원티드 조회가 실패해 텍스트로 이어 간 경우 `source`는 `text`다. 이력서·공고 구조화, 질문 생성, 질문 저장 중 하나가 실패하면 만든 세션 행을 지우고 오류를 돌려준다. 사용자 기능인 세션 삭제(6번)와 다른 내부 롤백이며, 이때 실패한 노드의 로그는 `session_id`가 null이 된다 [제안: 10.27]. 원티드 본문을 가공한 결과도 저장한다 [제안: 10.27, 박은영 결정, 이소정 확인 전. 원티드에 프로젝트 용도로 확인받고 키를 발급받은 것을 이용 허락으로 봄(10.28), PRD 10번]. 원문(원티드 응답, 붙여넣은 텍스트)은 저장하지 않는다. 구조화 결과는 F1-4 질문 생성에 넘긴다. 원티드 경로와 붙여넣기 경로의 키가 같다.
+
+- `job_posting_id`는 공고 ID 숫자 또는 `https://www.wanted.co.kr/wd/<ID>` URL(쿼리·해시 무시)을 받는다. 원티드 조회가 실패했을 때 `job_posting_text`가 있으면 텍스트로 이어 가고, 없으면 502 `JOB_POSTING_FAILED`다. 원티드가 아닌 URL도 `JOB_POSTING_FAILED`다
+- 공고 텍스트는 20,000자까지 받는다. 넘으면 400 `INVALID_REQUEST`다
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| source | string | `wanted` 또는 `text` |
+| posting_id | string \| null | 원티드 공고 ID. 텍스트 경로는 null |
+| position, company | string \| null | 포지션명, 회사명. 원티드 경로는 API 값(`detail.name`, `company.name`) |
+| main_tasks, requirements, preferred | string[] | 주요업무, 자격요건, 우대사항 항목. 신입·경력 구분이 있는 공고는 항목 앞에 `[신입] `, `[경력] ` |
+| keywords | string[] | 기술·도구·도메인 용어 (LLM 추출, 최대 15개 요청) |
+| annual_from, annual_to | integer \| null | 요구 경력 연수. 원티드 경로는 API 값이고 `annual_to=100`(n년 이상)은 null로 바꾼다. 텍스트 경로는 LLM이 본문에서 읽는다 |
+
+### 질문 생성 (`questions`) [제안: 10.27]
+F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, resume, posting)`이 만든다. 입력은 구조화된 이력서(7-2 `resume`)와 구조화된 공고(위 `job_posting`)다. `POST /sessions`가 이력서·공고 구조화 뒤에 부른다. 질문은 `competency_id`, `text`만 `questions`에 저장하고 `resume_basis`, `posting_basis`는 저장하지 않는다 (컬럼 없음).
+
+- 한 번의 LLM 호출로 직무 역량 5개(`backend/app/rubric/`)마다 질문 1개를 만든다. 순서는 루브릭 순서다
+- 채용절차법 금지 항목(PRD 8번)이 질문에 들어가면 경고를 붙여 1회 다시 만들고, 그래도 있으면 502 `LLM_FAILED`다
+- `run_logs`에는 `question_generation` 노드로 길이·해시·질문 수·토큰만 남기고 질문과 이력서 원문은 남기지 않는다
+- 페르소나(F6-1) [제안: 10.27]: `persona`(`friendly`, `strict`)를 넘기면 위 결과의 `text`만 페르소나 말투로 바꾸는 LLM 호출이 한 번 더 있다 (`run_logs` `question_persona` 노드). 역량과 두 근거는 바뀌지 않는다. 바꾼 문장에 금지 항목 단어가 생기면 그 질문은 중립 문장을 쓴다. 친절한 관리자는 지원자를 "지원자님"이라고 부른다. 페르소나 정의의 원본은 `backend/app/persona.py`다. 답변 채점(F3-4)에는 페르소나를 넘기지 않는다 (페르소나를 바꿔도 점수는 같다, F6 검수 기준)
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| competency_id | string | 역량 ID (루브릭) |
+| text | string | 질문 문구. 1번 응답의 `questions[].text`가 된다 |
+| resume_basis | string \| null | 질문에 쓴 이력서 항목 `"name: description"`. 맞는 항목이 없으면 null |
+| posting_basis | string \| null | 질문에 연결한 공고 항목·키워드 원문. 없으면 null |
+
+`resume_basis`, `posting_basis`는 질문이 왜 나왔는지 확인하고 시연에서 "공고 자격요건 → 질문" 연결을 보여 주는 용도다. 1번 응답에 넣을지, `questions` 테이블에 저장할지는 [미정]이다. 실험 결과는 [model-labs/question-generation](../model-labs/question-generation/README.md)
 
 ## 2. 질문 음성(TTS)
 관련 요구사항: REQ-05 · 관련 기능: F2
@@ -84,17 +116,36 @@
 | attempted_at | string | 시도 시각 (ISO 8601) [확정: 10.26] |
 | transcript.text | string | 전사 텍스트 |
 | transcript.words | array | `{ word: string, start: number, end: number }` (초 단위) |
-| metrics.speech_rate_wpm | number | 말 속도 |
+| metrics.speech_rate_wpm | number \| null | 말 속도. 단어가 없거나 길이가 0이면 null |
 | metrics.pauses | object | `{ count: number, total_sec: number, max_sec: number }` |
 | metrics.filler_words | object | `{ count: number, items: { [word: string]: number } }` |
-| metrics.volume | object | 음량 (세부 필드 [미정]) |
-| metrics.tone | object | 억양 일관성 (세부 필드 [미정]) |
-| metrics.tremor | object | 떨림 (세부 필드 [미정]) |
+| metrics.volume | object \| null | 음량. 답변 자체의 중간 크기 대비 dB `{ segments_db: number[5], std_db: number, trend_db: number }` [제안: 10.27] (ARCHITECTURE 음성 지표 계산 규칙) |
+| metrics.tone | object \| null | 억양 일관성 `{ f0_median_hz: number, f0_std_semitone: number, flag: "high" \| null }` [제안: 10.27] |
+| metrics.tremor | object \| null | 떨림 `{ jitter_pct: number, shimmer_pct: number, flag: "high" \| null }` [제안: 10.27] |
 | evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
 
-오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
+오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
+
+F2-1 구현 [제안: 10.27]:
+- 시도 한도는 연습 모드 질문당 5번, 실전 모드 질문당 1번이다 (실전 모드는 다시 말하기가 없다, PRD 3번). 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED`. 같은 질문에 업로드가 동시에 와서 같은 시도 번호를 차지하려 해도(DB unique 위반) 같은 409다. 다른 DB 오류는 500이다
+- [제안: 10.28, 이소정] 응답에 이 질문에 남은 시도 수 `attempts_left`를 넣으면 화면이 모드별 한도를 몰라도 된다. 409를 받았을 때의 안내 문구와 함께 연습 모드 화면(F4-2) 때 정한다
+- 종료된 세션에 답하면 409 `SESSION_ENDED`. 다른 세션의 질문 ID면 404 `NOT_FOUND`. 빈 녹음 파일이면 400 `INVALID_AUDIO`
+- 질문 순서는 서버가 강제하지 않는다. 연습 모드는 질문을 골라 답하고, 실전 모드는 화면이 `questions` 순서대로 진행한다
+- `transcript`, `metrics`, `evaluation`, `feedback`은 해당 태스크가 붙기 전까지 `null`이다
+
+## 3-1. 세션 종료 [제안: 10.27]
+관련 기능: F2-1. 연습 모드의 "연습 종료"와 실전 모드의 마지막 질문 뒤에 부른다. 실전 모드 종합 리포트(4번)는 종료된 세션에만 만든다
+
+`POST /sessions/{session_id}/end` (multipart/form-data)
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| end_reason | string | 필수 | `user_stop`(종료 버튼), `time_limit`(시간 제한), `silence`(무음). DB `sessions.end_reason`의 값 3가지 [확정: 10.26] |
+
+응답 `200`: `{ session_id, status: "ended", end_reason, ended_at }`
+오류: 400 INVALID_REQUEST, 404 NOT_FOUND, 409 SESSION_ENDED (이미 종료됨)
 
 ## 4. 종합 리포트 (실전 모드)
 관련 요구사항: REQ-07, REQ-10 · 관련 기능: F5. 연습 모드의 질문 단위 리포트는 REQ-09, F4다
@@ -124,3 +175,43 @@
 
 ## 6. 세션 삭제: 두지 않음 [확정: 10.26]
 기록 저장으로 원칙을 바꿔(PRD 9번) 자동 삭제는 하지 않는다. 사용자가 직접 지우는 기능(`DELETE /sessions/{session_id}`)도 두지 않는다.
+
+## 7. 이력서: 개인정보 확인 후 분석 [제안: 10.27]
+관련 요구사항: REQ-01 · 관련 기능: F1-2
+
+이력서는 두 단계로 처리한다. 먼저 개인정보를 지운 텍스트를 사용자에게 보여 주고, 사용자가 확인한 텍스트만 LLM으로 보낸다. 규칙 기반이라 놓친 개인정보가 있을 수 있어 사용자가 확인하게 한다.
+
+### 7-1. 개인정보 지우기 (AI 호출 없음)
+`POST /resumes/redact` (multipart/form-data)
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| file | file (PDF) | 필수 | 텍스트가 있는 PDF |
+
+응답 `200`
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| text | string | 개인정보를 `[이메일]`, `[전화번호]`, `[링크]`, `[주민번호]`, `[생년월일]`, `[나이]`, `[주소]`로 바꾼 이력서 텍스트. 주소는 "주소:", "거주지:"처럼 콜론이 붙은 표기와 시·도부터 쓴 도로명 주소만 지운다 ("IP 주소 검증" 같은 경력 문장은 두고). 이름은 형식이 제각각이라 지우지 않는다. 화면에서 사용자가 확인·수정한다 |
+| removed | array | 지운 항목 `{ type: string, value: string }`. `value`는 원래 값이라 사용자에게만 보여 주고 LLM이나 로그로 보내지 않는다 |
+| truncated | boolean | 20,000자를 넘어 잘랐으면 `true`. 7-2와 `POST /sessions`가 받는 길이 상한에 맞춘 것이라, 화면은 이때 "이력서가 길어 뒷부분은 잘렸습니다"를 안내한다 |
+
+오류: 400 INVALID_FILE, 401 UNAUTHORIZED, 422 NO_TEXT_EXTRACTED
+
+### 7-2. 확인한 텍스트 분석
+`POST /resumes/structure` (JSON)
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| text | string | 필수 | 사용자가 확인한 텍스트 (20~20,000자). 서버가 LLM으로 보내기 전에 한 번 더 개인정보를 지운다 |
+
+응답 `200`
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| prompt_version | string | 구조화 프롬프트 버전 (예: `v1`) |
+| resume | object | 구조화된 이력서. 필드의 원본은 `backend/app/resume_parser.py`의 `RESUME_SCHEMA`: `education`, `experiences`(회사 안 과제마다 한 항목), `projects`(회사 밖 프로젝트), `skills`, `certifications`, `total_experience_months`, `summary`. 이름·연락처는 없다 |
+
+오류: 400 INVALID_REQUEST (텍스트가 너무 짧거나 김), 401 UNAUTHORIZED, 502 LLM_FAILED
+
+세션 생성(`POST /sessions`)은 PDF 대신 사용자가 확인한 텍스트(`resume_text`)를 받는다 [제안: 10.27] (1번). 서버는 세션을 시작할 때 이 텍스트를 한 번 더 지우고 구조화해 `sessions.resume_structured`에 저장한다. 이 텍스트는 저장하지 않는다. 구조화를 확인 직후에 미리 해 두는 방식(프론트가 구조화 결과를 시작 요청에 담는 안)은 시작 대기가 길 때 다시 검토한다 [미정].

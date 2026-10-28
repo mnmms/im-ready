@@ -1,28 +1,174 @@
+import asyncio
+from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app import rubric, sessions
+from postgrest.exceptions import APIError
+
+from app.errors import ApiError
 from app.main import app
 
 client = TestClient(app)
 
-PDF_BYTES = b"%PDF-1.4\n%fake\n"
 AUTH = {"Authorization": "Bearer test-token"}
-base_form_without_posting = {"job": "ai_engineer", "persona": "friendly", "mode": "practice"}
+RESUME_TEXT = "가상 이력서: 백엔드 개발자, 가상회사 2022.03-현재, 기술 Java Spring"
+base_form_without_posting = {"job": "ai_engineer", "persona": "friendly", "mode": "practice", "resume_text": RESUME_TEXT}
 base_form = base_form_without_posting | {"job_posting_text": "가상 공고: AI 엔지니어"}
+AUDIO = ("answer.webm", b"fake-webm", "audio/webm")
 
 
-def post_session(form=base_form, headers=AUTH, file=("resume.pdf", PDF_BYTES, "application/pdf")):
-    return client.post("/sessions", data=form, files={"resume": file}, headers=headers)
+class FakeQuery:
+    """The slice of the supabase query builder that sessions.py uses, backed by in-memory lists."""
+
+    DEFAULTS = {"sessions": {"status": "in_progress"}, "attempts": {"attempted_at": "2026-10-27T00:00:00+00:00"}}
+
+    def __init__(self, db, table):
+        self.db, self.rows, self.table = db, db.tables.setdefault(table, []), table
+        self.filters, self.op = [], ("select", None)
+
+    def select(self, _columns):
+        return self
+
+    def eq(self, column, value):
+        self.filters.append((column, value))
+        return self
+
+    def insert(self, data):
+        self.op = ("insert", data)
+        return self
+
+    def upsert(self, data):
+        self.op = ("upsert", data)
+        return self
+
+    def update(self, data):
+        self.op = ("update", data)
+        return self
+
+    def delete(self):
+        self.op = ("delete", None)
+        return self
+
+    def execute(self):
+        kind, data = self.op
+        if kind == "insert" and self.table in self.db.fail_insert:
+            raise RuntimeError(f"insert into {self.table} failed")
+        if kind == "insert" and self.table in self.db.insert_error:
+            raise self.db.insert_error[self.table]
+        matched = [r for r in self.rows if all(r.get(c) == v for c, v in self.filters)]
+        if kind == "select":
+            out = matched
+        elif kind == "delete":
+            self.rows[:] = [r for r in self.rows if r not in matched]
+            out = matched
+        elif kind == "update":
+            for r in matched:
+                r.update(data)
+            out = matched
+        else:
+            out = []
+            for row in data if isinstance(data, list) else [data]:
+                if kind == "upsert":
+                    self.rows[:] = [r for r in self.rows if r["id"] != row["id"]]
+                new = {"id": str(uuid4())} | self.DEFAULTS.get(self.table, {}) | row
+                self.rows.append(new)
+                out.append(new)
+        return type("Result", (), {"data": [dict(r) for r in out]})
+
+
+class FakeDb:
+    def __init__(self):
+        self.tables, self.fail_insert, self.insert_error = {}, set(), {}
+
+    def table(self, name):
+        return FakeQuery(self, name)
+
+
+@pytest.fixture(autouse=True)
+def db(monkeypatch):
+    fake = FakeDb()
+    monkeypatch.setattr(sessions, "get_db", lambda: fake)
+    sessions.ensure_competencies.cache_clear()
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def posting(monkeypatch):
+    """Stands in for F1-3 (Wanted + LLM). `source` follows the module: an ID wins unless `wanted_down` is set."""
+    state = {"wanted_down": False, "error": None, "session_id": None}
+
+    async def fake_structure_posting(posting_id=None, text=None, *, session_id=None, **_):
+        state["session_id"] = session_id
+        if state["error"]:
+            raise state["error"]
+        source = "wanted" if (posting_id or "").strip() and not state["wanted_down"] else "text"
+        return {"source": source, "posting_id": posting_id if source == "wanted" else None, "main_tasks": ["가상 업무"]}
+
+    monkeypatch.setattr(sessions, "structure_posting", fake_structure_posting)
+    return state
+
+
+@pytest.fixture(autouse=True)
+def llm(monkeypatch):
+    """Stands in for resume structuring (F1-2) and question generation (F1-4)."""
+    state = {"resume_error": None, "questions_error": None, "session_ids": []}
+
+    async def fake_structure_resume(text, *, session_id=None, **_):
+        state["resume_text"] = text
+        state["session_ids"].append(session_id)
+        await asyncio.sleep(0.05)   # still running when a fast posting failure comes back
+        state["resume_done"] = True
+        if state["resume_error"]:
+            raise state["resume_error"]
+        return {"experiences": ["가상 경험"]}
+
+    async def fake_generate_questions(job, resume, posting, *, persona=None, session_id=None, **_):
+        state["questions_input"] = (resume, posting)
+        state["persona"] = persona
+        state["session_ids"].append(session_id)
+        if state["questions_error"]:
+            raise state["questions_error"]
+        return [{"competency_id": c["id"], "text": f"가상 질문 {i}", "resume_basis": None, "posting_basis": None}
+                for i, c in enumerate(rubric.load(job)["competencies"], start=1)]
+
+    monkeypatch.setattr(sessions, "structure_resume", fake_structure_resume)
+    monkeypatch.setattr(sessions, "generate_questions", fake_generate_questions)
+    return state
+
+
+def post_session(form=base_form, headers=AUTH):
+    return client.post("/sessions", data=form, headers=headers)
+
+
+def post_answer(session_id, question_id, file=AUDIO):
+    return client.post(f"/sessions/{session_id}/answers", data={"question_id": question_id}, files={"audio": file}, headers=AUTH)
+
+
+def end(session_id, reason="user_stop"):
+    return client.post(f"/sessions/{session_id}/end", data={"end_reason": reason}, headers=AUTH)
 
 
 def test_create_session_returns_five_questions():
     res = post_session()
     assert res.status_code == 201
     body = res.json()
-    assert body["session_id"].startswith("s_")
     assert (body["job"], body["persona"], body["mode"]) == ("ai_engineer", "friendly", "practice")
     assert len(body["questions"]) == 5
     assert set(body["questions"][0]) == {"id", "competency_id", "text"}
+
+
+def test_create_session_saves_session_questions_and_competencies(db):
+    body = post_session().json()
+    (session,) = db.tables["sessions"]
+    assert session["id"] == body["session_id"]
+    assert (session["user_id"], session["rubric_version"], session["posting_source"]) == (sessions.DEV_USER_ID, "v1", "text")
+    saved = sorted(db.tables["questions"], key=lambda q: q["position"])
+    assert [q["position"] for q in saved] == [1, 2, 3, 4, 5]
+    assert [q["id"] for q in saved] == [q["id"] for q in body["questions"]]
+    # every question points at a competency row copied from the rubric (FK questions.competency_id)
+    assert {q["competency_id"] for q in saved} == {c["id"] for c in db.tables["competencies"]}
 
 
 @pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer "}, {"Authorization": "Basic abc"}])
@@ -44,15 +190,84 @@ def test_create_session_requires_job_posting(posting):
     assert res.json()["error"]["code"] == "JOB_POSTING_REQUIRED"
 
 
-def test_create_session_accepts_job_posting_id_only():
+def test_create_session_accepts_job_posting_id_only(db):
     res = post_session(form=base_form_without_posting | {"job_posting_id": "123456"})
     assert res.status_code == 201
+    assert db.tables["sessions"][0]["posting_source"] == "wanted"
 
 
-def test_create_session_rejects_non_pdf_named_pdf():
-    res = post_session(file=("resume.pdf", b"hello", "application/pdf"))
+def test_create_session_saves_structured_posting(db):
+    post_session()
+    session = db.tables["sessions"][0]
+    assert session["posting_structured"] == {"source": "text", "posting_id": None, "main_tasks": ["가상 업무"]}
+
+
+def test_posting_source_is_text_when_wanted_falls_back(db, posting):
+    posting["wanted_down"] = True
+    post_session(form=base_form | {"job_posting_id": "123456"})
+    assert db.tables["sessions"][0]["posting_source"] == "text"
+
+
+def test_failed_posting_leaves_no_session(db, posting):
+    posting["error"] = ApiError(502, "JOB_POSTING_FAILED", "원티드 공고를 가져오지 못했습니다.")
+    res = post_session(form=base_form_without_posting | {"job_posting_id": "1"})
+    assert (res.status_code, res.json()["error"]["code"]) == (502, "JOB_POSTING_FAILED")
+    assert db.tables["sessions"] == []
+    assert posting["session_id"]   # the row existed while structuring, so its run_logs could point at it
+
+
+def test_failed_posting_cancels_resume_structuring(posting, llm):
+    posting["error"] = ApiError(502, "JOB_POSTING_FAILED", "원티드 공고를 가져오지 못했습니다.")
+
+    async def run():
+        with pytest.raises(ApiError):
+            await sessions.create_session(RESUME_TEXT, "ai_engineer", "friendly", "real", "1", None)
+        await asyncio.sleep(0.1)   # the same loop keeps going, so an uncancelled resume call would finish here
+
+    asyncio.run(run())
+    assert "resume_done" not in llm
+
+
+def test_posting_is_structured_with_the_saved_session_id(db, posting):
+    body = post_session().json()
+    assert posting["session_id"] == body["session_id"] == db.tables["sessions"][0]["id"]
+
+
+def test_failed_question_insert_leaves_no_session(db):
+    db.fail_insert.add("questions")
+    with pytest.raises(RuntimeError):   # TestClient re-raises unhandled errors; the server answers 500
+        post_session()
+    assert db.tables["sessions"] == []
+
+
+def test_resume_is_structured_and_questions_come_from_generation(db, llm):
+    body = post_session().json()
+    session = db.tables["sessions"][0]
+    assert session["resume_structured"] == {"experiences": ["가상 경험"]}
+    assert "resume_text" not in session   # only the structured resume is stored
+    assert llm["resume_text"] == RESUME_TEXT
+    assert llm["session_ids"] == [body["session_id"]] * 2
+    assert llm["questions_input"] == ({"experiences": ["가상 경험"]}, session["posting_structured"])
+    assert [q["text"] for q in body["questions"]] == [f"가상 질문 {i}" for i in range(1, 6)]
+    assert llm["persona"] == "friendly"   # questions are worded in the chosen interviewer's voice (F6-1)
+
+
+@pytest.mark.parametrize("step", ["resume_error", "questions_error"])
+def test_failed_resume_or_question_generation_leaves_no_session(db, llm, step):
+    llm[step] = ApiError(502, "LLM_FAILED", "실패")
+    res = post_session()
+    assert (res.status_code, res.json()["error"]["code"]) == (502, "LLM_FAILED")
+    assert db.tables["sessions"] == []
+
+
+@pytest.mark.parametrize("resume_text", [None, "짧음", "가" * 20001], ids=["missing", "too_short", "too_long"])
+def test_create_session_requires_confirmed_resume_text_of_valid_length(resume_text):
+    form = {k: v for k, v in base_form.items() if k != "resume_text"}
+    if resume_text is not None:
+        form["resume_text"] = resume_text
+    res = post_session(form=form)
     assert res.status_code == 400
-    assert res.json()["error"]["code"] == "INVALID_FILE"
+    assert res.json()["error"]["code"] == "INVALID_REQUEST"
 
 
 @pytest.mark.parametrize("override", [{"job": "server_dev"}, {"persona": "nice"}, {"mode": "test"}])
@@ -60,3 +275,74 @@ def test_create_session_rejects_unknown_enum(override):
     res = post_session(form=base_form | override)
     assert res.status_code == 400
     assert res.json()["error"]["code"] == "INVALID_REQUEST"
+
+
+def test_answers_are_saved_as_numbered_attempts(db):
+    body = post_session().json()
+    q1, q2 = body["questions"][0], body["questions"][1]
+    first, second, other = (post_answer(body["session_id"], q["id"]).json() for q in (q1, q1, q2))
+    assert (first["attempt"], second["attempt"], other["attempt"]) == (1, 2, 1)
+    assert first["rubric_version"] == "v1" and first["transcript"] is None
+    row = next(a for a in db.tables["attempts"] if a["id"] == second["answer_id"])
+    assert (row["question_id"], row["competency_id"], row["mode"], row["user_id"]) == (
+        q1["id"], q1["competency_id"], "practice", sessions.DEV_USER_ID)
+
+
+@pytest.mark.parametrize(("mode", "limit"), [("practice", 5), ("real", 1)])
+def test_attempt_limit_per_mode(mode, limit):
+    body = post_session(form=base_form | {"mode": mode}).json()
+    qid = body["questions"][0]["id"]
+    for _ in range(limit):
+        assert post_answer(body["session_id"], qid).status_code == 200
+    res = post_answer(body["session_id"], qid)
+    assert res.status_code == 409
+    assert res.json()["error"]["code"] == "ATTEMPT_LIMIT_EXCEEDED"
+
+
+def test_parallel_upload_hitting_unique_attempt_is_a_409(db):
+    body = post_session(form=base_form | {"mode": "real"}).json()
+    # what PostgREST raises when the other upload already took attempt 1 between our count and insert
+    db.insert_error["attempts"] = APIError({"code": "23505", "message": "duplicate key value violates unique constraint"})
+    res = post_answer(body["session_id"], body["questions"][0]["id"])
+    assert (res.status_code, res.json()["error"]["code"]) == (409, "ATTEMPT_LIMIT_EXCEEDED")
+
+
+def test_other_db_error_on_answer_stays_a_500(db):
+    body = post_session().json()
+    db.insert_error["attempts"] = APIError({"code": "08006", "message": "connection failure"})
+    with pytest.raises(APIError):   # TestClient re-raises unhandled errors; the server answers 500
+        post_answer(body["session_id"], body["questions"][0]["id"])
+
+
+def test_answer_rejects_question_of_another_session():
+    a, b = post_session().json(), post_session().json()
+    res = post_answer(a["session_id"], b["questions"][0]["id"])
+    assert res.status_code == 404
+
+
+@pytest.mark.parametrize("session_id", [str(uuid4()), "s_001"])
+def test_answer_to_unknown_or_malformed_session(session_id):
+    res = post_answer(session_id, str(uuid4()))
+    assert res.status_code in (400, 404)
+
+
+def test_answer_rejects_empty_audio():
+    body = post_session().json()
+    res = post_answer(body["session_id"], body["questions"][0]["id"], file=("answer.webm", b"", "audio/webm"))
+    assert res.status_code == 400
+    assert res.json()["error"]["code"] == "INVALID_AUDIO"
+
+
+def test_end_session_then_no_more_answers(db):
+    body = post_session().json()
+    res = end(body["session_id"], "time_limit")
+    assert res.status_code == 200
+    assert (res.json()["status"], res.json()["end_reason"]) == ("ended", "time_limit")
+    assert db.tables["sessions"][0]["ended_at"]
+    assert post_answer(body["session_id"], body["questions"][0]["id"]).json()["error"]["code"] == "SESSION_ENDED"
+    assert end(body["session_id"]).status_code == 409
+
+
+def test_end_session_rejects_unknown_reason():
+    body = post_session().json()
+    assert end(body["session_id"], "bored").json()["error"]["code"] == "INVALID_REQUEST"

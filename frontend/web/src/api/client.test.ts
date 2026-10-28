@@ -4,7 +4,7 @@ import { getToken } from './token'
 import type { CreateSessionInput } from './types'
 
 const input: CreateSessionInput = {
-  resume: new File(['%PDF-'], 'mock.pdf', { type: 'application/pdf' }),
+  resumeText: '가상 이력서: 백엔드 개발자, 가상회사 2022.03-현재, 기술 Java Spring',
   job: 'ai_engineer',
   persona: 'friendly',
   mode: 'practice',
@@ -36,6 +36,7 @@ test('createSession sends bearer token and form fields to /sessions', async () =
   expect(url).toBe('http://localhost:8000/sessions')
   expect(init.headers.Authorization).toBe(`Bearer ${getToken()}`)
   expect((init.body as FormData).get('job')).toBe('ai_engineer')
+  expect((init.body as FormData).get('resume_text')).toBe(input.resumeText)
   expect((init.body as FormData).get('job_posting_text')).toBe('가상 공고: AI 엔지니어')
 })
 
