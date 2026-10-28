@@ -1,0 +1,30 @@
+[
+  {"id": "tts-ps-normal", "base": "ai-ps-3", "style": "normal", "method": "tts", "speed": 1.0,
+   "expect": {"filler_max": 1}},
+  {"id": "tts-ps-filler", "base": "ai-ps-3", "style": "filler", "method": "tts", "speed": 1.0, "tts_model": "gpt-4o-mini-tts", "instructions": "면접에서 긴장해 말을 고르는 지원자처럼, 음과 어를 또렷하게 소리 내어 읽는다",
+   "text": "음, 추천 API 응답이 어... 평소보다 두 배 정도 느려졌습니다. 음... 제가 먼저 트래픽 문제인지, 어, 모델 문제인지 나눠 봤는데, 음, 트래픽은 평소와 같았습니다. 그래서 어... 모델 로딩 쪽을 의심했고, 음, 요청마다 모델을 다시 불러오는 코드를 찾아서 어, 한 번만 불러오도록 고쳤습니다. 음... 그 뒤로는 느려지는 문제가 없어졌습니다.",
+   "expect": {"filler_min": 6}},
+  {"id": "tts-ps-fast", "base": "ai-ps-3", "style": "fast", "method": "tts", "speed": 1.4,
+   "expect": {"wpm_vs_ref_min": 1.25}, "ref": "tts-ps-normal"},
+  {"id": "tts-ps-slow", "base": "ai-ps-3", "style": "slow", "method": "tts", "speed": 0.75,
+   "expect": {"wpm_vs_ref_max": 0.85}, "ref": "tts-ps-normal"},
+  {"id": "tts-ps-pause", "base": "ai-ps-3", "style": "pause", "method": "tts", "speed": 1.0, "pause_sec": 2.0,
+   "expect": {"pause_count_min": 3, "pause_max_sec_min": 1.5}},
+
+  {"id": "tts-cm-normal", "base": "ds-cm-3", "style": "normal", "method": "tts", "speed": 1.0,
+   "expect": {"filler_max": 1}},
+  {"id": "tts-cm-filler", "base": "ds-cm-3", "style": "filler", "method": "tts", "speed": 1.0, "tts_model": "gpt-4o-mini-tts", "instructions": "면접에서 긴장해 말을 고르는 지원자처럼, 음과 어를 또렷하게 소리 내어 읽는다",
+   "text": "음, 이탈 예측 결과를 어... 영업팀에 발표했습니다. 영업팀은 음, 모델 지표보다 누구에게 연락해야 하는지가 어, 궁금할 것 같아서, 음... 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과, 어, 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다. 음... 발표 후에 어, 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
+   "expect": {"filler_min": 6}},
+  {"id": "tts-cm-fast", "base": "ds-cm-3", "style": "fast", "method": "tts", "speed": 1.4,
+   "expect": {"wpm_vs_ref_min": 1.25}, "ref": "tts-cm-normal"},
+  {"id": "tts-cm-slow", "base": "ds-cm-3", "style": "slow", "method": "tts", "speed": 0.75,
+   "expect": {"wpm_vs_ref_max": 0.85}, "ref": "tts-cm-normal"},
+  {"id": "tts-cm-pause", "base": "ds-cm-3", "style": "pause", "method": "tts", "speed": 1.0, "pause_sec": 2.0,
+   "expect": {"pause_count_min": 2, "pause_max_sec_min": 1.5}},
+
+  {"id": "human-ps-calm", "base": "ai-ps-3", "style": "calm", "method": "human",
+   "expect": {}},
+  {"id": "human-ps-tremor", "base": "ai-ps-3", "style": "tremor", "method": "human",
+   "expect": {"tremor_above_ref": true}, "ref": "human-ps-calm"}
+]
