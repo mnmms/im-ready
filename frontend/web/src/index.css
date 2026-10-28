@@ -790,3 +790,69 @@ details[open] summary::before {
     padding-bottom: 96px;
   }
 }
+
+@media (min-width: 641px) {
+  /* equal-height columns: the last left card grows to meet the aside's bottom edge */
+  .cols-setup {
+    align-items: stretch;
+  }
+  .cols-setup > .col-main > .card:last-child {
+    flex: 1;
+  }
+}
+
+/* ---- feedback screen ---- */
+.question {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: 0;
+}
+
+.panel-ok {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--color-ok-bg);
+}
+
+.panel-ok h3 {
+  color: var(--color-ok);
+}
+
+.panel-ok .quote {
+  background: var(--color-surface);
+}
+
+.callout-ok {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-ok-bg);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.callout-ok strong {
+  color: var(--color-ok);
+}
+
+.metric-ok {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.metric-ok li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--color-bg);
+}

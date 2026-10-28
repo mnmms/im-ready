@@ -39,7 +39,7 @@ export default function Setup() {
       <FlowHeader step={1} />
       <main className="container">
         <PageTitle title="어떤 면접을 볼까요?" lead="모드와 면접관을 고르면 카메라·마이크를 확인하는 준비 단계로 넘어가요." />
-        <div className="cols">
+        <div className="cols cols-setup">
           <div className="col-main stack" style={{ gap: 24 }}>
             <section className="card" aria-labelledby="mode-t">
               <h2 id="mode-t">면접 모드</h2>
@@ -72,25 +72,13 @@ export default function Setup() {
                       <input type="radio" name="persona" defaultChecked={i === 0} />
                       {p.name}
                     </span>
-                    <span className="sub">피드백 말투 예시</span>
-                    <span className="sub" style={{ color: 'inherit' }}>
-                      {p.sample}
-                    </span>
+                    <span className="sub">{p.sample}</span>
                   </label>
                 ))}
               </div>
             </section>
-            <section className="card" aria-labelledby="rule-t">
-              <h2 id="rule-t">진행 방식</h2>
-              <ul className="grid sub" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px 20px' }}>
-                <li>질문은 음성으로 들려주고 화면에도 글로 보여줘요.</li>
-                <li>답변은 종료 버튼을 누르거나, 2분이 지나거나, 10초 동안 말이 없으면 끝나요.</li>
-                <li>답변하는 동안 자막은 보여주지 않아요. 답변을 마치면 전사를 볼 수 있어요.</li>
-                <li>목소리와 시선은 점수로 매기지 않고, 고칠 수 있는 가이드로 알려줘요.</li>
-              </ul>
-            </section>
           </div>
-          <aside className="card col-side" aria-labelledby="sum-t">
+          <aside className="card col-side setup-aside" aria-labelledby="sum-t">
             <h2 id="sum-t">면접 요약</h2>
             <ul className="kv">
               {SUMMARY.map(([k, v]) => (
@@ -100,6 +88,15 @@ export default function Setup() {
                 </li>
               ))}
             </ul>
+            <section className="stack-sm" aria-labelledby="rule-t">
+              <h3 id="rule-t">진행 방식</h3>
+              <ul className="stack-sm sub">
+                <li>질문은 음성으로 들려주고 화면에도 글로 보여줘요.</li>
+                <li>답변은 종료 버튼을 누르거나, 2분이 지나거나, 10초 동안 말이 없으면 끝나요.</li>
+                <li>답변하는 동안 자막은 보여주지 않아요. 답변을 마치면 전사를 볼 수 있어요.</li>
+                <li>목소리와 시선은 점수로 매기지 않고, 고칠 수 있는 가이드로 알려줘요.</li>
+              </ul>
+            </section>
             <a className="btn-primary setup-next" href={to('prepare')}>
               다음: 준비 →
             </a>

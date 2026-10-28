@@ -10,15 +10,18 @@ const STAR = [
   ['결과', false],
 ] as const
 
+// focus: needs attention this time (shown with its tip); the rest are shown as name + value only
 const METRICS = [
-  ['말 속도', '분당 146단어 · 조금 빠름', '지난 시도(165단어)보다 느려졌어요. 문장 사이에 한 박자 쉬면 더 또렷해요.'],
-  ['멈춤', '3초 넘는 멈춤 2회', '결과를 말하기 직전에 길게 멈췄어요. 결과를 미리 한 문장으로 정해 두세요.'],
-  ['습관어', '음 3 · 그러니까 2', '지난 시도보다 2회 줄었어요.'],
-  ['음량', '적당', '처음부터 끝까지 고르게 들렸어요.'],
-  ['톤', '일정', '높낮이가 안정 구간 안에 머물렀어요.'],
-  ['떨림', '조금 있음', '첫 10초에 목소리가 떨렸어요. 첫 문장을 천천히 시작해 보세요.'],
-  ['시선', '정면 응시 81%', '기억을 떠올릴 때 시선이 아래로 내려갔어요.'],
+  { name: '말 속도', value: '분당 146단어 · 조금 빠름', focus: true, tip: '지난 시도(165단어)보다 느려졌어요. 문장 사이에 한 박자 쉬면 더 또렷해요.' },
+  { name: '멈춤', value: '3초 넘는 멈춤 2회', focus: true, tip: '결과를 말하기 직전에 길게 멈췄어요. 결과를 미리 한 문장으로 정해 두세요.' },
+  { name: '습관어', value: '음 3 · 그러니까 2', focus: false, tip: '' },
+  { name: '음량', value: '적당', focus: false, tip: '' },
+  { name: '톤', value: '일정', focus: false, tip: '' },
+  { name: '떨림', value: '조금 있음', focus: true, tip: '첫 10초에 목소리가 떨렸어요. 첫 문장을 천천히 시작해 보세요.' },
+  { name: '시선', value: '정면 응시 81%', focus: false, tip: '' },
 ]
+const FOCUS = METRICS.filter((m) => m.focus)
+const FINE = METRICS.filter((m) => !m.focus)
 
 export default function PracticeFeedback() {
   return (
@@ -36,12 +39,23 @@ export default function PracticeFeedback() {
       <main className="container">
         <div className="cols">
           <div className="col-main stack">
-            <section className="card" aria-labelledby="score-t">
+            <section className="card" aria-labelledby="mq-t">
+              <div className="row-between">
+                <div className="row">
+                  <Chip kind="primary">질문 1</Chip>
+                  <Chip>역량 · {QUESTIONS[0].competency}</Chip>
+                </div>
+                <button type="button" className="btn">
+                  질문 다시 듣기
+                </button>
+              </div>
+              <h1 id="mq-t" className="question">
+                {QUESTIONS[0].text}
+              </h1>
+              <hr className="divider" />
               <div className="row-between">
                 <div className="stack-sm">
-                  <h1 id="score-t" style={{ fontSize: 18 }}>
-                    답변 내용 · 문제 해결 역량
-                  </h1>
+                  <h2 id="score-t">답변 내용 · 문제 해결 역량</h2>
                   <span className="sub">BARS 루브릭 기준 1~5점</span>
                 </div>
                 <span className="row">
@@ -66,7 +80,7 @@ export default function PracticeFeedback() {
               </div>
             </section>
             <section className="card">
-              <div className="stack-sm">
+              <div className="stack-sm panel-ok">
                 <h3>잘한 점 · 유지하세요</h3>
                 <p>원인을 데이터로 확인한 과정이 분명해요.</p>
                 <p className="quote">“클래스별 정확도를 나눠 보니 부정 리뷰에서만 성능이 낮았고, 라벨이 섞여 있는 걸 확인했습니다.”</p>
@@ -75,7 +89,10 @@ export default function PracticeFeedback() {
                 <h3>고칠 점 · 이것 하나만 바꿔 보세요</h3>
                 <p>개선 결과가 빠졌어요.</p>
                 <p className="quote">“라벨을 다시 정리하고 학습을 다시 돌렸습니다.”</p>
-                <p className="quote">이렇게 바꿔 말해 보세요: &quot;라벨을 정리한 뒤 정확도가 71%에서 84%로 올랐습니다.&quot;</p>
+                <p className="callout-ok">
+                  <strong>이렇게 바꿔 말해 보세요</strong>
+                  &quot;라벨을 정리한 뒤 정확도가 71%에서 84%로 올랐습니다.&quot;
+                </p>
               </div>
               <div className="row">
                 {/* TODO(F4-2): retry (max 5 per question) / next question / question report */}
@@ -92,40 +109,33 @@ export default function PracticeFeedback() {
             </section>
           </div>
           <aside className="col-side stack">
-            <section className="card" aria-labelledby="mq-t">
-              <div className="row">
-                <Chip kind="primary">질문 1</Chip>
-                <Chip>역량 · {QUESTIONS[0].competency}</Chip>
-              </div>
-              <h2 id="mq-t" style={{ fontSize: 16, lineHeight: 1.5 }}>
-                {QUESTIONS[0].text}
-              </h2>
-              <button type="button" className="btn" style={{ alignSelf: 'flex-start' }}>
-                질문 다시 듣기
-              </button>
-              <h3>내 답변 전사</h3>
-              <p className="quote">
-                졸업 프로젝트로 영화 리뷰 감성 분류 모델을 만들었는데, 검증 정확도가 목표보다 낮았습니다. 클래스별
-                정확도를 나눠 보니 부정 리뷰에서만 성능이 낮았고, 라벨이 섞여 있는 걸 확인했습니다. 음, 그래서 라벨을
-                다시 정리하고 학습을 다시 돌렸습니다.
-              </p>
-            </section>
             <section className="card" aria-labelledby="voice-t">
+              <h2 id="voice-t">말하기 · 시선</h2>
               <div className="stack-sm">
-                <h2 id="voice-t">말하기 · 시선</h2>
-                <span className="sub">점수에 더하지 않아요. 고칠 수 있는 부분만 알려줘요.</span>
+                <h3>이번에 신경 쓸 것</h3>
+                <ul className="stack">
+                  {FOCUS.map((m) => (
+                    <li key={m.name} className="stack-sm">
+                      <span className="row-between">
+                        <strong>{m.name}</strong>
+                        <Chip kind="warn">{m.value}</Chip>
+                      </span>
+                      <span className="sub">{m.tip}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="stack">
-                {METRICS.map(([name, value, tip]) => (
-                  <li key={name} className="stack-sm">
-                    <span className="row-between">
-                      <strong>{name}</strong>
-                      <span className="sub">{value}</span>
-                    </span>
-                    <span className="sub">{tip}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="stack-sm">
+                <h3>괜찮아요</h3>
+                <ul className="metric-ok">
+                  {FINE.map((m) => (
+                    <li key={m.name}>
+                      <strong>{m.name}</strong>
+                      <span className="sub">{m.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </section>
           </aside>
         </div>
