@@ -73,6 +73,6 @@
 ## 파일
 | 파일 | 내용 |
 |---|---|
-| [build_page.py](build_page.py) | 기본 답변과 루브릭 TOML로 `page.html`을 만들고, 답변 번호와 원래 ID의 대응표를 [model-labs/rubric/human-scoring/key.json](../../model-labs/rubric/human-scoring/key.json)에 쓴다 |
+| [build_page.py](build_page.py) | 기본 답변과 루브릭 TOML로 `page.html`을 만들고, 답변 번호와 원래 ID의 대응표를 [model-labs/rubric/scorer-comparison/key.json](../../model-labs/rubric/scorer-comparison/key.json)에 쓴다 |
 | [page.template.html](page.template.html) | 페이지 원본. `__DATA__` 자리에 답변과 기준이 들어간다 |
 | [page.html](page.html) | 올리는 파일. `build_page.py`가 만든다 |

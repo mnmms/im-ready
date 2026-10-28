@@ -2,9 +2,9 @@
 
 Run from the repo root after the ratings are saved under results/ratings/:
 
-    uv run python model-labs/rubric/human-scoring/agreement.py
+    uv run python model-labs/rubric/scorer-comparison/agreement.py
 
-results/ratings/<rater>.json is one rater's document from the scoring page ({"scores": {"S01": {"score": 3}}}),
+results/ratings/<rater>.json is one rater's document from tools/scoring-page ({"scores": {"S01": {"score": 3}}}),
 saved under a label (human-a, agent-claude, ...), never under the viewer id. key.json maps S01 ... back to
 the answer ids; the intended scores come from answers.json and the AI scores from the most common of the 3
 gpt-4o-mini runs in model-labs/rubric/llm-scoring/results/samples30.json. Writes results/agreement.json.

@@ -8,4 +8,10 @@
 - 실험 하나는 이 폴더 아래 하위 폴더 하나로 두고, README에 목적, 입력, 방법, 결과, 결론을 적는다 ([model-labs/README.md](../README.md))
 - 실험 결과로 앵커를 고치면 `backend/app/rubric/`의 TOML을 고치고 `version`을 올리며, 그 README의 개정 이력에 이 폴더의 근거 실험을 링크한다
 
+## 폴더
+- [llm-scoring/](llm-scoring/README.md): LLM BARS 채점 확인 (F3-4)
+- [scorer-comparison/](scorer-comparison/README.md): 채점자 비교. 에이전트와 평가 모델(그리고 사람)의 점수를 의도 점수와 비교한 기록과 일치도 계산 (F8-1)
+
+채점에 쓰는 페이지는 실험이 아니라 도구라서 [tools/scoring-page/](../../tools/scoring-page/README.md)에 둔다.
+
 점수 분포 분석은 [data-analysis/](../../data-analysis/README.md)에 기록한다.

@@ -4,7 +4,7 @@ Run from the repo root:
 
     uv run python tools/scoring-page/build_page.py
 
-Writes page.html (published as a claude.ai artifact, see README) and model-labs/rubric/human-scoring/key.json (label -> answer
+Writes page.html (published as a claude.ai artifact, see README) and model-labs/rubric/scorer-comparison/key.json (label -> answer
 id, read by the F8-1 agreement script). The answer ids (ai-ps-3 ...) end in the intended score, so the page shows only "답변 01" ... in a fixed
 shuffled order; `expected` and `why` never reach the page. The order is seeded so a rebuild keeps the labels.
 """
@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app import rubric  # noqa: E402
 
 HERE = Path(__file__).parent
-KEY = ROOT / "model-labs" / "rubric" / "human-scoring" / "key.json"   # the F8-1 agreement script maps S01 ... back with it
+KEY = ROOT / "model-labs" / "rubric" / "scorer-comparison" / "key.json"   # the F8-1 agreement script maps S01 ... back with it
 ANSWERS = ROOT / "data" / "samples" / "score-delivery-samples" / "answers.json"
 SEED = 281   # changing it relabels every answer and breaks ratings already saved
 JOB_NAMES = {"ai_engineer": "AI 엔지니어", "data_scientist": "데이터 사이언티스트"}
