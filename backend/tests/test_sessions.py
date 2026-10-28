@@ -346,3 +346,47 @@ def test_end_session_then_no_more_answers(db):
 def test_end_session_rejects_unknown_reason():
     body = post_session().json()
     assert end(body["session_id"], "bored").json()["error"]["code"] == "INVALID_REQUEST"
+
+
+@pytest.fixture
+def tts(monkeypatch):
+    """Stands in for F2-2 synthesize and records what it was asked to read."""
+    calls = []
+
+    async def fake_synthesize(text, **ids):
+        calls.append((text, ids))
+        return b"ID3audio"
+
+    monkeypatch.setattr(sessions, "synthesize", fake_synthesize)
+    return calls
+
+
+def get_audio(session_id, question_id, headers=AUTH):
+    return client.get(f"/sessions/{session_id}/questions/{question_id}/audio", headers=headers)
+
+
+def test_question_audio_reads_the_stored_question(tts):
+    body = post_session().json()
+    q = body["questions"][1]
+    res = get_audio(body["session_id"], q["id"])
+    assert (res.status_code, res.headers["content-type"], res.content) == (200, "audio/mpeg", b"ID3audio")
+    assert tts == [(q["text"], {"user_id": sessions.DEV_USER_ID, "session_id": body["session_id"]})]
+
+
+def test_question_audio_still_plays_after_the_session_ends(tts):
+    body = post_session().json()
+    end(body["session_id"])
+    assert get_audio(body["session_id"], body["questions"][0]["id"]).status_code == 200
+
+
+def test_question_audio_rejects_question_of_another_session(tts):
+    a, b = post_session().json(), post_session().json()
+    res = get_audio(a["session_id"], b["questions"][0]["id"])
+    assert (res.status_code, res.json()["error"]["code"]) == (404, "NOT_FOUND")
+    assert get_audio(str(uuid4()), a["questions"][0]["id"]).status_code == 404
+    assert tts == []
+
+
+def test_question_audio_needs_a_token(tts):
+    body = post_session().json()
+    assert get_audio(body["session_id"], body["questions"][0]["id"], headers={}).status_code == 401

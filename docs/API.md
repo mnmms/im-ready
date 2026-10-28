@@ -2,7 +2,7 @@
 
 전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
 
-구현 상태 (F2-1, 26.10.28): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 확인된 이력서 텍스트(`resume_text`)와 공고를 함께 구조화(F1-2, F1-3)해 `sessions.resume_structured`, `sessions.posting_structured`에 저장하고, 그 결과로 질문 5개를 만들고 선택한 페르소나 말투로 바꾼다(F1-4, F6-1). 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
+구현 상태 (F2-1, 26.10.28): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. 질문 음성 `GET /sessions/{session_id}/questions/{question_id}/audio`(2번, F2-2)는 저장된 질문을 읽어 음성을 만든다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 확인된 이력서 텍스트(`resume_text`)와 공고를 함께 구조화(F1-2, F1-3)해 `sessions.resume_structured`, `sessions.posting_structured`에 저장하고, 그 결과로 질문 5개를 만들고 선택한 페르소나 말투로 바꾼다(F1-4, F6-1). 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
@@ -93,6 +93,8 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 
 응답 `200`: 오디오 본문 `audio/mpeg` [제안: 10.26]. TTS `tts-1`의 기본 출력이 mp3이고 모든 브라우저가 재생한다
 오류: 404 NOT_FOUND, 502 TTS_FAILED
+
+구현 (F2-2): `backend/app/tts.py`의 `synthesize`가 `tts-1`(`alloy`)로 mp3를 만든다. 음성은 저장하지 않고 요청 때마다 만든다. 그 세션에 저장된 질문(`questions`)을 읽고, 세션이나 질문이 없거나 다른 세션의 질문이면 404다. 종료된 세션의 질문도 읽는다. 호출은 `run_logs`에 그 세션 ID로 남는다. 502를 받으면 프론트는 질문을 텍스트로만 보여준다 (PRD 5번 TTS 실패)
 
 ## 3. 답변 업로드와 분석
 관련 요구사항: REQ-02, REQ-03, REQ-04, REQ-09 · 관련 기능: F2, F3, F4
