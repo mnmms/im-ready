@@ -1,3 +1,5 @@
+import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from app.errors import ApiError
@@ -7,6 +9,12 @@ from app.main import app
 @app.get("/_test_error")
 def _raise_test_error():
     raise ApiError(418, "TEST", "테스트")
+
+
+@app.get("/_test_db_down/{kind}")
+def _raise_db_down(kind: str):
+    req = httpx.Request("GET", "https://db.test")
+    raise httpx.ConnectError("reset", request=req) if kind == "connect" else httpx.ReadTimeout("slow", request=req)
 
 
 client = TestClient(app)
@@ -65,3 +73,11 @@ def test_cors_origins_tolerate_spaces_after_commas(monkeypatch):
     finally:
         monkeypatch.delenv("CORS_ORIGINS")
         importlib.reload(main)
+
+
+@pytest.mark.parametrize("kind", ["connect", "timeout"])
+def test_db_connection_error_is_503_with_cors(kind):
+    res = client.get(f"/_test_db_down/{kind}", headers={"Origin": "http://localhost:5173"})
+    assert res.status_code == 503
+    assert res.json()["error"]["code"] == "DB_UNAVAILABLE"
+    assert res.headers["access-control-allow-origin"] == "http://localhost:5173"
