@@ -7,6 +7,7 @@ Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, LLM_API_KEY, WANTED_CLIENT_ID and
 There is no session delete (API.md 6번), so every run leaves 4 sessions in the DB.
 """
 import sys
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -37,16 +38,19 @@ def main():
         "bad_id_with_text": {"job_posting_id": "1", "job_posting_text": TEXT},
         "bad_id_only": {"job_posting_id": "1"},
     }.items():
+        t = time.perf_counter()
         r = c.post("/sessions", headers=H, data=RESUME | {"job": "ai_engineer", "persona": "friendly", "mode": "real"} | posting)
         body = r.json()
         sessions[name] = body
-        print(name, r.status_code, body.get("session_id") or body.get("error"))
+        print(name, r.status_code, f"{time.perf_counter() - t:.1f}s", body.get("session_id") or body.get("error"))
 
     print("== 2. answer flow on a practice session (expect attempt 1, 2 / end 200 / 409 SESSION_ENDED)")
     r = c.post("/sessions", headers=H,
                data=RESUME | {"job": "data_scientist", "persona": "strict", "mode": "practice", "job_posting_text": TEXT})
     s = r.json()
     print("create", r.status_code, s["session_id"])
+    for q in s["questions"]:
+        print(" ", q["competency_id"], q["text"])
     q = s["questions"][0]["id"]
     for _ in range(2):
         r = c.post(f"/sessions/{s['session_id']}/answers", headers=H, data={"question_id": q}, files=AUDIO)
