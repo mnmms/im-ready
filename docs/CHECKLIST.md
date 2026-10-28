@@ -68,6 +68,7 @@
 - [ ] API.md [제안: 10.27] 값(시도 한도의 실전 모드 1번, `SESSION_ENDED`, 세션 종료 엔드포인트) BE·FE 두 사람 확인
 
 ## 문답 화면 (F2-3)
+상세 기록: [model-labs/f2-3-qa-screen-check/](../model-labs/f2-3-qa-screen-check/README.md)
 - [x] 프론트엔드 타입 검사·린트·테스트·빌드 통과 (26.10.28. #26까지 들어간 master를 병합한 뒤 `npm test` 16개 통과, `npm run build` 성공. 백엔드 `uv run pytest` 146개 통과)
 - [x] 실제 백엔드(F2-1 브랜치, #26)와 실제 마이크로 질문 5개 답변 업로드, 세션 종료 (26.10.27. 크롬, 개발용 Supabase에서 `attempts` 5건, `sessions.status=ended`, `end_reason=user_stop` 확인)
 - [x] 병합된 F1-2(`resume_text`) 기준 실제 백엔드로 다시 확인 (26.10.28. master + #26 + #30 + F2-3을 합친 임시 트리, 크롬. 질문 5개 `attempts` 5건, `ended`, `user_stop`, 서버 `ERROR` 0건)
