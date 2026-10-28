@@ -13,8 +13,8 @@
 ## 파일
 | 파일 | 내용 |
 |---|---|
-| [answers.json](answers.json) | 텍스트 답변 30개. 2직무 × 5역량 × 1·3·5점. 필드: `id`, `job`, `competency_id`, `expected`(의도 점수), `question`, `why`(그 점수를 의도한 앵커 조건), `transcript` |
-| [delivery.json](delivery.json) | 녹음 계획 12개. 같은 답변을 말하기만 바꿔 녹음한다 (`style`, `method`, 기대 지표 `expect`) |
+| [answers.json](answers.json) | 텍스트 답변 30개. 2직무 × 5역량 × 1·3·5점. 필드: `id`, `job`, `competency_id`, `expected`(의도 점수), `question`, `why`(그 점수를 의도한 앵커 조건), `transcript`. `transcript`는 STT 결과(API.md `transcript.text`)를 흉내 내 손으로 쓴 전사문이다. 습관어와 인식 오류가 없고 단어별 시각(`words`)도 없어, 내용 점수(BARS) 확인에만 쓴다 |
+| [delivery.json](delivery.json) | 녹음 계획 12개. 답변 `transcript`를 대본으로 삼아 말하기만 바꿔 녹음한다. 습관어 녹음은 대본에 "음", "어"를 넣은 문장(`text`)을 따로 둔다 (`style`, `method`, 기대 지표 `expect`) |
 | [make_audio.py](make_audio.py) | TTS 녹음 생성 → 서비스 STT(`app/stt.py`) → 지표(`app/metrics.py`)로 연출이 지표에 나타나는지 검사 |
 | `audio/*.webm` | TTS 녹음 10개 (합계 약 2.1MB). 답변 API가 받는 형식(`audio/webm`)과 같다 |
 | [results/check.json](results/check.json) | 녹음별 전사, 지표, 기대 충족 여부 |
@@ -34,6 +34,9 @@
 그 실험에서 앵커에 맞게 고친 문장이라 가져왔다. 바꾼 것은 습관어를 빼고 조사를 다듬은 정도다.
 
 ## 녹음 계획
+흐름: 대본(`transcript`, 습관어 녹음은 `text`) → TTS나 사람이 읽음(지원자 역할) → 녹음 → 서비스 STT `whisper-1` → 전사 + 단어별 시각 → 음성 지표.
+TTS는 지원자 목소리를 대신할 뿐, 서비스 흐름에는 들어가지 않는다. 전사와 지표는 서비스와 같은 코드(`app/stt.py`, `app/metrics.py`)로 냈다.
+
 기준 답변 2개를 골라 말하기만 바꿨다.
 - `ai-ps-3`: 문제 정의·원인 분석, 3점
 - `ds-cm-3`: 분석 결과 전달, 3점
