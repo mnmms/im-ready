@@ -420,5 +420,87 @@
   },
   "fails": [],
   "ok": true
+ },
+ "human-ps-calm": {
+  "style": "calm",
+  "base": "ai-ps-3",
+  "seconds": 30.1,
+  "text": "추천 API 응답이 평소보다 두 배 정도 느려졌습니다. 제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데, 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고, 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다. 그 뒤로는 느려지는 문제가 없었습니다.",
+  "metrics": {
+   "speech_rate_wpm": 98,
+   "pauses": {
+    "count": 4,
+    "total_sec": 3.56,
+    "max_sec": 1.02
+   },
+   "filler_words": {
+    "count": 0,
+    "items": {}
+   },
+   "volume": {
+    "segments_db": [
+     -1.3,
+     -0.3,
+     1.4,
+     -0.1,
+     -0.5
+    ],
+    "std_db": 4.2,
+    "trend_db": 0.8
+   },
+   "tone": {
+    "f0_median_hz": 190.3,
+    "f0_std_semitone": 5.25,
+    "flag": null
+   },
+   "tremor": {
+    "jitter_pct": 3.35,
+    "shimmer_pct": 18.69,
+    "flag": null
+   }
+  },
+  "fails": [],
+  "ok": true
+ },
+ "human-ps-tremor": {
+  "style": "tremor",
+  "base": "ai-ps-3",
+  "seconds": 33.7,
+  "text": "추천 API 응답이 평소보다 두 배 정도 느려졌습니다. 제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데, 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고, 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다. 그 뒤로는 느려지는 문제가 없었습니다.",
+  "metrics": {
+   "speech_rate_wpm": 75,
+   "pauses": {
+    "count": 3,
+    "total_sec": 2.6,
+    "max_sec": 1.06
+   },
+   "filler_words": {
+    "count": 0,
+    "items": {}
+   },
+   "volume": {
+    "segments_db": [
+     0.8,
+     0.3,
+     -1.6,
+     1.0,
+     -1.0
+    ],
+    "std_db": 3.8,
+    "trend_db": -0.7
+   },
+   "tone": {
+    "f0_median_hz": 187.0,
+    "f0_std_semitone": 6.61,
+    "flag": "high"
+   },
+   "tremor": {
+    "jitter_pct": 3.2,
+    "shimmer_pct": 20.66,
+    "flag": "high"
+   }
+  },
+  "fails": [],
+  "ok": true
  }
 }
