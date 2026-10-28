@@ -1,0 +1,305 @@
+<title>면접 답변 블라인드 채점</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky progress bar; answer list on the left (a wrapping strip on phones);
+   the answer and the score buttons first, the rubric beside it on wide screens and below it on narrow ones */
+:root {
+  --bg: #f4f6f4; --surface: #ffffff; --fg: #18211d; --muted: #59665f; --line: #d6ddd8;
+  --accent: #1d5a78; --accent-fg: #ffffff; --accent-soft: #e3eef4; --done: #2d7a4c; --done-soft: #e2f1e7;
+  --warn: #8a5a00; --warn-soft: #fbf0d9;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111715; --surface: #18201d; --fg: #e2e9e5; --muted: #98a59f; --line: #2b3632;
+  --accent: #6fb3d6; --accent-fg: #0c1418; --accent-soft: #1b2e38; --done: #74c793; --done-soft: #183024;
+  --warn: #e6b45a; --warn-soft: #2f2615; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #18201d; --fg: #e2e9e5; --muted: #98a59f; --line: #2b3632;
+  --accent: #6fb3d6; --accent-fg: #0c1418; --accent-soft: #1b2e38; --done: #74c793; --done-soft: #183024;
+  --warn: #e6b45a; --warn-soft: #2f2615; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 17px; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 19px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+h3 { font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar-in { max-width: 1240px; margin: 0 auto; padding-block: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.bar-in h1 { margin-right: auto; }
+.meter { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meter-track { width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter-fill { height: 100%; background: var(--done); width: 0; transition: width .2s; }
+.save { font-size: 12.5px; color: var(--muted); min-width: 5em; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px; display: grid; gap: 18px; grid-template-columns: 172px minmax(0, 1fr); align-items: start; }
+.notice { grid-column: 1 / -1; background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.guide { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.guide summary { cursor: pointer; font-weight: 600; }
+.guide ol { margin: 10px 0 2px; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); }
+
+.nav { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.nav button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 0; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.nav button.scored { background: var(--done-soft); border-color: transparent; color: var(--done); }
+.nav button[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.main { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+.answer, .rubric { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.eyebrow { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.eyebrow b { font-family: var(--mono); color: var(--fg); font-weight: 500; }
+.transcript { margin: 0; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: 15.5px; line-height: 1.75; }
+
+.scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.scale button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 4px 8px; display: grid; gap: 2px; justify-items: center; }
+.scale button b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.scale button span { font-size: 11.5px; color: var(--muted); }
+.scale button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.scale button[aria-pressed="true"] span { color: inherit; opacity: .85; }
+label.memo { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+textarea { font: inherit; font-size: 14px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 64px; resize: vertical; }
+.steps { display: flex; justify-content: space-between; gap: 8px; }
+.steps button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; }
+.steps button:disabled { opacity: .4; cursor: default; }
+.hint { font-size: 12.5px; color: var(--muted); }
+
+.rubric ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+.anchors { display: grid; gap: 6px; }
+.anchor { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; padding: 8px 10px; border-radius: 8px; }
+.anchor b { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.anchor.mid { color: var(--muted); padding-block: 2px; }
+.anchor.mid b { color: var(--muted); font-size: 14px; }
+.anchor.on { background: var(--accent-soft); }
+
+@media (max-width: 1060px) { .main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .nav { position: static; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+  .answer, .rubric { padding: 16px; }
+  .meter-track { width: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { .meter-fill { transition: none; } }
+</style>
+
+<header class="bar">
+  <div class="bar-in gutter">
+    <h1>면접 답변 블라인드 채점</h1>
+    <div class="meter"><div class="meter-track"><div class="meter-fill" id="fill"></div></div><span id="count">0 / 30 채점</span></div>
+    <span class="save" id="save" role="status"></span>
+  </div>
+</header>
+
+<div class="wrap gutter">
+  <p class="notice" id="notice" hidden></p>
+  <details class="guide">
+    <summary>채점 방법</summary>
+    <ol>
+      <li>답변마다 그 질문의 역량 하나만 채점합니다. 오른쪽(좁은 화면에서는 아래) 기준의 앵커 문장과 답변을 비교해 1~5점을 고르세요.</li>
+      <li>2점은 1점과 3점 사이, 4점은 3점과 5점 사이입니다. 앵커 조건을 일부만 채우면 낮은 쪽을 줍니다.</li>
+      <li>"그런 상황이면 ~하겠다" 같은 가정형 답변은 1점입니다. 3점부터는 본인이 한 행동과 결과가 있어야 합니다.</li>
+      <li>다른 채점자의 점수와 AI 점수는 볼 수 없습니다. 상의하지 말고 각자 채점해 주세요.</li>
+      <li>점수는 누르는 즉시 저장되고 언제든 바꿀 수 있습니다. 메모는 선택입니다. 키보드: 숫자 1~5, 좌우 화살표로 이동.</li>
+      <li>모든 답변은 테스트용으로 만든 가상 답변입니다.</li>
+    </ol>
+  </details>
+
+  <nav class="nav" id="nav" aria-label="답변 목록"></nav>
+
+  <div class="main">
+    <article class="answer" aria-labelledby="q">
+      <p class="eyebrow" id="meta"></p>
+      <h2 id="q"></h2>
+      <blockquote class="transcript" id="tr"></blockquote>
+      <div>
+        <h3 id="scale-label">점수</h3>
+        <div class="scale" id="scale" role="group" aria-labelledby="scale-label" style="margin-top:8px"></div>
+      </div>
+      <label class="memo" for="memo">메모 (선택: 판단 근거나 애매했던 점)
+        <textarea id="memo" placeholder="예: 행동은 본인 것이지만 결과 수치가 없어 3점"></textarea>
+      </label>
+      <div class="steps">
+        <button type="button" id="prev">← 이전</button>
+        <button type="button" id="next">다음 →</button>
+      </div>
+    </article>
+
+    <aside class="rubric" aria-label="채점 기준">
+      <div>
+        <h3>역량</h3>
+        <p id="cname" style="font-weight:600; margin-top:4px"></p>
+        <p id="cdef" style="color:var(--muted); font-size:14px"></p>
+      </div>
+      <div><h3>이런 행동이 보이면 (행동지표)</h3><ul id="ind"></ul></div>
+      <div><h3>이런 행동은 약점 (반증지표)</h3><ul id="counter"></ul></div>
+      <div><h3>점수 기준 (앵커)</h3><div class="anchors" id="anchors" style="margin-top:6px"></div></div>
+      <p class="hint" id="ver"></p>
+    </aside>
+  </div>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('data').textContent)
+  const items = D.items
+  const $ = (id) => document.getElementById(id)
+  let idx = 0
+  let scores = {}        // sid -> { score, memo, at }
+  let ref = null         // this rater's document, ratings/<viewer id>
+  let writing = false, dirty = false, memoTimer = 0
+
+  const SHORT = { 1: '근거 없음', 2: '1과 3 사이', 3: '행동·결과 있음', 4: '3과 5 사이', 5: '앵커 전부' }
+
+  function el(tag, text, cls) {
+    const e = document.createElement(tag)
+    if (text != null) e.textContent = text
+    if (cls) e.className = cls
+    return e
+  }
+
+  function renderNav() {
+    const nav = $('nav')
+    nav.replaceChildren(...items.map((it, i) => {
+      const b = el('button', it.sid.slice(1))
+      b.type = 'button'
+      b.setAttribute('aria-label', `답변 ${it.sid.slice(1)}${scores[it.sid]?.score ? ', 채점함' : ''}`)
+      if (scores[it.sid]?.score) b.classList.add('scored')
+      b.setAttribute('aria-current', String(i === idx))
+      b.onclick = () => go(i)
+      return b
+    }))
+    const n = items.filter((it) => scores[it.sid]?.score).length
+    $('count').textContent = `${n} / ${items.length} 채점`
+    $('fill').style.width = `${(n / items.length) * 100}%`
+  }
+
+  function render() {
+    const it = items[idx]
+    const job = D.jobs[it.job]
+    const c = job.competencies[it.competency_id]
+    const cur = scores[it.sid] || {}
+    const meta = $('meta')
+    meta.replaceChildren(el('b', `답변 ${it.sid.slice(1)}`), el('span', job.name), el('span', c.name))
+    $('q').textContent = it.question
+    $('tr').textContent = it.transcript
+    $('scale').replaceChildren(...[1, 2, 3, 4, 5].map((p) => {
+      const b = el('button')
+      b.type = 'button'
+      b.append(el('b', String(p)), el('span', SHORT[p]))
+      b.setAttribute('aria-pressed', String(cur.score === p))
+      b.onclick = () => setScore(p)
+      return b
+    }))
+    const memo = $('memo')
+    if (document.activeElement !== memo) memo.value = cur.memo || ''
+    $('cname').textContent = c.name
+    $('cdef').textContent = c.definition
+    $('ind').replaceChildren(...c.indicators.map((t) => el('li', t)))
+    $('counter').replaceChildren(...c.counter.map((t) => el('li', t)))
+    $('anchors').replaceChildren(...[1, 2, 3, 4, 5].map((p) => {
+      const text = c.anchors[String(p)] || (p === 2 ? '1점과 3점 사이' : '3점과 5점 사이')
+      const row = el('div', null, 'anchor' + (c.anchors[String(p)] ? '' : ' mid') + (cur.score === p ? ' on' : ''))
+      row.append(el('b', `${p}점`), el('span', text))
+      return row
+    }))
+    $('ver').textContent = `기준: ${job.name} 루브릭 ${job.rubric_version}`
+    $('prev').disabled = idx === 0
+    $('next').disabled = idx === items.length - 1
+    renderNav()
+  }
+
+  function go(i) {
+    flushMemo()
+    idx = Math.max(0, Math.min(items.length - 1, i))
+    render()
+    window.scrollTo(0, 0)
+  }
+
+  function setScore(p) {
+    const sid = items[idx].sid
+    scores = { ...scores, [sid]: { ...(scores[sid] || {}), score: p, at: new Date().toISOString() } }
+    render()
+    save()
+  }
+
+  function flushMemo() {
+    if (!memoTimer) return
+    window.clearTimeout(memoTimer)
+    memoTimer = 0
+    save()
+  }
+
+  $('memo').addEventListener('input', (e) => {
+    const sid = items[idx].sid
+    scores = { ...scores, [sid]: { ...(scores[sid] || {}), memo: e.target.value } }
+    window.clearTimeout(memoTimer)
+    memoTimer = window.setTimeout(() => { memoTimer = 0; save() }, 700)
+  })
+  $('prev').onclick = () => go(idx - 1)
+  $('next').onclick = () => go(idx + 1)
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('textarea')) return
+    if (e.key >= '1' && e.key <= '5') setScore(Number(e.key))
+    else if (e.key === 'ArrowLeft') go(idx - 1)
+    else if (e.key === 'ArrowRight') go(idx + 1)
+  })
+
+  async function save() {
+    if (!ref) return
+    if (writing) { dirty = true; return }
+    writing = true
+    $('save').textContent = '저장 중…'
+    try {
+      do {
+        dirty = false
+        const versions = Object.fromEntries(Object.entries(D.jobs).map(([k, j]) => [k, j.rubric_version]))
+        await ref.set({ scores, rubric_versions: versions, updatedAt: new Date().toISOString() })
+      } while (dirty)
+      $('save').textContent = '저장됨'
+    } catch (err) {
+      $('save').textContent = '저장 실패'
+      showNotice(err && err.code === 'invalid_argument'
+        ? '이 페이지에 점수를 저장할 권한이 없습니다. 페이지 주인에게 편집(Contributor 이상) 권한을 요청하세요.'
+        : '점수를 저장하지 못했습니다. 잠시 뒤 점수를 다시 눌러 주세요.')
+    } finally {
+      writing = false
+    }
+  }
+
+  function showNotice(text) {
+    const n = $('notice')
+    n.textContent = text
+    n.hidden = false
+  }
+
+  render()
+
+  ;(async () => {
+    const use = window.claude && window.claude.use
+    const [user, db] = use ? await Promise.all([use('user'), use('db')]) : [null, null]
+    if (!user || !db) {
+      showNotice('저장 기능을 쓸 수 없는 화면입니다. 점수는 이 창을 닫으면 사라집니다. claude.ai에 로그인한 상태로 링크를 열어 주세요.')
+      return
+    }
+    const uid = await user.id()
+    if (!uid) {
+      showNotice('로그인 정보가 없어 점수를 저장할 수 없습니다. claude.ai에 로그인한 뒤 다시 열어 주세요.')
+      return
+    }
+    ref = db.doc('ratings/' + uid)
+    ref.onSnapshot((snap) => {
+      if (writing || dirty || memoTimer) return   // keep the edit in progress
+      scores = (snap.exists && snap.data().scores) || {}
+      render()
+      if (snap.exists) $('save').textContent = '저장됨'
+    }, () => showNotice('저장된 점수를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'))
+  })()
+})()
+</script>
