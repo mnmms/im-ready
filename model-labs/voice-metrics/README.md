@@ -35,7 +35,7 @@
   - 녹음은 아래 녹음 테스트 페이지에 보관하고 저장소에는 넣지 않았다
 - 방법
   - 페이지가 16kHz WAV로 바꾼 녹음을 webm으로 다시 바꿨다
-  - 서비스 STT(`app/stt.py`)와 지표 코드(`app/metrics.py` v1)로 계산했다 ([make_audio.py](../../data/samples/answers/make_audio.py) `--check`)
+  - 서비스 STT(`app/stt.py`)와 지표 코드(`app/metrics.py` v1)로 계산했다 ([make_audio.py](../../data/samples/score-delivery-samples/make_audio.py) `--check`)
 
 | | 차분 | 떨림 |
 |---|---|---|
@@ -46,7 +46,7 @@
 | 톤 변동 | 5.25반음 | 6.61반음 (flag) |
 | 전사 | 대본과 같음 | 대본과 같음 |
 
-참고로 같은 대본을 TTS로 읽힌 녹음 10개는 jitter 1.87~2.98%, shimmer 7.23~12.99%였다 ([data/samples/answers](../../data/samples/answers/README.md)).
+참고로 같은 대본을 TTS로 읽힌 녹음 10개는 jitter 1.87~2.98%, shimmer 7.23~12.99%였다 ([data/samples/score-delivery-samples](../../data/samples/score-delivery-samples/README.md)).
 
 **결과**
 - shimmer는 떨린 녹음에서 2%p 올라 flag가 붙었다

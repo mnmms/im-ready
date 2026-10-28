@@ -61,8 +61,8 @@ TTS는 지원자 목소리를 대신할 뿐, 서비스 흐름에는 들어가지
 저장소 루트에서 실행한다. `.env`에 `OPENAI_API_KEY`가 있어야 한다.
 
 ```
-uv run python data/samples/answers/make_audio.py           # 없는 TTS 녹음을 만들고 전부 검사
-uv run python data/samples/answers/make_audio.py --check   # 있는 녹음만 다시 검사
+uv run python data/samples/score-delivery-samples/make_audio.py           # 없는 TTS 녹음을 만들고 전부 검사
+uv run python data/samples/score-delivery-samples/make_audio.py --check   # 있는 녹음만 다시 검사
 ```
 
 - 이미 있는 녹음은 다시 만들지 않는다. 다시 만들려면 `audio/<id>.webm`을 지우고 실행한다.
@@ -124,7 +124,7 @@ TTS 10개와 사람 녹음 2개, 모두 12개가 기대 기준을 통과했다.
 2. 파일을 `audio/human-ps-calm.<확장자>`와 `audio/human-ps-tremor.<확장자>`로 저장한다.
    - 휴대폰 음성 메모(m4a)도 된다.
    - 스크립트가 webm으로 바꿔 검사한다.
-3. `uv run python data/samples/answers/make_audio.py --check`를 실행한다.
+3. `uv run python data/samples/score-delivery-samples/make_audio.py --check`를 실행한다.
 4. `results/check.json`과 이 README 결과 표에 숫자만 커밋한다. 녹음 파일은 git이 무시한다.
 
 ## 남은 것

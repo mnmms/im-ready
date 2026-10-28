@@ -3,8 +3,8 @@ shows its style in the voice metrics (F3-3) after the service STT (F2-4).
 
 Run from the repo root (needs OPENAI_API_KEY in .env):
 
-    uv run python data/samples/answers/make_audio.py           # make missing TTS files, then check every file
-    uv run python data/samples/answers/make_audio.py --check   # check only, e.g. after adding human recordings
+    uv run python data/samples/score-delivery-samples/make_audio.py           # make missing TTS files, then check every file
+    uv run python data/samples/score-delivery-samples/make_audio.py --check   # check only, e.g. after adding human recordings
 
 TTS is tts-1 with the alloy voice, the service TTS (PRD 7번). Fillers are written into the text, speed uses the
 TTS speed option, and pauses are silence put between sentences. Tremor cannot be made with TTS, so those files

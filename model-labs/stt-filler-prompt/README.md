@@ -87,7 +87,7 @@ whisper-1은 한 요청 안의 구간에 같은 점수를 주는 경우가 많�
 
 ### 6. F3-2 습관어 연출 녹음으로 다시 확인 (26.10.28)
 
-**입력:** [data/samples/answers](../../data/samples/answers/README.md)의 습관어 연출 녹음이다.
+**입력:** [data/samples/score-delivery-samples](../../data/samples/score-delivery-samples/README.md)의 습관어 연출 녹음이다.
 - 가상 답변에 "음", "어"를 10번 넣고 TTS로 읽혔다. 형식은 webm/opus다.
 - 정답은 이소정이 녹음을 들어서 센 횟수다. 대본에 넣은 수는 TTS가 건너뛸 수 있어 정답으로 쓰지 않았다.
 
