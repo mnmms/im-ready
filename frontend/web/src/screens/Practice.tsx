@@ -14,38 +14,44 @@ export default function Practice() {
         meta={
           <>
             <Chip>친절한 관리자</Chip>
-            <Chip kind="primary">질문 1 / 5 · 시도 3 / 5</Chip>
+            <Chip kind="primary">질문 1 / 5</Chip>
+            <Chip kind="primary">시도 3 / 5</Chip>
           </>
         }
       />
       <main className="container">
         <div className="cols">
-          <div className="col-main stack">
-            <section className="card" aria-labelledby="q-t">
+          <div className="col-main stack-lg">
+            <section className="stack" aria-labelledby="q-t">
               <div className="row-between">
                 <span className="row">
                   <Chip kind="primary">질문 1</Chip>
-                  <Chip>역량 · {q.competency}</Chip>
-                  <Chip>이력서 · 감성 분류 모델 졸업 프로젝트</Chip>
+                  <Chip label="역량">{q.competency}</Chip>
+                  <Chip label="이력서">감성 분류 모델 졸업 프로젝트</Chip>
                 </span>
                 {/* TODO(F2-3): replay the TTS audio */}
                 <button type="button" className="btn">
                   질문 다시 듣기
                 </button>
               </div>
-              <h1 id="q-t" style={{ fontSize: 22, lineHeight: 1.5 }}>
+              <h1 id="q-t" className="question" tabIndex={-1}>
                 {q.text}
               </h1>
             </section>
             <section className="card" aria-label="답변 녹음">
               {/* TODO(F2-3): webcam preview, recording, 10s silence auto stop; TODO(F10): gaze overlay */}
               <div className="stage">
-                <span className="stage-badge">
-                  <Chip kind="err">답변 중 · 01:12 / 02:00</Chip>
+                <span className="stage-badge chips">
+                  <Chip kind="err">답변 중</Chip>
+                  <Chip kind="err">01:12 / 02:00</Chip>
                 </span>
-                <Placeholder dark label="카메라 · 음성 파형" task="F2-3" className="video" />
+                <Placeholder dark label="카메라와 음성 파형" task="F2-3" className="video" />
               </div>
-              <span className="sub">마이크 정상 · 소리 들려요 · 시선 측정 중</span>
+              <span className="chips">
+                <Chip>마이크 정상</Chip>
+                <Chip>소리 들려요</Chip>
+                <Chip>시선 측정 중</Chip>
+              </span>
               <div className="row-between actions">
                 <span className="row">
                   <button type="button" className="btn">
@@ -61,7 +67,7 @@ export default function Practice() {
               </div>
             </section>
           </div>
-          <aside className="col-side stack">
+          <aside className="col-side stack-lg">
             <section className="card" aria-labelledby="list-t">
               <div className="stack-sm">
                 <h2 id="list-t">질문 목록</h2>
@@ -70,7 +76,7 @@ export default function Practice() {
               <ol className="item-list stack-sm">
                 {QUESTIONS.map((x, i) => (
                   <li key={x.text} aria-current={i === 0 ? 'true' : undefined}>
-                    <span className="stack-sm" style={{ flex: 1, minWidth: 0 }}>
+                    <span className="stack-sm grow">
                       <strong>
                         {i + 1} {x.competency}
                       </strong>

@@ -15,17 +15,18 @@ const METRICS = [
   ['정면 응시', '70%', '78%', '84%'],
 ]
 
+// [question, competency, tries, dates, score range]
 const PRACTICED = [
-  ['모델 성능 문제를 찾아 개선한 경험 · 문제 해결', '4회 · 10.25~10.26', '2 → 4'],
-  ['RAG 검색 품질 개선 · 기술 깊이', '1회 · 10.25', '4'],
-  ['학습 데이터 품질 문제 · 데이터 이해', '2회 · 10.25', '2 → 2'],
+  ['모델 성능 문제를 찾아 개선한 경험', '문제 해결', '4회', '10.25~10.26', '2 → 4'],
+  ['RAG 검색 품질 개선', '기술 깊이', '1회', '10.25', '4'],
+  ['학습 데이터 품질 문제', '데이터 이해', '2회', '10.25', '2 → 2'],
 ]
 
 const SESSIONS = [
-  ['26.10.26', '엄격한 관리자', '3 · 4 · 2 · 3 · 4'],
-  ['26.10.25', '친절한 관리자', '2 · 3 · 2 · 3 · 3'],
-  ['26.10.24', '친절한 관리자', '2 · 3 · 2 · 3 · 3'],
-]
+  ['26.10.26', '엄격한 관리자', [3, 4, 2, 3, 4]],
+  ['26.10.25', '친절한 관리자', [2, 3, 2, 3, 3]],
+  ['26.10.24', '친절한 관리자', [2, 3, 2, 3, 3]],
+] as const
 
 export default function History() {
   return (
@@ -39,7 +40,7 @@ export default function History() {
             <span className="row">
               {SUMMARY.map(([label, name, kind]) => (
                 <Chip key={label} kind={kind}>
-                  {label} · {name}
+                  {label}: {name}
                 </Chip>
               ))}
             </span>
@@ -55,9 +56,10 @@ export default function History() {
         </section>
         <div className="cols">
           <section className="card col" aria-labelledby="voice-t">
-            <h2 id="voice-t">말하기 · 시선 변화 (실전)</h2>
+            <h2 id="voice-t">말하기와 시선 변화 (실전)</h2>
             <div className="table-wrap">
               <table>
+                <caption className="sr-only">실전 회차별 말하기와 시선 지표</caption>
                 <thead>
                   <tr>
                     <th>지표</th>
@@ -82,11 +84,15 @@ export default function History() {
           <section className="card col" aria-labelledby="prac-t">
             <h2 id="prac-t">연습한 질문</h2>
             <ul className="item-list stack-sm">
-              {PRACTICED.map(([name, meta, range]) => (
+              {PRACTICED.map(([name, competency, tries, dates, range]) => (
                 <li key={name}>
-                  <span className="stack-sm" style={{ flex: 1, minWidth: 200 }}>
+                  <span className="stack-sm grow-wrap">
                     <strong>{name}</strong>
-                    <span className="sub">{meta}</span>
+                    <span className="chips">
+                      <Chip label="역량">{competency}</Chip>
+                      <Chip>{tries}</Chip>
+                      <Chip>{dates}</Chip>
+                    </span>
                   </span>
                   <span className="row">
                     <strong>{range}</strong>
@@ -103,13 +109,16 @@ export default function History() {
           <h2 id="sess-t">실전 회차</h2>
           <div className="table-wrap">
             <table>
+              <caption className="sr-only">실전 면접 회차 목록</caption>
               <thead>
                 <tr>
                   <th>날짜</th>
                   <th>모드</th>
                   <th>면접관</th>
                   <th>역량 점수</th>
-                  <th />
+                  <th>
+                    <span className="sr-only">리포트</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -120,7 +129,7 @@ export default function History() {
                     <td>{persona}</td>
                     <td>
                       <span className="chips">
-                        {scores.split(' · ').map((s, i) => (
+                        {scores.map((s, i) => (
                           <Chip key={QUESTIONS[i].competency}>
                             {QUESTIONS[i].competency} {s}
                           </Chip>

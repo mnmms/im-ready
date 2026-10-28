@@ -38,29 +38,33 @@ const STEPS = ['면접 설정', '준비', '면접', '리포트']
 
 export function FlowHeader({ step, meta }: { step: 1 | 2 | 3 | 4; meta?: ReactNode }) {
   return (
-    <div className="container flow-header">
-      <ol className="steps" aria-label="면접 진행 단계">
-        {STEPS.map((label, i) => (
-          <li key={label} aria-current={i + 1 === step ? 'step' : undefined}>
-            <b>{i + 1}</b>
-            {label}
-          </li>
-        ))}
-      </ol>
-      <div className="flow-meta">
-        {meta}
-        <a className="btn" href={to('upload')}>
-          나가기
-        </a>
+    <header>
+      <div className="container flow-header">
+        <nav aria-label="면접 진행 단계">
+          <ol className="steps">
+            {STEPS.map((label, i) => (
+              <li key={label} aria-current={i + 1 === step ? 'step' : undefined}>
+                <b>{i + 1}</b>
+                {label}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="flow-meta">
+          {meta}
+          <a className="btn" href={to('upload')}>
+            나가기
+          </a>
+        </div>
       </div>
-    </div>
+    </header>
   )
 }
 
 export function PageTitle({ title, lead }: { title: string; lead?: string }) {
   return (
     <div className="stack-sm">
-      <h1 className="page-title">{title}</h1>
+      <h1 className="page-title" tabIndex={-1}>{title}</h1>
       {lead && <p className="lead">{lead}</p>}
     </div>
   )
@@ -70,11 +74,15 @@ export function PageTitle({ title, lead }: { title: string; lead?: string }) {
 export function Placeholder({ label, task, className = '', dark = false }: { label: string; task: string; className?: string; dark?: boolean }) {
   return (
     <div className={`placeholder${dark ? ' dark' : ''} ${className}`} role="img" aria-label={`${label} 자리 (${task})`}>
-      {label} · {task}에서 연결
+      {label} ({task}에서 연결)
     </div>
   )
 }
 
-export const Chip = ({ kind = '', children }: { kind?: 'primary' | 'ok' | 'warn' | 'err' | ''; children: ReactNode }) => (
-  <span className={`chip ${kind}`}>{children}</span>
+// `label` names what the value is for screen readers (e.g. 역량: 문제 해결) so the visible chip needs no prefix
+export const Chip = ({ kind = '', label, children }: { kind?: 'primary' | 'ok' | 'warn' | 'err' | ''; label?: string; children: ReactNode }) => (
+  <span className={`chip ${kind}`}>
+    {label && <span className="sr-only">{label}: </span>}
+    {children}
+  </span>
 )

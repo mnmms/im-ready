@@ -12,7 +12,7 @@ const COMPETENCIES = [
 ]
 
 const METRICS = [
-  ['말 속도', '분당 152단어 · 조금 빠름', '긴장되는 질문 3에서 가장 빨랐어요(분당 171단어).'],
+  ['말 속도', '분당 152단어, 조금 빠름', '긴장되는 질문 3에서 가장 빨랐어요(분당 171단어).'],
   ['멈춤', '3초 넘는 멈춤 6회', '대부분 답변 첫머리에서 생각을 정리할 때 나왔어요.'],
   ['음량', '적당', '질문 5까지 고르게 유지했어요.'],
   ['톤', '질문 3에서 높아짐', '어려운 질문에서 목소리가 올라갔어요. 천천히 숨을 고르고 시작해 보세요.'],
@@ -37,20 +37,21 @@ export default function Report() {
         meta={
           <>
             <Chip>엄격한 관리자</Chip>
-            <Chip>26.10.26 · 11분 20초</Chip>
+            <Chip>26.10.26</Chip>
+            <Chip>11분 20초</Chip>
           </>
         }
       />
-      <main className="container">
+      <main className="container sections">
         <div className="row-between">
           <PageTitle title="종합 리포트" />
           <a className="btn-primary" href={to('setup')}>
             약한 역량 연습하러 가기
           </a>
         </div>
-        <section className="card" aria-labelledby="sum-t">
+        <section className="stack" aria-labelledby="sum-t">
           <h2 id="sum-t">총평</h2>
-          <p style={{ lineHeight: 1.7 }}>
+          <p className="prose">
             문제를 데이터로 확인하고 기술을 비교한 근거를 대는 힘이 좋습니다. 다만 데이터 품질 질문에서는 실제로 한 일
             대신 일반론을 말했고, 여러 답변에서 결과 수치가 빠졌습니다. 다음에는 &quot;무엇이 얼마나 나아졌는지&quot;를
             한 문장으로 끝에 붙여 보세요.
@@ -59,13 +60,13 @@ export default function Report() {
         <section className="card" aria-labelledby="comp-t">
           <div className="stack-sm">
             <h2 id="comp-t">역량별 점수와 근거</h2>
-            <span className="sub">답변 내용만 평가했어요 · 루브릭 v1 · 말하기 지표는 아래에 따로</span>
+            <span className="sub">답변 내용만 평가했어요(루브릭 v1). 말하기 지표는 아래에 따로 있어요.</span>
           </div>
           {/* TODO(F5-2): radar/bar chart of the five competency scores */}
           <Placeholder label="역량별 점수 차트" task="F5-2" className="chart" />
-          <ul className="grid comp-grid">
+          <ul className="grid grid-comp">
             {COMPETENCIES.map((c, i) => (
-              <li key={QUESTIONS[i].competency} className={`inset${c.weakest ? ' weak' : ''}`}>
+              <li key={QUESTIONS[i].competency} className={`inset${c.weakest ? ' tone-warn' : ''}`}>
                 <span className="row-between">
                   <strong>{QUESTIONS[i].competency}</strong>
                   <span className="row">
@@ -105,7 +106,10 @@ export default function Report() {
           <section className="card col" aria-labelledby="habit-t">
             <div className="row-between">
               <h2 id="habit-t">습관어 교정</h2>
-              <Chip>총 9회 · 지난 실전 11회</Chip>
+              <span className="row">
+                <Chip>총 9회</Chip>
+                <Chip>지난 실전 11회</Chip>
+              </span>
             </div>
             <ul className="stack">
               {HABITS.map(([word, tip]) => (
@@ -119,7 +123,7 @@ export default function Report() {
         </div>
         <section className="card" aria-labelledby="voice-t">
           <div className="stack-sm">
-            <h2 id="voice-t">말하기 · 시선</h2>
+            <h2 id="voice-t">말하기와 시선</h2>
             <span className="sub">점수에 더하지 않았어요.</span>
           </div>
           <ul className="grid">
@@ -140,27 +144,31 @@ export default function Report() {
                 <span className="row-between">
                   <span className="row">
                     <Chip kind="primary">질문 {i + 1}</Chip>
-                    <Chip>역량 · {q.competency}</Chip>
+                    <Chip label="역량">{q.competency}</Chip>
                   </span>
                   <strong>{COMPETENCIES[i].score} / 5</strong>
                 </span>
-                <span>{q.text}</span>
+                <span className="voice">{q.text}</span>
                 <details>
-                  <summary>전사·모범 답안 보기</summary>
+                  <summary>전사와 모범 답안 보기</summary>
                   {/* TODO(F5-2): transcript of the answer, then the generated model answer */}
-                  <p className="quote">{i === 2 ? MODEL_ANSWER : '답변 전사와 모범 답안이 여기에 표시돼요.'}</p>
+                  {i === 2 ? (
+                    <p className="quote voice">{MODEL_ANSWER}</p>
+                  ) : (
+                    <p className="quote">답변 전사와 모범 답안이 여기에 표시돼요.</p>
+                  )}
                 </details>
               </li>
             ))}
           </ol>
         </section>
-        <section className="card" aria-labelledby="next-t">
+        <section className="stack" aria-labelledby="next-t">
           <h2 id="next-t">다음 연습 과제</h2>
-          <p>
+          <p className="prose">
             &quot;데이터 이해&quot;가 최근 실전 2번 연속 가장 낮았어요. 연습 모드에서 이 역량 질문을 골라 실제로 한 일과
             결과 수치를 넣어 답해 보세요.
           </p>
-          <a className="btn-primary" href={to('practice')} style={{ alignSelf: 'flex-start' }}>
+          <a className="btn-primary self-start" href={to('practice')}>
             데이터 이해 질문 연습하기
           </a>
         </section>

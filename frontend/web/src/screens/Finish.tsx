@@ -5,7 +5,7 @@ import { to } from '../router'
 const STAGES = [
   ['음성을 글로 옮기기', '완료'],
   ['답변 내용 분석', '완료'],
-  ['목소리 · 시선 분석', '진행 중'],
+  ['목소리와 시선 분석', '진행 중'],
   ['종합 리포트 작성', '대기'],
 ] as const
 
@@ -14,8 +14,13 @@ const KIND = { 완료: 'ok', '진행 중': 'primary', 대기: '' } as const
 export default function Finish() {
   return (
     <>
-      <FlowHeader step={4} meta={<Chip>총 11분 20초 · 답변 5개</Chip>} />
-      <main className="container narrow" style={{ maxWidth: 640 }}>
+      <FlowHeader step={4} meta={
+          <>
+            <Chip>총 11분 20초</Chip>
+            <Chip>답변 5개</Chip>
+          </>
+        } />
+      <main className="container narrow wide">
         <PageTitle title="면접이 끝났어요" lead="답변을 분석하고 있어요. 잠시만 기다려 주세요." />
         <section className="card" aria-label="분석 진행 상황">
           <ol className="stack">

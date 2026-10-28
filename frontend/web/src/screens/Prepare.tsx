@@ -42,7 +42,7 @@ function BreathingGuide() {
         </div>
       </div>
       <div className="row-between sub">
-        <span>4초 들이쉬고 · 4초 멈추고 · 4초 내쉬기</span>
+        <span>4초 들이쉬고, 4초 멈추고, 4초 내쉬어요</span>
         <span>{round}/3회</span>
       </div>
     </div>
@@ -74,8 +74,8 @@ export default function Prepare() {
             {/* TODO(F10 vision, F2-3): getUserMedia preview and face-in-guide check */}
             <Placeholder dark label="카메라 미리보기" task="F2-3" className="video" />
             <ul className="stack-sm sub">
-              <li>미리보기 · 녹화되지 않아요</li>
-              <li>기본 마이크 · 기본 카메라</li>
+              <li>미리보기는 녹화되지 않아요</li>
+              <li>기본 마이크와 기본 카메라를 써요</li>
               <li>영상은 분석에만 쓰이고 저장되지 않아요</li>
             </ul>
           </section>
@@ -90,7 +90,7 @@ export default function Prepare() {
               <span className="sub">아래 문장을 소리 내어 읽어보세요. “안녕하세요, 오늘 면접 잘 부탁드립니다.”</span>
               {/* TODO(F2-3): live pitch/volume graph from the microphone */}
               <Placeholder label="목소리 높낮이 그래프" task="F2-3" />
-              <button type="button" className="btn" style={{ alignSelf: 'flex-start' }}>
+              <button type="button" className="btn self-start">
                 다시 테스트
               </button>
             </div>

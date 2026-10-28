@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Gnb } from '../components/Layout'
+import { Gnb, PageTitle } from '../components/Layout'
 import { to } from '../router'
 
 export default function Login() {
@@ -9,28 +9,24 @@ export default function Login() {
     // TODO(F7-1): replace the temporary token with a real login request
     location.hash = to('upload')
   }
+  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': 'login-error' } : {}
   return (
     <>
       <Gnb />
       <main className="container narrow">
-        <section className="card" aria-labelledby="login-t">
-          <div className="stack-sm">
-            <h1 id="login-t" className="page-title" style={{ fontSize: 26 }}>
-              면접 연습을 이어서 시작해요
-            </h1>
-            <p className="sub">로그인하면 지난 면접 기록과 역량 변화를 이어서 볼 수 있어요.</p>
-          </div>
+        <PageTitle title="면접 연습을 이어서 시작해요" lead="로그인하면 지난 면접 기록과 역량 변화를 이어서 볼 수 있어요." />
+        <section className="card" aria-label="로그인">
           <form className="stack" onSubmit={submit}>
             <label className="field">
               아이디
-              <input type="text" autoComplete="username" placeholder="아이디" />
+              <input type="text" autoComplete="username" placeholder="아이디" {...invalid} />
             </label>
             <label className="field">
               비밀번호
-              <input type="password" autoComplete="current-password" placeholder="비밀번호" />
+              <input type="password" autoComplete="current-password" placeholder="비밀번호" {...invalid} />
             </label>
             {error && (
-              <p role="alert" className="error">
+              <p id="login-error" role="alert" className="error">
                 {error}
               </p>
             )}

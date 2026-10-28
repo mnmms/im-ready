@@ -31,3 +31,21 @@ export const SCREENS: Record<string, ComponentType> = {
   improve: Improve,
   errors: Errors,
 }
+
+// Used for document.title on route change (App.tsx)
+export const SCREEN_NAMES: Record<string, string> = {
+  login: '로그인',
+  upload: '서류 업로드',
+  setup: '면접 설정',
+  prepare: '준비',
+  practice: '연습',
+  'practice/feedback': '연습 피드백',
+  'practice/report': '질문 리포트',
+  'practice/done': '연습 마침',
+  real: '실전',
+  finish: '면접 종료',
+  report: '종합 리포트',
+  history: '면접 기록',
+  improve: '개선 결과',
+  errors: '예외 상태',
+}

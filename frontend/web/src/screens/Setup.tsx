@@ -29,7 +29,7 @@ const SUMMARY = [
   ['면접관', '친절한 관리자'],
   ['질문', '예상 질문 5개'],
   ['답변 시간', '질문당 최대 2분'],
-  ['서류', '이력서 1건 · 공고 1건'],
+  ['서류', '이력서 1건, 공고 1건'],
 ]
 
 export default function Setup() {
@@ -40,43 +40,45 @@ export default function Setup() {
       <main className="container">
         <PageTitle title="어떤 면접을 볼까요?" lead="모드와 면접관을 고르면 카메라·마이크를 확인하는 준비 단계로 넘어가요." />
         <div className="cols cols-setup">
-          <div className="col-main stack" style={{ gap: 24 }}>
-            <section className="card" aria-labelledby="mode-t">
-              <h2 id="mode-t">면접 모드</h2>
-              <div className="row" style={{ alignItems: 'stretch' }}>
-                {MODES.map((m, i) => (
-                  <label key={m.id} className="choice">
-                    <span className="choice-title">
-                      <input type="radio" name="mode" defaultChecked={i === 0} />
-                      {m.name}
-                    </span>
-                    <span className="sub">{m.desc}</span>
-                    <ul className="checks">
-                      {m.points.map((p) => (
-                        <li key={p}>{p}</li>
-                      ))}
-                    </ul>
-                  </label>
-                ))}
-              </div>
-            </section>
-            <section className="card" aria-labelledby="persona-t">
-              <div className="stack-sm">
-                <h2 id="persona-t">면접관</h2>
-                <span className="sub">면접관에 따라 질문과 피드백의 말투만 달라져요. 평가 기준과 점수는 같아요.</span>
-              </div>
-              <div className="row" style={{ alignItems: 'stretch' }}>
-                {PERSONAS.map((p, i) => (
-                  <label key={p.id} className="choice">
-                    <span className="choice-title">
-                      <input type="radio" name="persona" defaultChecked={i === 0} />
-                      {p.name}
-                    </span>
-                    <span className="sub">{p.sample}</span>
-                  </label>
-                ))}
-              </div>
-            </section>
+          <div className="col-main stack-lg">
+            <div className="card">
+              <fieldset>
+                <legend>면접 모드</legend>
+                <div className="row row-stretch">
+                  {MODES.map((m, i) => (
+                    <label key={m.id} className="choice">
+                      <span className="choice-title">
+                        <input type="radio" name="mode" defaultChecked={i === 0} />
+                        {m.name}
+                      </span>
+                      <span className="sub">{m.desc}</span>
+                      <ul className="checks">
+                        {m.points.map((p) => (
+                          <li key={p}>{p}</li>
+                        ))}
+                      </ul>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            <div className="card">
+              <fieldset>
+                <legend>면접관</legend>
+                <p className="sub">면접관에 따라 질문과 피드백의 말투만 달라져요. 평가 기준과 점수는 같아요.</p>
+                <div className="row row-stretch">
+                  {PERSONAS.map((p, i) => (
+                    <label key={p.id} className="choice">
+                      <span className="choice-title">
+                        <input type="radio" name="persona" defaultChecked={i === 0} />
+                        {p.name}
+                      </span>
+                      <span className="voice">{p.sample}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
           </div>
           <aside className="card col-side setup-aside" aria-labelledby="sum-t">
             <h2 id="sum-t">면접 요약</h2>
@@ -98,7 +100,7 @@ export default function Setup() {
               </ul>
             </section>
             <a className="btn-primary setup-next" href={to('prepare')}>
-              다음: 준비 →
+              준비 시작
             </a>
             <a className="btn-link" href={to('upload')}>
               서류 다시 올리기

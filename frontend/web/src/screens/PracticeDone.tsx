@@ -19,7 +19,8 @@ export default function PracticeDone() {
         meta={
           <>
             <Chip>친절한 관리자</Chip>
-            <Chip>26.10.26 · 18분</Chip>
+            <Chip>26.10.26</Chip>
+            <Chip>18분</Chip>
           </>
         }
       />
@@ -35,10 +36,11 @@ export default function PracticeDone() {
               const r = RESULT[i]
               return (
                 <li key={q.text}>
-                  <span className="stack-sm" style={{ flex: 1, minWidth: 240 }}>
+                  <span className="stack-sm grow-wrap">
                     <span className="row">
-                      <Chip>역량 · {q.competency}</Chip>
-                      <Chip kind={r ? 'ok' : 'warn'}>{r ? `답함 · 시도 ${r.tries}회` : '건너뜀'}</Chip>
+                      <Chip label="역량">{q.competency}</Chip>
+                      <Chip kind={r ? 'ok' : 'warn'}>{r ? '답함' : '건너뜀'}</Chip>
+                      {r && <Chip>시도 {r.tries}회</Chip>}
                     </span>
                     <span>{q.text}</span>
                   </span>
