@@ -7,12 +7,16 @@ const MODE_LABELS = { practice: '연습용', real: '실전용' }
 const PERSONA_LABELS = { friendly: '친절한 관리자', strict: '엄격한 관리자' }
 
 const PHASES = ['들이쉬기', '멈추기', '내쉬기']
+const PHASE_SCALE = [1, 1, 0.62] // breathing circle size per phase, from the canvas
 const PHASE_SEC = 4
 const ROUNDS = 3
 const BREATH_TOTAL = PHASE_SEC * PHASES.length * ROUNDS
-const MIC_TEST_MS = 5000
+const MIC_MAX_MS = 10000
+const MIC_END_SILENCE_MS = 1500 // the test sentence is read once this long has passed since the last voice
 // RMS that fills the level meter; normal voice measured about 0.022 (F2-3)
 const METER_MAX = 0.05
+// shortcut: midway between VOICE_RMS 0.01 and normal voice 0.022 on one PC (F2-3), tune with other mics
+const QUIET_RMS = 0.015
 
 interface Props {
   input: CreateSessionInput
@@ -27,7 +31,7 @@ interface Props {
 export default function Ready({ input, session, error, onRetry, onBack, onStart }: Props) {
   const [tick, setTick] = useState(0)
   const [breathing, setBreathing] = useState(true)
-  const [mic, setMic] = useState<'idle' | 'testing' | 'heard' | 'silent' | 'denied'>('idle')
+  const [mic, setMic] = useState<'idle' | 'testing' | 'good' | 'quiet' | 'silent' | 'denied'>('idle')
   const [level, setLevel] = useState(0)
   const stopMic = useRef<() => void>(() => {})
 
@@ -49,20 +53,27 @@ export default function Ready({ input, session, error, onRetry, onBack, onStart 
       setMic('denied')
       return
     }
-    let heard = false
+    const voiced: number[] = []
+    let lastVoice = 0
     setMic('testing')
     const stopLevel = watchLevel(stream, (rms, voice) => {
       setLevel(Math.min(rms, METER_MAX))
-      heard ||= voice
+      if (voice) {
+        voiced.push(rms)
+        lastVoice = Date.now()
+      } else if (lastVoice && Date.now() - lastVoice >= MIC_END_SILENCE_MS) {
+        finish()
+      }
     })
-    const timer = window.setTimeout(() => finish(), MIC_TEST_MS)
+    const timer = window.setTimeout(() => finish(), MIC_MAX_MS)
     function finish() {
       window.clearTimeout(timer)
       stopLevel()
       stream.getTracks().forEach((t) => t.stop())
       stopMic.current = () => {}
       setLevel(0)
-      setMic(heard ? 'heard' : 'silent')
+      const mean = voiced.reduce((a, b) => a + b, 0) / (voiced.length || 1)
+      setMic(voiced.length === 0 ? 'silent' : mean < QUIET_RMS ? 'quiet' : 'good')
     }
     stopMic.current = finish
   }
@@ -72,7 +83,8 @@ export default function Ready({ input, session, error, onRetry, onBack, onStart 
     onStart()
   }
 
-  const phase = PHASES[Math.floor(tick / PHASE_SEC) % PHASES.length]
+  const phaseIndex = Math.floor(tick / PHASE_SEC) % PHASES.length
+  const phase = PHASES[phaseIndex]
   const count = PHASE_SEC - (tick % PHASE_SEC)
   const round = Math.min(Math.floor(tick / (PHASE_SEC * PHASES.length)) + 1, ROUNDS)
   const startLabel = session ? '준비됐어요, 면접 시작' : '질문 만드는 중…'
@@ -101,12 +113,16 @@ export default function Ready({ input, session, error, onRetry, onBack, onStart 
             {breathDone ? (
               <p role="status">호흡을 마쳤어요.</p>
             ) : (
-              <div className="breath" aria-live="polite">
-                <strong>{phase}</strong>
-                <span className="breath-count">{count}</span>
-                <span>
-                  {round}/{ROUNDS}회
-                </span>
+              <div className="breath">
+                <div className="breath-circle" style={{ transform: `scale(${tick === 0 ? 0.62 : PHASE_SCALE[phaseIndex]})` }} aria-hidden="true">
+                  <span className="breath-count">{count}</span>
+                </div>
+                <div aria-live="polite">
+                  <strong>{phase}</strong>
+                  <p>
+                    {round}/{ROUNDS}회
+                  </p>
+                </div>
               </div>
             )}
             <p className="sub">4초 들이쉬고 · 4초 멈추고 · 4초 내쉬기</p>
@@ -124,7 +140,9 @@ export default function Ready({ input, session, error, onRetry, onBack, onStart 
               크기
               <meter min={0} max={METER_MAX} value={level} />
             </label>
-            {mic === 'heard' && <p role="status">목소리가 잘 들려요.</p>}
+            {mic === 'testing' && <p role="status">듣고 있어요. 문장을 끝까지 읽어 주세요.</p>}
+            {mic === 'good' && <p role="status">목소리가 잘 들려요. 이 크기로 답변하면 좋아요.</p>}
+            {mic === 'quiet' && <p role="status">목소리가 조금 작아요. 조금 더 크게 말하거나 마이크에 가까이 앉아 주세요.</p>}
             {mic === 'silent' && (
               <p role="alert" className="error">
                 목소리가 들리지 않았어요. 마이크 가까이에서 다시 해 보세요.
