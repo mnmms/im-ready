@@ -62,10 +62,10 @@ export default function Report() {
             <span className="sub">답변 내용만 평가했어요 · 루브릭 v1 · 말하기 지표는 아래에 따로</span>
           </div>
           {/* TODO(F5-2): radar/bar chart of the five competency scores */}
-          <Placeholder label="역량별 점수 차트" task="F5-2" />
-          <ul className="grid">
+          <Placeholder label="역량별 점수 차트" task="F5-2" className="chart" />
+          <ul className="grid comp-grid">
             {COMPETENCIES.map((c, i) => (
-              <li key={QUESTIONS[i].competency} className="inset">
+              <li key={QUESTIONS[i].competency} className={`inset${c.weakest ? ' weak' : ''}`}>
                 <span className="row-between">
                   <strong>{QUESTIONS[i].competency}</strong>
                   <span className="row">
@@ -79,6 +79,11 @@ export default function Report() {
                 </span>
                 <span className="sub">{c.note}</span>
                 <span className="quote">“{c.quote}”</span>
+                {c.weakest && (
+                  <a className="btn" href={to('practice')}>
+                    이 역량 연습하기
+                  </a>
+                )}
               </li>
             ))}
           </ul>
@@ -140,7 +145,6 @@ export default function Report() {
                   <strong>{COMPETENCIES[i].score} / 5</strong>
                 </span>
                 <span>{q.text}</span>
-                <span className="sub">{COMPETENCIES[i].note}</span>
                 <details>
                   <summary>전사·모범 답안 보기</summary>
                   {/* TODO(F5-2): transcript of the answer, then the generated model answer */}

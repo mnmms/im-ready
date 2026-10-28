@@ -50,7 +50,7 @@ export default function PracticeDone() {
                       </a>
                     </span>
                   ) : (
-                    <a className="btn" href={to('practice')}>
+                    <a className="btn accent" href={to('practice')}>
                       지금 연습하기
                     </a>
                   )}

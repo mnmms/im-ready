@@ -100,7 +100,7 @@ export default function Setup() {
                 </li>
               ))}
             </ul>
-            <a className="btn-primary" href={to('prepare')}>
+            <a className="btn-primary setup-next" href={to('prepare')}>
               다음: 준비 →
             </a>
             <a className="btn-link" href={to('upload')}>

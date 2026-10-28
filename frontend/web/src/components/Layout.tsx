@@ -22,7 +22,11 @@ export function Gnb({ active }: { active?: Tab }) {
             {link('improve', 'improve', '개선 결과')}
           </nav>
         </div>
-        <a className="gnb-account" href={to('login')}>
+        <a className="gnb-account" href={to('login')} aria-label="내 계정">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
           <span>내 계정</span>
         </a>
       </div>
@@ -63,9 +67,9 @@ export function PageTitle({ title, lead }: { title: string; lead?: string }) {
 }
 
 // A reserved slot for something wired later; `task` is the board task that fills it
-export function Placeholder({ label, task, className = '' }: { label: string; task: string; className?: string }) {
+export function Placeholder({ label, task, className = '', dark = false }: { label: string; task: string; className?: string; dark?: boolean }) {
   return (
-    <div className={`placeholder ${className}`} role="img" aria-label={`${label} 자리 (${task})`}>
+    <div className={`placeholder${dark ? ' dark' : ''} ${className}`} role="img" aria-label={`${label} 자리 (${task})`}>
       {label} · {task}에서 연결
     </div>
   )

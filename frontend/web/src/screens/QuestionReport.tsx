@@ -32,7 +32,7 @@ export default function QuestionReport() {
               <Chip kind="ok">2점 → 4점</Chip>
             </div>
             {/* TODO(F4-2): line chart of the score per attempt */}
-            <Placeholder label="시도별 점수 추이 차트" task="F4-2" className="video" />
+            <Placeholder label="시도별 점수 추이 차트" task="F4-2" className="chart" />
           </section>
           <section className="card col" aria-labelledby="voice-t">
             <h2 id="voice-t">말하기 · 시선 변화</h2>

@@ -63,7 +63,7 @@ export default function Improve() {
           <section className="card col" aria-labelledby="tone-t">
             <h2 id="tone-t">목소리 톤 비교</h2>
             {/* TODO(F3 voice metrics, F7-2): pitch curve of the previous and the latest attempt with the stable band */}
-            <Placeholder label="이전 · 이번 톤 그래프" task="F7-2" className="video" />
+            <Placeholder label="이전 · 이번 톤 그래프" task="F7-2" className="chart" />
             <p className="sub">이전에는 높낮이가 크게 오르내렸는데, 이번에는 대부분 안정 구간 안에서 말했어요.</p>
           </section>
         </div>

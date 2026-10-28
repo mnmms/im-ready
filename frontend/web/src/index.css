@@ -80,6 +80,9 @@ ol {
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 800;
   font-size: 20px;
   color: var(--color-primary-strong);
@@ -96,7 +99,10 @@ ol {
 .gnb-account {
   display: flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
   padding: 0 14px;
   border-radius: 10px;
   color: #3a3f5c;
@@ -182,7 +188,9 @@ main.container {
 
 main.narrow {
   max-width: 520px;
-  padding-top: 72px;
+  min-height: calc(100vh - 140px);
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .stack {
@@ -254,7 +262,7 @@ main.narrow {
 }
 
 .sub {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--color-text-sub);
 }
@@ -316,6 +324,28 @@ main.narrow {
 
 .video {
   aspect-ratio: 16 / 9;
+}
+
+.chart {
+  height: 220px;
+}
+
+/* dark camera stage; the recording badge floats over its top-left corner */
+.placeholder.dark {
+  border: 0;
+  background: var(--color-text);
+  color: #e8e9f5;
+}
+
+.stage {
+  position: relative;
+}
+
+.stage-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
 }
 
 .breath {
@@ -432,11 +462,25 @@ main.narrow {
   cursor: default;
 }
 
+.btn.accent {
+  border-color: var(--color-primary);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
 .btn-link {
   align-self: center;
-  padding: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
   font-size: 14px;
   color: var(--color-text-sub);
+  cursor: pointer;
 }
 
 /* ---- forms ---- */
@@ -476,7 +520,7 @@ main.narrow {
 
 .tabs button {
   flex: 1;
-  min-height: 40px;
+  min-height: 44px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -610,6 +654,11 @@ td {
   padding: 10px 12px;
   text-align: left;
   border-top: 1px solid #f0eff6;
+  vertical-align: top;
+}
+
+th:first-child,
+td:first-child {
   white-space: nowrap;
 }
 
@@ -644,6 +693,36 @@ details summary {
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: 6px;
+  list-style: none;
+  color: var(--color-primary-strong);
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details summary::before {
+  content: '▸';
+}
+
+details[open] summary::before {
+  content: '▾';
+}
+
+/* competency score cards: 5 in one row on wide screens */
+.comp-grid {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.inset.weak {
+  border: 2px solid #e8b44c;
+  background: var(--color-warn-bg);
+  padding: 14px;
+}
+
+.inset.weak .sub {
+  color: var(--color-warn);
 }
 
 .error {
@@ -679,6 +758,35 @@ details summary {
     padding: 6px 8px;
   }
   main.narrow {
-    padding-top: 24px;
+    min-height: calc(100vh - 120px);
+  }
+  .flow-meta {
+    width: 100%;
+  }
+  .flow-meta .btn {
+    margin-left: auto;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .actions .btn-primary {
+    width: 100%;
+  }
+  .actions .row {
+    justify-content: space-between;
+  }
+  .setup-next {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 10;
+  }
+  main.container:has(.setup-next) {
+    padding-bottom: 96px;
   }
 }

@@ -15,7 +15,7 @@ export default function Finish() {
   return (
     <>
       <FlowHeader step={4} meta={<Chip>총 11분 20초 · 답변 5개</Chip>} />
-      <main className="container narrow" style={{ maxWidth: 640, paddingTop: 48 }}>
+      <main className="container narrow" style={{ maxWidth: 640 }}>
         <PageTitle title="면접이 끝났어요" lead="답변을 분석하고 있어요. 잠시만 기다려 주세요." />
         <section className="card" aria-label="분석 진행 상황">
           <ol className="stack">

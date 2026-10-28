@@ -1,5 +1,6 @@
 import { Chip, Gnb, PageTitle, Placeholder } from '../components/Layout'
 import { to } from '../router'
+import { QUESTIONS } from './sample'
 
 // TODO(F7-2): all values come from the history API (sessions, per-job filter, trend of the last runs)
 const SUMMARY = [
@@ -44,10 +45,12 @@ export default function History() {
             </span>
           </div>
           {/* TODO(F7-2): line chart of competency scores per session with a job filter */}
-          <Placeholder label="역량별 점수 추이 차트" task="F7-2" className="video" />
+          <Placeholder label="역량별 점수 추이 차트" task="F7-2" className="chart" />
           <p className="row">
             <span>&quot;데이터 이해&quot;가 최근 실전 2번 연속 가장 낮아요.</span>
-            <a href={to('practice')}>이 역량 질문 연습하기</a>
+            <a className="btn" href={to('practice')}>
+              이 역량 질문 연습하기
+            </a>
           </p>
         </section>
         <div className="cols">
@@ -115,9 +118,19 @@ export default function History() {
                     <td>{date}</td>
                     <td>실전용</td>
                     <td>{persona}</td>
-                    <td>{scores}</td>
                     <td>
-                      <a href={to('report')}>리포트 보기</a>
+                      <span className="chips">
+                        {scores.split(' · ').map((s, i) => (
+                          <Chip key={QUESTIONS[i].competency}>
+                            {QUESTIONS[i].competency} {s}
+                          </Chip>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <a className="btn" href={to('report')}>
+                        리포트 보기
+                      </a>
                     </td>
                   </tr>
                 ))}

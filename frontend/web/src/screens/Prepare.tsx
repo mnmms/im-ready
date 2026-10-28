@@ -29,14 +29,16 @@ function BreathingGuide() {
           aria-label={running ? '호흡 안내 일시정지' : '호흡 안내 재생'}
           onClick={() => setRunning(!running)}
         >
-          {running ? '❚❚' : '▶'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {running ? <path d="M8 5v14M16 5v14" /> : <path d="M7 4l13 8-13 8z" />}
+          </svg>
         </button>
       </div>
       <div className="breath">
         <div className="breath-ring" aria-hidden="true" style={{ transform: `scale(${phase.scale})` }} />
-        <div className="breath-text" aria-live="polite">
-          <span>{phase.label}</span>
-          <strong>{4 - (tick % 4)}</strong>
+        <div className="breath-text">
+          <span aria-live="polite">{phase.label}</span>
+          <strong aria-hidden="true">{4 - (tick % 4)}</strong>
         </div>
       </div>
       <div className="row-between sub">
@@ -70,7 +72,7 @@ export default function Prepare() {
           <section className="card col" aria-labelledby="cam-t">
             <h2 id="cam-t">카메라 확인</h2>
             {/* TODO(F10 vision, F2-3): getUserMedia preview and face-in-guide check */}
-            <Placeholder label="카메라 미리보기" task="F2-3" className="video" />
+            <Placeholder dark label="카메라 미리보기" task="F2-3" className="video" />
             <ul className="stack-sm sub">
               <li>미리보기 · 녹화되지 않아요</li>
               <li>기본 마이크 · 기본 카메라</li>

@@ -35,15 +35,19 @@ export default function Real() {
               </h1>
             </section>
             <section className="card" aria-label="답변 녹음">
-              <div className="row-between">
-                <Chip kind="err">답변 중 · 마이크 정상</Chip>
-                <span className="sub">남은 시간 01:48</span>
-              </div>
               {/* TODO(F5-2, F2-3): webcam preview and recording; the next question starts automatically at 2 min or 10s of silence */}
-              <Placeholder label="카메라 · 음성 파형" task="F5-2" className="video" />
-              <a className="btn-primary" href={to('finish')} style={{ alignSelf: 'flex-end' }}>
-                답변 완료하고 다음 질문
-              </a>
+              <div className="stage">
+                <span className="stage-badge">
+                  <Chip kind="err">답변 중 · 마이크 정상</Chip>
+                </span>
+                <Placeholder dark label="카메라 · 음성 파형" task="F5-2" className="video" />
+              </div>
+              <div className="row-between actions">
+                <span className="sub">남은 시간 01:48</span>
+                <a className="btn-primary" href={to('finish')}>
+                  답변 완료하고 다음 질문
+                </a>
+              </div>
             </section>
           </div>
           <aside className="card col-side" aria-labelledby="order-t">

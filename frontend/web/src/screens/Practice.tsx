@@ -38,18 +38,20 @@ export default function Practice() {
               </h1>
             </section>
             <section className="card" aria-label="답변 녹음">
-              <div className="row-between">
-                <Chip kind="err">답변 중 · 01:12 / 02:00</Chip>
-                <span className="sub">마이크 정상 · 소리 들려요 · 시선 측정 중</span>
-              </div>
               {/* TODO(F2-3): webcam preview, recording, 10s silence auto stop; TODO(F10): gaze overlay */}
-              <Placeholder label="카메라 · 음성 파형" task="F2-3" className="video" />
-              <div className="row-between">
+              <div className="stage">
+                <span className="stage-badge">
+                  <Chip kind="err">답변 중 · 01:12 / 02:00</Chip>
+                </span>
+                <Placeholder dark label="카메라 · 음성 파형" task="F2-3" className="video" />
+              </div>
+              <span className="sub">마이크 정상 · 소리 들려요 · 시선 측정 중</span>
+              <div className="row-between actions">
                 <span className="row">
                   <button type="button" className="btn">
                     처음부터 다시 답변
                   </button>
-                  <button type="button" className="btn">
+                  <button type="button" className="btn-link">
                     이 질문 건너뛰기
                   </button>
                 </span>

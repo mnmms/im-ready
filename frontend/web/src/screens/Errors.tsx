@@ -19,7 +19,7 @@ export default function Errors() {
       <Gnb />
       <main className="container">
         <PageTitle title="이럴 땐 이렇게 안내해요" />
-        <ul className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
+        <ul className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 24 }}>
           {ERRORS.map(([stage, title, body, action, route]) => (
             <li key={title} className="card" role="alert">
               <span>
