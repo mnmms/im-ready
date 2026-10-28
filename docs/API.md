@@ -2,7 +2,7 @@
 
 전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
 
-구현 상태 (F0-4): `POST /sessions`, 질문 음성(2번, F2-2), 이력서(7번, F1-2)만 코드가 있다. 공고 구조화(F1-3)는 모듈만 있다 ([구조화된 공고](#구조화된-공고-job_posting-제안-1027)). 인증과 입력 검증은 실제로 하고, 질문은 고정 목 데이터 5개를 돌려준다 (`backend/app/sessions.py`). 실제 질문 생성은 F1-4, 세션 저장은 F2-1에서 바꾼다.
+구현 상태 (F2-1, 26.10.28): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. 질문 음성 `GET /sessions/{session_id}/questions/{question_id}/audio`(2번, F2-2)는 저장된 질문을 읽어 음성을 만든다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 확인된 이력서 텍스트(`resume_text`)와 공고를 함께 구조화(F1-2, F1-3)해 `sessions.resume_structured`, `sessions.posting_structured`에 저장하고, 그 결과로 질문 5개를 만들고 선택한 페르소나 말투로 바꾼다(F1-4, F6-1). 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
@@ -41,10 +41,10 @@
 | job, persona, mode | string | 선택한 값 |
 | questions | array | `{ id: string, competency_id: string, text: string }`. 질문 수는 5개 [확정: 10.26] |
 
-정상 예시 (가상 데이터. `session_id`와 `id` 값은 F0-4 목 데이터이고, DB에 저장하면 UUID 문자열이 된다 [제안]):
+정상 예시 (가상 데이터). `session_id`와 질문 `id`는 DB의 UUID 문자열이다 (F2-1). 질문은 직무 루브릭의 역량 5개에 하나씩, `questions.position` 1~5 순서로 돌려준다:
 ```json
-{ "session_id": "s_001", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
-  "questions": [ { "id": "q1", "competency_id": "problem_solving", "text": "가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요." } ] }
+{ "session_id": "6f1c2a4e-0b7d-4c1e-9a53-2d8e7f10c3b1", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
+  "questions": [ { "id": "0c9e5d12-7a3b-4f60-8e21-5b4d9c7a1f02", "competency_id": "problem_solving", "text": "지원자님이 가상회사에서 RAG 기반 사내 검색을 만들 때 검색 품질 문제를 어떻게 정의하고 원인을 찾으셨는지 말씀해 주세요." } ] }
 ```
 
 | 오류 | code |
@@ -55,7 +55,7 @@
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
 ### 구조화된 공고 (`job_posting`) [제안: 10.27]
-F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. 아직 `POST /sessions`에 연결하지 않았다 (F1-4 질문 생성, F2-1 세션 저장에서 연결). 원티드 경로와 붙여넣기 경로의 키가 같다.
+F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. `POST /sessions`가 세션 행을 먼저 저장한 뒤 그 `session_id`를 넘겨 부르고(구조화 로그가 세션에 연결되게), 결과 전체를 `sessions.posting_structured`에, `source`를 `sessions.posting_source`에 저장한다 (F2-1). 원티드 조회가 실패해 텍스트로 이어 간 경우 `source`는 `text`다. 이력서·공고 구조화, 질문 생성, 질문 저장 중 하나가 실패하면 만든 세션 행을 지우고 오류를 돌려준다. 사용자 기능인 세션 삭제(6번)와 다른 내부 롤백이며, 이때 실패한 노드의 로그는 `session_id`가 null이 된다 [제안: 10.27]. 원티드 본문을 가공한 결과도 저장한다 [제안: 10.27, 박은영 결정, 이소정 확인 전. 원티드에 프로젝트 용도로 확인받고 키를 발급받은 것을 이용 허락으로 봄(10.28), PRD 10번]. 원문(원티드 응답, 붙여넣은 텍스트)은 저장하지 않는다. 구조화 결과는 F1-4 질문 생성에 넘긴다. 원티드 경로와 붙여넣기 경로의 키가 같다.
 
 - `job_posting_id`는 공고 ID 숫자 또는 `https://www.wanted.co.kr/wd/<ID>` URL(쿼리·해시 무시)을 받는다. 원티드 조회가 실패했을 때 `job_posting_text`가 있으면 텍스트로 이어 가고, 없으면 502 `JOB_POSTING_FAILED`다. 원티드가 아닌 URL도 `JOB_POSTING_FAILED`다
 - 공고 텍스트는 20,000자까지 받는다. 넘으면 400 `INVALID_REQUEST`다
@@ -70,11 +70,12 @@ F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. 
 | annual_from, annual_to | integer \| null | 요구 경력 연수. 원티드 경로는 API 값이고 `annual_to=100`(n년 이상)은 null로 바꾼다. 텍스트 경로는 LLM이 본문에서 읽는다 |
 
 ### 질문 생성 (`questions`) [제안: 10.27]
-F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, resume, posting)`이 만든다. 입력은 구조화된 이력서(7-2 `resume`)와 구조화된 공고(위 `job_posting`)다. 아직 `POST /sessions`에 연결하지 않았다 (세션 저장 F2-1, 이력서 입력 F1-2가 병합된 뒤 연결).
+F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, resume, posting)`이 만든다. 입력은 구조화된 이력서(7-2 `resume`)와 구조화된 공고(위 `job_posting`)다. `POST /sessions`가 이력서·공고 구조화 뒤에 부른다. 질문은 `competency_id`, `text`만 `questions`에 저장하고 `resume_basis`, `posting_basis`는 저장하지 않는다 (컬럼 없음).
 
 - 한 번의 LLM 호출로 직무 역량 5개(`backend/app/rubric/`)마다 질문 1개를 만든다. 순서는 루브릭 순서다
 - 채용절차법 금지 항목(PRD 8번)이 질문에 들어가면 경고를 붙여 1회 다시 만들고, 그래도 있으면 502 `LLM_FAILED`다
 - `run_logs`에는 `question_generation` 노드로 길이·해시·질문 수·토큰만 남기고 질문과 이력서 원문은 남기지 않는다
+- 페르소나(F6-1) [제안: 10.27]: `persona`(`friendly`, `strict`)를 넘기면 위 결과의 `text`만 페르소나 말투로 바꾸는 LLM 호출이 한 번 더 있다 (`run_logs` `question_persona` 노드). 역량과 두 근거는 바뀌지 않는다. 바꾼 문장에 금지 항목 단어가 생기면 그 질문은 중립 문장을 쓴다. 친절한 관리자는 지원자를 "지원자님"이라고 부른다. 페르소나 정의의 원본은 `backend/app/persona.py`다. 답변 채점(F3-4)에는 페르소나를 넘기지 않는다 (페르소나를 바꿔도 점수는 같다, F6 검수 기준)
 
 | 필드 | 자료형 | 설명 |
 |---|---|---|
@@ -93,7 +94,7 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 응답 `200`: 오디오 본문 `audio/mpeg` [제안: 10.26]. TTS `tts-1`의 기본 출력이 mp3이고 모든 브라우저가 재생한다
 오류: 404 NOT_FOUND, 502 TTS_FAILED
 
-구현 (F2-2): `backend/app/tts.py`의 `synthesize`가 `tts-1`(`alloy`)로 mp3를 만든다. 음성은 저장하지 않고 요청 때마다 만든다. F2-1 전이라 `session_id`는 확인하지 않고 목 질문 5개에서 `question_id`를 찾는다. 502를 받으면 프론트는 질문을 텍스트로만 보여준다 (PRD 5번 TTS 실패)
+구현 (F2-2): `backend/app/tts.py`의 `synthesize`가 `tts-1`(`alloy`)로 mp3를 만든다. 음성은 저장하지 않고 요청 때마다 만든다. 그 세션에 저장된 질문(`questions`)을 읽고, 세션이나 질문이 없거나 다른 세션의 질문이면 404다. 종료된 세션의 질문도 읽는다. 호출은 `run_logs`에 그 세션 ID로 남는다. 502를 받으면 프론트는 질문을 텍스트로만 보여준다 (PRD 5번 TTS 실패)
 
 ## 3. 답변 업로드와 분석
 관련 요구사항: REQ-02, REQ-03, REQ-04, REQ-09 · 관련 기능: F2, F3, F4
@@ -127,7 +128,26 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
 
-오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
+오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
+
+F2-1 구현 [제안: 10.27]:
+- 시도 한도는 연습 모드 질문당 5번, 실전 모드 질문당 1번이다 (실전 모드는 다시 말하기가 없다, PRD 3번). 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED`. 같은 질문에 업로드가 동시에 와서 같은 시도 번호를 차지하려 해도(DB unique 위반) 같은 409다. 다른 DB 오류는 500이다
+- [제안: 10.28, 이소정] 응답에 이 질문에 남은 시도 수 `attempts_left`를 넣으면 화면이 모드별 한도를 몰라도 된다. 409를 받았을 때의 안내 문구와 함께 연습 모드 화면(F4-2) 때 정한다
+- 종료된 세션에 답하면 409 `SESSION_ENDED`. 다른 세션의 질문 ID면 404 `NOT_FOUND`. 빈 녹음 파일이면 400 `INVALID_AUDIO`
+- 질문 순서는 서버가 강제하지 않는다. 연습 모드는 질문을 골라 답하고, 실전 모드는 화면이 `questions` 순서대로 진행한다
+- `transcript`, `metrics`, `evaluation`, `feedback`은 해당 태스크가 붙기 전까지 `null`이다
+
+## 3-1. 세션 종료 [제안: 10.27]
+관련 기능: F2-1. 연습 모드의 "연습 종료"와 실전 모드의 마지막 질문 뒤에 부른다. 실전 모드 종합 리포트(4번)는 종료된 세션에만 만든다
+
+`POST /sessions/{session_id}/end` (multipart/form-data)
+
+| 필드 | 자료형 | 필수 | 설명 |
+|---|---|---|---|
+| end_reason | string | 필수 | `user_stop`(종료 버튼), `time_limit`(시간 제한), `silence`(무음). DB `sessions.end_reason`의 값 3가지 [확정: 10.26] |
+
+응답 `200`: `{ session_id, status: "ended", end_reason, ended_at }`
+오류: 400 INVALID_REQUEST, 404 NOT_FOUND, 409 SESSION_ENDED (이미 종료됨)
 
 ## 4. 종합 리포트 (실전 모드)
 관련 요구사항: REQ-07, REQ-10 · 관련 기능: F5. 연습 모드의 질문 단위 리포트는 REQ-09, F4다
@@ -196,4 +216,4 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 
 오류: 400 INVALID_REQUEST (텍스트가 너무 짧거나 김), 401 UNAUTHORIZED, 502 LLM_FAILED
 
-세션 생성(`POST /sessions`)은 PDF 대신 사용자가 확인한 텍스트(`resume_text`)를 받는다 [제안: 10.27] (1번). 서버는 세션을 시작할 때 이 텍스트를 한 번 더 지우고 구조화해 `sessions.resume_structured`에 저장한다. 구조화 호출과 저장은 세션 저장(F2-1)과 질문 생성(F1-4)에서 붙이고, 지금은 필드만 받아 길이를 확인한다. 구조화를 확인 직후에 미리 해 두는 방식(프론트가 구조화 결과를 시작 요청에 담는 안)은 시작 대기가 길 때 다시 검토한다 [미정].
+세션 생성(`POST /sessions`)은 PDF 대신 사용자가 확인한 텍스트(`resume_text`)를 받는다 [제안: 10.27] (1번). 서버는 세션을 시작할 때 이 텍스트를 한 번 더 지우고 구조화해 `sessions.resume_structured`에 저장한다. 이 텍스트는 저장하지 않는다. 구조화를 확인 직후에 미리 해 두는 방식(프론트가 구조화 결과를 시작 요청에 담는 안)은 시작 대기가 길 때 다시 검토한다 [미정].

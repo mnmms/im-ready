@@ -1,17 +1,34 @@
-from typing import Literal
-from uuid import uuid4
+import asyncio
+import logging
+from datetime import datetime, timezone
+from functools import cache
+from typing import Any, Literal
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, Form, Response
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
+from postgrest.exceptions import APIError
 from pydantic import BaseModel
 
+from app import rubric
 from app.auth import require_token
+from app.db import get_db
 from app.errors import ApiError
-from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS
+from app.job_posting import structure_posting
+from app.question_generation import generate_questions
+from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
 from app.tts import synthesize
+
+log = logging.getLogger(__name__)
 
 Job = Literal["ai_engineer", "data_scientist"]
 Persona = Literal["friendly", "strict"]
 Mode = Literal["practice", "real"]
+EndReason = Literal["user_stop", "time_limit", "silence"]
+
+# shortcut: every request is the first dev user (backend/db/seeds/dev_user.sql), replace with the logged-in user in F7-1
+DEV_USER_ID = "00000000-0000-0000-0000-000000000001"
+# Total attempts per question including the first answer (API.md 3번, PRD 3번). Real mode has no retry.
+ATTEMPT_LIMIT = {"practice": 5, "real": 1}
 
 
 class Question(BaseModel):
@@ -28,14 +45,48 @@ class SessionCreated(BaseModel):
     questions: list[Question]
 
 
-# shortcut: fixed mock questions, replaced by LLM generation in F1-4 / session storage in F2-1
-MOCK_QUESTIONS = [
-    Question(id="q1", competency_id="problem_solving", text="가상 프로젝트에서 장애 원인을 찾아 해결했던 경험을 말씀해 주세요."),
-    Question(id="q2", competency_id="collaboration", text="팀원과 의견이 달랐을 때 어떻게 합의했는지 말씀해 주세요."),
-    Question(id="q3", competency_id="technical_depth", text="가장 자신 있는 모델이나 기술을 깊이 다뤄 본 경험을 말씀해 주세요."),
-    Question(id="q4", competency_id="data_handling", text="데이터 품질 문제를 발견하고 개선했던 경험을 말씀해 주세요."),
-    Question(id="q5", competency_id="learning_agility", text="새로운 기술을 짧은 기간에 익혀 적용했던 경험을 말씀해 주세요."),
-]
+class AnswerSaved(BaseModel):
+    answer_id: str
+    attempt: int
+    rubric_version: str
+    attempted_at: str
+    # Filled by STT (F2-4), voice metrics (F3-3), evaluation (F3-4) and practice feedback (F4-1)
+    transcript: dict[str, Any] | None = None
+    metrics: dict[str, Any] | None = None
+    evaluation: dict[str, Any] | None = None
+    feedback: dict[str, Any] | None = None
+
+
+class SessionEnded(BaseModel):
+    session_id: str
+    status: Literal["ended"]
+    end_reason: EndReason
+    ended_at: str
+
+
+@cache
+def ensure_competencies(job: Job) -> None:
+    """questions.competency_id references competencies, so copy the rubric (the source of truth) into the table once per process."""
+    rows = [{"id": c["id"], "job": job, "name": c["name"], "definition": c["definition"]} for c in rubric.load(job)["competencies"]]
+    get_db().table("competencies").upsert(rows).execute()
+
+
+def _one(table: str, **filters: str) -> dict[str, Any] | None:
+    query = get_db().table(table).select("*")
+    for column, value in filters.items():
+        query = query.eq(column, value)
+    rows = query.execute().data
+    return rows[0] if rows else None
+
+
+def _session_in_progress(session_id: UUID) -> dict[str, Any]:
+    session = _one("sessions", id=str(session_id))
+    if session is None:
+        raise ApiError(404, "NOT_FOUND", "세션을 찾을 수 없습니다.")
+    if session["status"] != "in_progress":
+        raise ApiError(409, "SESSION_ENDED", "이미 종료된 세션입니다.")
+    return session
+
 
 router = APIRouter(dependencies=[Depends(require_token)])
 
@@ -51,18 +102,109 @@ async def create_session(
 ) -> SessionCreated:
     if not (job_posting_id or "").strip() and not (job_posting_text or "").strip():
         raise ApiError(400, "JOB_POSTING_REQUIRED", "채용공고 ID나 공고 텍스트 중 하나를 입력해 주세요.")
-    # resume_text is what the user confirmed after POST /resumes/redact. Structuring it (resume_parser.structure_resume)
-    # and saving it in sessions.resume_structured come with session storage (F2-1) and question generation (F1-4).
+    # The session row comes first so that run_logs of the LLM calls can point at it (FK run_logs.session_id).
+    session_id = await asyncio.to_thread(_insert_session, job, persona, mode)
+    try:
+        # resume_text is what the user confirmed after POST /resumes/redact; structure_resume redacts it once more.
+        resume_task = asyncio.create_task(structure_resume(resume_text, user_id=DEV_USER_ID, session_id=session_id))
+        try:
+            posting = await structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID, session_id=session_id)
+        except BaseException:
+            resume_task.cancel()   # gather would let the resume LLM call run on after a failed posting (e.g. a bad Wanted ID)
+            raise
+        resume = await resume_task
+        questions = await generate_questions(job, resume, posting, persona=persona, user_id=DEV_USER_ID, session_id=session_id)
+        return await asyncio.to_thread(_fill_session, session_id, job, persona, mode, resume, posting, questions)
+    except Exception:
+        # Roll back so no half-made session stays (not the user-facing delete that API.md 6번 rules out).
+        # The failed node's run_logs row keeps its time and user, but its session_id becomes null (on delete set null).
+        try:
+            await asyncio.to_thread(_delete_session, session_id)
+        except Exception:
+            log.warning("could not delete half-made session %s", session_id, exc_info=True)
+        raise
+
+
+def _insert_session(job: Job, persona: Persona, mode: Mode) -> str:
+    ensure_competencies(job)
+    return get_db().table("sessions").insert({
+        "user_id": DEV_USER_ID, "job": job, "mode": mode, "persona": persona, "rubric_version": rubric.version(job),
+    }).execute().data[0]["id"]
+
+
+def _delete_session(session_id: str) -> None:
+    get_db().table("sessions").delete().eq("id", session_id).execute()   # questions cascade
+
+
+def _fill_session(
+    session_id: str, job: Job, persona: Persona, mode: Mode,
+    resume: dict[str, Any], posting: dict[str, Any], generated: list[dict[str, Any]],
+) -> SessionCreated:
+    db = get_db()
+    # Only structured results are stored, never the resume text or the raw posting [제안: 10.27], API.md 1번
+    db.table("sessions").update({
+        "resume_structured": resume, "posting_structured": posting, "posting_source": posting["source"],
+    }).eq("id", session_id).execute()
+    # resume_basis/posting_basis have no column yet; they only steer the generation
+    questions = db.table("questions").insert([
+        {"session_id": session_id, "position": i, "competency_id": q["competency_id"], "text": q["text"]}
+        for i, q in enumerate(generated, start=1)
+    ]).execute().data
+    questions.sort(key=lambda q: q["position"])
     return SessionCreated(
-        session_id="s_" + uuid4().hex[:12], job=job, persona=persona, mode=mode, questions=MOCK_QUESTIONS
+        session_id=session_id, job=job, persona=persona, mode=mode,
+        questions=[Question(id=q["id"], competency_id=q["competency_id"], text=q["text"]) for q in questions],
     )
 
 
 @router.get("/sessions/{session_id}/questions/{question_id}/audio")
-async def question_audio(session_id: str, question_id: str) -> Response:
-    # shortcut: any session_id reads the mock questions and is not logged (run_logs.session_id is a uuid FK);
-    # look up the stored session and pass its id in F2-1
-    question = next((q for q in MOCK_QUESTIONS if q.id == question_id), None)
+async def question_audio(session_id: UUID, question_id: UUID) -> Response:
+    # An ended session still serves audio: the report may replay a question. The audio is made per request, never stored.
+    session = await asyncio.to_thread(_one, "sessions", id=str(session_id))
+    question = session and await asyncio.to_thread(_one, "questions", id=str(question_id), session_id=session["id"])
+    if not question:
+        raise ApiError(404, "NOT_FOUND", "이 세션의 질문을 찾을 수 없습니다.")
+    audio = await synthesize(question["text"], user_id=session["user_id"], session_id=session["id"])
+    return Response(audio, media_type="audio/mpeg")
+
+
+@router.post("/sessions/{session_id}/answers", response_model=AnswerSaved)
+def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: UploadFile = File(...)) -> AnswerSaved:
+    session = _session_in_progress(session_id)
+    question = _one("questions", id=str(question_id), session_id=session["id"])
     if question is None:
-        raise ApiError(404, "NOT_FOUND", "질문을 찾을 수 없습니다.")
-    return Response(await synthesize(question.text), media_type="audio/mpeg")
+        raise ApiError(404, "NOT_FOUND", "이 세션의 질문을 찾을 수 없습니다.")
+    # The audio is never stored (PRD 9번). STT (F2-4) will read it here; for now only reject an empty upload.
+    if not audio.file.read(1):
+        raise ApiError(400, "INVALID_AUDIO", "녹음 파일이 비어 있습니다.")
+
+    db = get_db()
+    done = db.table("attempts").select("attempt_no").eq("question_id", question["id"]).execute().data
+    attempt_no = max((a["attempt_no"] for a in done), default=0) + 1
+    if attempt_no > ATTEMPT_LIMIT[session["mode"]]:
+        raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.")
+    try:
+        attempt = db.table("attempts").insert({
+            "user_id": session["user_id"], "job": session["job"], "session_id": session["id"], "mode": session["mode"],
+            "question_id": question["id"], "competency_id": question["competency_id"], "attempt_no": attempt_no,
+            "rubric_version": session["rubric_version"],
+        }).execute().data[0]
+    except APIError as e:
+        # Two parallel uploads for one question both pass the count above; unique (question_id, attempt_no) stops the
+        # second. That is the same conflict as the limit, while any other DB error stays a 500.
+        if e.code != "23505":   # unique_violation
+            raise
+        raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.") from e
+    return AnswerSaved(
+        answer_id=attempt["id"], attempt=attempt_no, rubric_version=attempt["rubric_version"],
+        attempted_at=attempt["attempted_at"],
+    )
+
+
+@router.post("/sessions/{session_id}/end", response_model=SessionEnded)
+def end_session(session_id: UUID, end_reason: EndReason = Form(...)) -> SessionEnded:
+    session = _session_in_progress(session_id)
+    ended = get_db().table("sessions").update({
+        "status": "ended", "end_reason": end_reason, "ended_at": datetime.now(timezone.utc).isoformat(),
+    }).eq("id", session["id"]).execute().data[0]
+    return SessionEnded(session_id=ended["id"], status="ended", end_reason=end_reason, ended_at=ended["ended_at"])
