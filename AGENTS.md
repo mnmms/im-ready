@@ -4,7 +4,7 @@ interview-ai 프로젝트의 지역 에이전트 지침이다. 이 지침은 시
 
 ## 프로젝트 한눈에
 - 서비스: 이력서(PDF)와 채용공고 기반 경험면접 AI 코칭 (LLM, STT, TTS). 음성 답변을 BARS 루브릭과 음성 지표로 평가한다. 자세한 내용은 docs/PRD.md
-- 작업 관리: 기능 단위 마일스톤(F0~F9, P). 기능마다 마지막 검수 태스크를 통과하면 완료다 (docs/TEAM_BOARD.md)
+- 작업 관리: 기능 단위 마일스톤(F0~F10, P. F10 영상 관찰은 [제안: 10.28]). 기능마다 마지막 검수 태스크를 통과하면 완료다 (docs/TEAM_BOARD.md)
 - 현재 상태: 기획·문서 준비 단계. 구현 코드가 없다. backend/, frontend/, data-analysis/, model-labs/는 폴더와 README만 있다
 - 환경: Python 3.12, uv (`uv sync`, `uv add`, `uv run`)
 - 문서 표기: docs/의 내용은 **[확정]**, **[제안]**, **[미정]**으로 구분돼 있다. [제안]과 [미정]을 확정처럼 구현하거나 설명하지 않는다. 날짜는 `YY.MM.DD`, `MM.DD`로 쓴다 (docs/COLLABORATION.md 2번)
@@ -30,7 +30,7 @@ interview-ai 프로젝트의 지역 에이전트 지침이다. 이 지침은 시
 | 문서 전체 안내 | docs/README.md |
 
 ## 커밋 규칙
-- 형식: `type(작업ID): 한국어 요약` (예: `feat(F1-2): 이력서 PDF 텍스트 추출 모듈 추가`). 작업 ID는 `F<0~9>-<번호>` 또는 `P-<번호>`
+- 형식: `type(작업ID): 한국어 요약` (예: `feat(F1-2): 이력서 PDF 텍스트 추출 모듈 추가`). 작업 ID는 `F<0~10>-<번호>` 또는 `P-<번호>`
 - type: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`. 작업 ID가 없으면 scope를 생략한다
 - 한 커밋에는 한 종류의 변경과 한 작업만 담는다
 - `.githooks/commit-msg` 훅이 켜져 있으면 형식이 틀린 커밋은 거절된다. 거절되면 메시지를 고쳐서 다시 커밋하고, `--no-verify`로 우회하지 않는다
