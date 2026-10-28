@@ -161,13 +161,14 @@ async def _reword(llm: AsyncOpenAI, questions: list[dict[str, Any]], persona: st
     neutral = {q["competency_id"]: q["text"] for q in questions}
     reworded_schema = {"type": "object", "properties": {cid: {"type": "string"} for cid in neutral},
                        "required": list(neutral), "additionalProperties": False}
+    model = llm_model()
     async with log_node(
-        "question_persona", user_id=user_id, session_id=session_id, model=LLM_MODEL,
+        "question_persona", user_id=user_id, session_id=session_id, model=model,
         prompt_version=personas.PERSONA_VERSION, input_summary={"persona": persona, "questions": len(neutral)},
     ) as run:
         try:
             res = await llm.chat.completions.create(
-                model=LLM_MODEL, temperature=0,
+                model=model, temperature=0,
                 messages=[{"role": "system", "content": f"{REWORD_PROMPT}\n\n{personas.style(persona, 'question')}"},
                           {"role": "user", "content": json.dumps(neutral, ensure_ascii=False)}],
                 response_format={"type": "json_schema",

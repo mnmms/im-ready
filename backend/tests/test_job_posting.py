@@ -111,6 +111,13 @@ def test_llm_gets_only_the_posting_parts_the_questions_use():
     assert llm.calls[0]["response_format"]["json_schema"]["strict"] is True
 
 
+def test_llm_model_setting_reaches_the_posting_call(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    llm = FakeLLM()
+    run(posting_id="123456", llm=llm, http=wanted())
+    assert llm.calls[0]["model"] == "test-model"
+
+
 @pytest.mark.parametrize("http", [
     wanted(400, {"error_code": "JobNotExists", "message": "존재하지 않는 포지션입니다."}),
     wanted(200, {"unexpected": True}),

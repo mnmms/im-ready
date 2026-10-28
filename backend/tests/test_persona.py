@@ -81,6 +81,13 @@ def test_only_friendly_calls_the_user_applicant():
     assert not any("지원자님" in persona.style("strict", part) for part in ("question", "feedback"))
 
 
+def test_llm_model_setting_reaches_the_question_and_rewording_calls(monkeypatch, logs):
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    _, llm = run("friendly", answer(), reworded())
+    assert [c["model"] for c in llm.calls] == ["test-model", "test-model"]
+    assert [logs["r1"]["model"], logs["r2"]["model"]] == ["test-model", "test-model"]
+
+
 def test_no_persona_is_one_neutral_call():
     questions, llm = run(None, answer())
     assert len(llm.calls) == 1 and questions[0]["text"] == answer()[IDS[0]]["text"]

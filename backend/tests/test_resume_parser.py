@@ -140,6 +140,13 @@ def test_structure_resume_sends_masked_text_with_the_strict_schema():
     assert sent["response_format"]["json_schema"]["strict"] is True and sent["temperature"] == 0
 
 
+def test_llm_model_setting_reaches_the_resume_call(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    client = FakeClient(content=json.dumps(SAMPLE, ensure_ascii=False))
+    asyncio.run(resume_parser.structure_resume("기술: Java", client))
+    assert client.sent["model"] == "test-model"
+
+
 def test_run_log_links_the_session_and_keeps_counts_not_the_resume(logs):
     client = FakeClient(content=json.dumps(SAMPLE, ensure_ascii=False))
     asyncio.run(resume_parser.structure_resume("연락처 010-1234-5678\n기술: Java", client, session_id="s-1", user_id="u-1"))
