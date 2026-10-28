@@ -2,7 +2,7 @@
 
 전체가 **제안**이다. 팀 합의 전이다. 구현 후 실제 구조에 맞춰 갱신하고, 명세를 바꾸면 BE·FE·LLM·음성AI 상대 작업에 미치는 영향을 함께 확인한다. F0-4에서 정하기로 한 [미정] 값은 **[제안: 10.26]**으로 채웠고, 상대 담당자가 확인하면 [확정]으로 바꾼다.
 
-구현 상태 (F2-1, 26.10.27): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 확인된 이력서 텍스트(`resume_text`)와 공고를 함께 구조화(F1-2, F1-3)해 `sessions.resume_structured`, `sessions.posting_structured`에 저장하고, 그 결과로 질문 5개를 만든다(F1-4). 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
+구현 상태 (F2-1, 26.10.28): `backend/app/sessions.py`에 `POST /sessions`, `POST /sessions/{session_id}/answers`, `POST /sessions/{session_id}/end`가 있고 Supabase에 저장한다. F7 전에는 모든 요청을 개발용 사용자 1번(`backend/db/seeds/dev_user.sql`)으로 저장한다. 세션 생성 때 확인된 이력서 텍스트(`resume_text`)와 공고를 함께 구조화(F1-2, F1-3)해 `sessions.resume_structured`, `sessions.posting_structured`에 저장하고, 그 결과로 질문 5개를 만들고 선택한 페르소나 말투로 바꾼다(F1-4, F6-1). 답변은 시도 번호만 매겨 저장하고, 전사·지표·평가·피드백은 F2-4·F3-3·F3-4·F4-1에서 채운다.
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
@@ -44,7 +44,7 @@
 정상 예시 (가상 데이터). `session_id`와 질문 `id`는 DB의 UUID 문자열이다 (F2-1). 질문은 직무 루브릭의 역량 5개에 하나씩, `questions.position` 1~5 순서로 돌려준다:
 ```json
 { "session_id": "6f1c2a4e-0b7d-4c1e-9a53-2d8e7f10c3b1", "job": "ai_engineer", "persona": "friendly", "mode": "practice",
-  "questions": [ { "id": "0c9e5d12-7a3b-4f60-8e21-5b4d9c7a1f02", "competency_id": "problem_solving", "text": "'문제 정의·원인 분석' 역량을 보여 준 경험을 구체적으로 말씀해 주세요." } ] }
+  "questions": [ { "id": "0c9e5d12-7a3b-4f60-8e21-5b4d9c7a1f02", "competency_id": "problem_solving", "text": "지원자님이 가상회사에서 RAG 기반 사내 검색을 만들 때 검색 품질 문제를 어떻게 정의하고 원인을 찾으셨는지 말씀해 주세요." } ] }
 ```
 
 | 오류 | code |
