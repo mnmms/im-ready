@@ -5,11 +5,12 @@ F1-5 완료 조건 "목 데이터와 실제 API로 동작"을 확인한다. 준�
 
 ## 입력
 - 이력서: 가상 이력서 [data/samples/resume_03_data_scientist.md](../../data/samples/resume_03_data_scientist.md)를 `model-labs/resume-parsing/run.py`의 `make_pdf`로 PDF(1개)로 만들었다. PDF는 에이전트 임시 폴더에 두고 커밋하지 않았다 (같은 원본에서 다시 만들 수 있다)
+- 가상 연락처 이력서: 같은 원본 맨 위에 가짜 전화번호·이메일·생년월일·나이·주소·링크 6개를 붙여 [make_pdf.py](make_pdf.py)로 만든 PDF. 값은 모두 지어낸 것이다 (`example.com`, `010-1234-5678` 등). PDF는 커밋하지 않았다
 - 공고: 원티드 경로는 없는 공고 번호 `999999999`, 텍스트 경로는 직접 쓴 가상 공고 한 줄 (데이터 사이언티스트, 112자)
 - 결과 파일은 없다. 확인 내용은 이 노트에만 적는다
 
 ## 방법
-- 날짜: 26.10.28. 환경: 박은영 PC(Windows), 에이전트(Claude Code)가 데스크톱 앱 내장 브라우저(Chromium)로 조작
+- 날짜: 26.10.28. 환경: 박은영 PC(Windows), 에이전트(Claude Code)가 데스크톱 앱 내장 브라우저(Chromium)로 조작. #38 위로 옮긴 뒤에는 박은영이 같은 브라우저에서 직접 조작해 확인했다
 - 백엔드: 이 브랜치(master e221113 기준)를 `uv run uvicorn`으로 실행, 개발용 Supabase와 OpenAI·원티드 실제 호출
 - 프론트: `VITE_USE_MOCK=false`로 `vite` 개발 서버
 - 내장 브라우저에 파일 선택 도구가 없어, PDF를 개발 서버 `public/`에 잠시 두고 페이지 스크립트로 파일 입력에 넣었다 (확인 뒤 지움). 그 외 클릭·입력은 실제 화면 조작
@@ -28,10 +29,11 @@ F1-5 완료 조건 "목 데이터와 실제 API로 동작"을 확인한다. 준�
 | 실제 API: PDF 업로드 | `POST /resumes/redact` 200, 텍스트 929자가 편집 칸에 들어감, 지운 개인정보 0개 |
 | 실제 API: 없는 원티드 번호로 면접 시작 | `POST /sessions` 502, 화면에 "원티드 공고를 가져오지 못했습니다. 공고 내용을 직접 붙여넣어 주세요." |
 | 실제 API: "서류 다시 올리기" → 데이터 사이언티스트, 텍스트 공고, 실전용 | 이력서 텍스트·입력값 유지, `POST /sessions` 201, 질문 5개 표시 (#38 위로 옮기기 전, 질문 목록 화면). DB 세션 `7ed2ef81`: `data_scientist`, `real`, `friendly`, `text`, 질문 5개 |
+| 실제 API: 가상 연락처 이력서 (curl) | `POST /resumes/redact` 200, 넣은 6개가 모두 `removed`에 나오고 텍스트에서 `[전화번호]`, `[이메일]`, `[생년월일]`, `[나이]`, `[주소]`, `[링크]`로 바뀜. 이름은 규칙대로 남음 (API.md 7-1) |
+| 실제 API: #38 위로 옮긴 뒤 화면 (박은영 직접) | 가상 연락처 이력서로 준비 화면부터 진행, 정상 동작 확인 (박은영 보고. 단계별 세부 관찰은 기록하지 않았다) |
 | 375px 폭 | 가로 스크롤 없음 (`scrollWidth` 375), 직무 선택지가 한 줄에 하나 |
 
 - 세션 생성 중에는 "질문 만드는 중…" 버튼 문구와 안내 한 줄이 보였다. 응답 시간은 재지 않았다 (확인 시점 사이에 20초를 기다려서 화면 기준 시간은 정확하지 않다)
-- 가상 이력서에 이메일·전화번호가 없어 지운 개인정보 목록 표시는 실제 API로 확인하지 않았다. 목 데이터(이메일 1개)로만 확인했다
 
 ## 남은 문제
 - 원티드 성공 경로(실제 공고 ID)는 화면에서 확인하지 않았다. 백엔드는 F2-1 스모크에서 원티드 394235로 확인됐다 ([CHECKLIST](../../docs/CHECKLIST.md) 세션 저장)
@@ -60,5 +62,6 @@ cd frontend/web && npm install && npm test
 cd frontend/web && VITE_USE_MOCK=false npx vite
 ```
 
-- 세션 1개당 OpenAI 호출은 이력서·공고 구조화, 질문 생성, 페르소나 변환이다. 이번 확인은 세션 생성 2회(502 1회, 201 1회)
-- 가상 이력서 PDF는 `model-labs/resume-parsing/run.py`의 `make_pdf`로 만든다. 이 파일은 불러오기만 해도 `main()`이 돌아 가상 이력서 3개를 LLM으로 구조화하고 `results/`를 덮어쓴다. 이번에도 그렇게 돼서 `results/`는 git으로 되돌렸다
+- 세션 1개당 OpenAI 호출은 이력서·공고 구조화, 질문 생성, 페르소나 변환이다. 에이전트 확인은 세션 생성 2회(502 1회, 201 1회). 박은영 직접 확인분은 세지 않았다
+- 가상 연락처 이력서 PDF: `uv run --group model-labs python model-labs/f1-5-setup-screen-check/make_pdf.py data/samples/resume_03_data_scientist.md <출력.pdf>` (API 호출 없음, 맑은 고딕 글꼴 필요)
+- 연락처 없는 가상 이력서 PDF는 `model-labs/resume-parsing/run.py`의 `make_pdf`로 만든다. 이 파일은 불러오기만 해도 `main()`이 돌아 가상 이력서 3개를 LLM으로 구조화하고 `results/`를 덮어쓴다. 이번에도 그렇게 돼서 `results/`는 git으로 되돌렸다
