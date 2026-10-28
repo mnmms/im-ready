@@ -129,7 +129,8 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
 F2-1 구현 [제안: 10.27]:
-- 시도 한도는 연습 모드 질문당 5번, 실전 모드 질문당 1번이다 (실전 모드는 다시 말하기가 없다, PRD 3번). 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED`
+- 시도 한도는 연습 모드 질문당 5번, 실전 모드 질문당 1번이다 (실전 모드는 다시 말하기가 없다, PRD 3번). 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED`. 같은 질문에 업로드가 동시에 와서 같은 시도 번호를 차지하려 해도(DB unique 위반) 같은 409다. 다른 DB 오류는 500이다
+- [제안: 10.28, 이소정] 응답에 이 질문에 남은 시도 수 `attempts_left`를 넣으면 화면이 모드별 한도를 몰라도 된다. 409를 받았을 때의 안내 문구와 함께 연습 모드 화면(F4-2) 때 정한다
 - 종료된 세션에 답하면 409 `SESSION_ENDED`. 다른 세션의 질문 ID면 404 `NOT_FOUND`. 빈 녹음 파일이면 400 `INVALID_AUDIO`
 - 질문 순서는 서버가 강제하지 않는다. 연습 모드는 질문을 골라 답하고, 실전 모드는 화면이 `questions` 순서대로 진행한다
 - `transcript`, `metrics`, `evaluation`, `feedback`은 해당 태스크가 붙기 전까지 `null`이다
