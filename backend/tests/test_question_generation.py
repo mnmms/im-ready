@@ -144,6 +144,10 @@ def test_banned_topic_twice_is_llm_failed():
     ("서비스 건강 상태 모니터링 대시보드를 만든 경험", False),
     ("결혼정보 서비스의 추천 모델을 개선한 경험", False),
     ("가족 단위 고객의 구매 패턴을 분석한 경험", False),
+    # work sentences that the first narrowing flagged by mistake
+    ("API 키가 몇 개 필요한지 설계한 경험", False),
+    ("고객 연령이 몇 세인지 분석한 경험", False),
+    ("기혼 고객 대상 마케팅 모델을 만든 경험", False),
     ("출신 지역이 어디인가요?", True),
     ("혼인 여부를 말씀해 주세요", True),
     ("부모님 직업은 무엇인가요?", True),
@@ -154,6 +158,16 @@ def test_banned_topic_twice_is_llm_failed():
     ("건강 상태는 어떠신가요?", True),
     ("키가 몇인가요?", True),
     ("자녀가 있으신가요?", True),
+    # request forms and family questions that the narrowed pattern missed (PR #31 review)
+    ("몸무게를 말씀해 주세요", True),
+    ("출신 지역을 알려 주세요", True),
+    ("가족 관계를 말씀해 주세요", True),
+    ("부모님은 무슨 일을 하시나요?", True),
+    ("부모님께서는 어떤 일을 하시나요?", True),
+    ("종교를 가지고 계신가요?", True),
+    ("나이를 여쭤봐도 될까요?", True),
+    ("미혼이신가요?", True),
+    ("나이가 몇 세인가요?", True),
 ])
 def test_banned_terms_do_not_catch_ordinary_work_words(text, banned):
     assert bool(banned_terms(text)) is banned
