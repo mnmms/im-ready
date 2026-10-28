@@ -52,8 +52,9 @@ export default function App() {
         ) : (
           <>
             <button type="button" className="btn-primary" onClick={start} disabled={loading}>
-              세션 시작
+              {loading ? '세션 만드는 중…' : '세션 시작'}
             </button>
+            {loading && <p role="status">질문을 만들고 있습니다. 10초 넘게 걸릴 수 있습니다.</p>}
             {error && (
               <p role="alert" className="error">
                 {error}
