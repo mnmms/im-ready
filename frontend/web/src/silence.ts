@@ -1,4 +1,4 @@
-const VOICE_RMS = 0.02 // shortcut: fixed loudness threshold, tune with real mics if it cuts people off
+const VOICE_RMS = 0.01 // measured on one PC (26.10.28): quiet room 0.001-0.006, normal voice about 0.022; shortcut: fixed value, tune with other mics
 const POLL_MS = 200
 
 // Calls onSilence once after `silenceMs` without voice (counted from the start). Returns a stop function.
