@@ -55,7 +55,7 @@
 | 502 | JOB_POSTING_FAILED (원티드 조회 실패, 프론트는 텍스트 입력을 안내), LLM_FAILED |
 
 ### 구조화된 공고 (`job_posting`) [제안: 10.27]
-F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. `POST /sessions`가 세션 행을 먼저 저장한 뒤 그 `session_id`를 넘겨 부르고(구조화 로그가 세션에 연결되게), 결과 전체를 `sessions.posting_structured`에, `source`를 `sessions.posting_source`에 저장한다 (F2-1). 원티드 조회가 실패해 텍스트로 이어 간 경우 `source`는 `text`다. 이력서·공고 구조화, 질문 생성, 질문 저장 중 하나가 실패하면 만든 세션 행을 지우고 오류를 돌려준다. 사용자 기능인 세션 삭제(6번)와 다른 내부 롤백이며, 이때 실패한 노드의 로그는 `session_id`가 null이 된다 [제안: 10.27]. 원티드 본문을 가공한 결과도 저장한다 [제안: 10.27, 박은영 결정, 이소정 확인 전. 원티드 약관 확인 전, PRD 9번]. 원문(원티드 응답, 붙여넣은 텍스트)은 저장하지 않는다. 구조화 결과는 F1-4 질문 생성에 넘긴다. 원티드 경로와 붙여넣기 경로의 키가 같다.
+F1-3 모듈 `backend/app/job_posting.py`의 `structure_posting()`이 만든다. `POST /sessions`가 세션 행을 먼저 저장한 뒤 그 `session_id`를 넘겨 부르고(구조화 로그가 세션에 연결되게), 결과 전체를 `sessions.posting_structured`에, `source`를 `sessions.posting_source`에 저장한다 (F2-1). 원티드 조회가 실패해 텍스트로 이어 간 경우 `source`는 `text`다. 이력서·공고 구조화, 질문 생성, 질문 저장 중 하나가 실패하면 만든 세션 행을 지우고 오류를 돌려준다. 사용자 기능인 세션 삭제(6번)와 다른 내부 롤백이며, 이때 실패한 노드의 로그는 `session_id`가 null이 된다 [제안: 10.27]. 원티드 본문을 가공한 결과도 저장한다 [제안: 10.27, 박은영 결정, 이소정 확인 전. 원티드에 프로젝트 용도로 확인받고 키를 발급받은 것을 이용 허락으로 봄(10.28), PRD 10번]. 원문(원티드 응답, 붙여넣은 텍스트)은 저장하지 않는다. 구조화 결과는 F1-4 질문 생성에 넘긴다. 원티드 경로와 붙여넣기 경로의 키가 같다.
 
 - `job_posting_id`는 공고 ID 숫자 또는 `https://www.wanted.co.kr/wd/<ID>` URL(쿼리·해시 무시)을 받는다. 원티드 조회가 실패했을 때 `job_posting_text`가 있으면 텍스트로 이어 가고, 없으면 502 `JOB_POSTING_FAILED`다. 원티드가 아닌 URL도 `JOB_POSTING_FAILED`다
 - 공고 텍스트는 20,000자까지 받는다. 넘으면 400 `INVALID_REQUEST`다
