@@ -11,7 +11,7 @@ F1-5 완료 조건 "목 데이터와 실제 API로 동작"을 확인한다. 준�
 
 ## 방법
 - 날짜: 26.10.28. 환경: 박은영 PC(Windows), 에이전트(Claude Code)가 데스크톱 앱 내장 브라우저(Chromium)로 조작. #38 위로 옮긴 뒤에는 박은영이 같은 브라우저에서 직접 조작해 확인했다
-- 백엔드: 이 브랜치(master e221113 기준)를 `uv run uvicorn`으로 실행, 개발용 Supabase와 OpenAI·원티드 실제 호출
+- 백엔드: 이 브랜치(처음에는 master e221113 기준, 뒤에는 #38 브랜치 위)를 `uv run uvicorn`으로 실행, 개발용 Supabase와 OpenAI·원티드 실제 호출
 - 프론트: `VITE_USE_MOCK=false`로 `vite` 개발 서버
 - 내장 브라우저에 파일 선택 도구가 없어, PDF를 개발 서버 `public/`에 잠시 두고 페이지 스크립트로 파일 입력에 넣었다 (확인 뒤 지움). 그 외 클릭·입력은 실제 화면 조작
 - 목 모드는 `App.test.tsx`(vitest, jsdom)로 확인했다
