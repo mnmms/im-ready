@@ -40,7 +40,8 @@ async function startSession(mode?: RegExp) {
   await user.type(screen.getByLabelText('공고 내용'), '가상 공고: AI 엔지니어')
   await user.click(button('다음: 면접 설정'))
   if (mode) await user.click(screen.getByLabelText(mode))
-  await user.click(button('면접 시작'))
+  await user.click(button('다음: 준비'))
+  await user.click(await screen.findByRole('button', { name: '준비됐어요, 면접 시작' }))
 }
 
 test('setup shows the redacted resume and the chosen mode in the summary', async () => {
@@ -91,4 +92,39 @@ test('mic permission denied shows a message and stays on the question', async ()
   await startSession()
   await userEvent.click(await screen.findByRole('button', { name: '답변 시작' }))
   expect((await screen.findByRole('alert')).textContent).toContain('마이크')
+})
+
+async function openReady() {
+  const user = userEvent.setup()
+  await user.upload(screen.getByLabelText('PDF 파일'), pdf())
+  await screen.findByLabelText('AI로 보낼 이력서 텍스트')
+  await user.type(screen.getByLabelText(/원티드 공고 링크/), '12345')
+  await user.click(button('다음: 면접 설정'))
+  await user.click(button('다음: 준비'))
+  return user
+}
+
+test('ready routine shows the settings and can be skipped', async () => {
+  render(<App />)
+  const user = await openReady()
+  expect(screen.getByRole('list', { name: '면접 설정' }).textContent).toContain('연습용')
+  expect(screen.getByText('카메라 미리보기는 준비 중이에요')).toBeTruthy()
+  await user.click(await screen.findByRole('button', { name: '루틴 건너뛰고 바로 시작' }))
+  expect(await screen.findByText('1 / 5')).toBeTruthy()
+})
+
+test('going back from the ready routine keeps the entered documents', async () => {
+  render(<App />)
+  const user = await openReady()
+  await user.click(button('나가기'))
+  await user.click(button('서류 다시 올리기'))
+  expect(((await screen.findByLabelText('AI로 보낼 이력서 텍스트')) as HTMLTextAreaElement).value).toContain('[이메일]')
+})
+
+test('mic test shows the permission guide when the mic is blocked', async () => {
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockRejectedValue(new Error('denied')) } })
+  render(<App />)
+  const user = await openReady()
+  await user.click(button('마이크 테스트'))
+  expect((await screen.findByRole('alert')).textContent).toContain('자물쇠 아이콘')
 })

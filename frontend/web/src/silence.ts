@@ -30,3 +30,22 @@ export function watchVoice(stream: MediaStream, silenceMs: number, onSilence: (h
   }, POLL_MS)
   return stop
 }
+
+// Reports the input level every POLL_MS for the mic test on the ready screen. Returns a stop function.
+export function watchLevel(stream: MediaStream, onLevel: (rms: number, voice: boolean) => void): () => void {
+  if (typeof AudioContext === 'undefined') return () => {}
+
+  const ctx = new AudioContext()
+  const analyser = ctx.createAnalyser()
+  ctx.createMediaStreamSource(stream).connect(analyser)
+  const samples = new Float32Array(analyser.fftSize)
+  const id = window.setInterval(() => {
+    analyser.getFloatTimeDomainData(samples)
+    const rms = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length)
+    onLevel(rms, rms > VOICE_RMS)
+  }, POLL_MS)
+  return () => {
+    window.clearInterval(id)
+    void ctx.close()
+  }
+}

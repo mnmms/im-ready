@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { createSession, redactResume } from './api/client'
-import type { Job, Mode, ResumeRedacted, SessionCreated } from './api/types'
+import { redactResume } from './api/client'
+import type { CreateSessionInput, Job, Mode, ResumeRedacted } from './api/types'
 
 // Same limits as POST /sessions (API.md section 1)
 const MIN_RESUME_CHARS = 20
@@ -17,7 +17,8 @@ const MODES: { value: Mode; label: string; desc: string }[] = [
 
 type PostingSource = 'wanted' | 'text'
 
-export default function Setup({ onCreated }: { onCreated: (session: SessionCreated) => void }) {
+// Canvas 1 (documents) and 2 (settings). The session is created on the ready step (Ready.tsx).
+export default function Setup({ onNext }: { onNext: (input: CreateSessionInput) => void }) {
   const [step, setStep] = useState<'upload' | 'settings'>('upload')
   const [job, setJob] = useState<Job>('ai_engineer')
   const [fileName, setFileName] = useState('')
@@ -27,12 +28,12 @@ export default function Setup({ onCreated }: { onCreated: (session: SessionCreat
   const [postingId, setPostingId] = useState('')
   const [postingText, setPostingText] = useState('')
   const [mode, setMode] = useState<Mode>('practice')
-  const [busy, setBusy] = useState<'' | 'redact' | 'session'>('')
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   async function upload(file: File | undefined) {
     if (!file) return
-    setBusy('redact')
+    setBusy(true)
     setError('')
     setFileName(file.name)
     try {
@@ -44,30 +45,20 @@ export default function Setup({ onCreated }: { onCreated: (session: SessionCreat
       setResumeText('')
       setError(e instanceof Error ? e.message : '요청에 실패했습니다.')
     } finally {
-      setBusy('')
+      setBusy(false)
     }
   }
 
-  async function start() {
-    setBusy('session')
-    setError('')
-    try {
-      onCreated(
-        await createSession({
-          resumeText,
-          job,
-          // shortcut: persona fixed until the persona selection screen (F6-2)
-          persona: 'friendly',
-          mode,
-          jobPostingId: postingSource === 'wanted' ? postingId.trim() : undefined,
-          jobPostingText: postingSource === 'text' ? postingText.trim() : undefined,
-        }),
-      )
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '요청에 실패했습니다.')
-    } finally {
-      setBusy('')
-    }
+  function next() {
+    onNext({
+      resumeText,
+      job,
+      // shortcut: persona fixed until the persona selection screen (F6-2)
+      persona: 'friendly',
+      mode,
+      jobPostingId: postingSource === 'wanted' ? postingId.trim() : undefined,
+      jobPostingText: postingSource === 'text' ? postingText.trim() : undefined,
+    })
   }
 
   const posting = postingSource === 'wanted' ? postingId.trim() : postingText.trim()
@@ -117,18 +108,13 @@ export default function Setup({ onCreated }: { onCreated: (session: SessionCreat
           </dl>
         </section>
         <div className="actions">
-          <button type="button" className="btn-primary" onClick={start} disabled={!!busy}>
-            {busy === 'session' ? '질문 만드는 중…' : '면접 시작'}
+          <button type="button" className="btn-primary" onClick={next}>
+            다음: 준비
           </button>
-          <button type="button" className="btn-secondary" onClick={() => {
-            setError('')
-            setStep('upload')
-          }} disabled={!!busy}>
+          <button type="button" className="btn-secondary" onClick={() => setStep('upload')}>
             서류 다시 올리기
           </button>
         </div>
-        {busy === 'session' && <p role="status">이력서와 공고를 분석해 질문을 만들고 있어요. 10초 넘게 걸릴 수 있어요.</p>}
-        {errorAlert}
       </>
     )
   }
@@ -155,9 +141,9 @@ export default function Setup({ onCreated }: { onCreated: (session: SessionCreat
         <h2 id="resume-title">이력서 (텍스트 PDF만)</h2>
         <label className="field">
           PDF 파일
-          <input type="file" accept="application/pdf,.pdf" onChange={(e) => upload(e.target.files?.[0])} disabled={!!busy} />
+          <input type="file" accept="application/pdf,.pdf" onChange={(e) => upload(e.target.files?.[0])} disabled={busy} />
         </label>
-        {busy === 'redact' && <p role="status">{fileName}에서 텍스트를 읽고 있어요.</p>}
+        {busy && <p role="status">{fileName}에서 텍스트를 읽고 있어요.</p>}
         {redacted && (
           <>
             <p>

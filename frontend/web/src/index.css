@@ -240,6 +240,63 @@ main.container {
   cursor: pointer;
 }
 
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: #352c8a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ready {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.camera-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text-sub);
+}
+
+.breath {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.breath strong {
+  font-size: 22px;
+}
+
+.breath-count {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+meter {
+  width: 100%;
+  height: 16px;
+}
+
 .error {
   color: #b42318;
 }
@@ -251,7 +308,8 @@ main.container {
   .gnb nav {
     display: none;
   }
-  .choices {
+  .choices,
+  .ready {
     grid-template-columns: minmax(0, 1fr);
   }
 }
