@@ -124,6 +124,16 @@ def test_quotes_joined_with_an_ellipsis_match_when_every_part_is_in_the_answer()
     assert out["competency"]["evidence"] == [joined]
 
 
+def test_clauses_stitched_from_different_sentences_without_an_ellipsis_still_count():
+    # gpt-4o-mini quoted an action this way; failing it dropped the action and capped a 5-point answer at 2
+    stitched = "제가 맡은 일은 원인을 찾는 거였고요. 그래서 제가 콘텐츠 기반 임베딩을 추가했고, 클릭률이 3% 회복됐습니다."
+    made_up = "제가 맡은 일은 원인을 찾는 거였고요. 그래서 제가 서버를 교체했고, 클릭률이 3% 회복됐습니다."
+    assert run(FakeLLM(result(star={"s": "추천 모델의 클릭률이 갑자기 떨어졌습니다", "t": None,
+                                    "a": stitched, "r": "클릭률이 3% 회복됐습니다"})))["star"]["a"] is True
+    out = run(FakeLLM(result(star={"s": None, "t": None, "a": made_up, "r": "클릭률이 3% 회복됐습니다"}, score=4)))
+    assert out["star"]["a"] is False and out["competency"]["score"] == 2
+
+
 def test_evidence_is_deduplicated_and_capped():
     quotes = ["추천 모델의 클릭률이 갑자기 떨어졌습니다", "추천 모델의 클릭률이 갑자기 떨어졌습니다",
               "제가 맡은 일은 원인을 찾는 거였고요", "제가 콘텐츠 기반 임베딩을 추가했고", "클릭률이 3% 회복됐습니다"]

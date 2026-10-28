@@ -72,9 +72,14 @@ def _squash(text: str) -> str:
     return re.sub(r"[\s.,!?·…\"'“”‘’]", "", text)
 
 
+# The model joins skipped text with "..." ("A ... B"), and also stitches clauses of different sentences without
+# marking the gap (2 of the 30 F3-2 sample answers lost their action or result that way and were capped at 2).
+_CLAUSE_BREAK = re.compile(r"\.{2,}|…|[,.!?](?=\s|$)")
+
+
 def _quoted(quote: str | None, transcript: str) -> bool:
-    """Each part of the quote is in the answer; the model joins skipped text with "...", as in "A ... B"."""
-    parts = [_squash(p) for p in re.split(r"\.{2,}|…", quote or "")]
+    """Each clause of the quote is in the answer, so stitched clauses pass and a made-up clause still fails."""
+    parts = [_squash(p) for p in _CLAUSE_BREAK.split(quote or "")]
     return any(parts) and all(p in _squash(transcript) for p in parts if p)
 
 
