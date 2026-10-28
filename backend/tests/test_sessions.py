@@ -5,6 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import rubric, sessions
+from postgrest.exceptions import APIError
+
 from app.errors import ApiError
 from app.main import app
 
@@ -53,6 +55,8 @@ class FakeQuery:
         kind, data = self.op
         if kind == "insert" and self.table in self.db.fail_insert:
             raise RuntimeError(f"insert into {self.table} failed")
+        if kind == "insert" and self.table in self.db.insert_error:
+            raise self.db.insert_error[self.table]
         matched = [r for r in self.rows if all(r.get(c) == v for c, v in self.filters)]
         if kind == "select":
             out = matched
@@ -76,7 +80,7 @@ class FakeQuery:
 
 class FakeDb:
     def __init__(self):
-        self.tables, self.fail_insert = {}, set()
+        self.tables, self.fail_insert, self.insert_error = {}, set(), {}
 
     def table(self, name):
         return FakeQuery(self, name)
@@ -293,6 +297,21 @@ def test_attempt_limit_per_mode(mode, limit):
     res = post_answer(body["session_id"], qid)
     assert res.status_code == 409
     assert res.json()["error"]["code"] == "ATTEMPT_LIMIT_EXCEEDED"
+
+
+def test_parallel_upload_hitting_unique_attempt_is_a_409(db):
+    body = post_session(form=base_form | {"mode": "real"}).json()
+    # what PostgREST raises when the other upload already took attempt 1 between our count and insert
+    db.insert_error["attempts"] = APIError({"code": "23505", "message": "duplicate key value violates unique constraint"})
+    res = post_answer(body["session_id"], body["questions"][0]["id"])
+    assert (res.status_code, res.json()["error"]["code"]) == (409, "ATTEMPT_LIMIT_EXCEEDED")
+
+
+def test_other_db_error_on_answer_stays_a_500(db):
+    body = post_session().json()
+    db.insert_error["attempts"] = APIError({"code": "08006", "message": "connection failure"})
+    with pytest.raises(APIError):   # TestClient re-raises unhandled errors; the server answers 500
+        post_answer(body["session_id"], body["questions"][0]["id"])
 
 
 def test_answer_rejects_question_of_another_session():

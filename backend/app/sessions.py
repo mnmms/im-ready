@@ -6,6 +6,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
+from postgrest.exceptions import APIError
 from pydantic import BaseModel
 
 from app import rubric
@@ -170,12 +171,18 @@ def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: UploadFi
     attempt_no = max((a["attempt_no"] for a in done), default=0) + 1
     if attempt_no > ATTEMPT_LIMIT[session["mode"]]:
         raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.")
-    # shortcut: two parallel uploads for one question can race; unique (question_id, attempt_no) rejects the second with a 500
-    attempt = db.table("attempts").insert({
-        "user_id": session["user_id"], "job": session["job"], "session_id": session["id"], "mode": session["mode"],
-        "question_id": question["id"], "competency_id": question["competency_id"], "attempt_no": attempt_no,
-        "rubric_version": session["rubric_version"],
-    }).execute().data[0]
+    try:
+        attempt = db.table("attempts").insert({
+            "user_id": session["user_id"], "job": session["job"], "session_id": session["id"], "mode": session["mode"],
+            "question_id": question["id"], "competency_id": question["competency_id"], "attempt_no": attempt_no,
+            "rubric_version": session["rubric_version"],
+        }).execute().data[0]
+    except APIError as e:
+        # Two parallel uploads for one question both pass the count above; unique (question_id, attempt_no) stops the
+        # second. That is the same conflict as the limit, while any other DB error stays a 500.
+        if e.code != "23505":   # unique_violation
+            raise
+        raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.") from e
     return AnswerSaved(
         answer_id=attempt["id"], attempt=attempt_no, rubric_version=attempt["rubric_version"],
         attempted_at=attempt["attempted_at"],
