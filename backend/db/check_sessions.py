@@ -44,7 +44,7 @@ def main():
         sessions[name] = body
         print(name, r.status_code, f"{time.perf_counter() - t:.1f}s", body.get("session_id") or body.get("error"))
 
-    print("== 2. answer flow on a practice session (expect attempt 1, 2 / end 200 / 409 SESSION_ENDED)")
+    print("== 2. answer flow on a practice session (expect attempt 1 x5, then 2 / end 200 / 409 SESSION_ENDED)")
     r = c.post("/sessions", headers=H,
                data=RESUME | {"job": "data_scientist", "persona": "strict", "mode": "practice", "job_posting_text": TEXT})
     s = r.json()
@@ -52,9 +52,9 @@ def main():
     for q in s["questions"]:
         print(" ", q["competency_id"], q["text"])
     q = s["questions"][0]["id"]
-    for _ in range(2):
-        r = c.post(f"/sessions/{s['session_id']}/answers", headers=H, data={"question_id": q}, files=AUDIO)
-        print("answer", r.status_code, r.json().get("attempt"))
+    for question in s["questions"] + [s["questions"][0]]:   # every question once, then a retry of the first
+        r = c.post(f"/sessions/{s['session_id']}/answers", headers=H, data={"question_id": question["id"]}, files=AUDIO)
+        print("answer", question["competency_id"], r.status_code, r.json().get("attempt"))
     r = c.post(f"/sessions/{s['session_id']}/end", headers=H, data={"end_reason": "user_stop"})
     print("end", r.status_code, r.json().get("status"))
     r = c.post(f"/sessions/{s['session_id']}/answers", headers=H, data={"question_id": q}, files=AUDIO)
