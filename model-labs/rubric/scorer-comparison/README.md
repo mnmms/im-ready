@@ -17,6 +17,7 @@ F3-2 샘플 답변 30개를 여러 채점자가 서로 보지 않고 채점해, 
 | 파일 | 내용 |
 |---|---|
 | [key.json](key.json) | 답변 번호(S01 …)와 원래 답변 ID의 대응표. [tools/scoring-page/build_page.py](../../../tools/scoring-page/build_page.py)가 만든다 |
+| [rate_with_gemini.py](rate_with_gemini.py) | Gemini로 30개를 블라인드 채점해 `results/ratings/gemini-<모델>.json`을 쓴다 (F8-5, `GEMINI_API_KEY` 필요) |
 | [agreement.py](agreement.py) | `results/ratings/*.json`을 읽어 일치도를 계산하고 `results/agreement.json`을 쓴다 |
 | `results/ratings/<채점자>.json` | 채점자별 점수 |
 | [results/agreement.json](results/agreement.json) | 일치도 계산 결과 |
@@ -47,3 +48,20 @@ uv run python model-labs/rubric/scorer-comparison/agreement.py
 - **독립 채점자가 아니다.** 답변을 쓴 것도 Claude이고, 같은 앵커 문장을 보고 썼다. 그래서 "답변이 앵커대로 쓰였다"는 확인일 뿐, 사람과 AI의 일치도(REQ-13)는 아니다.
 - **AI와의 차이는 gpt-4o-mini 쪽 문제로 보인다.** 에이전트는 의도대로 줬고, 차이 13개는 gpt-4o-mini가 5점 답변 7개에 4점, 1점 답변 3개에 2점, 3점 답변 3개에 2·4점을 준 것이다(`model-labs/rubric/llm-scoring`). 평가 모델의 양 끝 몰림 경향과 같다.
 - **다른 계열 채점은 F8-5에서 한다.** F8-1은 채점 도구(블라인드 번호, 일치도 계산)와 에이전트 1벌까지다 [제안: 10.28]. PRD 8번 검증 계획의 "다른 계열을 포함한 2개 이상"은 F8-5에서 답변을 쓴 모델(Claude)과 다른 계열 모델 1벌을 더해 채운다. 사람 채점자를 구할 수 없어 사람 2~3명 채점에서 바꿨다 (PRD 8번).
+
+### 26.10.28 다른 계열 모델 채점 1벌 (F8-5, 사람 채점 아님)
+- **채점한 쪽:** `gemini-3.1-pro-preview`, temperature 0, 1회 ([rate_with_gemini.py](rate_with_gemini.py)). 답변을 쓴 Claude와도, 평가 모델인 OpenAI와도 다른 계열이다. 받은 자료는 Claude 에이전트와 같다 (채점 원칙, 역량 정의, 행동지표, 반증지표, 앵커, 질문, 전사). 의도 점수와 AI 점수는 넣지 않았다
+- `gemini-2.5-pro`는 모델 목록에는 있으나 호출하면 404여서 쓰지 못했다. `gemini-3.1-pro-preview`는 preview라 나중에 같은 이름으로 다시 돌리면 결과가 달라질 수 있다
+
+| 비교 | 일치 | ±1 이내 | QWK |
+|---|---|---|---|
+| Gemini vs 의도 점수 | 30/30 | 30/30 | 1.0 |
+| Gemini vs Claude 에이전트 | 30/30 | 30/30 | 1.0 |
+| Gemini vs AI(gpt-4o-mini 최빈) | 17/30 | 30/30 | 0.902 |
+
+**해석과 한계**
+- **의도 점수는 정답이 아니다.** 답변을 1·3·5점 앵커에 맞춰 쓰겠다는 작성자의 의도일 뿐이다. 두 계열이 의도와 같았다는 것은 "앵커 문장과 답변을 나란히 놓고 읽으면 의도대로 읽힌다"까지만 말해 준다
+- **gpt-4o-mini의 2·4점이 더 나은 판단일 수 있다.** 채점 원칙은 앵커 조건을 일부만 충족하면 낮은 쪽, 한 가지 더 충족하면 중간 점수를 주게 한다. 5점 답변 7개에 준 4점이 "5점 조건 중 빠진 것이 있다"는 판단이라면 맞는 채점일 수 있다. Claude와 Gemini는 앵커 문장에 맞춰 쓴 답변을 앵커 문장으로 읽어 1·3·5점에만 붙었을 수도 있다
+- **어느 쪽이 맞는지는 이 기록으로 정할 수 없다.** 차이 13개마다 gpt-4o-mini의 근거(빠졌다고 본 조건)가 답변에 실제로 빠져 있는지 확인해야 한다. 이 확인과 앵커 수정은 F8-2에서 한다
+- **쉬운 시험이다.** 샘플은 1·3·5점 앵커에 맞춰 쓴 답변뿐이라 경계가 뚜렷하다. 2·4점 경계의 답변이나 실제 답변에서도 이만큼 일치한다는 근거는 아니다
+- 사람 판단과의 일치는 여전히 검증하지 않았다 (PRD 8번, 사람 검증 [미정])
