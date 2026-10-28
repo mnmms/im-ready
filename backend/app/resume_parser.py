@@ -21,6 +21,7 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 from app.errors import ApiError
+from app.llm_config import llm_model
 from app.run_log import log_node, text_summary
 
 PROMPT_VERSION = "v1"       # bump when SYSTEM_PROMPT or RESUME_SCHEMA changes (docs/VERSIONS.md)
@@ -134,7 +135,7 @@ async def structure_resume(
     today: the reference date for periods written as '현재' (the model does not know the date).
     Each call is a `resume_structuring` row in run_logs (F0-9) with sizes and counts only, never the resume text.
     """
-    model = os.getenv("LLM_MODEL") or "gpt-4o-mini"
+    model = llm_model()
     masked = redact(text)[0][:MAX_TEXT_CHARS]
     async with log_node(
         "resume_structuring", user_id=user_id, session_id=session_id,
