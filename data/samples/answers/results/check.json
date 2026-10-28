@@ -253,48 +253,46 @@
  "tts-cm-filler": {
   "style": "filler",
   "base": "ds-cm-3",
-  "seconds": 28.6,
-  "text": "음, 이탈 예측 결과를 영업팀에 발표했습니다. 영업팀은 모델 지표보다 누구에게 연락해야 하는지가 어, 궁금할 것 같아서 음, 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 어, 위험 이유 3가지를 막대그래프 한 장으로 정리했습니다. 발표 후에 어, 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
+  "seconds": 25.4,
+  "text": "음, 이탈 예측 결과를 어, 영업팀에 발표했습니다. 영업팀은 음, 모델 지표보다 누구에게 연락해야 하는지가 어, 궁금할 것 같아서, 음, 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 어, 위험 이후 3가지를 막대그래프 한 장으로 정리했습니다. 음, 발표 후에 어, 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
   "metrics": {
-   "speech_rate_wpm": 93,
+   "speech_rate_wpm": 112,
    "pauses": {
-    "count": 3,
-    "total_sec": 2.68,
-    "max_sec": 1.18
+    "count": 6,
+    "total_sec": 3.7,
+    "max_sec": 0.68
    },
    "filler_words": {
-    "count": 5,
+    "count": 8,
     "items": {
-     "음": 2,
-     "어": 3
+     "음": 4,
+     "어": 4
     }
    },
    "volume": {
     "segments_db": [
-     -10.8,
-     -8.5,
      -9.2,
-     -7.6,
-     -5.4
+     -4.9,
+     -4.2,
+     -3.3,
+     -4.7
     ],
-    "std_db": 18.6,
-    "trend_db": 1.8
+    "std_db": 14.3,
+    "trend_db": 4.1
    },
    "tone": {
-    "f0_median_hz": 142.8,
-    "f0_std_semitone": 3.12,
+    "f0_median_hz": 144.2,
+    "f0_std_semitone": 3.09,
     "flag": null
    },
    "tremor": {
-    "jitter_pct": 2.29,
-    "shimmer_pct": 7.23,
+    "jitter_pct": 2.25,
+    "shimmer_pct": 7.48,
     "flag": null
    }
   },
-  "fails": [
-   "습관어 5번 < 6"
-  ],
-  "ok": false
+  "fails": [],
+  "ok": true
  },
  "tts-cm-fast": {
   "style": "fast",
