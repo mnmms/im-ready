@@ -5,7 +5,7 @@ from functools import cache
 from typing import Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from postgrest.exceptions import APIError
 from pydantic import BaseModel
 
@@ -16,6 +16,7 @@ from app.errors import ApiError
 from app.job_posting import structure_posting
 from app.question_generation import generate_questions
 from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
+from app.tts import synthesize
 
 log = logging.getLogger(__name__)
 
@@ -154,6 +155,17 @@ def _fill_session(
         session_id=session_id, job=job, persona=persona, mode=mode,
         questions=[Question(id=q["id"], competency_id=q["competency_id"], text=q["text"]) for q in questions],
     )
+
+
+@router.get("/sessions/{session_id}/questions/{question_id}/audio")
+async def question_audio(session_id: UUID, question_id: UUID) -> Response:
+    # An ended session still serves audio: the report may replay a question. The audio is made per request, never stored.
+    session = await asyncio.to_thread(_one, "sessions", id=str(session_id))
+    question = session and await asyncio.to_thread(_one, "questions", id=str(question_id), session_id=session["id"])
+    if not question:
+        raise ApiError(404, "NOT_FOUND", "이 세션의 질문을 찾을 수 없습니다.")
+    audio = await synthesize(question["text"], user_id=session["user_id"], session_id=session["id"])
+    return Response(audio, media_type="audio/mpeg")
 
 
 @router.post("/sessions/{session_id}/answers", response_model=AnswerSaved)
