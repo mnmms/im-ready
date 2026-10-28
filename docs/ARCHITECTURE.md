@@ -112,7 +112,7 @@ flowchart LR
 | 테이블 | 역할 |
 |---|---|
 | users | 사용자. F7 전에는 임시 단일 user 1명(개발 시드 `backend/db/seeds/dev_user.sql`) |
-| competencies, weakness_tags | 직무별 평가 역량과 약점 표준 키. 역량 원본은 `backend/app/rubric/*.toml`(F1-1)이고, 백엔드가 세션을 처음 만들 때 그 직무의 역량을 이 테이블에 upsert한다 [제안: 10.27, F2-1. 10.28 이소정 인지, DB 영역 확인 전]. 약점 키는 F3-1에서 확정 후 채운다 |
+| competencies, weakness_tags | 직무별 평가 역량과 약점 표준 키. 역량 원본은 `backend/app/rubric/*.toml`(F1-1)이고, 백엔드가 세션을 처음 만들 때 그 직무의 역량을 이 테이블에 upsert한다 [확정: 10.28, 이소정 확인. 추가 DB 작업 없음]. 약점 키는 F3-1에서 확정 후 채운다 |
 | sessions | 면접 한 회차. 직무, 모드, 페르소나, 구조화된 이력서·공고, 루브릭 버전, 종료 사유 |
 | questions | 세션당 질문 5개 |
 | attempts | 답변 시도. 저장 키 9개(사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각)와 전사, 단어 타임스탬프, 음성 지표, 평가, 피드백, 영상 분석(세부 항목, 저장 여부, 계산 위치 [미정])과 모델·프롬프트 버전(`llm_model`, `stt_model`, `metrics_module`, `prompt_version`, 각각 문자열 열)을 담는다. 회차별 비교는 이 테이블로 한다 |
