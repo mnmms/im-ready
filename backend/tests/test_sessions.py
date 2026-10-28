@@ -1,3 +1,4 @@
+import asyncio
 from uuid import uuid4
 
 import pytest
@@ -113,6 +114,8 @@ def llm(monkeypatch):
     async def fake_structure_resume(text, *, session_id=None, **_):
         state["resume_text"] = text
         state["session_ids"].append(session_id)
+        await asyncio.sleep(0.05)   # still running when a fast posting failure comes back
+        state["resume_done"] = True
         if state["resume_error"]:
             raise state["resume_error"]
         return {"experiences": ["가상 경험"]}
@@ -206,6 +209,18 @@ def test_failed_posting_leaves_no_session(db, posting):
     assert (res.status_code, res.json()["error"]["code"]) == (502, "JOB_POSTING_FAILED")
     assert db.tables["sessions"] == []
     assert posting["session_id"]   # the row existed while structuring, so its run_logs could point at it
+
+
+def test_failed_posting_cancels_resume_structuring(posting, llm):
+    posting["error"] = ApiError(502, "JOB_POSTING_FAILED", "원티드 공고를 가져오지 못했습니다.")
+
+    async def run():
+        with pytest.raises(ApiError):
+            await sessions.create_session(RESUME_TEXT, "ai_engineer", "friendly", "real", "1", None)
+        await asyncio.sleep(0.1)   # the same loop keeps going, so an uncancelled resume call would finish here
+
+    asyncio.run(run())
+    assert "resume_done" not in llm
 
 
 def test_posting_is_structured_with_the_saved_session_id(db, posting):

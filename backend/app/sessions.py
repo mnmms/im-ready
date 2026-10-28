@@ -104,10 +104,13 @@ async def create_session(
     session_id = await asyncio.to_thread(_insert_session, job, persona, mode)
     try:
         # resume_text is what the user confirmed after POST /resumes/redact; structure_resume redacts it once more.
-        resume, posting = await asyncio.gather(
-            structure_resume(resume_text, user_id=DEV_USER_ID, session_id=session_id),
-            structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID, session_id=session_id),
-        )
+        resume_task = asyncio.create_task(structure_resume(resume_text, user_id=DEV_USER_ID, session_id=session_id))
+        try:
+            posting = await structure_posting(job_posting_id, job_posting_text, user_id=DEV_USER_ID, session_id=session_id)
+        except BaseException:
+            resume_task.cancel()   # gather would let the resume LLM call run on after a failed posting (e.g. a bad Wanted ID)
+            raise
+        resume = await resume_task
         questions = await generate_questions(job, resume, posting, user_id=DEV_USER_ID, session_id=session_id)
         return await asyncio.to_thread(_fill_session, session_id, job, persona, mode, resume, posting, questions)
     except Exception:
