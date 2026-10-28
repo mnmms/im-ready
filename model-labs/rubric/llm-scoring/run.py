@@ -4,6 +4,7 @@ Run from the repo root (needs OPENAI_API_KEY in .env):
 
     uv run python model-labs/rubric/llm-scoring/run.py            # 3 runs per answer
     uv run python model-labs/rubric/llm-scoring/run.py --runs 1
+    uv run python model-labs/rubric/llm-scoring/run.py --answers data/samples/score-delivery-samples/answers.json --out samples30.json
 
 answers.json holds fake spoken answers written to hit anchor 1, 3 or 5, plus edge cases (hypothetical answer,
 team-only answer, a scoring request inside the answer). This is a quick sanity check of the prompt, not the
@@ -34,11 +35,11 @@ def _no_db(row):
     raise RuntimeError("run_logs is off in experiments")
 
 
-async def main(runs: int) -> None:
+async def main(runs: int, answers_path: Path, out_name: str) -> None:
     run_log._insert = _no_db
     logging.getLogger("app.run_log").setLevel(logging.ERROR)
     llm = AsyncOpenAI()
-    answers = json.loads((HERE / "answers.json").read_text(encoding="utf-8"))
+    answers = json.loads(answers_path.read_text(encoding="utf-8"))
     out = []
     for a in answers:
         results = [await evaluate_answer(a["job"], a["competency_id"], a["question"], a["transcript"], llm=llm)
@@ -55,10 +56,14 @@ async def main(runs: int) -> None:
     stable = sum(len(set(o["scores"])) == 1 for o in out)
     print(f"\n최빈 점수 = 기대 {exact}/{len(out)}, ±1 이내 {within1}/{len(out)}, {runs}회 모두 같은 점수 {stable}/{len(out)}")
     (HERE / "results").mkdir(exist_ok=True)
-    (HERE / "results" / "scores.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    (HERE / "results" / out_name).write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=3)
-    asyncio.run(main(parser.parse_args().runs))
+    parser.add_argument("--answers", type=Path, default=HERE / "answers.json",
+                        help="answers file, e.g. data/samples/score-delivery-samples/answers.json (F3-2)")
+    parser.add_argument("--out", default="scores.json", help="file name under results/")
+    args = parser.parse_args()
+    asyncio.run(main(args.runs, args.answers, args.out))
