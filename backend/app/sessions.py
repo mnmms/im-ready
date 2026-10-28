@@ -111,7 +111,7 @@ async def create_session(
             resume_task.cancel()   # gather would let the resume LLM call run on after a failed posting (e.g. a bad Wanted ID)
             raise
         resume = await resume_task
-        questions = await generate_questions(job, resume, posting, user_id=DEV_USER_ID, session_id=session_id)
+        questions = await generate_questions(job, resume, posting, persona=persona, user_id=DEV_USER_ID, session_id=session_id)
         return await asyncio.to_thread(_fill_session, session_id, job, persona, mode, resume, posting, questions)
     except Exception:
         # Roll back so no half-made session stays (not the user-facing delete that API.md 6번 rules out).

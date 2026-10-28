@@ -120,8 +120,9 @@ def llm(monkeypatch):
             raise state["resume_error"]
         return {"experiences": ["가상 경험"]}
 
-    async def fake_generate_questions(job, resume, posting, *, session_id=None, **_):
+    async def fake_generate_questions(job, resume, posting, *, persona=None, session_id=None, **_):
         state["questions_input"] = (resume, posting)
+        state["persona"] = persona
         state["session_ids"].append(session_id)
         if state["questions_error"]:
             raise state["questions_error"]
@@ -244,6 +245,7 @@ def test_resume_is_structured_and_questions_come_from_generation(db, llm):
     assert llm["session_ids"] == [body["session_id"]] * 2
     assert llm["questions_input"] == ({"experiences": ["가상 경험"]}, session["posting_structured"])
     assert [q["text"] for q in body["questions"]] == [f"가상 질문 {i}" for i in range(1, 6)]
+    assert llm["persona"] == "friendly"   # questions are worded in the chosen interviewer's voice (F6-1)
 
 
 @pytest.mark.parametrize("step", ["resume_error", "questions_error"])
