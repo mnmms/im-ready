@@ -17,6 +17,7 @@ from typing import Any
 
 from openai import AsyncOpenAI, OpenAIError
 
+from app import persona as personas
 from app import rubric
 from app.errors import ApiError
 from app.llm_config import llm_model
@@ -114,13 +115,17 @@ async def generate_questions(
     posting: dict[str, Any],
     *,
     llm: AsyncOpenAI | None = None,
+    persona: str | None = None,
     user_id: str | None = None,
     session_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """5 questions in rubric order: [{"competency_id", "text", "resume_basis", "posting_basis"}].
 
     resume: resume_parser.RESUME_SCHEMA output. posting: job_posting.structure_posting() output.
-    Raises ApiError 502 LLM_FAILED when the call fails or a banned topic is still there after MAX_TRIES.
+    persona: `friendly` or `strict` (F6-1). The questions are made neutral first, then a second call rewords only
+        their text in the persona's voice, so the competency and both bases never depend on the persona.
+        None keeps the neutral wording (one call).
+    Raises ApiError 502 LLM_FAILED when a call fails or a banned topic is still there after MAX_TRIES.
     """
     message = _user_message(job, resume, posting)
     ids = [c["id"] for c in rubric.load(job)["competencies"]]
@@ -131,15 +136,53 @@ async def generate_questions(
         questions = [{"competency_id": cid, **result[cid]} for cid in ids]
         banned, overused = _problems(questions)
         if not banned and not overused:
-            return questions
+            break
         # temperature is 0, so the retry has to be told what went wrong or it repeats the same answer
         if banned:
             message += f"\n\n[주의] 이전 질문에 묻지 않아야 할 내용({', '.join(banned)})이 있었다. 그 내용을 빼고 다시 만든다."
         if overused:
             message += f"\n\n[주의] 이전 질문이 같은 이력서 항목({', '.join(overused)})을 세 번 이상 썼다. 다른 항목으로 나누거나 null로 둔다."
-    if not _problems(questions)[0]:
-        return questions   # an uneven spread is a quality issue, not a reason to fail the session
-    raise ApiError(502, "LLM_FAILED", "질문을 만들지 못했습니다. 다시 시도해 주세요.")
+    if _problems(questions)[0]:   # an uneven spread alone is a quality issue, not a reason to fail the session
+        raise ApiError(502, "LLM_FAILED", "질문을 만들지 못했습니다. 다시 시도해 주세요.")
+    if not persona:
+        return questions
+    return await _reword(llm, questions, persona, user_id=user_id, session_id=session_id)
+
+
+REWORD_PROMPT = """너는 면접 질문의 말투만 바꾼다. 각 질문을 아래 페르소나의 말투로 다시 쓴다.
+- 질문의 뜻과 구체적인 내용(회사·프로젝트 이름, 한 일, 기술, 공고 업무)은 하나도 빼거나 바꾸지 않는다
+- 묻는 내용을 늘리지 않는다. 물음은 질문마다 하나다
+- 예시 문장은 말투만 참고하고 그대로 베끼지 않는다. 다섯 질문이 같은 문장으로 끝나지 않게 한다"""
+
+
+async def _reword(llm: AsyncOpenAI, questions: list[dict[str, Any]], persona: str, *,
+                  user_id: str | None, session_id: str | None) -> list[dict[str, Any]]:
+    """Persona wording for the neutral questions. Falls back to the neutral text if a banned term appears."""
+    neutral = {q["competency_id"]: q["text"] for q in questions}
+    reworded_schema = {"type": "object", "properties": {cid: {"type": "string"} for cid in neutral},
+                       "required": list(neutral), "additionalProperties": False}
+    async with log_node(
+        "question_persona", user_id=user_id, session_id=session_id, model=LLM_MODEL,
+        prompt_version=personas.PERSONA_VERSION, input_summary={"persona": persona, "questions": len(neutral)},
+    ) as run:
+        try:
+            res = await llm.chat.completions.create(
+                model=LLM_MODEL, temperature=0,
+                messages=[{"role": "system", "content": f"{REWORD_PROMPT}\n\n{personas.style(persona, 'question')}"},
+                          {"role": "user", "content": json.dumps(neutral, ensure_ascii=False)}],
+                response_format={"type": "json_schema",
+                                 "json_schema": {"name": "reworded", "strict": True, "schema": reworded_schema}},
+            )
+            reworded = json.loads(res.choices[0].message.content)
+        except (OpenAIError, TypeError, ValueError, IndexError) as e:
+            raise ApiError(502, "LLM_FAILED", "질문을 만들지 못했습니다. 다시 시도해 주세요.") from e
+        u = getattr(res, "usage", None)
+        if u:
+            run.tokens = {"prompt_tokens": u.prompt_tokens, "completion_tokens": u.completion_tokens, "total_tokens": u.total_tokens}
+        kept_neutral = [cid for cid, text in reworded.items() if banned_terms(text)]
+        run.output_summary = {"questions": len(reworded), "kept_neutral": len(kept_neutral)}
+    return [{**q, "text": neutral[q["competency_id"]] if q["competency_id"] in kept_neutral else reworded[q["competency_id"]]}
+            for q in questions]
 
 
 async def _call(llm: AsyncOpenAI, job: str, message: str, *, user_id: str | None, session_id: str | None) -> dict:
