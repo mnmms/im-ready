@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { endSession, fetchQuestionAudio, submitAnswer } from './api/client'
 import type { SessionCreated } from './api/types'
+import { watchVoice } from './silence'
 
 const MAX_ANSWER_MS = 120_000 // PRD 3: answer time limit is 2 minutes
+const SILENCE_MS = 10_000 // PRD 3: stop after 10 seconds without speech
 
 type Phase = 'idle' | 'recording' | 'uploading' | 'uploaded' | 'failed'
 
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : '요청에 실패했습니다.')
 
-// shortcut: no 10s silence auto-stop (PRD 3), user stops by button or the 2 min limit; add with F4-1
 export default function Interview({ session }: { session: SessionCreated }) {
   const [index, setIndex] = useState(0)
   const [phase, setPhase] = useState<Phase>('idle')
@@ -19,6 +20,7 @@ export default function Interview({ session }: { session: SessionCreated }) {
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef(0)
   const recorded = useRef<Blob | null>(null)
+  const stopWatch = useRef<() => void>(() => {})
 
   const question = session.questions[index]
   const isLast = index === session.questions.length - 1
@@ -43,6 +45,7 @@ export default function Interview({ session }: { session: SessionCreated }) {
   useEffect(
     () => () => {
       window.clearTimeout(timer.current)
+      stopWatch.current()
       if (recorder.current?.state === 'recording') recorder.current.stop()
     },
     [],
@@ -72,15 +75,27 @@ export default function Interview({ session }: { session: SessionCreated }) {
     const chunks: Blob[] = []
     const rec = new MediaRecorder(stream)
     rec.ondataavailable = (e) => chunks.push(e.data)
+    let neverSpoke = false
     rec.onstop = () => {
       stream.getTracks().forEach((t) => t.stop())
       window.clearTimeout(timer.current)
+      stopWatch.current()
+      if (neverSpoke) {
+        // PRD 8: a silent recording is not sent, the user records again
+        setError('목소리가 들리지 않았습니다. 마이크를 확인하고 다시 녹음해 주세요.')
+        setPhase('idle')
+        return
+      }
       recorded.current = new Blob(chunks, { type: rec.mimeType })
       void upload()
     }
     rec.start()
     recorder.current = rec
     timer.current = window.setTimeout(() => rec.stop(), MAX_ANSWER_MS)
+    stopWatch.current = watchVoice(stream, SILENCE_MS, (heardVoice) => {
+      neverSpoke = !heardVoice
+      rec.stop()
+    })
     setPhase('recording')
   }
 
