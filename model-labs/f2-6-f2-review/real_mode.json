@@ -1,0 +1,187 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "steps": [
+    {
+      "step": "create_session",
+      "status": 201,
+      "sec": 12.09,
+      "questions": 5,
+      "mode": "real"
+    },
+    {
+      "step": "question_audio",
+      "position": 1,
+      "status": 200,
+      "sec": 3.61,
+      "bytes": 178560,
+      "content_type": "audio/mpeg"
+    },
+    {
+      "step": "question_audio",
+      "position": 2,
+      "status": 200,
+      "sec": 3.77,
+      "bytes": 133632,
+      "content_type": "audio/mpeg"
+    },
+    {
+      "step": "question_audio",
+      "position": 3,
+      "status": 200,
+      "sec": 2.94,
+      "bytes": 139776,
+      "content_type": "audio/mpeg"
+    },
+    {
+      "step": "question_audio",
+      "position": 4,
+      "status": 200,
+      "sec": 3.03,
+      "bytes": 160512,
+      "content_type": "audio/mpeg"
+    },
+    {
+      "step": "question_audio",
+      "position": 5,
+      "status": 200,
+      "sec": 3.21,
+      "bytes": 154368,
+      "content_type": "audio/mpeg"
+    },
+    {
+      "step": "answer",
+      "position": 1,
+      "file": "tts-ps-normal.webm",
+      "status": 200,
+      "sec": 6.95,
+      "upload_bytes": 207882,
+      "attempt": 1,
+      "error": null,
+      "words": 38,
+      "has_metrics": true,
+      "has_evaluation": true,
+      "feedback_is_null": true
+    },
+    {
+      "step": "answer",
+      "position": 2,
+      "file": "tts-cm-normal.webm",
+      "status": 200,
+      "sec": 6.55,
+      "upload_bytes": 211715,
+      "attempt": 1,
+      "error": null,
+      "words": 40,
+      "has_metrics": true,
+      "has_evaluation": true,
+      "feedback_is_null": true
+    },
+    {
+      "step": "answer",
+      "position": 3,
+      "file": "tts-ps-pause.webm",
+      "status": 200,
+      "sec": 6.34,
+      "upload_bytes": 217370,
+      "attempt": 1,
+      "error": null,
+      "words": 38,
+      "has_metrics": true,
+      "has_evaluation": true,
+      "feedback_is_null": true
+    },
+    {
+      "step": "answer",
+      "position": 4,
+      "file": "tts-cm-slow.webm",
+      "status": 200,
+      "sec": 5.28,
+      "upload_bytes": 258096,
+      "attempt": 1,
+      "error": null,
+      "words": 40,
+      "has_metrics": true,
+      "has_evaluation": true,
+      "feedback_is_null": true
+    },
+    {
+      "step": "silent_answer",
+      "position": 5,
+      "file": "silent.webm",
+      "status": 422,
+      "sec": 7.17,
+      "upload_bytes": 3252,
+      "attempt": null,
+      "error": "EMPTY_SPEECH",
+      "words": 0,
+      "has_metrics": false,
+      "has_evaluation": false,
+      "feedback_is_null": true
+    },
+    {
+      "step": "answer",
+      "position": 5,
+      "file": "tts-ps-filler.webm",
+      "status": 200,
+      "sec": 6.51,
+      "upload_bytes": 244434,
+      "attempt": 1,
+      "error": null,
+      "words": 42,
+      "has_metrics": true,
+      "has_evaluation": true,
+      "feedback_is_null": true
+    },
+    {
+      "step": "second_answer_same_question",
+      "position": 1,
+      "file": "tts-ps-normal.webm",
+      "status": 409,
+      "sec": 0.13,
+      "upload_bytes": 207882,
+      "attempt": null,
+      "error": "ATTEMPT_LIMIT_EXCEEDED",
+      "words": 0,
+      "has_metrics": false,
+      "has_evaluation": false,
+      "feedback_is_null": true
+    },
+    {
+      "step": "end",
+      "status": 200,
+      "sec": 0.07,
+      "session_status": "ended"
+    },
+    {
+      "step": "answer_after_end",
+      "position": 2,
+      "file": "tts-cm-normal.webm",
+      "status": 409,
+      "sec": 0.03,
+      "upload_bytes": 211715,
+      "attempt": null,
+      "error": "SESSION_ENDED",
+      "words": 0,
+      "has_metrics": false,
+      "has_evaluation": false,
+      "feedback_is_null": true
+    }
+  ],
+  "session_id": "2aaec9eb-cca2-4c0b-bc44-1c0db0b0a2b4",
+  "answer_sec": {
+    "median": 6.51,
+    "min": 5.28,
+    "max": 6.95,
+    "n": 5
+  },
+  "checks": {
+    "five_answers_saved": true,
+    "all_within_10s": true,
+    "word_times_in_every_answer": true,
+    "real_mode_feedback_null": true,
+    "silent_is_422_empty_speech": true,
+    "silent_did_not_use_the_attempt": true,
+    "second_answer_is_409_limit": true,
+    "after_end_is_409_session_ended": true
+  }
+}
