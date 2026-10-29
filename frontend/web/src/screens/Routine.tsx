@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PageTitle } from '../components/Layout'
 import { PrepHeader } from '../components/Prep'
+import { getMode } from '../flow'
 import { to } from '../router'
 
 const STEPS = ['이력서와 공고 분석', '선택한 면접 모드·면접관 설정', '면접 질문 생성']
@@ -12,7 +13,7 @@ const Check = () => (
 )
 
 export default function Routine() {
-  // TODO(F1-5): advance with the real POST /sessions progress instead of a 1.5s timer; start practice or real by the chosen mode
+  // TODO(F1-5): advance with the real POST /sessions progress instead of a 1.5s timer
   const [done, setDone] = useState(0)
   useEffect(() => {
     if (done >= STEPS.length) return
@@ -43,7 +44,7 @@ export default function Routine() {
             <a className="btn" href={to('prepare/face')}>
               이전
             </a>
-            <a className="btn-primary" href={to('practice')}>
+            <a className="btn-primary" href={to(getMode() === 'real' ? 'real' : 'practice')}>
               면접 시작
             </a>
           </div>

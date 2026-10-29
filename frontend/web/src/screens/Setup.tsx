@@ -1,7 +1,10 @@
+import { useState } from 'react'
+import type { Mode } from '../api/types'
 import { FlowHeader, PageTitle } from '../components/Layout'
+import { getMode, setMode } from '../flow'
 import { to } from '../router'
 
-const MODES = [
+const MODES: { id: Mode; name: string; desc: string; points: string[] }[] = [
   {
     id: 'practice',
     name: '연습용',
@@ -23,6 +26,11 @@ const PERSONAS = [
 ]
 
 export default function Setup() {
+  const [mode, setChosen] = useState(getMode)
+  function choose(m: Mode) {
+    setChosen(m)
+    setMode(m)
+  }
   return (
     <div className="screen">
       <FlowHeader step={1} />
@@ -33,10 +41,10 @@ export default function Setup() {
             <fieldset>
               <legend>면접 모드</legend>
               <div className="row row-stretch">
-                {MODES.map((m, i) => (
+                {MODES.map((m) => (
                   <label key={m.id} className="choice">
                     <span className="choice-title">
-                      <input type="radio" name="mode" defaultChecked={i === 0} />
+                      <input type="radio" name="mode" checked={mode === m.id} onChange={() => choose(m.id)} />
                       {m.name}
                     </span>
                     <span className="sub">{m.desc}</span>
