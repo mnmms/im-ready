@@ -35,4 +35,6 @@ Vite는 `VITE_`로 시작하는 환경 변수를 브라우저 코드에 그대�
 글씨·간격·모서리·면·상태 규칙은 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)에 있다.
 
 ### 화면 뼈대 (레이아웃만, 데이터는 가짜)
-`src/screens/`에 캔버스 전체 화면(18개)이 정적 레이아웃으로 있다. 주소는 해시 라우트(`#/setup`, `#/prepare/speak` 등, `src/screens/index.ts`)다. 화면 사이에서 같이 쓰는 조각은 `src/components/`에 있다(`Layout.tsx` 머리글·제목·칩, `Prep.tsx` 준비 단계 머리글·음량 막대·준비 모달, `Interview.tsx` 면접 영상·질문 카드). 1440×900에서는 종합 리포트를 빼고 스크롤 없이 한 화면에 보인다(`.screen` 레이아웃, DESIGN_SYSTEM.md 11번). 가짜 데이터는 캔버스 샘플값이고, 아직 연결하지 않은 기능은 `Placeholder`(점선 상자)나 `TODO(태스크 ID)` 주석으로 자리만 잡아 두었다. 기능을 붙이는 시점은 위 표의 태스크가 정한다. 붙일 때 해당 `TODO(...)`를 지운다 (`grep -rn "TODO(F4-2)" src`).
+`src/screens/`에 캔버스 전체 화면(18개)이 정적 레이아웃으로 있다. 주소는 해시 라우트(`#/setup`, `#/prepare/speak` 등, `src/screens/index.ts`)다. 화면 사이에서 같이 쓰는 조각은 `src/components/`에 있다(`Layout.tsx` 머리글·제목·칩, `Prep.tsx` 준비 단계 머리글·음량 막대·준비 모달, `Interview.tsx` 면접 영상·질문 카드). 1440×900에서는 종합 리포트를 빼고 스크롤 없이 한 화면에 보인다(`.screen` 레이아웃, DESIGN_SYSTEM.md 11번). 가짜 데이터는 캔버스 샘플값이고, 아직 연결하지 않은 기능은 `Placeholder`(점선 상자)나 `TODO(태스크 ID)` 주석으로 자리만 잡아 두었다. 기능을 붙이는 시점은 위 표의 태스크가 정한다.
+
+화면 골격(F0-10): 첫 화면(`#/upload`)에서 흐름 순서대로 모든 화면에 이동할 수 있다. 면접 설정에서 고른 모드(`src/flow.ts`, sessionStorage `imready.mode`)에 따라 "면접 준비 중" 끝의 "면접 시작"이 연습(`#/practice`) 또는 실전(`#/real`)으로 간다. 화면마다 머리글에 "시안 화면 · <태스크>에서 구현" 표시와 예외 상태 화면(`#/errors`) 링크가 있다. 화면별 태스크는 `src/tasks.ts`가 원본이고, 화면이 실제로 동작하게 되면 그 화면의 항목을 지운다. 이미 만든 준비(F1-5)·문답(F2-3) 화면 연결은 두 PR 병합 뒤에 한다. 붙일 때 해당 `TODO(...)`를 지운다 (`grep -rn "TODO(F4-2)" src`).
