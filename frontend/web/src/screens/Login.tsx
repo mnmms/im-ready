@@ -12,7 +12,7 @@ export default function Login() {
   const invalid = error ? { 'aria-invalid': true, 'aria-describedby': 'login-error' } : {}
   return (
     <>
-      <Gnb />
+      <Gnb minimal />
       <main className="container narrow">
         <PageTitle title="면접 연습을 이어서 시작해요" lead="로그인하면 지난 면접 기록과 역량 변화를 이어서 볼 수 있어요." />
         <section className="card" aria-label="로그인">
