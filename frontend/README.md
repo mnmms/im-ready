@@ -42,10 +42,10 @@ Vite는 `VITE_`로 시작하는 환경 변수를 브라우저 코드에 그대�
 
 ### 영상 관찰 (F10-2)
 `src/vision/`이 웹캠 시선·자세를 브라우저 안에서만 계산한다. 영상은 서버로 보내지 않고 답변 하나의 요약만 업로드의 `vision` 필드로 보낸다 (API.md 3번 "vision 형식", PRD 6번).
-- `camera.ts`: 환경 체크·정면 맞추기·면접 화면이 같이 쓰는 카메라. 거부하면 다시 묻지 않고 카메라 없이 진행한다. 세션이 끝나면(`finishSession`) 끈다
-- `observer.ts`: MediaPipe Face·Pose Landmarker(`@mediapipe/tasks-vision` 0.10.14)를 처음 쓸 때 CDN에서 불러와(모델 파일은 Google 저장소, WASM은 jsdelivr) 답변 녹음 동안 프레임을 모은다. Pose는 3프레임마다 돈다(F10-1 속도 측정). 정면 맞추기 화면에서 3초 동안 개인 기준을 잡는다
+- `camera.ts`: 환경 체크·정면 맞추기·면접 화면이 같이 쓰는 카메라. 거부(`denied`)나 도중 끊김(`lost`, 영상 트랙 종료)이면 카메라 자리에 "카메라 다시 켜기"를 보여 주고, 주소창에서 허용으로 바꾸면 알아서 다시 켠다. 새로고침하면 메모리의 면접 진행이 사라지므로 새로고침 없이 복구한다. 세션이 끝나면(`finishSession`) 끈다
+- `observer.ts`: MediaPipe Face·Pose Landmarker(`@mediapipe/tasks-vision` 0.10.14)를 CDN에서 불러와(모델 파일은 Google 저장소, WASM은 jsdelivr, 약 18MB) 답변 녹음 동안 프레임을 모은다. 서류 업로드 화면에서 브라우저가 한가할 때 미리 받고(`preloadModels`), 실패하면 다음에 쓸 때 다시 받는다. Pose는 3프레임마다 돈다(F10-1 속도 측정). 정면 맞추기 화면에서 3초 동안 개인 기준을 잡는다
 - `features.ts`: 계산과 기준값 v1. 원본은 [model-labs/vision-baseline](../model-labs/vision-baseline/README.md)이고, 바꾸면 거기 먼저 고치고 `VISION_MODULE`을 올린다
-- 카메라를 거부·끄거나 모델을 못 불러오면 `vision` 없이 답변이 올라간다. 정면 기준을 못 잡았으면 그 답변의 프레임으로 기준을 대신한다
+- 카메라를 거부·끄거나 모델을 못 불러오면 `vision` 없이 답변이 올라간다. 답변 도중 카메라가 끊기거나 바뀌었으면 그 답변도 `vision`을 빼고 올린다(일부만 본 값). 정면 기준을 못 잡았으면 그 답변의 프레임으로 기준을 대신한다
 
 ### 화면 뼈대 (레이아웃만, 데이터는 가짜)
 `src/screens/`에 캔버스 전체 화면(18개)이 정적 레이아웃으로 있다. 주소는 해시 라우트(`#/setup`, `#/prepare/speak` 등, `src/screens/index.ts`)다. 화면 사이에서 같이 쓰는 조각은 `src/components/`에 있다(`Layout.tsx` 머리글·제목·칩, `Prep.tsx` 준비 단계 머리글·음량 막대·준비 모달, `Interview.tsx` 면접 영상·질문 카드). 1440×900에서는 종합 리포트를 빼고 스크롤 없이 한 화면에 보인다(`.screen` 레이아웃, DESIGN_SYSTEM.md 11번). 가짜 데이터는 캔버스 샘플값이고, 아직 연결하지 않은 기능은 `Placeholder`(점선 상자)나 `TODO(태스크 ID)` 주석으로 자리만 잡아 두었다. 기능을 붙이는 시점은 위 표의 태스크가 정한다.
