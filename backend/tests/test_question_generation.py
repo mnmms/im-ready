@@ -181,6 +181,15 @@ def test_llm_error_is_llm_failed_and_logged(logs):
     assert logs["r1"]["status"] == "failed"
 
 
+def test_string_null_basis_is_treated_as_no_basis(logs):
+    text_null = {i: {**q, "resume_basis": "null", "posting_basis": " Null "} for i, q in answer().items()}
+    llm = FakeLLM(text_null)
+    questions = run(llm)
+    assert len(llm.calls) == 1   # five "null" strings must not count as one overused resume item
+    assert all(q["resume_basis"] is None and q["posting_basis"] is None for q in questions)
+    assert logs["r1"]["output_summary"]["with_resume_basis"] == 0 and logs["r1"]["output_summary"]["with_posting_basis"] == 0
+
+
 def test_run_log_keeps_counts_not_the_resume_or_questions(logs):
     run(FakeLLM(), session_id="s-1")
     row = logs["r1"]
