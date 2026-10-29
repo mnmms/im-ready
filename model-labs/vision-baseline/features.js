@@ -102,6 +102,6 @@ export function summarize(frames, t, b) {
     posture: tilts.length ? { shoulder_tilt_deg: +median(tilts).toFixed(1) } : null,
     face_ratio: +(faced.length / frames.length).toFixed(2),
     seconds: +((last.t - frames[0].t) / 1000).toFixed(1),
-    module: "vision-v1",
+    module: "v1",   // version of our judgement rules and thresholds, not of the MediaPipe models
   };
 }

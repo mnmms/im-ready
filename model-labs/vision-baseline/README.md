@@ -22,11 +22,11 @@
 
 서비스(F10-2)에서는 면접 전 "정면 맞추기" 화면에서 기준을 잡으면 된다.
 
-## 3. 답변 요약 형식 (`summarize(frames, t, baseline)`, vision-v1 초안)
+## 3. 답변 요약 형식 (`summarize(frames, t, baseline)`, v1 초안)
 ```json
 {"gaze": {"front_ratio": 0.82, "away_count": 3},
  "posture": {"shoulder_tilt_deg": 2.1},
- "face_ratio": 0.98, "seconds": 62.3, "module": "vision-v1"}
+ "face_ratio": 0.98, "seconds": 62.3, "module": "v1"}
 ```
 | 필드 | 의미 |
 |---|---|

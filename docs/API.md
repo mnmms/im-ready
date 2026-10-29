@@ -113,7 +113,7 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 ```json
 {"gaze": {"front_ratio": 0.82, "away_count": 3},
  "posture": {"shoulder_tilt_deg": 2.1},
- "face_ratio": 0.98, "seconds": 62.3, "module": "vision-v1"}
+ "face_ratio": 0.98, "seconds": 62.3, "module": "v1"}
 ```
 
 | 필드 | 자료형 | 설명 |
