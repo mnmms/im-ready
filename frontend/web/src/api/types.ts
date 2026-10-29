@@ -1,3 +1,5 @@
+import type { VisionSummary } from '../vision/features'
+
 // Mirrors docs/API.md section 1 (POST /sessions)
 export type Job = 'ai_engineer' | 'data_scientist'
 export type Persona = 'friendly' | 'strict'
@@ -15,6 +17,20 @@ export interface SessionCreated {
   persona: Persona
   mode: Mode
   questions: Question[]
+}
+
+// docs/API.md section 3 (POST /sessions/{id}/answers) response. Only `vision` is typed here (F10-3); the evaluation,
+// metrics and feedback shapes are typed when their screens use them (F4-2, F5-2)
+export interface AnswerSaved {
+  answer_id: string
+  attempt: number
+  rubric_version: string
+  attempted_at: string
+  transcript: Record<string, unknown> | null
+  metrics: Record<string, unknown> | null
+  evaluation: Record<string, unknown> | null
+  vision: VisionSummary | null
+  feedback: Record<string, unknown> | null
 }
 
 // docs/API.md section 3-1 (POST /sessions/{id}/end) [proposed: 10.27]

@@ -1,6 +1,7 @@
 import { Chip, FlowHeader, PageTitle, Placeholder } from '../components/Layout'
 import { to } from '../router'
-import { restartPractice } from '../session'
+import { restartPractice, useSession } from '../session'
+import { visionOverall } from '../vision/guide'
 import { QUESTIONS } from './sample'
 
 // TODO(F5-2): everything below comes from the session report API (REQ-07); values are the canvas sample
@@ -19,7 +20,11 @@ const METRICS = [
   ['음량', '적당', '질문 5까지 고르게 유지했어요.'],
   ['톤', '질문 3에서 높아짐', '어려운 질문에서 목소리가 올라갔어요. 천천히 숨을 고르고 시작하면 안정돼요.'],
   ['떨림', '적음', '첫 질문 초반에만 조금 있었어요.'],
-  ['시선', '정면 응시 84%', '답을 떠올릴 때 시선이 위로 갔어요.'],
+]
+// Canvas sample for gaze and posture when the report is opened without a session
+const SAMPLE_VISION = [
+  ['시선', '정면 응시 평균 84% · 시선 이탈 3회', '답을 떠올릴 때 시선이 위로 갔어요.'],
+  ['자세', '어깨 기울기 최대 1.8°', ''],
 ]
 
 const HABITS = [
@@ -32,6 +37,10 @@ const MODEL_ANSWER =
   '“라벨링 기준이 사람마다 달라 같은 문장이 다른 감성으로 붙어 있었습니다(상황). 학습 전에 기준을 맞추는 게 제 과제였습니다(과제). 불일치 문장 1,200개를 뽑아 기준표를 만들고 팀원 둘과 다시 라벨링했습니다(행동). 정확도가 6%p 올랐고, 이후 데이터 수집 때 기준표부터 공유하고 있습니다(결과).”'
 
 export default function Report() {
+  const { session, results } = useSession()
+  // F10-3: gaze and posture over the session's answers (the last attempt of each question), numbers and a guide only
+  const v = session ? visionOverall(session.questions.map((q) => results[q.id]?.at(-1)?.vision ?? null)) : null
+  const visionRows = v ? [['시선', v.gaze, v.tip], ['자세', v.posture, '']] : SAMPLE_VISION
   return (
     <>
       <FlowHeader
@@ -139,7 +148,7 @@ export default function Report() {
             <span className="sub">점수에 더하지 않았어요.</span>
           </div>
           <ul className="grid">
-            {METRICS.map(([name, value, tip]) => (
+            {[...METRICS, ...visionRows].map(([name, value, tip]) => (
               <li key={name} className="inset">
                 <strong>{name}</strong>
                 <span>{value}</span>

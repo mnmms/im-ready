@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import { submitAnswer } from './api/client'
+import { mockAnswer } from './api/mock'
 import { resetSession } from './session'
 import { beginAnswer, endAnswer } from './vision/observer'
 
@@ -44,7 +45,7 @@ beforeEach(() => {
   vi.stubEnv('VITE_USE_MOCK', 'true')
   vi.stubGlobal('MediaRecorder', FakeRecorder)
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: media() } })
-  vi.mocked(submitAnswer).mockResolvedValue()
+  vi.mocked(submitAnswer).mockResolvedValue(mockAnswer(null))
   vi.mocked(endAnswer).mockReturnValue(SUMMARY)
 })
 afterEach(() => {
@@ -134,6 +135,34 @@ test('an answer carries the vision summary gathered while it was recorded', asyn
   await user.click(await screen.findByRole('button', { name: '답변 완료하고 다음 질문' }))
   await waitFor(() => expect(submitAnswer).toHaveBeenCalledTimes(1))
   expect(vi.mocked(submitAnswer).mock.calls[0][3]).toEqual(SUMMARY)
+})
+
+// F10-3: the answer response's vision shows in the feedback dialog and the real-mode report
+test('practice feedback shows this attempt\'s gaze and posture with a guide', async () => {
+  vi.mocked(submitAnswer).mockImplementation(async (_s, _q, _a, vision) => mockAnswer(vision ?? null))
+  const user = await startInterview(/연습용/)
+  await user.click(await screen.findByRole('button', { name: '시작하기' }))
+  await user.click(await screen.findByRole('button', { name: '답변 완료' }))
+  await screen.findByRole('dialog', { name: '답변 피드백' })
+  expect(screen.getByText('정면 응시 90% · 시선 이탈 0회')).toBeTruthy()
+  expect(screen.getByText('어깨 기울기 1.2°')).toBeTruthy()
+  expect(screen.getByText('화면 속 면접관을 잘 보며 말했어요.')).toBeTruthy()
+})
+
+test('the real-mode report shows gaze and posture over the five answers', async () => {
+  vi.mocked(submitAnswer).mockImplementation(async (_s, _q, _a, vision) => mockAnswer(vision ?? null))
+  const user = await startInterview(/실전용/)
+  for (let n = 1; n <= 5; n++) {
+    await screen.findByText(`질문 ${n} / 5`)
+    await user.click(await screen.findByRole('button', { name: '시작하기' }))
+    await user.click(await screen.findByRole('button', { name: n === 5 ? '답변 완료하고 면접 마치기' : '답변 완료하고 다음 질문' }))
+  }
+  await screen.findByRole('heading', { level: 1, name: '면접이 끝났어요' })
+  act(() => {
+    location.hash = '#/report'
+  })
+  expect(await screen.findByText('정면 응시 평균 90% · 시선 이탈 0회')).toBeTruthy()
+  expect(screen.getByText('어깨 기울기 최대 1.2°')).toBeTruthy()
 })
 
 test('without a camera the answer is uploaded with no vision', async () => {
