@@ -1,8 +1,7 @@
-import { useState } from 'react'
-import type { Mode } from '../api/types'
+import type { Mode, Persona } from '../api/types'
 import { FlowHeader, PageTitle } from '../components/Layout'
-import { getMode, setMode } from '../flow'
 import { to } from '../router'
+import { draftReady, startSession, updateDraft, useSession } from '../session'
 
 const MODES: { id: Mode; name: string; desc: string; points: string[] }[] = [
   {
@@ -19,17 +18,19 @@ const MODES: { id: Mode; name: string; desc: string; points: string[] }[] = [
   },
 ]
 
-// TODO(F6-2): sample lines come from the persona prompts, selection goes into POST /sessions
-const PERSONAS = [
+// TODO(F6-2): sample lines come from the persona prompts
+const PERSONAS: { id: Persona; name: string; sample: string }[] = [
   { id: 'friendly', name: '친절한 관리자', sample: '“문제 원인을 잘 짚었어요. 바꾼 뒤 정확도가 얼마나 올랐는지 덧붙이면 더 좋아요.”' },
   { id: 'strict', name: '엄격한 관리자', sample: '“결과가 빠졌습니다. 개선 전후 수치를 근거로 다시 말씀해 주세요.”' },
 ]
 
 export default function Setup() {
-  const [mode, setChosen] = useState(getMode)
-  function choose(m: Mode) {
-    setChosen(m)
-    setMode(m)
+  const { draft } = useSession()
+  const ready = draftReady(draft)
+  // The session is created here so question generation runs behind the preparation steps
+  function begin() {
+    startSession()
+    location.hash = to('prepare')
   }
   return (
     <div className="screen">
@@ -44,7 +45,7 @@ export default function Setup() {
                 {MODES.map((m) => (
                   <label key={m.id} className="choice">
                     <span className="choice-title">
-                      <input type="radio" name="mode" checked={mode === m.id} onChange={() => choose(m.id)} />
+                      <input type="radio" name="mode" checked={draft.mode === m.id} onChange={() => updateDraft({ mode: m.id })} />
                       {m.name}
                     </span>
                     <span className="sub">{m.desc}</span>
@@ -63,10 +64,10 @@ export default function Setup() {
               <legend>면접관</legend>
               <p className="sub">면접관에 따라 질문과 피드백의 말투만 달라져요. 평가 기준과 점수는 같아요.</p>
               <div className="row row-stretch">
-                {PERSONAS.map((p, i) => (
+                {PERSONAS.map((p) => (
                   <label key={p.id} className="choice">
                     <span className="choice-title">
-                      <input type="radio" name="persona" defaultChecked={i === 0} />
+                      <input type="radio" name="persona" checked={draft.persona === p.id} onChange={() => updateDraft({ persona: p.id })} />
                       {p.name}
                     </span>
                     <span className="voice">{p.sample}</span>
@@ -80,9 +81,10 @@ export default function Setup() {
           <a className="btn" href={to('upload')}>
             서류 다시 올리기
           </a>
-          <a className="btn-primary setup-next" href={to('prepare')}>
+          {!ready && <p className="sub">서류 업로드에서 이력서와 공고를 먼저 넣어 주세요.</p>}
+          <button type="button" className="btn-primary setup-next" disabled={!ready} onClick={begin}>
             준비 시작
-          </a>
+          </button>
         </div>
       </main>
     </div>

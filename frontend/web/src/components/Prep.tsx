@@ -1,15 +1,20 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { useSession } from '../session'
 import { Chip, FlowHeader } from './Layout'
 
+const PERSONA_LABELS = { friendly: '친절한 관리자', strict: '엄격한 관리자' }
+const MODE_LABELS = { practice: '연습용', real: '실전용' }
+
 // Header shared by the preparation steps (환경 체크 → 문장 읽기 → 정면 맞추기 → 면접 준비 중)
-// TODO(F1-5): persona and question count come from the setup choices
 export function PrepHeader() {
+  const { draft } = useSession()
   return (
     <FlowHeader
       step={2}
       meta={
         <>
-          <Chip>친절한 관리자</Chip>
+          <Chip>{MODE_LABELS[draft.mode]}</Chip>
+          <Chip>{PERSONA_LABELS[draft.persona]}</Chip>
           <Chip kind="primary">질문 5개</Chip>
         </>
       }
@@ -17,10 +22,16 @@ export function PrepHeader() {
   )
 }
 
-// Level bars; `on` animates them while a check is running
-export function Meter({ on, label }: { on: boolean; label: string }) {
+// Level bars. With `level` (0-1) the bars follow the live input; with only `on` they animate.
+export function Meter({ on, level, label }: { on: boolean; level?: number; label: string }) {
+  const live = level !== undefined
   return (
-    <div className={`meter${on ? ' on' : ''}`} role="img" aria-label={label}>
+    <div
+      className={`meter${on ? ' on' : ''}${live ? ' live' : ''}`}
+      role="img"
+      aria-label={label}
+      style={live ? ({ '--lv': level } as CSSProperties) : undefined}
+    >
       {Array.from({ length: 16 }, (_, i) => (
         <i key={i} />
       ))}

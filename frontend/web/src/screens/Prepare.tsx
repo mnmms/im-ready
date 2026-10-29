@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Chip, PageTitle, Placeholder } from '../components/Layout'
 import { Meter, PrepHeader } from '../components/Prep'
+import { DENIED_GUIDE, useMicLevel } from '../mic'
 import { to } from '../router'
 
 const MicIcon = () => (
@@ -18,8 +19,9 @@ const SpeakerIcon = () => (
 )
 
 export default function Prepare() {
-  // TODO(F1-5, F2-3): drive the meters from getUserMedia input and a test sound instead of a toggle
   const [mic, setMic] = useState(false)
+  const { level, denied } = useMicLevel(mic)
+  // TODO(F1-5): play a test sound for the speaker check instead of a toggle
   const [speaker, setSpeaker] = useState(false)
   return (
     <div className="screen">
@@ -35,8 +37,8 @@ export default function Prepare() {
               <h3>카메라 확인</h3>
               <Chip kind="ok">확인 완료</Chip>
             </div>
-            {/* TODO(F2-3): getUserMedia camera preview */}
-            <Placeholder dark label="카메라 미리보기" task="F2-3" className="video fill-video" />
+            {/* TODO(F10): getUserMedia camera preview */}
+            <Placeholder dark label="카메라 미리보기" task="F10" className="video fill-video" />
             <ul className="row sub dots">
               <li>미리보기는 녹화되지 않아요</li>
               <li>기본 카메라와 기본 마이크를 써요</li>
@@ -49,7 +51,13 @@ export default function Prepare() {
                 <MicIcon />
                 마이크 확인
               </h3>
-              <Meter on={mic} label="내 목소리 음량 표시" />
+              <Meter on={mic} level={level} label="내 목소리 음량 표시" />
+              {mic && !denied && <p className="sub">말해 보세요. 목소리에 맞춰 막대가 움직이면 마이크가 잘 연결된 거예요.</p>}
+              {denied && (
+                <p role="alert" className="error">
+                  {DENIED_GUIDE}
+                </p>
+              )}
               <button type="button" className="btn self-start" aria-pressed={mic} onClick={() => setMic(!mic)}>
                 {mic ? '중지' : '테스트 시작'}
               </button>
