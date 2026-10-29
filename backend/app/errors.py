@@ -1,3 +1,4 @@
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -34,3 +35,9 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_: Request, __: RequestValidationError) -> JSONResponse:
         return _error(400, "INVALID_REQUEST", "요청 값이 올바르지 않습니다.")
+
+    # Supabase calls go through httpx; without this they surface as a bare 500 that skips CORS headers
+    @app.exception_handler(httpx.ConnectError)
+    @app.exception_handler(httpx.TimeoutException)
+    async def _db_unavailable(_: Request, __: httpx.HTTPError) -> JSONResponse:
+        return _error(503, "DB_UNAVAILABLE", "잠시 저장소에 연결하지 못했습니다. 다시 시도해 주세요.")

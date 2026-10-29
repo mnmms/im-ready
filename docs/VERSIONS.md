@@ -52,7 +52,7 @@
 3. **로컬 모델 기록 항목**: vLLM이면 양자화, 서빙 방식, 호출 위치(로컬, Render, 외부 API)를 어떻게 남길지. 데이터가 외부로 나가는지(개인정보)와도 연결된다. 10.23 부록의 모델 정보 항목이 후보다.
 4. **모드·플로우별 모델 선택 설정**: 어디에 둘지(코드 상수, 설정 파일, 환경변수)와 실험용 덮어쓰기 방법. 이를 정해야 동시 실험이 서비스 기본값과 섞이지 않는다.
 5. **TTS 버전 기록 위치와 `run_logs` 모델 열 이름**
-   - 질문 음성은 저장하지 않고 요청 때 만든다. 그 호출이 쓴 TTS 모델과 음색은 `run_logs`의 `tts` 노드 행에 남긴다 (제안). `questions`에 TTS 열은 두지 않는다.
+   - 질문 음성은 저장하지 않고 요청 때 만든다. 그 호출이 쓴 TTS 모델과 음색은 `run_logs`의 `tts` 노드 행에 남긴다 (제안, 코드에는 반영함: F2-2). 모델은 `model` 열, 음색은 별도 열 없이 `input_summary.voice`에 넣는다. `questions`에 TTS 열은 두지 않는다.
    - `run_logs`의 모델 열은 `model`로 한다. STT·TTS 노드에도 쓰기 때문이다 [제안: 10.27] (이소정 의견, 코드와 스키마에는 반영함). `attempts`·`reports`는 역할이 분명해 `llm_model`, `stt_model`을 유지한다.
 6. **실험 식별: `run_logs.tags` (text 배열)** [보류: 10.27]. 실험을 DB로 돌리기 시작할 때 다시 정한다
    - 호출에 태그를 여러 개 붙인다. 예: `{exp-sj-strict-persona, vllm}`. 태그가 비어 있으면 서비스 기본 호출이다.
@@ -67,6 +67,7 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.28 | 답변 평가 prompt (`run_logs` `answer_evaluation` 노드의 `prompt_version`) | `v1`: 답변 하나를 질문의 역량 하나로 채점하는 시스템 프롬프트와 STAR → 근거 → comment → score 순서의 strict JSON 스키마, 코드 검사(인용 대조, 본인 행동, 3점 이상 조건) (`backend/app/evaluation.py`) | 점수대별 가상 답변 12개 × 3회로 고쳐 가며 정함 ([model-labs/rubric/llm-scoring](../model-labs/rubric/llm-scoring/README.md)) | 이소정 |
 | 26.10.27 | 면접관 페르소나 (`run_logs` `question_persona` 노드의 `prompt_version`) | `v1`: `friendly`(실무 팀장, 부드럽게 열고 강점 먼저), `strict`(임원·인사 평가자, 본인 역할 중심, 부족한 근거 먼저). 말투만 바꾸고 내용·점수는 바꾸지 않는다 (`backend/app/persona.py`) | 질문에 바로 넣으면 내용이 일반화되고 근거가 바뀌어, 중립 생성 뒤 말투만 바꾸는 두 단계로 정함 ([model-labs/persona](../model-labs/persona/README.md)) | 이소정 |
 | 26.10.27 | 이력서 구조화 prompt (`PROMPT_VERSION`) | `v1`: 이력서 텍스트를 `RESUME_SCHEMA`(학력, 경력, 프로젝트, 기술, 자격, 경력 개월 수, 요약)로 구조화하는 시스템 프롬프트와 strict JSON 스키마 (`backend/app/resume_parser.py`) | 가상 이력서로 7번 고쳐 가며 정함 ([model-labs/resume-parsing](../model-labs/resume-parsing/README.md) "실패와 수정") | 이소정 |
 | 26.10.27 | 질문 생성 prompt (`run_logs` `question_generation` 노드의 `prompt_version`) | `v1`: 역량마다 메인 질문 1개, 이력서·공고 근거(`resume_basis`, `posting_basis`)를 먼저 쓰고 질문을 쓰는 시스템 프롬프트와 역량 ID별 필수 키 스키마 (`backend/app/question_generation.py`) | 가상 이력서 3개로 4번 고쳐 가며 정함 ([model-labs/question-generation](../model-labs/question-generation/README.md) "실패와 수정") | 이소정 |

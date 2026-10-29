@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createSession } from './api/client'
-import type { CreateSessionInput, Question } from './api/types'
+import type { CreateSessionInput, SessionCreated } from './api/types'
+import Interview from './Interview'
 
 // Fixed fake input until the real setup screen (F1-5)
 const MOCK_INPUT: CreateSessionInput = {
@@ -12,7 +13,7 @@ const MOCK_INPUT: CreateSessionInput = {
 }
 
 export default function App() {
-  const [questions, setQuestions] = useState<Question[]>([])
+  const [session, setSession] = useState<SessionCreated | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -20,7 +21,7 @@ export default function App() {
     setLoading(true)
     setError('')
     try {
-      setQuestions((await createSession(MOCK_INPUT)).questions)
+      setSession(await createSession(MOCK_INPUT))
     } catch (e) {
       setError(e instanceof Error ? e.message : '요청에 실패했습니다.')
     } finally {
@@ -46,20 +47,20 @@ export default function App() {
       </header>
       <main className="container">
         <h1>면접 질문</h1>
-        <button type="button" className="btn-primary" onClick={start} disabled={loading}>
-          세션 시작
-        </button>
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
-        )}
-        {questions.length > 0 && (
-          <ol className="questions" aria-label="질문 목록">
-            {questions.map((q) => (
-              <li key={q.id}>{q.text}</li>
-            ))}
-          </ol>
+        {session ? (
+          <Interview session={session} />
+        ) : (
+          <>
+            <button type="button" className="btn-primary" onClick={start} disabled={loading}>
+              {loading ? '세션 만드는 중…' : '세션 시작'}
+            </button>
+            {loading && <p role="status">질문을 만들고 있습니다. 10초 넘게 걸릴 수 있습니다.</p>}
+            {error && (
+              <p role="alert" className="error">
+                {error}
+              </p>
+            )}
+          </>
         )}
       </main>
     </>

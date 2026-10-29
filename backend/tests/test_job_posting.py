@@ -8,7 +8,8 @@ import pytest
 
 from app import run_log
 from app.errors import ApiError
-from app.job_posting import LLM_MODEL, POSTING_PROMPT_VERSION, SCHEMA, structure_posting
+from app.job_posting import POSTING_PROMPT_VERSION, SCHEMA, structure_posting
+from app.llm_config import llm_model
 
 # Fake posting in the shape of a real Wanted v1 detail response (detail.name, not the spec's detail.position)
 WANTED_JOB = {
@@ -106,8 +107,15 @@ def test_llm_gets_only_the_posting_parts_the_questions_use():
     sent = llm.calls[0]["messages"][1]["content"]
     assert "추천 모델 개발" in sent and "PyTorch 사용 경험" in sent and "MLOps 경험" in sent
     assert "점심 제공" not in sent and "가상구" not in sent
-    assert llm.calls[0]["model"] == LLM_MODEL
+    assert llm.calls[0]["model"] == llm_model()
     assert llm.calls[0]["response_format"]["json_schema"]["strict"] is True
+
+
+def test_llm_model_setting_reaches_the_posting_call(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    llm = FakeLLM()
+    run(posting_id="123456", llm=llm, http=wanted())
+    assert llm.calls[0]["model"] == "test-model"
 
 
 @pytest.mark.parametrize("http", [
@@ -162,7 +170,7 @@ def test_llm_error_is_llm_failed_and_logged(logs):
 def test_run_log_keeps_counts_not_the_posting_text(logs):
     run(text="가상 공고 본문", llm=FakeLLM())
     row = logs["r1"]
-    assert (row["node"], row["model"], row["prompt_version"]) == ("posting_structuring", LLM_MODEL, POSTING_PROMPT_VERSION)
+    assert (row["node"], row["model"], row["prompt_version"]) == ("posting_structuring", llm_model(), POSTING_PROMPT_VERSION)
     assert row["output_summary"] == {"main_tasks": 2, "requirements": 1, "preferred": 1, "keywords": 3}
     assert row["tokens"]["total_tokens"] == 150
     assert "가상 공고 본문" not in json.dumps(row, ensure_ascii=False)

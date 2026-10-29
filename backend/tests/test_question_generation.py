@@ -8,8 +8,9 @@ import pytest
 
 from app import rubric, run_log
 from app.errors import ApiError
+from app.llm_config import llm_model
 from app.question_generation import (
-    LLM_MODEL, QUESTION_PROMPT_VERSION, SYSTEM_PROMPT, banned_terms, generate_questions, schema,
+    QUESTION_PROMPT_VERSION, SYSTEM_PROMPT, banned_terms, generate_questions, schema,
 )
 
 # Fake structured resume (resume_parser.RESUME_SCHEMA) and posting (job_posting.structure_posting) with private markers
@@ -100,7 +101,7 @@ def test_llm_gets_competencies_without_anchors_and_the_strict_schema():
     assert first["anchors"]["5"] not in user   # the question must not hint at the top answer
     assert "가상 추천 프로젝트" in user and "추천 모델 개발" in user
     assert "SUMMARY-MARKER" not in user and "123456" not in user
-    assert sent["messages"][0]["content"] == SYSTEM_PROMPT and sent["model"] == LLM_MODEL
+    assert sent["messages"][0]["content"] == SYSTEM_PROMPT and sent["model"] == llm_model()
     assert sent["response_format"]["json_schema"]["strict"] is True and sent["temperature"] == 0
 
 
@@ -135,9 +136,38 @@ def test_banned_topic_twice_is_llm_failed():
     ("키워드 추천 시스템에서 API 키를 관리한 경험", False),   # "키" alone is not a body measurement
     ("나이브 베이즈 모델을 개선한 경험", False),
     ("제품군 형태의 서비스를 운영한 경험", False),
+    # work sentences that name a topic word without asking the applicant about it (PR #28 review)
+    ("연령대별 고객 이탈률을 분석한 경험", False),
+    ("성별·연령별 세그먼트로 A/B 테스트를 설계한 경험", False),
+    ("지식재산권 검토 업무", False),
+    ("자매회사로 시스템을 이관한 경험", False),
+    ("서비스 건강 상태 모니터링 대시보드를 만든 경험", False),
+    ("결혼정보 서비스의 추천 모델을 개선한 경험", False),
+    ("가족 단위 고객의 구매 패턴을 분석한 경험", False),
+    # work sentences that the first narrowing flagged by mistake
+    ("API 키가 몇 개 필요한지 설계한 경험", False),
+    ("고객 연령이 몇 세인지 분석한 경험", False),
+    ("기혼 고객 대상 마케팅 모델을 만든 경험", False),
     ("출신 지역이 어디인가요?", True),
     ("혼인 여부를 말씀해 주세요", True),
     ("부모님 직업은 무엇인가요?", True),
+    ("결혼하셨나요? 팀 경험을 말씀해 주세요.", True),
+    ("나이가 어떻게 되시나요?", True),
+    ("올해 몇 살이신가요?", True),
+    ("종교가 있으신가요?", True),
+    ("건강 상태는 어떠신가요?", True),
+    ("키가 몇인가요?", True),
+    ("자녀가 있으신가요?", True),
+    # request forms and family questions that the narrowed pattern missed (PR #31 review)
+    ("몸무게를 말씀해 주세요", True),
+    ("출신 지역을 알려 주세요", True),
+    ("가족 관계를 말씀해 주세요", True),
+    ("부모님은 무슨 일을 하시나요?", True),
+    ("부모님께서는 어떤 일을 하시나요?", True),
+    ("종교를 가지고 계신가요?", True),
+    ("나이를 여쭤봐도 될까요?", True),
+    ("미혼이신가요?", True),
+    ("나이가 몇 세인가요?", True),
 ])
 def test_banned_terms_do_not_catch_ordinary_work_words(text, banned):
     assert bool(banned_terms(text)) is banned
@@ -154,7 +184,7 @@ def test_llm_error_is_llm_failed_and_logged(logs):
 def test_run_log_keeps_counts_not_the_resume_or_questions(logs):
     run(FakeLLM(), session_id="s-1")
     row = logs["r1"]
-    assert (row["node"], row["model"], row["prompt_version"]) == ("question_generation", LLM_MODEL, QUESTION_PROMPT_VERSION)
+    assert (row["node"], row["model"], row["prompt_version"]) == ("question_generation", llm_model(), QUESTION_PROMPT_VERSION)
     assert row["session_id"] == "s-1" and row["input_summary"]["job"] == "ai_engineer"
     assert row["output_summary"]["questions"] == 5 and row["output_summary"]["with_resume_basis"] == 5
     assert row["tokens"]["total_tokens"] == 150
