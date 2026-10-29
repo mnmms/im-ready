@@ -12,11 +12,17 @@
 |---|---|---|
 | `yaw`, `pitch`, `roll` | Face Landmarker | 얼굴 변환 행렬에서 뽑은 머리 각도(도). 부호는 카메라 좌표 기준이라 분석은 절댓값만 쓴다 |
 | `eye_l/r/u/d` | Face Landmarker | 눈동자 방향 blendshape 점수(0~1), 양쪽 눈 평균. practice-latency-poc와 같은 계산 |
+| `blink` | Face Landmarker | 눈 깜빡임 blendshape 점수(0~1), 양쪽 눈 평균. 10.29 오후 녹화부터 기록 |
 | `tilt` | Pose Landmarker | 양 어깨(11, 12번 점)를 잇는 선의 기울기(도) |
 
-한 프레임은 `|yaw| > yaw`, `|pitch − pitch0| > pitch`, 눈 점수 최댓값 `> eye` 중 하나라도 맞거나 얼굴이 안 보이면 "이탈"이다. `pitch0`은 바른 자세의 pitch(카메라 높이 보정)다.
+### 이탈 판정 (`baseline()`, `isAway()`)
+1. **개인 기준(baseline)**: 화면을 바라보는 동안(녹화에서는 front_still 구간)의 `yaw`, `pitch`, `eye_*` 중앙값. 카메라 높이와 사람마다 눈 점수가 한쪽으로 치우친 정도가 달라(녹화별 정면 pitch −8°~4.4°), 고정값이 아니라 이 기준과의 차이로 판정한다
+2. **이탈**: 얼굴이 안 보이거나, 기준 대비 `|yaw 차이| > yaw`, `|pitch 차이| > pitch`, 눈 점수 상승 최댓값 `> eye` 중 **하나라도** 맞으면 이탈이다. 실제 이탈은 고개 없이 눈으로만 보는 경우가 많아 셋을 함께 본다
+3. **깜빡임**: 눈을 감으면 `eyeLookDown` 점수도 올라 "아래 봄"으로 잡히므로, `blink > 0.5`인 프레임은 눈 판정을 건너뛴다 (고개 판정은 그대로)
 
-## 3. 답변 요약 형식 (`summarize()`, vision-v1 초안)
+서비스(F10-2)에서는 면접 전 "정면 맞추기" 화면에서 기준을 잡으면 된다.
+
+## 3. 답변 요약 형식 (`summarize(frames, t, baseline)`, vision-v1 초안)
 ```json
 {"gaze": {"front_ratio": 0.82, "away_count": 3},
  "posture": {"shoulder_tilt_deg": 2.1},
@@ -41,16 +47,19 @@ API.md의 예시에서 `posture.sway`를 빼고 `face_ratio`, `seconds`를 더�
    |---|---|---|---|
    | front_still | 15초 | 바른 자세로 화면 응시 | 정면 |
    | front_talk | 20초 | 답변하듯 말하기(손짓·끄덕임 OK) | 정면 |
-   | look_down | 8초 | 책상 메모 보기 | 이탈 (pitch) |
-   | look_side | 8초 | 화면 밖 좌우 보기 | 이탈 (yaw) |
-   | look_up | 8초 | 위 보며 생각하기 | 이탈 (pitch) |
-   | eyes_only | 8초 | 고개는 정면, 눈동자만 옆으로 | 이탈 (눈) |
+   | look_down | 8초 | 책상 메모 보기 | 이탈 |
+   | look_side | 8초 | 고개를 돌려 화면 밖 좌우 보기 | 이탈 |
+   | look_up | 8초 | 위 보며 생각하기 | 이탈 |
+   | eyes_only | 8초 | 고개는 정면, 눈동자만 옆으로 | 이탈 |
    | tilt | 8초 | 한쪽 어깨 내려 비스듬히 | 기울기 큼 |
 
-   10.29 이전 녹화에는 `sway`(상체 흔들기 10초) 구간이 더 있다. 분석에서는 쓰지 않는다.
-4. 끝나면 구간별 미리보기 표(임시 기준값)가 나온다. "JSON 내려받기" 파일을 `model-labs/vision-baseline/recordings/`에 넣는다
-5. 환경(안경, 조명, 카메라 높이)을 바꿔 여러 번 녹화한다
-6. 분석: `uv run python -I model-labs/vision-baseline/analyze.py` → 구간별 분포, 제안 기준값, 이탈 최소 지속시간별 이탈 횟수, 녹화별 속도, `results/thresholds.json`
+   10.29 오전 녹화는 look_side 안내가 "화면 밖 좌우 보기"였고(고개를 돌린 정도가 녹화마다 0.4°~42°로 달랐다), `sway`(상체 흔들기 10초) 구간이 더 있다. sway는 분석에서 쓰지 않는다.
+4. 끝나면 구간별 미리보기 표(현재 제안 기준값)가 나온다. 시선 판정은 front_still 구간이 끝난 뒤부터 보인다. "JSON 내려받기" 파일을 `model-labs/vision-baseline/recordings/`에 넣는다
+5. 환경(안경, 조명, 카메라 높이)이나 사람을 바꿔 여러 번 녹화한다. 로딩 시간을 재려면 녹화마다 새로고침한다
+6. 녹화에 특이 사항이 있으면 `notes.json`에 적는다 (`exclude_speed`: 평소 속도에서 뺌). 분석에서 아예 뺄 녹화는 `recordings/excluded/`로 옮긴다
+7. 분석
+   - 표로 보기: `uv run python -I model-labs/vision-baseline/analyze.py` → 터미널 표와 `results/thresholds.json`
+   - DataFrame으로 보기: `uv sync --group model-labs` 뒤 [analysis.ipynb](analysis.ipynb)를 열고 커널을 `.venv`로 골라 위에서부터 실행한다. `recordings/`가 없으면 커밋된 `results/thresholds.json`을 읽는다. 출력은 비운 채 커밋한다
 
 ### 화면 구성
 [practice-latency-poc](../practice-latency-poc/README.md)와 같은 배치다. 위에서 아래 순서: 상태 줄(진행 상태, 분석 fps, 모델별 추론 시간) → 실험 이름 → 카메라 영상(홍채 점, 어깨선)과 실시간 판정 → 안내 문구와 버튼 → 실시간 측정값 → 구간별 결과 → 속도 표
@@ -72,12 +81,43 @@ API.md의 예시에서 `posture.sway`를 빼고 `face_ratio`, `seconds`를 더�
 영상은 저장하지 않는다. `recordings/`의 JSON은 실제 사람의 프레임별 얼굴·자세 숫자라 `.gitignore`로 막고, 구간 단위 집계인 `results/thresholds.json`만 커밋한다.
 
 ## 5. 기준값 정하는 방법
-- yaw는 정면 구간(front_still, front_talk)과 look_side, pitch는 정면 구간과 look_down·look_up, 눈 점수는 정면 구간과 eyes_only, 어깨 기울기는 front_still과 tilt를 비교한다
-- 값마다 "정면 구간은 기준 이하, 대상 구간은 기준 초과"로 가장 잘 나뉘는 값(균형 정확도 최대)을 고른다. 같은 정확도가 여러 값이면 가운데 값을 써서 양쪽 여유를 남긴다
-- 이탈 최소 지속시간은 front_talk의 이탈 횟수가 0에 가까우면서 look_* 구간이 1회 이상 잡히는 값을 표에서 고른다
+- **시선**: 정면 구간(front_still, front_talk)은 정면, look_down·look_side·look_up·eyes_only는 이탈이 정답이다. `yaw`(4~40°), `pitch`(4~30°), `eye`(0.05~0.6) 조합을 모두 시험해 균형 정확도(정면 유지율과 이탈 검출률의 평균)가 가장 높은 조합을 고른다
+- **일반화 확인**: 녹화 하나를 빼고 나머지로 기준을 정해 뺀 녹화에 적용한다. 녹화마다 사람이 달라, 처음 보는 사람에게 적용했을 때에 가깝다
+- **이탈 최소 지속시간**: 정면 구간의 이탈 횟수가 평균 1회 이하가 되는 가장 짧은 값
+- **어깨 기울기**: front_still과 tilt 구간을 가장 잘 가르는 `|tilt|`
 
-## 6. 결과
-기준값은 아직 정하지 않았다. 녹화 수·환경, 제안 기준값, 정확도, 결론은 정한 뒤 여기에 적는다.
+## 6. 결과 (10.29, 녹화 4개)
+여러 사람이 각자 녹화한 4개다. 1개(074609)는 안내 일부를 놓쳐 이전 요청 동작으로 녹화해 뺐다 (`notes.json`). 4개 모두 깜빡임 값을 기록하기 전 녹화라 깜빡임 제외는 아직 검증하지 않았다. 숫자 원본은 `results/thresholds.json`, 표는 analysis.ipynb.
+
+**제안 기준값** [제안]
+
+| 항목 | 기준 (front_still 대비) | 정확도 |
+|---|---|---|
+| 고개 위아래 `pitch` | 10° | 시선 셋 합쳐 0.836 (정면 유지 0.807, 이탈 검출 0.864) |
+| 눈 점수 상승 `eye` | +0.2 | |
+| 고개 좌우 `yaw` | 40° (시험 범위 끝) | |
+| 이탈 최소 지속시간 | 1.5초 | |
+| 어깨 기울기 | 3° | 0.953 |
+
+- 고개 좌우는 시험 범위 끝인 40°가 골라졌다. 옆을 볼 때 고개를 크게 돌리면 대개 눈 점수도 함께 올라 눈 기준이 먼저 잡기 때문이다. 사실상 판정에 쓰이지 않는다
+- 녹화 하나씩 빼고 시험: 0.811, **0.608**, 0.854, 0.945. 0.608인 080040은 고개를 거의 움직이지 않고 눈으로만 살짝 본 녹화로, 이탈 검출이 0.39에 그쳤다
+- 말하기 구간(front_talk)의 정면 비율이 0.62~0.93이다. 말하며 고개를 끄덕이거나 시선을 옮기는 것도 일부 이탈로 잡힌다. 이탈 최소 지속시간 1.5초가 짧은 움직임을 거른다 (front_talk 평균 이탈 0.75회)
+
+**속도**
+
+| | 프레임당 (Face+Pose) | 분석 fps |
+|---|---|---|
+| 평소 (녹화 3개) | 34.1ms (p95 약 40ms) | 27.9 |
+| 화면 녹화 프로그램을 같이 실행 (080642) | 57.0ms (p95 76.3ms) | 16.9 |
+
+- 평소에도 30fps에 필요한 33ms를 조금 넘는다. 서비스에서는 녹음과 화면 그리기도 같이 돌아, Pose를 몇 프레임에 한 번만 돌리는 방안을 F10-2에서 비교한다
+- 17fps였던 080642가 시선 판정 정확도는 가장 높았다(0.945). fps가 낮아도 판정은 유지된다
+- 로딩 시간은 4개 모두 같은 페이지에서 연달아 녹화해 1번만 쟀다
+
+**결론** [제안]
+- 시선은 개인 기준 대비 `pitch` 10°, `eye` +0.2, 1.5초 이상 이어질 때 이탈로 센다. 처음 보는 사람에게 0.61~0.95로, 눈으로만 살짝 보는 이탈은 놓칠 수 있다
+- 자세는 어깨 기울기만 둔다
+- 남은 확인: 깜빡임 값이 있는 녹화로 깜빡임 제외 효과, 더 많은 사람의 녹화
 
 ### 상체 흔들림 제외 (10.29)
 어깨 중점 좌우 위치(어깨너비 단위)의 구간 전체 표준편차로 쟀다. 여러 사람이 녹화한 4개에서 "답변하듯 말하기" 구간(0.040~0.072)과 "상체 흔들기" 구간(0.037~0.090)이 겹쳤고, 1개는 흔들기 구간이 말하기보다 작았다. 말하며 몸을 움직이는 정도가 사람마다 달라 흔들림만 따로 가를 수 없어 관찰 항목에서 뺐다.
@@ -86,7 +126,9 @@ API.md의 예시에서 `posture.sway`를 빼고 `face_ratio`, `seconds`를 더�
 | 파일 | 역할 |
 |---|---|
 | `record.html` | 안내형 녹화 페이지. Face·Pose Landmarker(`@mediapipe/tasks-vision` 0.10.14, CDN)를 브라우저에서 돌린다 |
-| `features.js` | 프레임 측정값 `features()`, 이탈 판정 `isAway()`, 답변 요약 `summarize()` |
-| `analyze.py` | 녹화 JSON을 읽어 기준값을 제안한다 (표준 라이브러리만 사용) |
-| `recordings/` | 녹화 JSON (커밋 안 함) |
-| `results/thresholds.json` | 집계 결과 (커밋) |
+| `features.js` | 프레임 측정값 `features()`, 개인 기준 `baseline()`, 이탈 판정 `isAway()`, 답변 요약 `summarize()` |
+| `analyze.py` | 녹화 JSON을 읽어 기준값을 제안한다. 판정은 `features.js`와 같다 (numpy) |
+| `analysis.ipynb` | `analyze.py`의 결과를 pandas DataFrame으로 본다 |
+| `notes.json` | 녹화별 특이 사항 (분석 제외, 속도 제외 이유) |
+| `recordings/` | 녹화 JSON (커밋 안 함). `excluded/`는 분석에서 뺀 녹화 |
+| `results/thresholds.json` | 기준값과 구간 단위 집계 (커밋). 프레임 값은 없다 |
