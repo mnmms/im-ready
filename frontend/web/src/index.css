@@ -1397,6 +1397,9 @@ details[open] summary::before {
 .icon-primary { color: var(--color-primary); }
 .icon-err { color: var(--color-err); }
 
+/* waveform canvas of the mic and speaker checks */
+.waveform { display: block; width: 100%; height: 64px; }
+
 /* level bars that follow the live mic input (--lv, 0-1) instead of animating */
 .meter.live i {
   animation: none;

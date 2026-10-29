@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Chip, PageTitle, Placeholder } from '../components/Layout'
-import { Meter, PrepHeader } from '../components/Prep'
+import { PrepHeader, Waveform } from '../components/Prep'
 import { DENIED_GUIDE, useMicLevel } from '../mic'
 import { to } from '../router'
 
@@ -20,9 +20,19 @@ const SpeakerIcon = () => (
 
 export default function Prepare() {
   const [mic, setMic] = useState(false)
-  const { level, denied } = useMicLevel(mic)
-  // TODO(F1-5): play a test sound for the speaker check instead of a toggle
-  const [speaker, setSpeaker] = useState(false)
+  const { denied, stream } = useMicLevel(mic)
+  // Speaker check: the interviewer voice greets (TTS clip made once with the server's model and voice); the bars follow it
+  const [clip, setClip] = useState<HTMLAudioElement | null>(null)
+  function toggleClip() {
+    if (clip) {
+      clip.pause()
+      return setClip(null)
+    }
+    const audio = new Audio(`${import.meta.env.BASE_URL}greeting.mp3`)
+    audio.onended = audio.onerror = () => setClip(null)
+    audio.play().catch(() => setClip(null))
+    setClip(audio)
+  }
   return (
     <div className="screen">
       <PrepHeader />
@@ -51,7 +61,7 @@ export default function Prepare() {
                 <MicIcon />
                 마이크 확인
               </h3>
-              <Meter on={mic} level={level} label="내 목소리 음량 표시" />
+              <Waveform source={stream} label="내 목소리 음량 표시" />
               {mic && !denied && <p className="sub">말해 보세요. 목소리에 맞춰 막대가 움직이면 마이크가 잘 연결된 거예요.</p>}
               {denied && (
                 <p role="alert" className="error">
@@ -67,9 +77,9 @@ export default function Prepare() {
                 <SpeakerIcon />
                 스피커 확인
               </h3>
-              <Meter on={speaker} label="재생 소리 음량 표시" />
-              <button type="button" className="btn self-start" aria-pressed={speaker} onClick={() => setSpeaker(!speaker)}>
-                {speaker ? '중지' : '소리 듣기'}
+              <Waveform source={clip} label="재생 소리 음량 표시" />
+              <button type="button" className="btn self-start" aria-pressed={!!clip} onClick={toggleClip}>
+                {clip ? '중지' : '소리 듣기'}
               </button>
             </div>
           </div>

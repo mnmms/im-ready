@@ -12,6 +12,7 @@ uploads/
 *.webm
 *.pdf
 !data/samples/**
+!frontend/web/public/greeting.mp3
 !docs/**
 
 # python

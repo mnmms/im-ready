@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Meter, PrepDialog } from '../components/Prep'
+import { PrepDialog, Waveform } from '../components/Prep'
 import { DENIED_GUIDE, useSentenceCheck } from '../mic'
 import { to } from '../router'
 
 const LIMIT_MS = 5000
 
 export default function SpeakTest() {
-  const { result, level } = useSentenceCheck(LIMIT_MS)
+  const { result, started, stream } = useSentenceCheck(LIMIT_MS)
   const [left, setLeft] = useState(LIMIT_MS / 1000)
   useEffect(() => {
-    if (result !== 'listening') return
+    if (result !== 'listening' || !started) return
     const id = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000)
     return () => window.clearInterval(id)
-  }, [result])
+  }, [result, started])
   // No voice at all: the retry notice (canvas 3-C)
   useEffect(() => {
     if (result === 'silent') location.hash = to('prepare/retry')
@@ -34,7 +34,7 @@ export default function SpeakTest() {
         <div className="inset">
           <strong>“저는 새로운 도전을 좋아하고, 팀과 함께 성장하는 것을 즐깁니다.”</strong>
         </div>
-        <Meter on={result === 'listening'} level={level} label="내 목소리 음량 표시" />
+        <Waveform source={result === 'listening' ? stream : null} label="내 목소리 음량 표시" />
         {result === 'listening' && <p role="status">듣고 있어요. 문장을 끝까지 읽어 주세요.</p>}
         {result === 'good' && <p role="status">목소리가 잘 들려요. 이 크기로 답변하면 좋아요.</p>}
         {result === 'quiet' && <p role="status">목소리가 조금 작아요. 조금 더 크게 말하거나 마이크에 가까이 앉아 주세요.</p>}

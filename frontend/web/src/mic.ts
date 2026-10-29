@@ -4,9 +4,11 @@ import { watchLevel } from './silence'
 // Mic checks on the preparation steps (F1-5): a live level meter, and listening to one test sentence.
 
 // RMS that fills the level meter; normal voice measured about 0.022 (F2-3)
-export const METER_MAX = 0.05
+export const METER_MAX = 0.03
 // shortcut: midway between VOICE_RMS 0.01 and normal voice 0.022 on one PC (F2-3), tune with other mics
 const QUIET_RMS = 0.015
+const START_DELAY_MS = 1000 // the clock starts this long after the mic opens, so the reader has time to begin
+const MIN_VOICED = 3 // polls with voice (about 0.6 s); a single click or knock is not speech
 const END_SILENCE_MS = 1500 // the test sentence is read once this long has passed since the last voice
 
 export type SentenceResult = 'listening' | 'good' | 'quiet' | 'silent' | 'denied'
@@ -25,6 +27,7 @@ async function openMic(): Promise<MediaStream | null> {
 export function useMicLevel(on: boolean) {
   const [level, setLevel] = useState(0)
   const [denied, setDenied] = useState(false)
+  const [stream, setStream] = useState<MediaStream | null>(null)
   useEffect(() => {
     if (!on) return
     let stop = () => {}
@@ -33,6 +36,7 @@ export function useMicLevel(on: boolean) {
       if (!stream) return setDenied(true)
       if (closed) return stream.getTracks().forEach((t) => t.stop())
       setDenied(false)
+      setStream(stream)
       const stopLevel = watchLevel(stream, (rms) => setLevel(Math.min(rms, METER_MAX) / METER_MAX))
       stop = () => {
         stopLevel()
@@ -43,15 +47,18 @@ export function useMicLevel(on: boolean) {
       closed = true
       stop()
       setLevel(0)
+      setStream(null)
     }
   }, [on])
-  return { level, denied }
+  return { level, denied, stream }
 }
 
 // Listens for one sentence for up to `maxMs`; ends early once the voice stops (F1-5 mic test)
 export function useSentenceCheck(maxMs: number) {
   const [result, setResult] = useState<SentenceResult>('listening')
   const [level, setLevel] = useState(0)
+  const [started, setStarted] = useState(false)
+  const [stream, setStream] = useState<MediaStream | null>(null)
   const done = useRef(false)
   useEffect(() => {
     let stop = () => {}
@@ -59,6 +66,7 @@ export function useSentenceCheck(maxMs: number) {
     void openMic().then((stream) => {
       if (closed) return stream?.getTracks().forEach((t) => t.stop())
       if (!stream) return setResult('denied')
+      setStream(stream)
       const voiced: number[] = []
       let lastVoice = 0
       const finish = () => {
@@ -67,7 +75,7 @@ export function useSentenceCheck(maxMs: number) {
         stop()
         setLevel(0)
         const mean = voiced.reduce((a, b) => a + b, 0) / (voiced.length || 1)
-        setResult(voiced.length === 0 ? 'silent' : mean < QUIET_RMS ? 'quiet' : 'good')
+        setResult(voiced.length < MIN_VOICED ? 'silent' : mean < QUIET_RMS ? 'quiet' : 'good')
       }
       const stopLevel = watchLevel(stream, (rms, voice) => {
         setLevel(Math.min(rms, METER_MAX) / METER_MAX)
@@ -78,8 +86,10 @@ export function useSentenceCheck(maxMs: number) {
           finish()
         }
       })
-      const timer = window.setTimeout(finish, maxMs)
+      const begin = window.setTimeout(() => setStarted(true), START_DELAY_MS)
+      const timer = window.setTimeout(finish, START_DELAY_MS + maxMs)
       stop = () => {
+        window.clearTimeout(begin)
         window.clearTimeout(timer)
         stopLevel()
         stream.getTracks().forEach((t) => t.stop())
@@ -90,5 +100,5 @@ export function useSentenceCheck(maxMs: number) {
       stop()
     }
   }, [maxMs])
-  return { result, level }
+  return { result, level, started, stream }
 }
