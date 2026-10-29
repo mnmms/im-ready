@@ -532,6 +532,17 @@ legend {
   aspect-ratio: 16 / 9;
 }
 
+/* my webcam (F10-2): fills the slot of the placeholder it replaces, mirrored like a selfie view */
+video.cam {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: var(--color-text);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
 .chart {
   height: 220px;
 }

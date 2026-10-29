@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { createSession, endSession, fetchQuestionAudio } from './api/client'
 import type { CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
+import { closeCamera, resetCamera } from './vision/camera'
+import { resetVision } from './vision/observer'
 
 // State shared by the hash-routed screens: the documents and choices entered on upload/setup,
 // the session POST /sessions returns, and where the user is in the questions. Kept in memory only
@@ -143,7 +145,9 @@ export function countAttempt(questionId: string) {
   set({ attempts: { ...state.attempts, [questionId]: (state.attempts[questionId] ?? 0) + 1 } })
 }
 
+// The interview is over, so the camera light goes off too; the next interview screen opens it again
 export async function finishSession(reason: EndReason = 'user_stop') {
+  closeCamera()
   if (state.session) await endSession(state.session.session_id, reason)
 }
 
@@ -151,6 +155,8 @@ export async function finishSession(reason: EndReason = 'user_stop') {
 export function resetSession() {
   request++
   clearAudio()
+  resetCamera()
+  resetVision()
   state = INITIAL
   listeners.forEach((l) => l())
 }
