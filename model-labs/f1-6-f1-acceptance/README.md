@@ -24,7 +24,7 @@ F1(면접 준비) 완료 조건을 가상 데이터로 확인한다. 실행 방�
 | 없는 원티드 공고 | 502 `JOB_POSTING_FAILED`와 붙여넣기 안내 |
 
 ## 사람이 확인할 것 (미완료)
-- [ ] "각 질문에 이력서나 공고 키워드가 하나 이상 들어간다"를 3세트 모두 사람이 확인한다 (이소정). 질문과 근거 표는 `results/report.json`의 `questions`에 있다. 기계 확인은 근거 문자열이 있는지만 본다.
+- [x] "각 질문에 이력서나 공고 키워드가 하나 이상 들어간다"를 3세트 모두 사람이 확인했다 (이소정, 26.10.29). 질문과 근거 표는 `results/report.json`의 `questions`에 있다. 기계 확인은 근거 문자열이 있는지만 본다.
 
 ## 발견한 것
 - **근거가 문자열 `"null"`로 나온다**: 5문항 3세트 15문항 중 `resume_basis`·`posting_basis`에 JSON null 대신 문자열 `"null"`이 6번 나왔다. `question_generation.py`는 값이 있는지만 봐서 `"null"`도 근거로 센다. 100행의 `MAX_SAME_BASIS` 집계와 217행의 `with_resume_basis`·`with_posting_basis` 로그 수치가 이 값 때문에 틀릴 수 있다. 이 PR에서는 고치지 않았고, F1-4 수정이 필요하다.
