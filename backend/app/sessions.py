@@ -5,17 +5,22 @@ from functools import cache
 from typing import Any, Literal
 from uuid import UUID
 
+import parselmouth
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from postgrest.exceptions import APIError
 from pydantic import BaseModel
 
 from app import rubric
+from app.audio import decode_audio
 from app.auth import require_token
 from app.db import get_db
 from app.errors import ApiError
+from app.evaluation import evaluate_answer
 from app.job_posting import structure_posting
+from app.metrics import METRICS_VERSION, compute_metrics
 from app.question_generation import generate_questions
 from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
+from app.stt import STT_MODEL, transcribe
 from app.tts import synthesize
 
 log = logging.getLogger(__name__)
@@ -50,7 +55,7 @@ class AnswerSaved(BaseModel):
     attempt: int
     rubric_version: str
     attempted_at: str
-    # Filled by STT (F2-4), voice metrics (F3-3), evaluation (F3-4) and practice feedback (F4-1)
+    # transcript, metrics and evaluation are filled here (F2-5); feedback comes with F4-1, vision with F10-3
     transcript: dict[str, Any] | None = None
     metrics: dict[str, Any] | None = None
     evaluation: dict[str, Any] | None = None
@@ -168,26 +173,48 @@ async def question_audio(session_id: UUID, question_id: UUID) -> Response:
     return Response(audio, media_type="audio/mpeg")
 
 
-@router.post("/sessions/{session_id}/answers", response_model=AnswerSaved)
-def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: UploadFile = File(...)) -> AnswerSaved:
-    session = _session_in_progress(session_id)
-    question = _one("questions", id=str(question_id), session_id=session["id"])
-    if question is None:
-        raise ApiError(404, "NOT_FOUND", "이 세션의 질문을 찾을 수 없습니다.")
-    # The audio is never stored (PRD 9번). STT (F2-4) will read it here; for now only reject an empty upload.
-    if not audio.file.read(1):
-        raise ApiError(400, "INVALID_AUDIO", "녹음 파일이 비어 있습니다.")
-
-    db = get_db()
-    done = db.table("attempts").select("attempt_no").eq("question_id", question["id"]).execute().data
+def _next_attempt_no(session: dict[str, Any], question: dict[str, Any]) -> int:
+    done = get_db().table("attempts").select("attempt_no").eq("question_id", question["id"]).execute().data
     attempt_no = max((a["attempt_no"] for a in done), default=0) + 1
     if attempt_no > ATTEMPT_LIMIT[session["mode"]]:
         raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.")
+    return attempt_no
+
+
+def _decode_and_measure(data: bytes, words: list[dict[str, Any]]) -> dict[str, Any]:
+    samples, rate = decode_audio(data)
+    return compute_metrics(words, parselmouth.Sound(samples, sampling_frequency=rate))
+
+
+@router.post("/sessions/{session_id}/answers", response_model=AnswerSaved)
+async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: UploadFile = File(...)) -> AnswerSaved:
+    session = await asyncio.to_thread(_session_in_progress, session_id)
+    question = await asyncio.to_thread(_one, "questions", id=str(question_id), session_id=session["id"])
+    if question is None:
+        raise ApiError(404, "NOT_FOUND", "이 세션의 질문을 찾을 수 없습니다.")
+    # The audio is never stored (PRD 9번); it only lives in memory for STT and the voice metrics.
+    data = await audio.read()
+    if not data:
+        raise ApiError(400, "INVALID_AUDIO", "녹음 파일이 비어 있습니다.")
+    # Checked before the paid STT/LLM calls. A failed call below saves nothing, so it does not use up an attempt.
+    attempt_no = await asyncio.to_thread(_next_attempt_no, session, question)
+
+    log_ids = {"user_id": session["user_id"], "session_id": session["id"]}
+    transcript = await transcribe(data, **log_ids)
+    metrics = await asyncio.to_thread(_decode_and_measure, data, transcript["words"])
+    evaluation = await evaluate_answer(session["job"], question["competency_id"], question["text"], transcript["text"], **log_ids)
+    result = {"star": evaluation["star"], "competency": evaluation["competency"]}
+
+    db = get_db()
     try:
         attempt = db.table("attempts").insert({
             "user_id": session["user_id"], "job": session["job"], "session_id": session["id"], "mode": session["mode"],
             "question_id": question["id"], "competency_id": question["competency_id"], "attempt_no": attempt_no,
             "rubric_version": session["rubric_version"],
+            "transcript_text": transcript["text"], "transcript_words": transcript["words"], "metrics": metrics,
+            "evaluation": result, "score": evaluation["competency"]["score"],
+            "llm_model": evaluation["llm_model"], "stt_model": STT_MODEL, "metrics_module": METRICS_VERSION,
+            "prompt_version": evaluation["prompt_version"],
         }).execute().data[0]
     except APIError as e:
         # Two parallel uploads for one question both pass the count above; unique (question_id, attempt_no) stops the
@@ -197,7 +224,7 @@ def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: UploadFi
         raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.") from e
     return AnswerSaved(
         answer_id=attempt["id"], attempt=attempt_no, rubric_version=attempt["rubric_version"],
-        attempted_at=attempt["attempted_at"],
+        attempted_at=attempt["attempted_at"], transcript=transcript, metrics=metrics, evaluation=result,
     )
 
 
