@@ -36,7 +36,7 @@ API.md의 예시와 같은 모양에 `face_ratio`, `seconds`를 더했다. 녹�
 
 ## 4. 실행
 1. 저장소 루트에서 정적 서버를 띄운다: `uv run python -m http.server 8765 --directory model-labs/vision-baseline`
-2. 크롬에서 http://localhost:8765/record.html (`localhost`여야 카메라 권한이 뜬다). 모델 로딩에 몇 초 걸린다
+2. 크롬에서 http://localhost:8765/record.html (`localhost`여야 카메라 권한이 뜬다). 모델 로딩에 몇 초 걸린다. 권한을 한 번 거절하면 크롬이 기억해 다시 묻지 않는다. 주소창 왼쪽 사이트 정보 아이콘에서 카메라를 허용으로 바꾸면 페이지가 알아서 다시 켠다 (안 되면 "카메라 다시 시도")
 3. 실험 이름(카메라·안경·조명, 예: `laptop-glasses-daylight`)을 적고 "● 녹화 시작". 이름 같은 개인정보는 적지 않는다(결과 파일에 들어간다). 안내 문구대로 8구간(약 2분)을 따라 한다
 
    | 구간 | 시간 | 동작 | 기대 |

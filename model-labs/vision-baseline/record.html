@@ -21,6 +21,10 @@
 <div>실험 이름 <input id="exp" placeholder="예: laptop-glasses-daylight (카메라·안경·조명. 이름 등 개인정보 X)" size="44"></div>
 <div class="stage"><video id="v" playsinline muted></video><canvas id="c" width="480" height="360"></canvas></div>
 <div>화상: <span id="vstatus">카메라 로딩 중…</span> · <span id="vlive">-</span></div>
+<div id="camhelp" hidden>
+  <p>카메라 권한이 거절돼 있다. 주소창 왼쪽 아이콘(사이트 정보) → 카메라 <b>허용</b>으로 바꾸면 자동으로 다시 시도한다. 안 되면 아래 버튼을 누른다.</p>
+  <button id="camretry">카메라 다시 시도</button>
+</div>
 <p id="q">-</p>
 <button id="start" disabled>● 녹화 시작</button>
 <button id="save" disabled>JSON 내려받기</button>
@@ -82,21 +86,51 @@ async function init() {
     runningMode: "VIDEO", numPoses: 1,
   });
   lat["Pose 모델 로딩"] = since(t0);
-  $("status").textContent = "카메라 켜는 중…";
-  t0 = performance.now();
-  // Browser Web API for the camera: getUserMedia
-  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-  await video.play();
+  showLat();
+  setInterval(() => { $("fps").textContent = fpsCount; fpsCount = 0; }, 1000);
+  watchPermission();
+  await startCamera(tPage);
+}
+
+// Camera is separate from model loading so a denied permission can be retried without reloading the models.
+let cameraOn = false, cameraStarting = false;
+async function startCamera(tPage) {
+  if (cameraOn || cameraStarting) return;
+  cameraStarting = true;
+  $("status").textContent = "카메라 켜는 중…"; $("vstatus").textContent = "카메라 권한 요청 중…";
+  const t0 = performance.now();
+  try {
+    // Browser Web API for the camera: getUserMedia
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    await video.play();
+  } catch (e) {
+    cameraStarting = false;
+    const denied = e.name === "NotAllowedError";
+    $("status").textContent = "카메라 없음";
+    $("vstatus").textContent = denied ? "카메라 권한 거절됨" : `카메라를 켤 수 없음 (${e.name}: ${e.message})`;
+    $("camhelp").hidden = false;
+    return;
+  }
+  cameraOn = true; cameraStarting = false;
+  $("camhelp").hidden = true;
   lat["카메라 시작"] = since(t0);
   const s = video.srcObject.getVideoTracks()[0].getSettings();
   lat["카메라 해상도·fps"] = `${s.width}×${s.height} · ${s.frameRate ?? "-"}`;
-  lat["페이지 열기→측정 준비"] = since(tPage);
+  if (tPage !== undefined) lat["페이지 열기→측정 준비"] = since(tPage);   // only meaningful when granted on the first try
   showLat();
   $("vstatus").textContent = "측정 중"; $("status").textContent = "대기";
   $("start").disabled = false;
   requestAnimationFrame(loop);
-  setInterval(() => { $("fps").textContent = fpsCount; fpsCount = 0; }, 1000);
 }
+
+// When the user flips the site setting back to "allow", retry by itself (Chrome supports the camera permission query).
+async function watchPermission() {
+  try {
+    const p = await navigator.permissions.query({ name: "camera" });
+    p.onchange = () => { if (p.state !== "denied") startCamera(); };
+  } catch (e) { /* not supported: the retry button still works */ }
+}
+$("camretry").onclick = () => startCamera();
 
 function loop() {
   if (video.currentTime !== lastT) {
