@@ -1485,3 +1485,31 @@ details[open] summary::before {
   .fit-grid > li:last-child { grid-column: auto; }
   .frame .video { height: 320px; }
 }
+
+/* Desktop "Fit" view: the page is laid out at the 1440x900 design size and zoomed to the window (App.tsx useFitZoom) */
+/* the zoomed page sits in the middle of a window with a different ratio; a long page starts at the top as usual */
+.fit body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.fit #root {
+  width: 1440px;
+  margin: 0 auto;
+  zoom: var(--fit-zoom, 1);
+}
+
+.fit .screen {
+  min-height: 900px;
+}
+
+.fit .modal-host {
+  height: 900px;
+}
+
+/* a fixed overlay would ignore the centered, zoomed page; keep it on the page instead */
+.fit .overlay {
+  position: absolute;
+}
