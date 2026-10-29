@@ -208,6 +208,10 @@ async def _call(llm: AsyncOpenAI, job: str, message: str, *, user_id: str | None
             result = json.loads(res.choices[0].message.content)
         except (OpenAIError, TypeError, ValueError, IndexError) as e:   # TypeError: content is None on a refusal
             raise ApiError(502, "LLM_FAILED", "질문을 만들지 못했습니다. 다시 시도해 주세요.") from e
+        for q in result.values():
+            for key in ("resume_basis", "posting_basis"):
+                if isinstance(q[key], str) and q[key].strip().lower() in ("", "null"):
+                    q[key] = None   # the model sometimes writes the string "null" for "no basis" (F1-6 run)
         u = res.usage
         if u:
             run.tokens = {"prompt_tokens": u.prompt_tokens, "completion_tokens": u.completion_tokens, "total_tokens": u.total_tokens}
