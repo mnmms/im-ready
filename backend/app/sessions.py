@@ -23,6 +23,7 @@ from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
 from app.run_log import collect_run_ids, link_attempt
 from app.stt import STT_MODEL, transcribe
 from app.tts import synthesize
+from app.vision import parse_vision
 
 log = logging.getLogger(__name__)
 
@@ -56,10 +57,12 @@ class AnswerSaved(BaseModel):
     attempt: int
     rubric_version: str
     attempted_at: str
-    # transcript, metrics and evaluation are filled here (F2-5); feedback comes with F4-1, vision with F10-3
+    # transcript, metrics and evaluation are filled here (F2-5); feedback comes with F4-1
     transcript: dict[str, Any] | None = None
     metrics: dict[str, Any] | None = None
     evaluation: dict[str, Any] | None = None
+    # the webcam summary the browser sent, returned as stored; null without a camera (F10-3)
+    vision: dict[str, Any] | None = None
     feedback: dict[str, Any] | None = None
 
 
@@ -188,7 +191,11 @@ def _decode_and_measure(data: bytes, words: list[dict[str, Any]]) -> dict[str, A
 
 
 @router.post("/sessions/{session_id}/answers", response_model=AnswerSaved)
-async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: UploadFile = File(...)) -> AnswerSaved:
+async def save_answer(
+    session_id: UUID, question_id: UUID = Form(...), audio: UploadFile = File(...), vision: str | None = Form(None),
+) -> AnswerSaved:
+    # checked first: a malformed summary is a client bug and costs nothing
+    vision_summary = parse_vision(vision)
     session = await asyncio.to_thread(_session_in_progress, session_id)
     question = await asyncio.to_thread(_one, "questions", id=str(question_id), session_id=session["id"])
     if question is None:
@@ -217,7 +224,7 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
             "transcript_text": transcript["text"], "transcript_words": transcript["words"], "metrics": metrics,
             "evaluation": result, "score": evaluation["competency"]["score"],
             "llm_model": evaluation["llm_model"], "stt_model": STT_MODEL, "metrics_module": METRICS_VERSION,
-            "prompt_version": evaluation["prompt_version"],
+            "prompt_version": evaluation["prompt_version"], "vision": vision_summary,
         }).execute().data[0]
     except APIError as e:
         # Two parallel uploads for one question both pass the count above; unique (question_id, attempt_no) stops the
@@ -228,7 +235,7 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
     await link_attempt(run_ids, attempt["id"])
     return AnswerSaved(
         answer_id=attempt["id"], attempt=attempt_no, rubric_version=attempt["rubric_version"],
-        attempted_at=attempt["attempted_at"], transcript=transcript, metrics=metrics, evaluation=result,
+        attempted_at=attempt["attempted_at"], transcript=transcript, metrics=metrics, evaluation=result, vision=vision_summary,
     )
 
 
