@@ -5,10 +5,12 @@ import Practice from './Practice'
 import PracticeFeedback from './PracticeFeedback'
 import Prepare from './Prepare'
 import Routine from './Routine'
+import Setup from './Setup'
 import SpeakTest from './SpeakTest'
 
 afterEach(() => {
   cleanup()
+  sessionStorage.clear()
   vi.useRealTimers()
 })
 
@@ -60,4 +62,12 @@ test('preparation steps finish one after another', () => {
   // each step schedules the next one after it renders
   for (let i = 0; i < 3; i++) act(() => vi.advanceTimersByTime(1500))
   expect(screen.getAllByText('완료', { exact: false })).toHaveLength(3)
+})
+
+test('the mode chosen on setup decides where the interview starts', async () => {
+  render(<Setup />)
+  await userEvent.click(screen.getByRole('radio', { name: /실전용/ }))
+  cleanup()
+  render(<Routine />)
+  expect(screen.getByRole('link', { name: '면접 시작' }).getAttribute('href')).toBe('#/real')
 })
