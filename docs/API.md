@@ -106,7 +106,7 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 |---|---|---|---|
 | question_id | string | 필수 | 답하는 질문 ID |
 | audio | file | 필수 | 녹음 파일 `audio/webm` [제안: 10.26]. 크롬 MediaRecorder 기본 포맷이라 변환 없이 올리고, STT `whisper-1`이 webm을 받는다 (PoC `model-labs/realtime-poc`에서 같은 경로로 동작) |
-| vision | string (JSON) | 선택 | 브라우저에서 계산한 영상 관찰 요약 [제안: 10.28] (PRD 6번). 예: `{"gaze": {"front_ratio": 0.82, "away_count": 3}, "posture": {"shoulder_tilt_deg": 2.1, "sway": 0.04}, "frames": 3600, "module": "v1"}`. 필드 이름과 기준값은 F10-1에서 정한다. 웹캠을 끄거나 거부하면 보내지 않는다. 서버는 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 |
+| vision | string (JSON) | 선택 | 브라우저에서 계산한 영상 관찰 요약 [제안: 10.28] (PRD 6번). 예: `{"gaze": {"front_ratio": 0.82, "away_count": 3}, "posture": {"shoulder_tilt_deg": 2.1}, "frames": 3600, "module": "v1"}`. 필드 이름과 기준값은 F10-1에서 정한다 (상체 흔들림 `sway`는 10.29에 뺐다). 웹캠을 끄거나 거부하면 보내지 않는다. 서버는 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 |
 
 평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 질문당 첫 답변을 포함한 전체 시도가 5번이다(`attempt_no` 1~5, 10.26 회의록). 한도를 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` [제안: 10.26]. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
 
