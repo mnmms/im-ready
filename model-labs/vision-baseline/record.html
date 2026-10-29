@@ -47,7 +47,6 @@ const SEGMENTS = [
   { label: "look_up", sec: 8, cue: "위를 보며 생각하는 척하기" },
   { label: "eyes_only", sec: 8, cue: "고개는 정면, 눈동자만 옆으로 굴리기" },
   { label: "tilt", sec: 8, cue: "한쪽 어깨를 내리고 비스듬히 앉기" },
-  { label: "sway", sec: 10, cue: "상체를 좌우로 천천히 흔들기" },
 ];
 const PREP_SEC = 3;
 // starting thresholds for the on-page preview only; analyze.py proposes the real ones
@@ -148,7 +147,7 @@ function loop() {
     $("vlive").textContent = f.face ? `시선 ${isAway(f, PREVIEW_T) ? "벗어남" : "정면"}` + (f.pose ? ` · 어깨 ${f.tilt}°` : " · 어깨 안 보임") : "얼굴 감지 안 됨";
     $("live").textContent = f.face
       ? `머리 yaw ${f.yaw}° · pitch ${f.pitch}° · roll ${f.roll}°\n눈 L ${f.eye_l} · R ${f.eye_r} · U ${f.eye_u} · D ${f.eye_d}\n` +
-        (f.pose ? `어깨 기울기 ${f.tilt}° · 중점 x ${f.mid_x} (어깨너비 단위)` : "어깨 안 보임")
+        (f.pose ? `어깨 기울기 ${f.tilt}°` : "어깨 안 보임")
       : "얼굴 감지 안 됨";
   }
   requestAnimationFrame(loop);
@@ -222,11 +221,11 @@ function showSegments() {
   const rows = SEGMENTS.map(s => {
     const fr = recording.frames.filter(f => f.label === s.label);
     const sm = summarize(fr, PREVIEW_T);
-    if (!sm) return `<tr><td>${s.label}</td><td colspan="6">프레임 없음</td></tr>`;
+    if (!sm) return `<tr><td>${s.label}</td><td colspan="5">프레임 없음</td></tr>`;
     return `<tr><td>${s.label}</td><td>${fr.length}</td><td>${sm.face_ratio}</td><td>${sm.gaze.front_ratio}</td><td>${sm.gaze.away_count}</td>` +
-      `<td>${sm.posture?.shoulder_tilt_deg ?? "-"}</td><td>${sm.posture?.sway ?? "-"}</td></tr>`;
+      `<td>${sm.posture?.shoulder_tilt_deg ?? "-"}</td></tr>`;
   }).join("");
-  $("seg").innerHTML = `<tr><th>구간</th><th>프레임</th><th>얼굴 감지</th><th>정면 비율</th><th>이탈 횟수</th><th>어깨 기울기°</th><th>흔들림</th></tr>${rows}`;
+  $("seg").innerHTML = `<tr><th>구간</th><th>프레임</th><th>얼굴 감지</th><th>정면 비율</th><th>이탈 횟수</th><th>어깨 기울기°</th></tr>${rows}`;
   $("segnote").textContent = `임시 기준: yaw ${PREVIEW_T.yaw}°, pitch ${PREVIEW_T.pitch}°, 눈 ${PREVIEW_T.eye}, 이탈 최소 ${PREVIEW_T.away_min_ms}ms. 실제 기준값은 analyze.py가 제안한다.`;
 }
 

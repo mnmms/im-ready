@@ -72,7 +72,6 @@ def main():
         sys.exit("recordings/*.json 없음. record.html로 녹화한 파일을 넣는다.")
     recs = [json.loads(p.read_text(encoding="utf-8")) for p in files]
     by = {}   # label -> frames from every recording
-    seg_sway = {}   # label -> per-recording std of mid_x
     pitch0s = []
     for r in recs:
         fr = r["frames"]
@@ -82,10 +81,6 @@ def main():
         for f in fr:
             f["pitch_rel"] = abs(f["pitch"] - p0) if f["face"] else None
             by.setdefault(f["label"], []).append(f)
-        for label in {f["label"] for f in fr}:
-            xs = [f["mid_x"] for f in fr if f["label"] == label and f["pose"]]
-            if len(xs) > 1:
-                seg_sway.setdefault(label, []).append(statistics.pstdev(xs))
 
     def vals(labels, key):
         out = []
@@ -117,7 +112,8 @@ def main():
     print("\n## 구간별 분포 (p5 / 중앙값 / p95)\n")
     print("| 구간 | 프레임 | 얼굴 감지 | |yaw|° | |pitch-기준|° | 눈 점수 | |어깨 기울기|° |")
     print("|---|---|---|---|---|---|---|")
-    labels = [lb for lb in (*FRONT, *AWAY, "tilt", "sway") if lb in by]
+    # older recordings also have a "sway" segment; upper-body sway was dropped, so it is not analysed
+    labels = [lb for lb in (*FRONT, *AWAY, "tilt") if lb in by]
     for lb in labels:
         fr = by[lb]
         cells = []
@@ -153,12 +149,6 @@ def main():
         front_ratio[lb] = round(sum(not is_away(f, t) for f in fr) / len(fr), 3)
         print(f"- {lb}: {front_ratio[lb]}")
 
-    print("\n## 상체 흔들림 (구간 전체 mid_x 표준편차, 어깨너비 단위)\n")
-    sway = {lb: [round(x, 4) for x in xs] for lb, xs in seg_sway.items()}
-    for lb in labels:
-        if lb in sway:
-            print(f"- {lb}: {sway[lb]}")
-
     print("\n## 속도 (녹화별)\n")
     speed = []
     for p, r in zip(files, recs):
@@ -183,7 +173,6 @@ def main():
         "tilt_deg": cuts["tilt"][0],
         "away_count_by_min_ms": away_min,
         "front_ratio_by_segment": front_ratio,
-        "sway_by_segment": sway,
         "speed": speed,
     }
     (HERE / "results").mkdir(exist_ok=True)

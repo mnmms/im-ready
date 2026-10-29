@@ -4,7 +4,7 @@
 
 ## 1. 목적
 - 시선: 정면 응시 비율, 이탈 횟수를 계산할 기준(머리 좌우·상하 각도, 눈동자 점수, 이탈로 셀 최소 지속시간)
-- 자세: 어깨 기울기, 상체 흔들림의 기준
+- 자세: 어깨 기울기의 기준. 상체 흔들림은 10.29에 뺐다 (6번)
 - 위 값을 담는 `vision` 요약 형식(필드 이름)
 
 ## 2. 측정값 (프레임마다, `features.js`)
@@ -13,14 +13,13 @@
 | `yaw`, `pitch`, `roll` | Face Landmarker | 얼굴 변환 행렬에서 뽑은 머리 각도(도). 부호는 카메라 좌표 기준이라 분석은 절댓값만 쓴다 |
 | `eye_l/r/u/d` | Face Landmarker | 눈동자 방향 blendshape 점수(0~1), 양쪽 눈 평균. realtime-poc와 같은 계산 |
 | `tilt` | Pose Landmarker | 양 어깨(11, 12번 점)를 잇는 선의 기울기(도) |
-| `mid_x`, `mid_y` | Pose Landmarker | 어깨 중점 위치를 어깨너비로 나눈 값. 카메라와의 거리가 달라도 같은 단위 |
 
 한 프레임은 `|yaw| > yaw`, `|pitch − pitch0| > pitch`, 눈 점수 최댓값 `> eye` 중 하나라도 맞거나 얼굴이 안 보이면 "이탈"이다. `pitch0`은 바른 자세의 pitch(카메라 높이 보정)다.
 
 ## 3. 답변 요약 형식 (`summarize()`, vision-v1 초안)
 ```json
 {"gaze": {"front_ratio": 0.82, "away_count": 3},
- "posture": {"shoulder_tilt_deg": 2.1, "sway": 0.04},
+ "posture": {"shoulder_tilt_deg": 2.1},
  "face_ratio": 0.98, "seconds": 62.3, "module": "vision-v1"}
 ```
 | 필드 | 의미 |
@@ -28,16 +27,15 @@
 | `gaze.front_ratio` | 답변 중 이탈이 아닌 프레임 비율 |
 | `gaze.away_count` | `away_min_ms` 이상 이어진 이탈 구간 수 |
 | `posture.shoulder_tilt_deg` | 어깨 기울기 절댓값의 중앙값. 어깨가 안 보이면 `posture`는 null |
-| `posture.sway` | 어깨 중점 좌우 위치(`mid_x`)의 표준편차, 어깨너비 단위 |
 | `face_ratio` | 얼굴이 감지된 프레임 비율. 낮으면 다른 값을 믿기 어렵다 |
 | `seconds`, `module` | 답변 길이, 계산 방식 버전 |
 
-API.md의 예시와 같은 모양에 `face_ratio`, `seconds`를 더했다. 녹화 결과를 보고 확정해 API.md에 반영한다.
+API.md의 예시에서 `posture.sway`를 빼고 `face_ratio`, `seconds`를 더했다. 녹화 결과를 보고 확정해 API.md에 반영한다.
 
 ## 4. 실행
 1. 저장소 루트에서 정적 서버를 띄운다: `uv run python -m http.server 8765 --directory model-labs/vision-baseline`
 2. 크롬에서 http://localhost:8765/record.html (`localhost`여야 카메라 권한이 뜬다). 모델 로딩에 몇 초 걸린다. 권한을 한 번 거절하면 크롬이 기억해 다시 묻지 않는다. 주소창 왼쪽 사이트 정보 아이콘에서 카메라를 허용으로 바꾸면 페이지가 알아서 다시 켠다 (안 되면 "카메라 다시 시도")
-3. 실험 이름(카메라·안경·조명, 예: `laptop-glasses-daylight`)을 적고 "● 녹화 시작". 이름 같은 개인정보는 적지 않는다(결과 파일에 들어간다). 안내 문구대로 8구간(약 2분)을 따라 한다
+3. 실험 이름(카메라·안경·조명, 예: `laptop-glasses-daylight`)을 적고 "● 녹화 시작". 이름 같은 개인정보는 적지 않는다(결과 파일에 들어간다). 안내 문구대로 7구간(약 2분)을 따라 한다
 
    | 구간 | 시간 | 동작 | 기대 |
    |---|---|---|---|
@@ -48,7 +46,8 @@ API.md의 예시와 같은 모양에 `face_ratio`, `seconds`를 더했다. 녹�
    | look_up | 8초 | 위 보며 생각하기 | 이탈 (pitch) |
    | eyes_only | 8초 | 고개는 정면, 눈동자만 옆으로 | 이탈 (눈) |
    | tilt | 8초 | 한쪽 어깨 내려 비스듬히 | 기울기 큼 |
-   | sway | 10초 | 상체 좌우로 흔들기 | 흔들림 큼 |
+
+   10.29 이전 녹화에는 `sway`(상체 흔들기 10초) 구간이 더 있다. 분석에서는 쓰지 않는다.
 4. 끝나면 구간별 미리보기 표(임시 기준값)가 나온다. "JSON 내려받기" 파일을 `model-labs/vision-baseline/recordings/`에 넣는다
 5. 환경(안경, 조명, 카메라 높이)을 바꿔 여러 번 녹화한다
 6. 분석: `uv run python -I model-labs/vision-baseline/analyze.py` → 구간별 분포, 제안 기준값, 이탈 최소 지속시간별 이탈 횟수, 녹화별 속도, `results/thresholds.json`
@@ -76,10 +75,12 @@ realtime-poc와 같은 배치다. 위에서 아래 순서: 상태 줄(진행 상
 - yaw는 정면 구간(front_still, front_talk)과 look_side, pitch는 정면 구간과 look_down·look_up, 눈 점수는 정면 구간과 eyes_only, 어깨 기울기는 front_still과 tilt를 비교한다
 - 값마다 "정면 구간은 기준 이하, 대상 구간은 기준 초과"로 가장 잘 나뉘는 값(균형 정확도 최대)을 고른다. 같은 정확도가 여러 값이면 가운데 값을 써서 양쪽 여유를 남긴다
 - 이탈 최소 지속시간은 front_talk의 이탈 횟수가 0에 가까우면서 look_* 구간이 1회 이상 잡히는 값을 표에서 고른다
-- 흔들림은 구간 전체의 표준편차를 비교해 front_talk과 sway 사이에서 고른다
 
 ## 6. 결과
-녹화 전. 기록하면 여기에 녹화 수·환경, 제안 기준값, 정확도, 결론을 적는다.
+기준값은 아직 정하지 않았다. 녹화 수·환경, 제안 기준값, 정확도, 결론은 정한 뒤 여기에 적는다.
+
+### 상체 흔들림 제외 (10.29)
+어깨 중점 좌우 위치(어깨너비 단위)의 구간 전체 표준편차로 쟀다. 여러 사람이 녹화한 4개에서 "답변하듯 말하기" 구간(0.040~0.072)과 "상체 흔들기" 구간(0.037~0.090)이 겹쳤고, 1개는 흔들기 구간이 말하기보다 작았다. 말하며 몸을 움직이는 정도가 사람마다 달라 흔들림만 따로 가를 수 없어 관찰 항목에서 뺐다.
 
 ## 7. 파일
 | 파일 | 역할 |

@@ -39,9 +39,6 @@ export function features(face, pose, w, h) {
       if (tilt > 90) tilt -= 180;
       if (tilt < -90) tilt += 180;
       f.tilt = +tilt.toFixed(2);
-      // shoulder midpoint in shoulder widths, so distance from the camera does not change the scale
-      f.mid_x = +(((ls.x + rs.x) / 2) / sw).toFixed(4);
-      f.mid_y = +(((ls.y + rs.y) / 2) / sw).toFixed(4);
     }
   }
   return f;
@@ -52,12 +49,6 @@ export function isAway(f, t) {
   if (!f.face) return true;   // face out of frame counts as away
   return Math.abs(f.yaw) > t.yaw || Math.abs(f.pitch - (t.pitch0 ?? 0)) > t.pitch ||
     Math.max(f.eye_l, f.eye_r, f.eye_u, f.eye_d) > t.eye;
-}
-
-function std(xs) {
-  if (xs.length < 2) return 0;
-  const mean = xs.reduce((s, x) => s + x, 0) / xs.length;
-  return Math.sqrt(xs.reduce((s, x) => s + (x - mean) ** 2, 0) / xs.length);
 }
 
 /**
@@ -83,9 +74,9 @@ export function summarize(frames, t) {
   const tilts = posed.map(f => Math.abs(f.tilt)).sort((a, b) => a - b);
   return {
     gaze: { front_ratio: +(front / frames.length).toFixed(2), away_count: away },
+    // upper-body sway was measured too (shoulder midpoint spread) but talking and swaying overlapped, so it was dropped
     posture: posed.length ? {
       shoulder_tilt_deg: +tilts[Math.floor(tilts.length / 2)].toFixed(1),   // median
-      sway: +std(posed.map(f => f.mid_x)).toFixed(3),
     } : null,
     face_ratio: +(faced.length / frames.length).toFixed(2),
     seconds: +((last.t - frames[0].t) / 1000).toFixed(1),
