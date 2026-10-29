@@ -1,12 +1,61 @@
 {
-  "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
-  "create_sec": 12.7,
+  "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
+  "removed_types": [
+    "나이",
+    "링크",
+    "생년월일",
+    "이메일",
+    "전화번호",
+    "주소"
+  ],
+  "redact_sec": 0.06,
+  "create_sec": 10.7,
+  "end_sec": 0.09,
+  "tts": [
+    {
+      "status": 200,
+      "sec": 4.28,
+      "bytes": 125568,
+      "chars": 54
+    },
+    {
+      "status": 200,
+      "sec": 1.49,
+      "bytes": 127104,
+      "chars": 60
+    },
+    {
+      "status": 200,
+      "sec": 2.84,
+      "bytes": 146304,
+      "chars": 65
+    },
+    {
+      "status": 200,
+      "sec": 2.84,
+      "bytes": 122112,
+      "chars": 53
+    },
+    {
+      "status": 200,
+      "sec": 2.77,
+      "bytes": 101376,
+      "chars": 46
+    }
+  ],
+  "tts_sec": {
+    "median": 2.84,
+    "min": 1.49,
+    "max": 4.28,
+    "n": 5
+  },
+  "tts_chars_total": 278,
   "turns": [
     {
       "file": "tts-cm-fast.webm",
       "audio_sec": 16.6,
       "status": 200,
-      "turn_sec": 5.68,
+      "turn_sec": 6.99,
       "attempt": 1,
       "words": 40,
       "score": 2,
@@ -16,7 +65,7 @@
       "file": "tts-cm-filler.webm",
       "audio_sec": 25.4,
       "status": 200,
-      "turn_sec": 7.9,
+      "turn_sec": 6.31,
       "attempt": 1,
       "words": 47,
       "score": 2,
@@ -26,37 +75,37 @@
       "file": "tts-cm-normal.webm",
       "audio_sec": 23.1,
       "status": 200,
-      "turn_sec": 4.96,
+      "turn_sec": 5.41,
       "attempt": 1,
       "words": 40,
-      "score": 2,
+      "score": 1,
       "error": null
     },
     {
       "file": "tts-cm-pause.webm",
       "audio_sec": 26.7,
       "status": 200,
-      "turn_sec": 5.71,
+      "turn_sec": 5.86,
       "attempt": 1,
       "words": 40,
-      "score": 2,
+      "score": 1,
       "error": null
     },
     {
       "file": "tts-cm-slow.webm",
       "audio_sec": 30.4,
       "status": 200,
-      "turn_sec": 7.59,
+      "turn_sec": 7.05,
       "attempt": 1,
       "words": 40,
-      "score": 2,
+      "score": 3,
       "error": null
     },
     {
       "file": "tts-ps-fast.webm",
       "audio_sec": 15.7,
       "status": 200,
-      "turn_sec": 6.29,
+      "turn_sec": 6.37,
       "attempt": 2,
       "words": 37,
       "score": 3,
@@ -66,17 +115,17 @@
       "file": "tts-ps-filler.webm",
       "audio_sec": 27.9,
       "status": 200,
-      "turn_sec": 6.94,
+      "turn_sec": 6.49,
       "attempt": 2,
       "words": 46,
-      "score": 2,
+      "score": 1,
       "error": null
     },
     {
       "file": "tts-ps-normal.webm",
       "audio_sec": 22.1,
       "status": 200,
-      "turn_sec": 5.13,
+      "turn_sec": 5.93,
       "attempt": 2,
       "words": 38,
       "score": 3,
@@ -86,45 +135,45 @@
       "file": "tts-ps-pause.webm",
       "audio_sec": 27.7,
       "status": 200,
-      "turn_sec": 5.81,
+      "turn_sec": 6.86,
       "attempt": 2,
       "words": 38,
-      "score": 3,
+      "score": 2,
       "error": null
     },
     {
       "file": "tts-ps-slow.webm",
       "audio_sec": 29.5,
       "status": 200,
-      "turn_sec": 6.11,
+      "turn_sec": 8.05,
       "attempt": 2,
       "words": 38,
-      "score": 2,
+      "score": 3,
       "error": null
     }
   ],
   "turn_sec": {
-    "median": 6.0,
-    "min": 5.0,
-    "max": 7.9,
+    "median": 6.43,
+    "min": 5.41,
+    "max": 8.05,
     "n": 10
   },
   "metrics_ms": {
-    "median": 216.0,
-    "min": 140.9,
-    "max": 292.2,
+    "median": 222.18,
+    "min": 146.54,
+    "max": 264.92,
     "n": 10
   },
   "stt_ms": {
-    "median": 2351.0,
-    "min": 1708,
-    "max": 4489,
+    "median": 2942.0,
+    "min": 2142,
+    "max": 3867,
     "n": 10
   },
   "evaluation_ms": {
-    "median": 3185.5,
-    "min": 2519,
-    "max": 4554,
+    "median": 3084.0,
+    "min": 2007,
+    "max": 3563,
     "n": 10
   },
   "audio_sec_total": 245.1,
@@ -136,23 +185,23 @@
     },
     "resume_structuring": {
       "calls": 1,
-      "prompt_tokens": 1089,
-      "completion_tokens": 109
+      "prompt_tokens": 1192,
+      "completion_tokens": 171
     },
     "question_generation": {
-      "calls": 2,
-      "prompt_tokens": 3549,
-      "completion_tokens": 524
+      "calls": 1,
+      "prompt_tokens": 1828,
+      "completion_tokens": 270
     },
     "question_persona": {
       "calls": 1,
-      "prompt_tokens": 774,
-      "completion_tokens": 194
+      "prompt_tokens": 769,
+      "completion_tokens": 172
     },
     "answer_evaluation": {
       "calls": 10,
-      "prompt_tokens": 12176,
-      "completion_tokens": 2462
+      "prompt_tokens": 12136,
+      "completion_tokens": 2453
     }
   },
   "nodes": {
@@ -165,11 +214,15 @@
       "failed": 0
     },
     "question_generation": {
-      "calls": 2,
+      "calls": 1,
       "failed": 0
     },
     "question_persona": {
       "calls": 1,
+      "failed": 0
+    },
+    "tts": {
+      "calls": 5,
       "failed": 0
     },
     "stt": {

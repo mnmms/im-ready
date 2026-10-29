@@ -1,16 +1,16 @@
 {
   "attempts": [
     {
-      "id": "443550cf-0c2d-497e-9fc7-02f815348b11",
+      "id": "2da52449-317e-4463-863c-357bad830888",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "6e41a448-f889-4918-ab19-ea8c33806f99",
+      "question_id": "4a6dea59-1473-4f98-9423-cc8d07fec325",
       "competency_id": "problem_solving",
       "attempt_no": 1,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:13.705723+00:00",
+      "attempted_at": "2026-10-29T08:06:22.584305+00:00",
       "transcript_text": "이탈 예측 결과를 영업팀에 발표했습니다. 영업팀은 모델 지표보다 누구에게 연락해야 하는지가 궁금할 것 같아서 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이후 3가지를 막대 그래프 한 장으로 정리했습니다. 발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
       "transcript_words": [
         {
@@ -251,13 +251,14 @@
         "star": {
           "a": true,
           "r": true,
-          "s": false,
+          "s": true,
           "t": false
         },
         "competency": {
           "score": 2,
-          "comment": "지원자는 행동을 설명했지만, 문제 정의와 원인 분석이 부족하여 3점 기준을 충족하지 못했다. 결과는 언급되었으나, 구체적인 데이터나 지표 변화가 없어 2점으로 평가했다.",
+          "comment": "지원자는 문제 상황을 언급하고, 이를 해결하기 위한 행동을 설명했지만, 원인 분석이나 구체적인 결과 수치가 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과적으로 영업팀의 반응은 긍정적이었으나, 문제 정의와 원인 분석이 명확하지 않아 2점을 부여한다.",
           "evidence": [
+            "이탈 예측 결과를 영업팀에 발표했습니다.",
             "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이후 3가지를 막대 그래프 한 장으로 정리했습니다.",
             "발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
           ],
@@ -274,16 +275,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "fd1a1dde-b7d8-4585-b3ba-4877ef3475b0",
+      "id": "053a7a58-8875-4bad-9786-eb1cbc385da8",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "4a87b155-226c-4ab1-88d8-9438c2878ab3",
+      "question_id": "6f67b2dd-24bf-437f-9eae-da6664e7e0e6",
       "competency_id": "model_development",
       "attempt_no": 1,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:21.650117+00:00",
+      "attempted_at": "2026-10-29T08:06:28.940522+00:00",
       "transcript_text": "음, 이탈 예측 결과를 어, 영업팀에 발표했습니다. 영업팀은 음, 모델 지표보다 누구에게 연락해야 하는지가 어, 궁금할 것 같아서, 음, 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 어, 위험 이후 3가지를 막대그래프 한 장으로 정리했습니다. 음, 발표 후에 어, 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
       "transcript_words": [
         {
@@ -487,14 +488,14 @@
           "start": 21.399999618530273
         },
         {
-          "end": 22.020000457763672,
+          "end": 21.959999084472656,
           "word": "후에",
           "start": 21.540000915527344
         },
         {
           "end": 22.139999389648438,
           "word": "어",
-          "start": 22.020000457763672
+          "start": 21.959999084472656
         },
         {
           "end": 23.15999984741211,
@@ -567,7 +568,7 @@
         },
         "competency": {
           "score": 2,
-          "comment": "지원자는 발표를 통해 영업팀의 이해를 돕기 위한 행동을 했으나, 모델 설계 및 학습 과정에 대한 구체적인 설명이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과적으로 행동과 결과는 명확하나, 모델 선택 이유와 평가 지표가 결여되어 2점으로 평가한다.",
+          "comment": "지원자는 발표를 통해 영업팀의 이해를 돕기 위한 행동을 했으나, 모델 설계나 학습 과정에 대한 구체적인 설명이 부족하여 3점 기준을 충족하지 못했다. 따라서 2점으로 평가한다.",
           "evidence": [
             "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 어, 위험 이후 3가지를 막대그래프 한 장으로 정리했습니다.",
             "발표 후에 어, 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
@@ -585,16 +586,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "0b06c253-e648-4e16-9673-87625b38cbb6",
+      "id": "e5af74a9-5c06-45c4-bbbe-322f159fee0f",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "7dea9607-b393-42d8-939a-2c1599de3c18",
+      "question_id": "c6ddcdbe-565b-418f-80ea-7149ce90a067",
       "competency_id": "data_handling",
       "attempt_no": 1,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:26.660159+00:00",
+      "attempted_at": "2026-10-29T08:06:34.38952+00:00",
       "transcript_text": "이탈 예측 결과를 영업팀에 발표했습니다. 영업팀은 모델 지표보다 누구에게 연락해야 하는지가 궁금할 것 같아서 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 3가지를 막대 그래프 한 장으로 정리했습니다. 발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
       "transcript_words": [
         {
@@ -833,22 +834,19 @@
       },
       "evaluation": {
         "star": {
-          "a": true,
-          "r": true,
+          "a": false,
+          "r": false,
           "s": false,
           "t": false
         },
         "competency": {
-          "score": 2,
-          "comment": "지원자는 데이터 전처리 과정에서의 품질 문제를 언급하지 않았고, 행동과 결과는 있지만 품질 문제 해결에 대한 구체적인 설명이 부족하여 3점 기준에 미치지 못했다.",
-          "evidence": [
-            "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 3가지를 막대 그래프 한 장으로 정리했습니다.",
-            "발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
-          ],
+          "score": 1,
+          "comment": "지원자의 답변은 데이터 수집이나 정제 과정에 대한 구체적인 설명이 없으며, 품질 문제를 다룬 경험이 전혀 언급되지 않았다. 따라서 1점으로 평가한다.",
+          "evidence": [],
           "competency_id": "data_handling"
         }
       },
-      "score": 2,
+      "score": 1,
       "weakness_tags": [],
       "feedback": null,
       "vision": null,
@@ -858,16 +856,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "d7973e77-47de-47b1-be50-cfeac778292f",
+      "id": "9001370f-7473-4dc8-8469-a3a5fd9c67f6",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "8ebc6988-dafc-4f04-9596-4c83e6849714",
+      "question_id": "968924d5-423a-415c-a715-96adf72a7ccb",
       "competency_id": "deployment_operation",
       "attempt_no": 1,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:32.418961+00:00",
+      "attempted_at": "2026-10-29T08:06:39.846035+00:00",
       "transcript_text": "이탈 예측 결과를 영업팀에 발표했습니다. 영업팀은 모델 지표보다 누구에게 연락해야 하는지가 궁금할 것 같아서 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 3가지를 막대 그래프 한 장으로 정리했습니다. 발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
       "transcript_words": [
         {
@@ -1112,8 +1110,8 @@
           "t": false
         },
         "competency": {
-          "score": 2,
-          "comment": "지원자는 발표를 통해 영업팀의 이해를 도왔지만, 서비스 배포 및 운영 성능 평가에 대한 구체적인 경험이나 지표 기반의 개선 사례가 부족하여 3점에 미치지 못했다.",
+          "score": 1,
+          "comment": "지원자는 모델의 결과를 영업팀에 전달하는 행동을 했지만, 서비스 적용이나 운영 성능 목표 지표를 설정하고 모니터링한 경험은 언급하지 않았다. 따라서 3점 앵커의 조건을 충족하지 못하고 1점 앵커에 가까운 점수를 받았다.",
           "evidence": [
             "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 3가지를 막대 그래프 한 장으로 정리했습니다.",
             "발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
@@ -1121,7 +1119,7 @@
           "competency_id": "deployment_operation"
         }
       },
-      "score": 2,
+      "score": 1,
       "weakness_tags": [],
       "feedback": null,
       "vision": null,
@@ -1131,16 +1129,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "b6d4543f-5b35-422a-9fb7-5e091f7e8344",
+      "id": "7c579666-9767-40b0-99c0-801bd31ba1f2",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "d67b1de7-fb5e-47d7-a0ca-492f75c7c9ee",
+      "question_id": "03d7f051-a945-4e4c-b2af-4255abe0b2b3",
       "competency_id": "collaboration",
       "attempt_no": 1,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:40.068752+00:00",
+      "attempted_at": "2026-10-29T08:06:47.399455+00:00",
       "transcript_text": "이탈 예측 결과를 영업팀에 발표했습니다. 영업팀은 모델 지표보다 누구에게 연락해야 하는지가 궁금할 것 같아서 제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 3가지를 막대 그래프 한 장으로 정리했습니다. 발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다.",
       "transcript_words": [
         {
@@ -1385,8 +1383,8 @@
           "t": false
         },
         "competency": {
-          "score": 2,
-          "comment": "지원자는 영업팀의 요구를 파악하고 그에 맞춰 정보를 정리하여 발표했으나, 갈등 지점이나 설득 방법에 대한 구체적인 설명이 부족하여 3점 앵커의 조건을 충족하지 못했다.",
+          "score": 3,
+          "comment": "지원자는 영업팀의 요구를 파악하고 이를 반영하여 발표 자료를 준비했으나, 갈등 지점이나 설득 방법에 대한 구체적인 설명이 부족하다. 결과는 긍정적이지만, 협업의 깊이가 부족하여 3점으로 평가한다.",
           "evidence": [
             "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 3가지를 막대 그래프 한 장으로 정리했습니다.",
             "발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
@@ -1394,7 +1392,7 @@
           "competency_id": "collaboration"
         }
       },
-      "score": 2,
+      "score": 3,
       "weakness_tags": [],
       "feedback": null,
       "vision": null,
@@ -1404,16 +1402,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "168ad100-4842-41c6-8790-13e65d4496b1",
+      "id": "8e9b6724-707a-4298-a48e-68278053df4a",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "6e41a448-f889-4918-ab19-ea8c33806f99",
+      "question_id": "4a6dea59-1473-4f98-9423-cc8d07fec325",
       "competency_id": "problem_solving",
       "attempt_no": 2,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:46.400318+00:00",
+      "attempted_at": "2026-10-29T08:06:53.799206+00:00",
       "transcript_text": "추천 API의 응답이 평소보다 2배 정도 느려졌습니다. 제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다. 그 뒤로는 느려지는 문제가 없어졌습니다.",
       "transcript_words": [
         {
@@ -1644,7 +1642,7 @@
         },
         "competency": {
           "score": 3,
-          "comment": "지원자는 문제의 증상을 명확히 구분하고 원인으로 모델 로딩 문제를 의심하여 해결책을 제시했으나, 가설 검증을 위한 데이터나 로그 분석에 대한 언급이 부족하여 3점에 해당한다.",
+          "comment": "지원자는 문제의 증상을 명확히 구분하고 원인을 추정하여 행동을 취했으나, 가설 검증을 위한 데이터나 로그 분석이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과적으로 문제 해결이 이루어졌지만, 원인 분석의 깊이가 부족하여 3점으로 평가한다.",
           "evidence": [
             "추천 API의 응답이 평소보다 2배 정도 느려졌습니다.",
             "제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
@@ -1663,16 +1661,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "bd96c357-764c-4413-bf17-26e4202e5c9d",
+      "id": "060da4a4-3818-49b9-af8e-7c5bcf567200",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "4a87b155-226c-4ab1-88d8-9438c2878ab3",
+      "question_id": "6f67b2dd-24bf-437f-9eae-da6664e7e0e6",
       "competency_id": "model_development",
       "attempt_no": 2,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:53.380312+00:00",
+      "attempted_at": "2026-10-29T08:07:00.335511+00:00",
       "transcript_text": "음, 추천 API 응답이 어, 평소보다 2배 정도 느려졌습니다 음, 제가 먼저 트래픽 문제인지, 어, 모델 문제인지 나눠봤는데 음, 트래픽은 평소와 다탔습니다 그래서, 어, 모델 로딩 쪽을 의심했고 음, 요청마다 모델을 다시 불러오는 코드를 찾아서 어, 한 번만 둘러오도록 고쳤습니다 음, 그 뒤로는 느려지는 문제가 없어졌습니다",
       "transcript_words": [
         {
@@ -1950,8 +1948,8 @@
           "t": false
         },
         "competency": {
-          "score": 2,
-          "comment": "지원자는 모델 로딩 문제를 해결하기 위한 행동을 설명했지만, 모델 설계와 학습 과정에 대한 구체적인 내용이 부족하다. 결과적으로 성능 개선에 대한 수치나 평가 지표가 없으므로 3점 기준에 미치지 못한다.",
+          "score": 1,
+          "comment": "지원자는 모델 로딩 문제를 해결하기 위한 행동을 설명했지만, 추천 시스템의 설계나 학습 과정에 대한 구체적인 내용이 부족하다. 따라서 3점 앵커의 조건을 충족하지 못하고 1점 앵커에 가까운 점수를 받았다.",
           "evidence": [
             "제가 먼저 트래픽 문제인지, 어, 모델 문제인지 나눠봤는데 음, 트래픽은 평소와 다탔습니다 그래서, 어, 모델 로딩 쪽을 의심했고 음, 요청마다 모델을 다시 불러오는 코드를 찾아서 어, 한 번만 둘러오도록 고쳤습니다",
             "그 뒤로는 느려지는 문제가 없어졌습니다"
@@ -1959,7 +1957,7 @@
           "competency_id": "model_development"
         }
       },
-      "score": 2,
+      "score": 1,
       "weakness_tags": [],
       "feedback": null,
       "vision": null,
@@ -1969,16 +1967,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "7fdc07a0-c29d-4a90-ab32-59c5e34729f0",
+      "id": "e7ee4a96-7e28-448f-9b5c-0d8bf2c9ca5b",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "7dea9607-b393-42d8-939a-2c1599de3c18",
+      "question_id": "c6ddcdbe-565b-418f-80ea-7149ce90a067",
       "competency_id": "data_handling",
       "attempt_no": 2,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:30:58.556513+00:00",
+      "attempted_at": "2026-10-29T08:07:06.318372+00:00",
       "transcript_text": "추천 API 응답이 평소보다 두 배 정도 느려졌습니다. 제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다. 그 뒤로는 느려지는 문제가 없어졌습니다.",
       "transcript_words": [
         {
@@ -2214,7 +2212,7 @@
         },
         "competency": {
           "score": 3,
-          "comment": "지원자는 모델 로딩 문제를 파악하고 수정하여 성능 개선을 이끌어냈지만, 데이터 구축 및 전처리와 관련된 품질 문제를 다루지 않았기 때문에 3점 기준에는 미치지 못한다.",
+          "comment": "지원자는 모델 로딩 문제를 파악하고 수정하여 성능 개선을 이끌어냈지만, 데이터 수집 및 품질 문제에 대한 언급이 없으므로 3점 기준에는 미치지 못한다.",
           "evidence": [
             "제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
             "그 뒤로는 느려지는 문제가 없어졌습니다."
@@ -2232,16 +2230,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "7705fd05-c9a3-4fa1-a55a-c1fa92eaca22",
+      "id": "5b7d19cc-4708-466e-ba64-69651f668ee3",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "8ebc6988-dafc-4f04-9596-4c83e6849714",
+      "question_id": "968924d5-423a-415c-a715-96adf72a7ccb",
       "competency_id": "deployment_operation",
       "attempt_no": 2,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:31:04.413168+00:00",
+      "attempted_at": "2026-10-29T08:07:13.210074+00:00",
       "transcript_text": "추천 API 응답이 평소보다 두 배 정도 느려졌습니다. 제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데, 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고, 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다. 그 뒤로는 느려지는 문제가 없어졌습니다.",
       "transcript_words": [
         {
@@ -2476,8 +2474,8 @@
           "t": false
         },
         "competency": {
-          "score": 3,
-          "comment": "지원자는 모델 로딩 문제를 해결하기 위한 행동을 취했으며, 결과적으로 성능 저하 문제를 해결했습니다. 그러나 운영 성능 목표 지표나 구체적인 모니터링 체계에 대한 언급이 없어 3점 기준에는 미치지 못합니다.",
+          "score": 2,
+          "comment": "지원자는 모델 성능 저하 문제를 발견하고 이를 해결하기 위한 행동을 취했으나, 구체적인 성능 지표나 개선 전후의 수치가 언급되지 않아 3점 앵커의 조건을 충족하지 못했다. 따라서 2점으로 평가한다.",
           "evidence": [
             "제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데, 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고, 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
             "그 뒤로는 느려지는 문제가 없어졌습니다."
@@ -2485,7 +2483,7 @@
           "competency_id": "deployment_operation"
         }
       },
-      "score": 3,
+      "score": 2,
       "weakness_tags": [],
       "feedback": null,
       "vision": null,
@@ -2495,16 +2493,16 @@
       "prompt_version": "v1"
     },
     {
-      "id": "54222cfa-ddc0-48fa-93df-36c0a07fba99",
+      "id": "cef6dcbb-df9c-4746-8b6b-de78998be96a",
       "user_id": "00000000-0000-0000-0000-000000000001",
       "job": "ai_engineer",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "mode": "practice",
-      "question_id": "d67b1de7-fb5e-47d7-a0ca-492f75c7c9ee",
+      "question_id": "03d7f051-a945-4e4c-b2af-4255abe0b2b3",
       "competency_id": "collaboration",
       "attempt_no": 2,
       "rubric_version": "v1",
-      "attempted_at": "2026-10-29T07:31:10.576328+00:00",
+      "attempted_at": "2026-10-29T08:07:21.317325+00:00",
       "transcript_text": "추천 API 응답이 평소보다 두 배 정도 느려졌습니다. 제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다. 그 뒤로는 느려지는 문제가 없어졌습니다.",
       "transcript_words": [
         {
@@ -2735,20 +2733,21 @@
         "star": {
           "a": true,
           "r": true,
-          "s": false,
+          "s": true,
           "t": false
         },
         "competency": {
-          "score": 2,
-          "comment": "지원자는 문제를 파악하고 해결하기 위한 행동을 취했으나, 협업의 맥락이나 상대의 요구와 제약을 조율한 내용이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과는 명확하지만, 협업의 구체적인 내용이 결여되어 있다.",
+          "score": 3,
+          "comment": "지원자는 문제를 파악하고 해결하기 위한 행동을 취했으나, 상대의 요구와 제약을 조율하는 과정이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과적으로 문제를 해결했지만, 협업의 구체적인 내용이 결여되어 있다.",
           "evidence": [
+            "추천 API 응답이 평소보다 두 배 정도 느려졌습니다.",
             "제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
             "그 뒤로는 느려지는 문제가 없어졌습니다."
           ],
           "competency_id": "collaboration"
         }
       },
-      "score": 2,
+      "score": 3,
       "weakness_tags": [],
       "feedback": null,
       "vision": null,
@@ -2760,15 +2759,15 @@
   ],
   "run_logs": [
     {
-      "id": "a9e3c085-c99e-413e-b8ec-1ae760c5ddb6",
+      "id": "8eadbf12-6cea-4122-9573-d55ec0d51f80",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "posting_structuring",
       "status": "success",
-      "started_at": "2026-10-29T07:29:56.488464+00:00",
-      "ended_at": "2026-10-29T07:29:57.316824+00:00",
-      "duration_ms": 1563,
+      "started_at": "2026-10-29T08:05:51.863345+00:00",
+      "ended_at": "2026-10-29T08:05:53.131005+00:00",
+      "duration_ms": 1870,
       "input_summary": {
         "chars": 85,
         "sha256": "6bc0f109d30b"
@@ -2789,119 +2788,82 @@
       "prompt_version": "v1"
     },
     {
-      "id": "8543ebb3-ecbf-4af2-8447-55ab5afd0ed5",
+      "id": "3e0b8366-fec6-4a41-8faf-a65a8a6d45fd",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "resume_structuring",
       "status": "success",
-      "started_at": "2026-10-29T07:29:56.501554+00:00",
-      "ended_at": "2026-10-29T07:29:58.505902+00:00",
-      "duration_ms": 2560,
+      "started_at": "2026-10-29T08:05:51.87131+00:00",
+      "ended_at": "2026-10-29T08:05:54.327724+00:00",
+      "duration_ms": 3228,
       "input_summary": {
-        "chars": 89,
-        "sha256": "98fd02848d72"
+        "chars": 261,
+        "sha256": "213877bee394"
       },
       "output_summary": {
-        "skills": 2,
+        "skills": 4,
         "projects": 0,
         "education": 0,
         "experiences": 1,
         "certifications": 0
       },
       "tokens": {
-        "total_tokens": 1198,
-        "prompt_tokens": 1089,
-        "completion_tokens": 109
+        "total_tokens": 1363,
+        "prompt_tokens": 1192,
+        "completion_tokens": 171
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "997ca4bb-3f94-4944-b331-66e26048ea2e",
+      "id": "dfb9d43b-dd01-46a0-bed0-b4ed13d0a0a9",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "question_generation",
       "status": "success",
-      "started_at": "2026-10-29T07:29:59.347629+00:00",
-      "ended_at": "2026-10-29T07:30:01.829942+00:00",
-      "duration_ms": 3230,
+      "started_at": "2026-10-29T08:05:55.193392+00:00",
+      "ended_at": "2026-10-29T08:05:58.119037+00:00",
+      "duration_ms": 3672,
       "input_summary": {
         "job": "ai_engineer",
-        "chars": 1657,
-        "sha256": "58418f2e6c3c"
+        "chars": 1795,
+        "sha256": "ff5476dfa073"
       },
       "output_summary": {
         "chars": [
-          53,
-          47,
-          49,
-          43,
-          49
-        ],
-        "banned": 0,
-        "questions": 5,
-        "with_resume_basis": 5,
-        "with_posting_basis": 5
-      },
-      "tokens": {
-        "total_tokens": 2019,
-        "prompt_tokens": 1758,
-        "completion_tokens": 261
-      },
-      "error": null,
-      "model": "gpt-4o-mini",
-      "prompt_version": "v1"
-    },
-    {
-      "id": "daa0fdf1-6e2a-4983-9426-22338bb77d5d",
-      "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
-      "attempt_id": null,
-      "node": "question_generation",
-      "status": "success",
-      "started_at": "2026-10-29T07:30:02.686796+00:00",
-      "ended_at": "2026-10-29T07:30:04.886208+00:00",
-      "duration_ms": 2903,
-      "input_summary": {
-        "job": "ai_engineer",
-        "chars": 1721,
-        "sha256": "21ff7d33289d"
-      },
-      "output_summary": {
-        "chars": [
-          53,
-          59,
-          55,
-          63,
-          49
+          54,
+          58,
+          54,
+          48,
+          50
         ],
         "banned": 0,
         "questions": 5,
         "with_resume_basis": 2,
-        "with_posting_basis": 2
+        "with_posting_basis": 1
       },
       "tokens": {
-        "total_tokens": 2054,
-        "prompt_tokens": 1791,
-        "completion_tokens": 263
+        "total_tokens": 2098,
+        "prompt_tokens": 1828,
+        "completion_tokens": 270
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "18199da7-f0ab-4d50-98c8-9eec0e700ced",
+      "id": "c69040a6-68b3-4261-ae27-bc3fb2ce3af1",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "question_persona",
       "status": "success",
-      "started_at": "2026-10-29T07:30:05.718048+00:00",
-      "ended_at": "2026-10-29T07:30:07.051253+00:00",
-      "duration_ms": 2078,
+      "started_at": "2026-10-29T08:05:58.989056+00:00",
+      "ended_at": "2026-10-29T08:06:00.37297+00:00",
+      "duration_ms": 2148,
       "input_summary": {
         "persona": "friendly",
         "questions": 5
@@ -2911,24 +2873,139 @@
         "kept_neutral": 0
       },
       "tokens": {
-        "total_tokens": 968,
-        "prompt_tokens": 774,
-        "completion_tokens": 194
+        "total_tokens": 941,
+        "prompt_tokens": 769,
+        "completion_tokens": 172
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "34b42df0-3fa5-4158-bf71-d9068f119cc8",
+      "id": "181f11c3-7d7c-4aeb-820f-8e5859d5ee36",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
+      "attempt_id": null,
+      "node": "tts",
+      "status": "success",
+      "started_at": "2026-10-29T08:06:01.507774+00:00",
+      "ended_at": "2026-10-29T08:06:04.77466+00:00",
+      "duration_ms": 4028,
+      "input_summary": {
+        "chars": 54,
+        "voice": "alloy",
+        "sha256": "5e5d4d4e0df9"
+      },
+      "output_summary": {
+        "bytes": 125568
+      },
+      "tokens": null,
+      "error": null,
+      "model": "tts-1",
+      "prompt_version": null
+    },
+    {
+      "id": "1c8eabac-923e-4479-8908-60055a8f384b",
+      "user_id": "00000000-0000-0000-0000-000000000001",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
+      "attempt_id": null,
+      "node": "tts",
+      "status": "success",
+      "started_at": "2026-10-29T08:06:05.777472+00:00",
+      "ended_at": "2026-10-29T08:06:06.308324+00:00",
+      "duration_ms": 1301,
+      "input_summary": {
+        "chars": 60,
+        "voice": "alloy",
+        "sha256": "c1e5b9ae3b99"
+      },
+      "output_summary": {
+        "bytes": 127104
+      },
+      "tokens": null,
+      "error": null,
+      "model": "tts-1",
+      "prompt_version": null
+    },
+    {
+      "id": "77b25faf-4ec3-4479-97d4-b69d20e2f57c",
+      "user_id": "00000000-0000-0000-0000-000000000001",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
+      "attempt_id": null,
+      "node": "tts",
+      "status": "success",
+      "started_at": "2026-10-29T08:06:07.281768+00:00",
+      "ended_at": "2026-10-29T08:06:09.163445+00:00",
+      "duration_ms": 2648,
+      "input_summary": {
+        "chars": 65,
+        "voice": "alloy",
+        "sha256": "e0a2f0710222"
+      },
+      "output_summary": {
+        "bytes": 146304
+      },
+      "tokens": null,
+      "error": null,
+      "model": "tts-1",
+      "prompt_version": null
+    },
+    {
+      "id": "7257b03d-39d8-41b4-bb34-a22e59d5a0d2",
+      "user_id": "00000000-0000-0000-0000-000000000001",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
+      "attempt_id": null,
+      "node": "tts",
+      "status": "success",
+      "started_at": "2026-10-29T08:06:10.094633+00:00",
+      "ended_at": "2026-10-29T08:06:11.995194+00:00",
+      "duration_ms": 2671,
+      "input_summary": {
+        "chars": 53,
+        "voice": "alloy",
+        "sha256": "9581dd511d99"
+      },
+      "output_summary": {
+        "bytes": 122112
+      },
+      "tokens": null,
+      "error": null,
+      "model": "tts-1",
+      "prompt_version": null
+    },
+    {
+      "id": "b300071b-78af-4061-8b78-ddf12a439985",
+      "user_id": "00000000-0000-0000-0000-000000000001",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
+      "attempt_id": null,
+      "node": "tts",
+      "status": "success",
+      "started_at": "2026-10-29T08:06:12.910749+00:00",
+      "ended_at": "2026-10-29T08:06:14.767963+00:00",
+      "duration_ms": 2623,
+      "input_summary": {
+        "chars": 46,
+        "voice": "alloy",
+        "sha256": "68c0af70c5e8"
+      },
+      "output_summary": {
+        "bytes": 101376
+      },
+      "tokens": null,
+      "error": null,
+      "model": "tts-1",
+      "prompt_version": null
+    },
+    {
+      "id": "743bc699-792f-4a15-8b1c-83c85e86c793",
+      "user_id": "00000000-0000-0000-0000-000000000001",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:08.229054+00:00",
-      "ended_at": "2026-10-29T07:30:09.261036+00:00",
-      "duration_ms": 1771,
+      "started_at": "2026-10-29T08:06:15.777394+00:00",
+      "ended_at": "2026-10-29T08:06:18.340581+00:00",
+      "duration_ms": 3311,
       "input_summary": {
         "bytes": 149791
       },
@@ -2944,15 +3021,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "37d356fb-15a1-4ccc-bd93-a0cded52b416",
+      "id": "ed8d1fe8-639d-4a69-a2c5-c3de74b1b257",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:10.303555+00:00",
-      "ended_at": "2026-10-29T07:30:12.873902+00:00",
-      "duration_ms": 3317,
+      "started_at": "2026-10-29T08:06:19.361043+00:00",
+      "ended_at": "2026-10-29T08:06:21.742717+00:00",
+      "duration_ms": 3136,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 164,
@@ -2961,31 +3038,31 @@
         "rubric_version": "v1"
       },
       "output_summary": {
-        "star": "ar",
+        "star": "sar",
         "score": 2,
         "capped": false,
-        "evidence": 2,
+        "evidence": 3,
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1411,
-        "prompt_tokens": 1189,
-        "completion_tokens": 222
+        "total_tokens": 1459,
+        "prompt_tokens": 1183,
+        "completion_tokens": 276
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "fdaf269b-f892-431a-a6d8-3b0b512d75dd",
+      "id": "99fce07d-9e3b-49c7-90e5-1e4813f963e8",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:13.919303+00:00",
-      "ended_at": "2026-10-29T07:30:15.925763+00:00",
-      "duration_ms": 2741,
+      "started_at": "2026-10-29T08:06:22.83314+00:00",
+      "ended_at": "2026-10-29T08:06:25.123887+00:00",
+      "duration_ms": 3057,
       "input_summary": {
         "bytes": 230261
       },
@@ -3001,15 +3078,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "587f3689-f515-48a5-89e3-42f1db405803",
+      "id": "b2300ff2-dde0-4ec9-a67a-749ce40a7775",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:16.977974+00:00",
-      "ended_at": "2026-10-29T07:30:20.803099+00:00",
-      "duration_ms": 4554,
+      "started_at": "2026-10-29T08:06:26.188187+00:00",
+      "ended_at": "2026-10-29T08:06:28.085396+00:00",
+      "duration_ms": 2665,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 188,
@@ -3025,24 +3102,24 @@
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1532,
+        "total_tokens": 1507,
         "prompt_tokens": 1275,
-        "completion_tokens": 257
+        "completion_tokens": 232
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "df4f6536-cb66-466f-9fd9-eb20af9573fc",
+      "id": "53853748-d983-4021-8da6-bee573f5a2cf",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:21.902888+00:00",
-      "ended_at": "2026-10-29T07:30:22.860446+00:00",
-      "duration_ms": 1708,
+      "started_at": "2026-10-29T08:06:29.138978+00:00",
+      "ended_at": "2026-10-29T08:06:31.237933+00:00",
+      "duration_ms": 2850,
       "input_summary": {
         "bytes": 211715
       },
@@ -3058,15 +3135,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "bbcbfee5-189e-46ab-ac35-32ecf9c7ef64",
+      "id": "bb1f5c28-c2c4-4ddb-aa01-4fac3c34e2e5",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:23.883576+00:00",
-      "ended_at": "2026-10-29T07:30:25.842098+00:00",
-      "duration_ms": 2712,
+      "started_at": "2026-10-29T08:06:32.307624+00:00",
+      "ended_at": "2026-10-29T08:06:33.558419+00:00",
+      "duration_ms": 2007,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 164,
@@ -3075,31 +3152,31 @@
         "rubric_version": "v1"
       },
       "output_summary": {
-        "star": "ar",
-        "score": 2,
+        "star": "",
+        "score": 1,
         "capped": false,
-        "evidence": 2,
+        "evidence": 0,
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1423,
-        "prompt_tokens": 1207,
-        "completion_tokens": 216
+        "total_tokens": 1304,
+        "prompt_tokens": 1204,
+        "completion_tokens": 100
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "b1af658a-3f53-499c-b476-fdd6b8d16f79",
+      "id": "9213c34d-9796-4a86-a85a-cc73c05223bc",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:26.9483+00:00",
-      "ended_at": "2026-10-29T07:30:28.558453+00:00",
-      "duration_ms": 2344,
+      "started_at": "2026-10-29T08:06:34.588901+00:00",
+      "ended_at": "2026-10-29T08:06:35.957563+00:00",
+      "duration_ms": 2142,
       "input_summary": {
         "bytes": 217624
       },
@@ -3115,15 +3192,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "875d47ef-decd-4c55-9f8e-ad5a227e45ac",
+      "id": "1b925c47-cdbf-4c60-81a6-c3aa3321ec84",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:29.595595+00:00",
-      "ended_at": "2026-10-29T07:30:31.597594+00:00",
-      "duration_ms": 2741,
+      "started_at": "2026-10-29T08:06:37.022874+00:00",
+      "ended_at": "2026-10-29T08:06:39.006311+00:00",
+      "duration_ms": 2729,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 164,
@@ -3133,30 +3210,30 @@
       },
       "output_summary": {
         "star": "ar",
-        "score": 2,
+        "score": 1,
         "capped": false,
         "evidence": 2,
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1448,
-        "prompt_tokens": 1231,
-        "completion_tokens": 217
+        "total_tokens": 1463,
+        "prompt_tokens": 1225,
+        "completion_tokens": 238
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "07e4e215-220f-49f4-b0f1-e603c76e7d61",
+      "id": "3bf482d1-3bb1-4bc3-bb75-fa2556ea6d3e",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:32.628738+00:00",
-      "ended_at": "2026-10-29T07:30:36.384738+00:00",
-      "duration_ms": 4489,
+      "started_at": "2026-10-29T08:06:40.552221+00:00",
+      "ended_at": "2026-10-29T08:06:42.845385+00:00",
+      "duration_ms": 3034,
       "input_summary": {
         "bytes": 258096
       },
@@ -3172,15 +3249,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "08a0ccac-151f-4d6d-b805-a1ea566f96eb",
+      "id": "fd163846-4209-42cb-96dd-88beb4f2ace2",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:37.477054+00:00",
-      "ended_at": "2026-10-29T07:30:39.249752+00:00",
-      "duration_ms": 2519,
+      "started_at": "2026-10-29T08:06:43.947035+00:00",
+      "ended_at": "2026-10-29T08:06:46.557224+00:00",
+      "duration_ms": 3375,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 164,
@@ -3190,30 +3267,30 @@
       },
       "output_summary": {
         "star": "ar",
-        "score": 2,
+        "score": 3,
         "capped": false,
         "evidence": 2,
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1417,
-        "prompt_tokens": 1193,
-        "completion_tokens": 224
+        "total_tokens": 1420,
+        "prompt_tokens": 1188,
+        "completion_tokens": 232
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "a9e0ddea-052d-4308-880e-4947d0b348d1",
+      "id": "6e64821e-709e-4914-972a-2b1c1bd81990",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:40.248062+00:00",
-      "ended_at": "2026-10-29T07:30:42.125002+00:00",
-      "duration_ms": 2608,
+      "started_at": "2026-10-29T08:06:47.560898+00:00",
+      "ended_at": "2026-10-29T08:06:49.520461+00:00",
+      "duration_ms": 2724,
       "input_summary": {
         "bytes": 146712
       },
@@ -3229,15 +3306,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "3a65d225-7914-410d-bac0-d5095451b8b4",
+      "id": "b74432f2-4acb-44b2-8a74-1bb2b41c0c84",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:43.08571+00:00",
-      "ended_at": "2026-10-29T07:30:45.564814+00:00",
-      "duration_ms": 3235,
+      "started_at": "2026-10-29T08:06:50.516711+00:00",
+      "ended_at": "2026-10-29T08:06:52.940973+00:00",
+      "duration_ms": 3186,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 159,
@@ -3253,24 +3330,24 @@
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1470,
-        "prompt_tokens": 1187,
-        "completion_tokens": 283
+        "total_tokens": 1485,
+        "prompt_tokens": 1181,
+        "completion_tokens": 304
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "adb243f2-88a1-4039-9448-83627527a62a",
+      "id": "3cf218a6-d497-44c7-bdc6-5a91cb0940e4",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:46.601842+00:00",
-      "ended_at": "2026-10-29T07:30:48.935342+00:00",
-      "duration_ms": 3066,
+      "started_at": "2026-10-29T08:06:54.004655+00:00",
+      "ended_at": "2026-10-29T08:06:55.645393+00:00",
+      "duration_ms": 2391,
       "input_summary": {
         "bytes": 244434
       },
@@ -3286,15 +3363,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "6e78c431-50df-4a5e-a742-4196c9c8faca",
+      "id": "55c83a85-4a1b-4605-a3d5-a409d4822b95",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:49.986185+00:00",
-      "ended_at": "2026-10-29T07:30:52.541662+00:00",
-      "duration_ms": 3310,
+      "started_at": "2026-10-29T08:06:56.757188+00:00",
+      "ended_at": "2026-10-29T08:06:59.473419+00:00",
+      "duration_ms": 3473,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 183,
@@ -3304,30 +3381,30 @@
       },
       "output_summary": {
         "star": "ar",
-        "score": 2,
+        "score": 1,
         "capped": false,
         "evidence": 2,
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1551,
+        "total_tokens": 1554,
         "prompt_tokens": 1273,
-        "completion_tokens": 278
+        "completion_tokens": 281
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "123b20bf-f407-4135-950d-a6d07b29d116",
+      "id": "d4415816-c855-4a95-bef9-0ec379f9ab1c",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:53.625878+00:00",
-      "ended_at": "2026-10-29T07:30:54.724147+00:00",
-      "duration_ms": 1848,
+      "started_at": "2026-10-29T08:07:00.560822+00:00",
+      "ended_at": "2026-10-29T08:07:02.475094+00:00",
+      "duration_ms": 2665,
       "input_summary": {
         "bytes": 207882
       },
@@ -3343,15 +3420,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "28abdccb-7a01-488e-be87-e8ac67bbfd89",
+      "id": "95a40c60-2c7f-4acc-8d38-d57dcbe8c582",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:30:55.730794+00:00",
-      "ended_at": "2026-10-29T07:30:57.730878+00:00",
-      "duration_ms": 2748,
+      "started_at": "2026-10-29T08:07:03.514878+00:00",
+      "ended_at": "2026-10-29T08:07:05.476442+00:00",
+      "duration_ms": 2735,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 159,
@@ -3367,24 +3444,24 @@
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1447,
-        "prompt_tokens": 1203,
-        "completion_tokens": 244
+        "total_tokens": 1440,
+        "prompt_tokens": 1200,
+        "completion_tokens": 240
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "67f8a5ff-5ced-47cb-8e05-8d0497287736",
+      "id": "ffd7e38a-0c27-41c2-9793-455358930607",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:30:58.794179+00:00",
-      "ended_at": "2026-10-29T07:31:00.03753+00:00",
-      "duration_ms": 1981,
+      "started_at": "2026-10-29T08:07:06.497161+00:00",
+      "ended_at": "2026-10-29T08:07:09.041909+00:00",
+      "duration_ms": 3321,
       "input_summary": {
         "bytes": 217370
       },
@@ -3400,15 +3477,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "550aac16-c04f-4454-a6c0-a44cf685b71f",
+      "id": "ddba4164-b2b5-4755-9b9c-93e31b14952d",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:31:01.080663+00:00",
-      "ended_at": "2026-10-29T07:31:03.59722+00:00",
-      "duration_ms": 3248,
+      "started_at": "2026-10-29T08:07:10.103993+00:00",
+      "ended_at": "2026-10-29T08:07:12.374842+00:00",
+      "duration_ms": 3032,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 161,
@@ -3418,30 +3495,30 @@
       },
       "output_summary": {
         "star": "ar",
-        "score": 3,
+        "score": 2,
         "capped": false,
         "evidence": 2,
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1486,
-        "prompt_tokens": 1229,
-        "completion_tokens": 257
+        "total_tokens": 1483,
+        "prompt_tokens": 1223,
+        "completion_tokens": 260
       },
       "error": null,
       "model": "gpt-4o-mini",
       "prompt_version": "v1"
     },
     {
-      "id": "b7cb70a0-d93b-4996-91ac-364c75101ac9",
+      "id": "8d824931-56b6-4806-a72d-bbeb976ead67",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "stt",
       "status": "success",
-      "started_at": "2026-10-29T07:31:04.643694+00:00",
-      "ended_at": "2026-10-29T07:31:06.249665+00:00",
-      "duration_ms": 2358,
+      "started_at": "2026-10-29T08:07:13.430973+00:00",
+      "ended_at": "2026-10-29T08:07:16.525085+00:00",
+      "duration_ms": 3867,
       "input_summary": {
         "bytes": 250090
       },
@@ -3457,15 +3534,15 @@
       "prompt_version": "v1"
     },
     {
-      "id": "2cc38c6d-300d-4c21-9b4b-077fd71b022c",
+      "id": "f4336be4-67b5-4128-a14b-7b3d03e4cfbe",
       "user_id": "00000000-0000-0000-0000-000000000001",
-      "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+      "session_id": "235af709-8911-457e-9a61-eb4d2af8e46c",
       "attempt_id": null,
       "node": "answer_evaluation",
       "status": "success",
-      "started_at": "2026-10-29T07:31:07.366438+00:00",
-      "ended_at": "2026-10-29T07:31:09.754635+00:00",
-      "duration_ms": 3136,
+      "started_at": "2026-10-29T08:07:17.683616+00:00",
+      "ended_at": "2026-10-29T08:07:20.475782+00:00",
+      "duration_ms": 3563,
       "input_summary": {
         "job": "ai_engineer",
         "chars": 159,
@@ -3474,16 +3551,16 @@
         "rubric_version": "v1"
       },
       "output_summary": {
-        "star": "ar",
-        "score": 2,
+        "star": "sar",
+        "score": 3,
         "capped": false,
-        "evidence": 2,
+        "evidence": 3,
         "dropped_quotes": 0
       },
       "tokens": {
-        "total_tokens": 1453,
-        "prompt_tokens": 1189,
-        "completion_tokens": 264
+        "total_tokens": 1474,
+        "prompt_tokens": 1184,
+        "completion_tokens": 290
       },
       "error": null,
       "model": "gpt-4o-mini",
