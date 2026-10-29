@@ -1397,6 +1397,70 @@ details[open] summary::before {
 .icon-primary { color: var(--color-primary); }
 .icon-err { color: var(--color-err); }
 
+/* level bars that follow the live mic input (--lv, 0-1) instead of animating */
+.meter.live i {
+  animation: none;
+  height: calc(10% + var(--lv, 0) * var(--h));
+  transition: height 0.15s linear;
+}
+
+/* question list items are buttons that move to the question */
+.item-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-btn:disabled {
+  cursor: default;
+}
+
+.item-list > li:has(> .item-btn) {
+  display: flex;
+}
+
+/* a file input dressed as a button: the hidden input keeps the keyboard focus */
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.file-btn:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.file-btn:has(input:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* a text area that takes the height its card leaves */
+.field.fill,
+.fill-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.field textarea.fill {
+  flex: 1 1 auto;
+  min-height: 64px;
+}
+
 /* face guide: four corners over the camera preview */
 .container.face {
   max-width: 918px;

@@ -95,13 +95,14 @@ export const Chip = ({ kind = '', label, children }: { kind?: 'primary' | 'ok' |
   </span>
 )
 
-// Marks a static screen with the task that will wire it (F0-10); also the way to the error-state gallery
+// Names the task that still has to fill this screen (F0-10, src/tasks.ts); also the way to the error-state gallery
 export function TaskNote() {
   const route = useRoute()
-  const task = SCREEN_TASKS[route] ?? SCREEN_TASKS.upload
+  const task = SCREEN_TASKS[route || 'upload']
+  if (!task) return null
   return (
     <aside className="task-note" aria-label="화면 구현 상태">
-      <span>시안 화면 · {task}에서 구현</span>
+      <span>남은 구현 · {task}</span>
       <a href={to('errors')}>예외 상태 보기</a>
     </aside>
   )
