@@ -1,0 +1,184 @@
+{
+  "session_id": "215ee74c-5e5b-4e7b-83b1-eeda804685a0",
+  "create_sec": 12.7,
+  "turns": [
+    {
+      "file": "tts-cm-fast.webm",
+      "audio_sec": 16.6,
+      "status": 200,
+      "turn_sec": 5.68,
+      "attempt": 1,
+      "words": 40,
+      "score": 2,
+      "error": null
+    },
+    {
+      "file": "tts-cm-filler.webm",
+      "audio_sec": 25.4,
+      "status": 200,
+      "turn_sec": 7.9,
+      "attempt": 1,
+      "words": 47,
+      "score": 2,
+      "error": null
+    },
+    {
+      "file": "tts-cm-normal.webm",
+      "audio_sec": 23.1,
+      "status": 200,
+      "turn_sec": 4.96,
+      "attempt": 1,
+      "words": 40,
+      "score": 2,
+      "error": null
+    },
+    {
+      "file": "tts-cm-pause.webm",
+      "audio_sec": 26.7,
+      "status": 200,
+      "turn_sec": 5.71,
+      "attempt": 1,
+      "words": 40,
+      "score": 2,
+      "error": null
+    },
+    {
+      "file": "tts-cm-slow.webm",
+      "audio_sec": 30.4,
+      "status": 200,
+      "turn_sec": 7.59,
+      "attempt": 1,
+      "words": 40,
+      "score": 2,
+      "error": null
+    },
+    {
+      "file": "tts-ps-fast.webm",
+      "audio_sec": 15.7,
+      "status": 200,
+      "turn_sec": 6.29,
+      "attempt": 2,
+      "words": 37,
+      "score": 3,
+      "error": null
+    },
+    {
+      "file": "tts-ps-filler.webm",
+      "audio_sec": 27.9,
+      "status": 200,
+      "turn_sec": 6.94,
+      "attempt": 2,
+      "words": 46,
+      "score": 2,
+      "error": null
+    },
+    {
+      "file": "tts-ps-normal.webm",
+      "audio_sec": 22.1,
+      "status": 200,
+      "turn_sec": 5.13,
+      "attempt": 2,
+      "words": 38,
+      "score": 3,
+      "error": null
+    },
+    {
+      "file": "tts-ps-pause.webm",
+      "audio_sec": 27.7,
+      "status": 200,
+      "turn_sec": 5.81,
+      "attempt": 2,
+      "words": 38,
+      "score": 3,
+      "error": null
+    },
+    {
+      "file": "tts-ps-slow.webm",
+      "audio_sec": 29.5,
+      "status": 200,
+      "turn_sec": 6.11,
+      "attempt": 2,
+      "words": 38,
+      "score": 2,
+      "error": null
+    }
+  ],
+  "turn_sec": {
+    "median": 6.0,
+    "min": 5.0,
+    "max": 7.9,
+    "n": 10
+  },
+  "metrics_ms": {
+    "median": 216.0,
+    "min": 140.9,
+    "max": 292.2,
+    "n": 10
+  },
+  "stt_ms": {
+    "median": 2351.0,
+    "min": 1708,
+    "max": 4489,
+    "n": 10
+  },
+  "evaluation_ms": {
+    "median": 3185.5,
+    "min": 2519,
+    "max": 4554,
+    "n": 10
+  },
+  "audio_sec_total": 245.1,
+  "tokens_by_node": {
+    "posting_structuring": {
+      "calls": 1,
+      "prompt_tokens": 382,
+      "completion_tokens": 80
+    },
+    "resume_structuring": {
+      "calls": 1,
+      "prompt_tokens": 1089,
+      "completion_tokens": 109
+    },
+    "question_generation": {
+      "calls": 2,
+      "prompt_tokens": 3549,
+      "completion_tokens": 524
+    },
+    "question_persona": {
+      "calls": 1,
+      "prompt_tokens": 774,
+      "completion_tokens": 194
+    },
+    "answer_evaluation": {
+      "calls": 10,
+      "prompt_tokens": 12176,
+      "completion_tokens": 2462
+    }
+  },
+  "nodes": {
+    "posting_structuring": {
+      "calls": 1,
+      "failed": 0
+    },
+    "resume_structuring": {
+      "calls": 1,
+      "failed": 0
+    },
+    "question_generation": {
+      "calls": 2,
+      "failed": 0
+    },
+    "question_persona": {
+      "calls": 1,
+      "failed": 0
+    },
+    "stt": {
+      "calls": 10,
+      "failed": 0
+    },
+    "answer_evaluation": {
+      "calls": 10,
+      "failed": 0
+    }
+  }
+}
