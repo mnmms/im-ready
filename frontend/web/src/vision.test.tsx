@@ -95,6 +95,37 @@ test('a refused camera says so and the interview still goes on without it', asyn
   unmount()
 })
 
+test('a refused camera can be turned back on from the slot without reloading', async () => {
+  const ask = media(true)
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: ask } })
+  location.hash = '#/prepare'
+  render(<App />)
+  const again = await screen.findByRole('button', { name: '카메라 다시 켜기' })
+  ask.mockImplementation(() => Promise.resolve({ getTracks: () => [] }))
+  await userEvent.click(again)
+  await waitFor(() => expect(screen.getByLabelText('카메라 미리보기')).toBeInstanceOf(HTMLVideoElement))
+  expect(screen.getByText('확인 완료')).toBeTruthy()
+})
+
+test('a camera that stops during the interview says so and offers to turn it back on', async () => {
+  let unplug = () => {}
+  const track = { readyState: 'live', stop() {}, addEventListener: (_: string, f: () => void) => (unplug = f) }
+  vi.stubGlobal('navigator', {
+    mediaDevices: { getUserMedia: vi.fn((c: MediaStreamConstraints) => Promise.resolve(c.video ? { getTracks: () => [track], getVideoTracks: () => [track] } : { getTracks: () => [] })) },
+  })
+  vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  location.hash = '#/prepare'
+  render(<App />)
+  await waitFor(() => expect(screen.getByLabelText('카메라 미리보기')).toBeInstanceOf(HTMLVideoElement))
+  act(() => {
+    track.readyState = 'ended'
+    unplug()
+  })
+  expect(await screen.findByText('카메라가 꺼졌어요')).toBeTruthy()
+  expect(screen.getByText(/다시 켜면 다음 답변부터/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: '카메라 다시 켜기' })).toBeTruthy()
+})
+
 test('an answer carries the vision summary gathered while it was recorded', async () => {
   const user = await startInterview(/실전용/)
   await waitFor(() => expect(screen.getByLabelText('내 얼굴 미리보기')).toBeInstanceOf(HTMLVideoElement))

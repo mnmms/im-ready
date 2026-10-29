@@ -4,7 +4,7 @@ import { Chip, PageTitle } from '../components/Layout'
 import { PrepHeader, Waveform } from '../components/Prep'
 import { DENIED_GUIDE, useMicLevel } from '../mic'
 import { to } from '../router'
-import { CAMERA_DENIED_GUIDE, useCamera } from '../vision/camera'
+import { CAMERA_DENIED_GUIDE, CAMERA_LOST_GUIDE, useCamera } from '../vision/camera'
 
 const MicIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -50,7 +50,7 @@ export default function Prepare() {
               <h3>카메라 확인</h3>
               {camera.status === 'on' ? (
                 <Chip kind="ok">확인 완료</Chip>
-              ) : camera.status === 'denied' ? (
+              ) : camera.status === 'denied' || camera.status === 'lost' ? (
                 <Chip kind="warn">카메라 꺼짐</Chip>
               ) : (
                 <Chip>확인 중</Chip>
@@ -58,6 +58,7 @@ export default function Prepare() {
             </div>
             <CameraView label="카메라 미리보기" className="video fill-video" />
             {camera.status === 'denied' && <p className="sub">{CAMERA_DENIED_GUIDE}</p>}
+            {camera.status === 'lost' && <p className="sub">{CAMERA_LOST_GUIDE}</p>}
             <ul className="row sub dots">
               <li>미리보기는 녹화되지 않아요</li>
               <li>기본 카메라와 기본 마이크를 써요</li>

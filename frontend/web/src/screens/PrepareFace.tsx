@@ -3,7 +3,7 @@ import { CameraView } from '../components/Camera'
 import { PageTitle } from '../components/Layout'
 import { PrepHeader } from '../components/Prep'
 import { to } from '../router'
-import { CAMERA_DENIED_GUIDE, useCamera } from '../vision/camera'
+import { CAMERA_DENIED_GUIDE, CAMERA_LOST_GUIDE, useCamera } from '../vision/camera'
 import { captureBaseline, useVision } from '../vision/observer'
 
 type Step = 'wait' | 'capturing' | 'ok' | 'no-face' | 'unavailable'
@@ -13,7 +13,7 @@ const MESSAGES: Record<Step, string> = {
   capturing: '화면을 바라봐 주세요. 3초 동안 정면 기준을 잡아요.',
   ok: '정면 기준을 잡았어요. 답변 중 시선은 이 기준으로 봐요.',
   'no-face': '얼굴이 잘 보이지 않아요. 얼굴을 화면 가운데에 맞추고 다시 맞춰 주세요.',
-  unavailable: '이 브라우저에서는 시선·자세 관찰을 쓸 수 없어요. 면접은 그대로 진행돼요.',
+  unavailable: '지금은 시선·자세를 볼 수 없어요. 면접은 그대로 진행돼요. 인터넷 연결을 확인하고 다시 맞춰 볼 수 있어요.',
 }
 
 // The face guide also takes this person's facing baseline for the gaze summary (F10-2): cameras sit at different
@@ -36,7 +36,14 @@ export default function PrepareFace() {
     }
   }, [camera.status, tries])
 
-  const message = camera.status === 'denied' ? CAMERA_DENIED_GUIDE : vision.status === 'loading' && step === 'capturing' ? '분석 모델을 불러오는 중이에요.' : MESSAGES[step]
+  const message =
+    camera.status === 'denied'
+      ? CAMERA_DENIED_GUIDE
+      : camera.status === 'lost'
+        ? CAMERA_LOST_GUIDE
+        : vision.status === 'loading' && step === 'capturing'
+          ? '얼굴 인식을 준비하고 있어요. 잠시만 기다려 주세요.'
+          : MESSAGES[step]
   return (
     <div className="screen">
       <PrepHeader />
@@ -58,7 +65,7 @@ export default function PrepareFace() {
               이전
             </a>
             <span className="row">
-              {camera.status === 'on' && (step === 'ok' || step === 'no-face') && (
+              {camera.status === 'on' && (step === 'ok' || step === 'no-face' || step === 'unavailable') && (
                 <button type="button" className="btn" onClick={() => setTries(tries + 1)}>
                   다시 맞추기
                 </button>

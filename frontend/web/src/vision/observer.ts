@@ -4,8 +4,10 @@ import { getCamera, hasVideo } from './camera'
 import { baseline, features, summarize, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
-// frames into the `vision` summary for the upload (F10-2). The models load on first use from the CDN, same files as
-// the F10-1 recordings. Nothing here throws: without a camera or the models an answer simply has no vision.
+// frames into the `vision` summary for the upload (F10-2). The models come from the CDN, same files as the F10-1
+// recordings (about 18 MB): preloadModels() starts them on the upload screen, where the flow begins and the page is
+// mostly a form, so the busy environment-check screen does not also set them up. Nothing here throws: without a
+// camera or the models an answer simply has no vision.
 
 const VERSION = '0.10.14' // keep with package.json @mediapipe/tasks-vision
 const WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/wasm`
@@ -29,6 +31,7 @@ function set(patch: Partial<State>) {
   state = { ...state, ...patch }
   listeners.forEach((l) => l())
 }
+export const getVision = () => state
 export const useVision = () =>
   useSyncExternalStore(
     (l) => {
@@ -44,8 +47,10 @@ interface Models {
 }
 let models: Promise<Models | null> | null = null
 
+// A failed load (network down) is forgotten, so the next use tries again
 function loadModels(): Promise<Models | null> {
-  models ??= import('@mediapipe/tasks-vision')
+  if (models) return models
+  const p = import('@mediapipe/tasks-vision')
     .then(async ({ FilesetResolver, FaceLandmarker, PoseLandmarker }) => {
       const files = await FilesetResolver.forVisionTasks(WASM)
       const [face, pose] = await Promise.all([
@@ -65,7 +70,18 @@ function loadModels(): Promise<Models | null> {
       return { face, pose }
     })
     .catch(() => null)
-  return models
+  models = p
+  void p.then((m) => {
+    if (!m && models === p) models = null
+  })
+  return p
+}
+
+// Called on the upload screen: loads the models when the browser is idle, without asking for the camera. Browsers
+// without idle callbacks (and the test DOM) skip it and load on first use instead.
+export function preloadModels() {
+  if (!('requestIdleCallback' in window)) return
+  window.requestIdleCallback(() => void loadModels(), { timeout: 5000 })
 }
 
 // The frame loop: one hidden <video> on the shared camera stream
@@ -87,7 +103,7 @@ async function ensureRunning(): Promise<boolean> {
   video.muted = true
   video.playsInline = true
   video.srcObject = stream
-  await video.play().catch(() => {})
+  await Promise.resolve(video.play()).catch(() => {})
   running = true
   set({ status: 'ready' })
   loop(m, video, stream)
@@ -123,25 +139,31 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
 
 // One answer: start collecting when the recording starts, summarize when it stops
 let answerFrames: Frame[] | null = null
+let answerStream: MediaStream | null = null
 
 export function beginAnswer() {
   cancelAnswer()
   const frames: Frame[] = []
   answerFrames = frames
+  answerStream = getCamera().stream
   void ensureRunning().then((ok) => {
     if (ok && answerFrames === frames) sinks.push(frames)
   })
 }
 
+// [proposed] A camera that went away (or came back) during the answer saw only part of it; that answer gets no vision
+// rather than numbers that look whole (PRD 6번)
 export function endAnswer(): VisionSummary | null {
   const frames = answerFrames
+  const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream)
   cancelAnswer()
-  return frames ? summarize(frames, state.base) : null
+  return frames && whole ? summarize(frames, state.base) : null
 }
 
 export function cancelAnswer() {
   if (answerFrames) sinks = sinks.filter((s) => s !== answerFrames)
   answerFrames = null
+  answerStream = null
 }
 
 // The face-guide step: about 3 s of looking at the screen becomes this person's baseline
@@ -161,8 +183,10 @@ export async function captureBaseline(): Promise<'ok' | 'no-face' | 'unavailable
 export function resetVision() {
   sinks = []
   answerFrames = null
+  answerStream = null
   running = false
   video = null
+  models = null
   state = { status: 'idle', base: null }
   listeners.forEach((l) => l())
 }

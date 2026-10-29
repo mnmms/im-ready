@@ -532,6 +532,12 @@ legend {
   aspect-ratio: 16 / 9;
 }
 
+/* camera refused or lost: the message with its "다시 켜기" button, stacked in the dark slot */
+.cam-off {
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 /* my webcam (F10-2): fills the slot of the placeholder it replaces, mirrored like a selfie view */
 video.cam {
   display: block;

@@ -2,8 +2,10 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 // The webcam shared by the screens that show it (environment check, face guide, my face on the interview screen) and
 // by the gaze/posture observer (F10-2). The video never leaves the browser (PRD 6번); only the summary is uploaded.
+// 'denied': the browser refused; 'lost': it was on and then stopped (unplugged, taken by another app, permission
+// turned off). Both can be turned back on without reloading, which would lose the interview kept in memory.
 
-export type CameraStatus = 'off' | 'asking' | 'on' | 'denied'
+export type CameraStatus = 'off' | 'asking' | 'on' | 'denied' | 'lost'
 
 interface State {
   status: CameraStatus
@@ -24,21 +26,24 @@ const subscribe = (l: () => void) => {
 }
 
 export const useCamera = () => useSyncExternalStore(subscribe, () => state)
+export const getCamera = () => state
 
 // A stream with a live video track (test doubles and audio-only streams have none)
 export const hasVideo = (s: MediaStream | null): s is MediaStream => !!s?.getVideoTracks?.().some((t) => t.readyState === 'live')
-export const getCamera = () => state
 
-export const CAMERA_DENIED_GUIDE = '카메라를 쓸 수 없어요. 카메라 없이도 면접은 진행돼요 (시선·자세 관찰만 빠져요). 쓰려면 주소창 왼쪽 자물쇠 아이콘 → 카메라 → 허용을 누른 뒤 새로고침해 주세요.'
+export const CAMERA_DENIED_GUIDE = '카메라를 쓸 수 없어요. 카메라 없이도 면접은 진행돼요 (시선·자세 관찰만 빠져요). 쓰려면 주소창 왼쪽 자물쇠 아이콘 → 카메라 → 허용을 눌러 주세요.'
+export const CAMERA_LOST_GUIDE = '카메라가 꺼졌어요. 면접은 그대로 진행돼요. 다시 켜면 다음 답변부터 시선·자세를 다시 봐요.'
 
-// Opens the camera once; later calls reuse it. A refusal is remembered so the screens stop asking (the browser would
-// not show the prompt again anyway)
-export async function openCamera(): Promise<MediaStream | null> {
-  if (state.status === 'on' || state.status === 'denied') return state.stream
-  if (state.status === 'asking') return null
+async function request() {
   set({ status: 'asking', stream: null })
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+    // the track ends when the camera goes away; the answer recorded meanwhile gets no vision (observer.ts)
+    stream.getVideoTracks?.().forEach((t) =>
+      t.addEventListener?.('ended', () => {
+        if (state.stream === stream) set({ status: 'lost', stream: null })
+      }),
+    )
     set({ status: 'on', stream })
     return stream
   } catch {
@@ -47,16 +52,46 @@ export async function openCamera(): Promise<MediaStream | null> {
   }
 }
 
+// Opens the camera once; later calls reuse it. A refusal or a lost camera is not asked again on its own (the browser
+// would not show the prompt again anyway): retryCamera() or the permission turning to "allow" does that.
+export async function openCamera(): Promise<MediaStream | null> {
+  if (state.status !== 'off') return state.stream
+  return request()
+}
+
+// "카메라 다시 켜기"
+export function retryCamera() {
+  if (state.status === 'asking' || state.status === 'on') return
+  void request()
+}
+
 // Turns the camera light off when the interview ends; the next interview screen opens it again
 export function closeCamera() {
-  state.stream?.getTracks().forEach((t) => t.stop())
+  const s = state.stream
   set({ status: state.status === 'denied' ? 'denied' : 'off', stream: null })
+  s?.getTracks().forEach((t) => t.stop())
 }
 
 // Tests start from a closed camera
 export function resetCamera() {
-  state.stream?.getTracks().forEach((t) => t.stop())
+  const s = state.stream
   set({ status: 'off', stream: null })
+  s?.getTracks().forEach((t) => t.stop())
+}
+
+// Turning the camera to "allow" in the address bar brings it back without a reload (Chrome reports the change)
+let watching = false
+function watchPermission() {
+  if (watching) return
+  watching = true
+  navigator.permissions
+    ?.query({ name: 'camera' as PermissionName })
+    .then((p) => {
+      p.addEventListener('change', () => {
+        if (p.state === 'granted' && (state.status === 'denied' || state.status === 'lost')) retryCamera()
+      })
+    })
+    .catch(() => {})
 }
 
 // Opens the camera when the screen shows and keeps a <video> on its stream
@@ -64,13 +99,14 @@ export function useCameraVideo() {
   const camera = useCamera()
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
+    watchPermission()
     void openCamera()
   }, [])
   useEffect(() => {
     const v = ref.current
     if (!v || !hasVideo(camera.stream)) return
     v.srcObject = camera.stream
-    void v.play().catch(() => {})
+    void Promise.resolve(v.play()).catch(() => {})
   }, [camera.stream])
   return { ref, status: camera.status }
 }
