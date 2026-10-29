@@ -21,7 +21,7 @@
 | [feedback/](feedback/) | 강사 피드백 상세 (양식과 절차는 [meetings/README.md](meetings/README.md), 반영 상태는 PROJECT_REPORT 6번 표) |
 | [backend/app/rubric/](../backend/app/rubric/README.md) | 평가 기준(BARS 루브릭) 원본. 직무별 TOML, 버전 포함. backend가 평가 때마다 읽는다 (PRD REQ-04·REQ-13) [제안: 10.27] |
 | [research/](research/competency-basis.md) | 역량 근거 조사 (NCS, 원티드 공고) |
-| [model-labs/rubric/](../model-labs/rubric/README.md) | 평가 기준 검증·보정 실험 (사람 채점 대 AI 채점) |
+| [model-labs/rubric/](../model-labs/rubric/README.md) | 평가 기준 검증·보정 실험 (독립 채점 대 AI 채점) |
 | [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료 2건 (작업판과 산출물 연결 방식, 프로젝트 구조) |
 
 ## 작업별로 먼저 볼 문서
