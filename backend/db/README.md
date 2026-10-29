@@ -9,7 +9,7 @@ Supabase DB 스키마(F0-8)와 확인용 도구. 모든 명령은 저장소 최�
 | `apply_schema.py` | SQL 파일을 DB에 적용 |
 | `q.py` | DB를 읽기 전용으로 조회 |
 | `check_run_logs.py` | 가상 노드 호출 3건(성공, 실패, 타임아웃)을 `run_logs`에 남겨 F0-9 로그 기록을 확인 |
-| `check_sessions.py` | 세션 API를 원티드·LLM 실제 호출로 돌려 F2-1 저장을 확인 (가상 세션 4개가 남는다). 결과 기록은 [model-labs/f2-1-session-smoke/](../../model-labs/f2-1-session-smoke/README.md) |
+| `check_sessions.py` | 세션 API를 원티드·LLM 실제 호출로 돌려 F2-1 저장을 확인 (실행마다 가상 세션 4개가 남는다. 정리 방법은 [미정], PRD 10번). 결과 기록은 [model-labs/f2-1-session-smoke/](../../model-labs/f2-1-session-smoke/README.md) |
 
 테이블 구조의 요약은 [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md)에 있다.
 
