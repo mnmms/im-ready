@@ -96,14 +96,24 @@ main.container {
   cursor: default;
 }
 
-.questions {
-  margin: 24px 0 0;
-  padding: 20px 20px 20px 44px;
+.progress {
+  color: var(--color-text-sub);
+  font-weight: 700;
+}
+
+.question {
+  margin: 8px 0 20px;
+  padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  display: grid;
+  font-size: 20px;
+}
+
+.actions {
+  display: flex;
   gap: 12px;
+  margin-top: 20px;
 }
 
 .error {
