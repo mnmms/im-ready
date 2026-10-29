@@ -142,7 +142,7 @@ API 필드 이름과 DB 열 이름이 다른 곳은 백엔드가 읽고 쓸 때 
 | 열 | 내용 |
 |---|---|
 | `node` | 노드 이름 (예: stt, posting_structuring, metrics, llm_evaluation, llm_feedback, tts, question_generation) |
-| `user_id`, `session_id`, `attempt_id` | 어느 사용자·회차·시도의 호출인지. 세션 전에 도는 노드는 비워 둔다 |
+| `user_id`, `session_id`, `attempt_id` | 어느 사용자·회차·시도의 호출인지. 세션 전에 도는 노드는 비워 둔다. 답변의 `stt`·`answer_evaluation`은 시도가 STT·평가 성공 뒤에 저장되므로, 시도를 저장한 직후 `attempt_id`를 채운다(`run_log.collect_run_ids`·`link_attempt`, 26.10.29). 실패한 답변은 시도가 없어 비어 있다 |
 | `model`, `prompt_version` | 노드가 쓴 모델(LLM, STT, TTS 모두. 역할은 `node`로 구분)과 프롬프트 버전. 값 형식은 [VERSIONS.md](VERSIONS.md) |
 | `status` | `running`, `success`, `failed`, `timeout` |
 | `started_at`, `ended_at`, `duration_ms` | 시작·종료 시각과 소요시간 |
