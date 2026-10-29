@@ -1,5 +1,6 @@
 import { Chip, Gnb, PageTitle, Placeholder } from '../components/Layout'
 import { to } from '../router'
+import { restartPractice } from '../session'
 
 // TODO(F4-2, F7-2): rows come from comparing the first and the latest attempt of the same question
 const ROWS = [
@@ -91,8 +92,8 @@ export default function Improve() {
               <ul className="dots">
                 <li>첫 문장에 결론을 먼저 말하면 더 좋아요.</li>
               </ul>
-              {/* Practising a question from an ended session depends on the question reuse rule (open) */}
-              <a className="btn-primary self-start" href={to('practice')}>
+              {/* Same-question practice depends on the question reuse rule (open); for now a new practice session starts */}
+              <a className="btn-primary self-start" href={to('prepare/routine')} onClick={restartPractice}>
                 이 질문 다시 연습하기
               </a>
             </section>

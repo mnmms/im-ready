@@ -46,7 +46,7 @@ test('sentence check is a dialog with its title as the page heading', () => {
 test('without a session the last preparation step waits and the interview cannot start', () => {
   vi.useFakeTimers()
   render(<Routine />)
-  for (let i = 0; i < 4; i++) act(() => vi.advanceTimersByTime(1500))
+  for (let i = 0; i < 4; i++) act(() => vi.advanceTimersByTime(700))
   expect(screen.getAllByText('완료', { exact: false })).toHaveLength(2)
   expect((screen.getByRole('button', { name: '질문 만드는 중…' }) as HTMLButtonElement).disabled).toBe(true)
   expect(screen.getByRole('link', { name: '설정으로 돌아가기' }).getAttribute('href')).toBe('#/setup')

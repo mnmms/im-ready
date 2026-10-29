@@ -65,7 +65,7 @@ async function startInterview(mode: RegExp) {
   await user.click(button('준비 시작'))
   await screen.findByRole('heading', { name: '환경 체크' })
   await go('prepare/routine')
-  await user.click(await screen.findByRole('button', { name: '면접 시작' }))
+  await user.click(await screen.findByRole('button', { name: '면접 시작' }, { timeout: 4000 }))
   return user
 }
 

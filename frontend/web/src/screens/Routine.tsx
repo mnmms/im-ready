@@ -4,8 +4,13 @@ import { PrepHeader } from '../components/Prep'
 import { to } from '../router'
 import { startSession, useSession } from '../session'
 
-const STEPS = ['이력서와 공고 분석', '선택한 면접 모드·면접관 설정', '면접 질문 생성']
-const STEP_MS = 1500
+const STEPS = [
+  '제출해주신 이력서 확인 중...',
+  '화상 면접실 상태 최종 점검 중...',
+  '지원자 맞춤형 면접 질문지 준비 중...',
+  '담당 면접관 입장 및 사전 검토 중...',
+]
+const STEP_MS = 700
 
 const Check = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -14,15 +19,18 @@ const Check = () => (
 )
 
 export default function Routine() {
-  const { session, creating, error, draft } = useSession()
-  // POST /sessions has no progress events: the first steps tick by, the last one waits for the session
-  const [shown, setShown] = useState(0)
+  const { session, creating, error, draft, audioReady } = useSession()
+  // Steps tick one by one even when the session is already ready; a step stays running until its real work is done
+  // Entering with everything already prepared shows it done at once
+  const [shown, setShown] = useState(session && audioReady ? STEPS.length : 0)
   useEffect(() => {
-    if (shown >= STEPS.length - 1) return
+    if (shown >= STEPS.length) return
     const id = setTimeout(() => setShown((d) => d + 1), STEP_MS)
     return () => clearTimeout(id)
   }, [shown])
-  const done = session ? STEPS.length : shown
+  const reached = !session ? 2 : audioReady ? STEPS.length : STEPS.length - 1
+  const done = Math.min(shown, reached)
+  const ready = done === STEPS.length
   const notStarted = !session && !creating && !error
 
   return (
@@ -64,10 +72,10 @@ export default function Routine() {
               <button
                 type="button"
                 className="btn-primary"
-                disabled={!session}
+                disabled={!ready}
                 onClick={() => (location.hash = to(draft.mode === 'real' ? 'real' : 'practice'))}
               >
-                {session ? '면접 시작' : '질문 만드는 중…'}
+                {ready ? '면접 시작' : session ? '면접관 입장 중…' : '질문 만드는 중…'}
               </button>
             )}
           </div>

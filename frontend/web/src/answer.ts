@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchQuestionAudio, submitAnswer } from './api/client'
-import { errorMessage } from './session'
+import { submitAnswer } from './api/client'
+import { errorMessage, questionAudio } from './session'
 import { watchVoice } from './silence'
 
 // Recording one answer (F2-3): question audio, mic recording with the 2 min limit and the 10 s silence stop, upload.
@@ -43,17 +43,12 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
   useEffect(() => {
     if (!sessionId) return
     let cancelled = false
-    let url = ''
-    fetchQuestionAudio(sessionId, questionId)
-      .then((u) => {
-        url = u
-        if (!cancelled) setAudioUrl(u)
-      })
-      .catch(() => !cancelled && setAudioFailed(true))
-      .finally(() => cancelled && url && URL.revokeObjectURL(url))
+    questionAudio(sessionId, questionId).then(
+      (u) => !cancelled && setAudioUrl(u),
+      () => !cancelled && setAudioFailed(true),
+    )
     return () => {
       cancelled = true
-      if (url) URL.revokeObjectURL(url)
     }
   }, [sessionId, questionId])
 

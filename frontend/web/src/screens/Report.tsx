@@ -1,5 +1,6 @@
 import { Chip, FlowHeader, PageTitle, Placeholder } from '../components/Layout'
 import { to } from '../router'
+import { restartPractice } from '../session'
 import { QUESTIONS } from './sample'
 
 // TODO(F5-2): everything below comes from the session report API (REQ-07); values are the canvas sample
@@ -46,7 +47,7 @@ export default function Report() {
         <div className="row-between">
           <PageTitle title="종합 리포트" lead="26.10.26 · 11분 20초" />
           {/* TODO(F5-2): open practice on the weakest competency (POST /sessions with source_session_id, focus_competency_id) */}
-          <a className="btn-primary" href={to('practice')}>
+          <a className="btn-primary" href={to('prepare/routine')} onClick={restartPractice}>
             약한 역량 연습하러 가기
           </a>
         </div>
@@ -64,7 +65,7 @@ export default function Report() {
             &quot;데이터 이해&quot;가 이번 실전에서 가장 낮았고, 지난 실전과 점수가 같아요. 연습 모드에서 이 역량 질문을
             골라 실제로 한 일과 결과 수치를 넣어 답하면 점수를 올릴 수 있어요.
           </p>
-          <a className="btn-primary self-start" href={to('practice')}>
+          <a className="btn-primary self-start" href={to('prepare/routine')} onClick={restartPractice}>
             데이터 이해 질문 연습하기
           </a>
         </section>
@@ -92,7 +93,7 @@ export default function Report() {
                 <span className="sub">{c.note}</span>
                 <span className="quote">“{c.quote}”</span>
                 {c.weakest && (
-                  <a className="btn" href={to('practice')}>
+                  <a className="btn" href={to('prepare/routine')} onClick={restartPractice}>
                     이 역량 연습하기
                   </a>
                 )}

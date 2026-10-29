@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { createSession, endSession } from './api/client'
+import { createSession, endSession, fetchQuestionAudio } from './api/client'
 import type { CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
 
 // State shared by the hash-routed screens: the documents and choices entered on upload/setup,
@@ -25,6 +25,7 @@ interface State {
   session: SessionCreated | null
   creating: boolean
   error: string
+  audioReady: boolean // every question audio is fetched (or failed), so the questions start without buffering
   index: number // current question
   attempts: Record<string, number> // uploaded answers per question id
 }
@@ -49,6 +50,7 @@ const INITIAL: State = {
   session: null,
   creating: false,
   error: '',
+  audioReady: false,
   index: 0,
   attempts: {},
 }
@@ -93,14 +95,44 @@ function toInput(d: Draft): CreateSessionInput {
   }
 }
 
+// Question audio fetched ahead on the routine screen; object URLs live until the next session starts
+const audio = new Map<string, Promise<string>>()
+
+export function questionAudio(sessionId: string, questionId: string) {
+  let p = audio.get(questionId)
+  if (!p) {
+    p = fetchQuestionAudio(sessionId, questionId)
+    p.catch(() => audio.delete(questionId)) // a failed fetch is tried again when the question opens
+    audio.set(questionId, p)
+  }
+  return p
+}
+
+function clearAudio() {
+  audio.forEach((p) => p.then((u) => u && URL.revokeObjectURL(u), () => {}))
+  audio.clear()
+}
+
 // Starts POST /sessions when the preparation steps begin, so its 10-20 s run behind them (F1-5)
 export function startSession() {
   const id = ++request
-  set({ session: null, creating: true, error: '', index: 0, attempts: {} })
+  clearAudio()
+  set({ session: null, creating: true, error: '', audioReady: false, index: 0, attempts: {} })
   createSession(toInput(state.draft)).then(
-    (s) => id === request && set({ session: s, creating: false }),
+    (s) => {
+      if (id !== request) return
+      set({ session: s, creating: false })
+      Promise.allSettled(s.questions.map((q) => questionAudio(s.session_id, q.id))).then(() => id === request && set({ audioReady: true }))
+    },
     (e) => id === request && set({ creating: false, error: errorMessage(e) }),
   )
+}
+
+// Practice after an interview: the finished session takes no more answers (409 SESSION_ENDED), so a new practice session
+// is made from the same documents. shortcut: new questions, not the same one, until the question reuse rule (source_session_id) is decided
+export function restartPractice() {
+  updateDraft({ mode: 'practice' })
+  startSession()
 }
 
 export function goToQuestion(index: number) {
@@ -118,6 +150,7 @@ export async function finishSession(reason: EndReason = 'user_stop') {
 // Tests start from an empty state
 export function resetSession() {
   request++
+  clearAudio()
   state = INITIAL
   listeners.forEach((l) => l())
 }
