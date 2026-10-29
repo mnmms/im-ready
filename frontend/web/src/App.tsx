@@ -1,32 +1,32 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createSession } from './api/client'
 import type { CreateSessionInput, SessionCreated } from './api/types'
 import Interview from './Interview'
-
-// Fixed fake input until the real setup screen (F1-5)
-const MOCK_INPUT: CreateSessionInput = {
-  resumeText: '가상 이력서: 백엔드 개발자, 가상회사 2022.03-현재, 기술 Java Spring',
-  job: 'ai_engineer',
-  persona: 'friendly',
-  mode: 'practice',
-  jobPostingText: '가상 공고: AI 엔지니어',
-}
+import Ready from './Ready'
+import Setup from './Setup'
 
 export default function App() {
+  const [input, setInput] = useState<CreateSessionInput | null>(null)
   const [session, setSession] = useState<SessionCreated | null>(null)
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [started, setStarted] = useState(false)
+  const request = useRef(0)
 
-  async function start() {
-    setLoading(true)
+  // Start POST /sessions when the ready routine opens, so its 10-20 s run behind the routine
+  function prepare(next: CreateSessionInput) {
+    const id = ++request.current
+    setInput(next)
+    setSession(null)
     setError('')
-    try {
-      setSession(await createSession(MOCK_INPUT))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '요청에 실패했습니다.')
-    } finally {
-      setLoading(false)
-    }
+    createSession(next).then(
+      (s) => id === request.current && setSession(s),
+      (e) => id === request.current && setError(e instanceof Error ? e.message : '요청에 실패했습니다.'),
+    )
+  }
+
+  function back() {
+    request.current++ // drop a request still running
+    setInput(null)
   }
 
   return (
@@ -46,19 +46,26 @@ export default function App() {
         </div>
       </header>
       <main className="container">
-        <h1>면접 질문</h1>
-        {session ? (
-          <Interview session={session} />
+        {started && session ? (
+          <>
+            <h1>면접 질문</h1>
+            <Interview session={session} />
+          </>
         ) : (
           <>
-            <button type="button" className="btn-primary" onClick={start} disabled={loading}>
-              {loading ? '세션 만드는 중…' : '세션 시작'}
-            </button>
-            {loading && <p role="status">질문을 만들고 있습니다. 10초 넘게 걸릴 수 있습니다.</p>}
-            {error && (
-              <p role="alert" className="error">
-                {error}
-              </p>
+            {/* kept mounted so going back keeps the entered documents */}
+            <div hidden={!!input}>
+              <Setup onNext={prepare} />
+            </div>
+            {input && (
+              <Ready
+                input={input}
+                session={session}
+                error={error}
+                onRetry={() => prepare(input)}
+                onBack={back}
+                onStart={() => setStarted(true)}
+              />
             )}
           </>
         )}
