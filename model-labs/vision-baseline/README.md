@@ -11,7 +11,7 @@
 | 값 | 모델 | 계산 |
 |---|---|---|
 | `yaw`, `pitch`, `roll` | Face Landmarker | 얼굴 변환 행렬에서 뽑은 머리 각도(도). 부호는 카메라 좌표 기준이라 분석은 절댓값만 쓴다 |
-| `eye_l/r/u/d` | Face Landmarker | 눈동자 방향 blendshape 점수(0~1), 양쪽 눈 평균. realtime-poc와 같은 계산 |
+| `eye_l/r/u/d` | Face Landmarker | 눈동자 방향 blendshape 점수(0~1), 양쪽 눈 평균. practice-latency-poc와 같은 계산 |
 | `tilt` | Pose Landmarker | 양 어깨(11, 12번 점)를 잇는 선의 기울기(도) |
 
 한 프레임은 `|yaw| > yaw`, `|pitch − pitch0| > pitch`, 눈 점수 최댓값 `> eye` 중 하나라도 맞거나 얼굴이 안 보이면 "이탈"이다. `pitch0`은 바른 자세의 pitch(카메라 높이 보정)다.
@@ -53,7 +53,7 @@ API.md의 예시에서 `posture.sway`를 빼고 `face_ratio`, `seconds`를 더�
 6. 분석: `uv run python -I model-labs/vision-baseline/analyze.py` → 구간별 분포, 제안 기준값, 이탈 최소 지속시간별 이탈 횟수, 녹화별 속도, `results/thresholds.json`
 
 ### 화면 구성
-realtime-poc와 같은 배치다. 위에서 아래 순서: 상태 줄(진행 상태, 분석 fps, 모델별 추론 시간) → 실험 이름 → 카메라 영상(홍채 점, 어깨선)과 실시간 판정 → 안내 문구와 버튼 → 실시간 측정값 → 구간별 결과 → 속도 표
+[practice-latency-poc](../practice-latency-poc/README.md)와 같은 배치다. 위에서 아래 순서: 상태 줄(진행 상태, 분석 fps, 모델별 추론 시간) → 실험 이름 → 카메라 영상(홍채 점, 어깨선)과 실시간 판정 → 안내 문구와 버튼 → 실시간 측정값 → 구간별 결과 → 속도 표
 
 ### 속도 항목
 시간은 ms다. 녹화가 끝나면 표가 채워지고 JSON의 `perf`에도 저장된다. analyze.py가 녹화별로 모아 보여 준다.

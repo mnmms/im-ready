@@ -1,6 +1,10 @@
-# realtime-poc: 연습 모드 음성 흐름 PoC
+# practice-latency-poc: 연습 모드 속도(지연 시간) 측정 PoC
 
-연습 모드의 **음성 흐름**("질문 음성(TTS) → 음성 답변 → STT → 즉시 피드백(LLM)")을 브라우저 한 화면에서 돌려 보고, 단계별 지연 시간과 결과를 로그로 쌓는 시험용 도구다. 폴더 이름의 "realtime"은 답변 직후 바로 피드백이 오는 연습 모드의 실시간성을 뜻한다. 이 문서는 **고정된 사용 설명**만 담는다. 실행 결과는 로그 → 노트북 → 실험 문서로 본다 (5번).
+연습 모드의 음성 흐름("질문 음성(TTS) → 음성 답변 → STT → 즉시 피드백(LLM)")을 브라우저 한 화면에서 돌려 보고, **단계별 지연 시간(속도)을 재는** 시험용 도구다. 답변 직후 피드백이 체감상 얼마나 빨리 오는지, 어느 단계가 느린지를 본다. 이 문서는 **고정된 사용 설명**만 담는다. 실행 결과는 로그 → 노트북 → 실험 문서로 본다 (5번).
+
+- **이 PoC가 재는 것**: TTS 생성, 업로드+STT, LLM 첫 토큰·전체, 녹음 종료→피드백 완료(체감) 시간 (4번)
+- **재지 않는 것**: 음성 지표(말 속도 외의 휴지, 습관어, 음량, 톤, 떨림)는 이 PoC가 아니라 [voice-metrics](../voice-metrics/README.md)에서 다룬다. 피드백 품질 1~5점은 속도 측정에 곁들인 메모다
+- 10.29에 폴더 이름을 `realtime-poc`에서 바꿨다. 이전 기록(커밋, 회의록 등)의 `realtime-poc`는 이 폴더다
 
 화상(시선·움직임)은 "브라우저에서 MediaPipe가 돌아가는지"만 곁들여 확인했다. 시선 기준 0.35는 임의 값이고 자세(어깨)는 재지 않는다. 영상 관찰의 관찰 항목·기준값·`vision` 요약 형식과 영상 쪽 속도 측정은 [vision-baseline](../vision-baseline/README.md)(F10-1)에서 한다.
 
@@ -13,7 +17,7 @@ Proof of Concept(개념 증명)의 약자로, "이게 실제로 되는지"를 �
 1. 저장소 루트 `.env`에 `LLM_API_KEY`(또는 `OPENAI_API_KEY`)를 채운다. STT·TTS도 같은 키를 쓴다. `LLM_MODEL`이 비면 `gpt-4o-mini`
 2. 저장소 루트에서 실행한다 (`pyproject.toml`을 건드리지 않는다). `Address already in use`가 나오면 `--port 8001`로 바꾼다.
    ```
-   uv run --with fastapi --with "uvicorn[standard]" --with openai --with python-dotenv uvicorn server:app --app-dir model-labs/realtime-poc --port 8000
+   uv run --with fastapi --with "uvicorn[standard]" --with openai --with python-dotenv uvicorn server:app --app-dir model-labs/practice-latency-poc --port 8000
    ```
 3. 크롬에서 http://localhost:8000 (화상만: `/vision`). `localhost`여야 카메라·마이크 권한이 뜬다
 4. 카메라·마이크 권한 허용 → `화상: 측정 중` 확인 (모델 로딩에 몇 초)
