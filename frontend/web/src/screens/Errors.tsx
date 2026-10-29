@@ -10,16 +10,16 @@ const ERRORS = [
   ['전사', '답변을 글로 옮기지 못했어요', '잠시 연결이 불안정했어요. 녹음은 남아 있으니 다시 시도해 주세요.', '다시 시도', 'practice'],
   ['질문 듣기', '질문 음성을 불러오지 못했어요', '질문을 글로 보여드릴게요. 읽고 바로 답변을 시작해도 돼요.', '글로 보고 답변', 'practice'],
   ['평가', '피드백을 만들지 못했어요', '답변은 저장됐어요. 다시 시도해도 안 되면 잠시 뒤 면접 기록에서 확인해 주세요.', '다시 시도', 'practice/feedback'],
-  ['연습 한도', '이 질문은 5번 모두 연습했어요', '질문 리포트에서 변화를 확인하거나 다른 질문을 골라 보세요.', '질문 리포트 보기', 'practice/report'],
+  ['연습 한도', '이 질문은 5번 모두 연습했어요', '질문 리포트에서 변화를 확인하거나 다른 질문을 골라 연습할 수 있어요.', '질문 리포트 보기', 'practice/report'],
 ]
 
 export default function Errors() {
   return (
-    <>
+    <div className="screen">
       <Gnb />
       <main className="container">
-        <PageTitle title="이럴 땐 이렇게 안내해요" />
-        <ul className="grid grid-cards">
+        <PageTitle className="none" title="이럴 땐 이렇게 안내해요" />
+        <ul className="fit-grid fit">
           {ERRORS.map(([stage, title, body, action, route]) => (
             <li key={title} className="card">
               <span>
@@ -34,6 +34,6 @@ export default function Errors() {
           ))}
         </ul>
       </main>
-    </>
+    </div>
   )
 }
