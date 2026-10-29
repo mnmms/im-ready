@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Chip } from '../components/Layout'
+import { useQuestions } from '../questions'
 import { to } from '../router'
+import { errorMessage, finishSession, goToQuestion, MAX_ATTEMPTS, useSession } from '../session'
 import { PracticeBody, PracticeHeader } from './Practice'
-import { QUESTIONS } from './sample'
 
 // TODO(F4-2): all values come from POST /sessions/{id}/answers (evaluation, feedback, metrics)
 const STAR = [
@@ -23,7 +25,29 @@ const OTHERS = [
 ]
 
 export default function PracticeFeedback() {
-  const q = QUESTIONS[0]
+  const { questions, index, question: q } = useQuestions()
+  const { attempts } = useSession()
+  const [error, setError] = useState('')
+  const tries = attempts[q.id] ?? 1
+  const left = Math.max(0, MAX_ATTEMPTS - tries)
+  const last = index === questions.length - 1
+
+  function next() {
+    goToQuestion(index + 1)
+    location.hash = to('practice')
+  }
+
+  // Ends the session (POST /sessions/{id}/end) before the practice summary
+  async function end() {
+    setError('')
+    try {
+      await finishSession('user_stop')
+      location.hash = to('practice/done')
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }
+
   return (
     <div className="modal-host">
       <div className="screen" inert aria-hidden="true">
@@ -37,9 +61,11 @@ export default function PracticeFeedback() {
           <div className="dialog-head">
             <div className="stack-sm">
               <div className="row">
-                <Chip kind="primary">질문 1</Chip>
+                <Chip kind="primary">질문 {index + 1}</Chip>
                 <Chip label="역량">{q.competency}</Chip>
-                <Chip kind="primary">시도 3 / 5</Chip>
+                <Chip kind="primary">
+                  시도 {tries} / {MAX_ATTEMPTS}
+                </Chip>
               </div>
               <h1 id="fb-t" tabIndex={-1}>
                 답변 피드백
@@ -48,7 +74,7 @@ export default function PracticeFeedback() {
                 {q.text}
               </p>
             </div>
-            {/* Closing keeps the same question on screen; retry below also starts the next attempt (TODO(F4-2)) */}
+            {/* Closing keeps the same question on screen; retry does the same and the user starts the next attempt there */}
             <a className="btn" href={to('practice')} aria-label="피드백을 닫고 같은 질문 화면에 머무르기">
               닫기
             </a>
@@ -56,7 +82,7 @@ export default function PracticeFeedback() {
           <div className="fit-row">
             <section className="card flex-4" aria-labelledby="score-t">
               <div className="stack-sm">
-                <h2 id="score-t">문제 해결 역량 (답변 내용)</h2>
+                <h2 id="score-t">{q.competency} 역량 (답변 내용)</h2>
                 <span className="sub">BARS 루브릭 기준 1~5점</span>
               </div>
               <span className="row">
@@ -126,21 +152,34 @@ export default function PracticeFeedback() {
               </div>
             </section>
           </div>
-          {/* TODO(F4-2): retry (max 5 per question) / next question / question report / end practice */}
+          {/* TODO(F4-2): the evaluation, feedback and metrics above come from POST /sessions/{id}/answers */}
           <div className="row">
-            <a className="btn-primary" href={to('practice')}>
-              다시 말하기 (2번 남음)
-            </a>
-            <a className="btn" href={to('practice')}>
-              다음 질문
-            </a>
+            {left > 0 ? (
+              <a className="btn-primary" href={to('practice')}>
+                다시 말하기 ({left}번 남음)
+              </a>
+            ) : (
+              <button type="button" className="btn-primary" disabled>
+                다시 말하기 (5번 모두 함)
+              </button>
+            )}
+            {!last && (
+              <button type="button" className="btn" onClick={next}>
+                다음 질문
+              </button>
+            )}
             <a className="btn" href={to('practice/report')}>
               질문 리포트 보기
             </a>
-            <a className="btn" href={to('practice/done')}>
+            <button type="button" className="btn" onClick={end}>
               연습 마치기
-            </a>
+            </button>
           </div>
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
         </div>
       </main>
     </div>
