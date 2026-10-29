@@ -7,7 +7,7 @@ from app import run_log
 
 class FakeTable:
     def __init__(self, db):
-        self.db, self.pending, self.row_id = db, None, None
+        self.db, self.pending, self.row_ids = db, None, []
 
     def insert(self, row):
         self.pending = ("insert", row)
@@ -18,7 +18,11 @@ class FakeTable:
         return self
 
     def eq(self, _column, value):
-        self.row_id = value
+        self.row_ids = [value]
+        return self
+
+    def in_(self, _column, values):
+        self.row_ids = list(values)
         return self
 
     def execute(self):
@@ -29,7 +33,8 @@ class FakeTable:
             rid = f"r{len(self.db.rows) + 1}"
             self.db.rows[rid] = dict(row)
             return type("R", (), {"data": [{"id": rid}]})
-        self.db.rows[self.row_id].update(row)
+        for rid in self.row_ids:
+            self.db.rows[rid].update(row)
         return type("R", (), {"data": []})
 
 
@@ -113,6 +118,40 @@ def test_log_write_failure_does_not_break_the_node(monkeypatch):
 def test_text_summary_has_length_and_hash_but_not_the_text():
     s = run_log.text_summary("가상 답변")
     assert s["chars"] == 5 and len(s["sha256"]) == 12 and "가상" not in str(s)
+
+
+def test_rows_made_inside_collect_are_collected_and_linked_to_the_attempt(db):
+    async def go():
+        async with run_log.log_node("tts"):   # outside the block: not part of the attempt
+            pass
+        with run_log.collect_run_ids() as ids:
+            async with run_log.log_node("stt"):
+                pass
+            async with run_log.log_node("answer_evaluation"):
+                pass
+        await run_log.link_attempt(ids, "a1")
+        return ids
+
+    ids = asyncio.run(go())
+    assert ids == ["r2", "r3"]
+    assert [db.rows[r]["attempt_id"] for r in ("r1", "r2", "r3")] == [None, "a1", "a1"]
+
+
+def test_failed_node_inside_collect_is_still_collected(db):
+    # the caller decides: a failed answer saves no attempt, so it never calls link_attempt and the row keeps no attempt
+    async def go():
+        async with run_log.log_node("stt"):
+            raise ValueError("no speech")
+
+    with run_log.collect_run_ids() as ids:
+        with pytest.raises(ValueError):
+            asyncio.run(go())
+    assert ids == ["r1"] and db.rows["r1"]["attempt_id"] is None
+
+
+def test_link_failure_only_warns(monkeypatch):
+    monkeypatch.setattr(run_log, "get_db", lambda: FakeDb(fail=True))
+    asyncio.run(run_log.link_attempt(["r1"], "a1"))   # no exception
 
 
 def test_outer_timeout_cancelling_the_node_is_recorded_as_timeout(db):

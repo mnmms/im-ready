@@ -1,0 +1,120 @@
+{
+  "source": "model-labs/f2-5-session-e2e (session 235af709, whisper-1 via POST /answers)",
+  "recordings": 10,
+  "cer_mean": 0.0105,
+  "cer_max": 0.0315,
+  "cer_without_fillers_mean": 0.0108,
+  "all_have_word_times": true,
+  "rows": [
+    {
+      "recording": "tts-cm-fast",
+      "style": "fast",
+      "audio_sec": 16.6,
+      "cer": 0.0164,
+      "cer_without_fillers": 0.0164,
+      "script_chars": 122,
+      "words": 40,
+      "words_timed": 40,
+      "zero_length_words": 0
+    },
+    {
+      "recording": "tts-cm-filler",
+      "style": "filler",
+      "audio_sec": 25.4,
+      "cer": 0.0154,
+      "cer_without_fillers": 0.0164,
+      "script_chars": 130,
+      "words": 47,
+      "words_timed": 47,
+      "zero_length_words": 0
+    },
+    {
+      "recording": "tts-cm-normal",
+      "style": "normal",
+      "audio_sec": 23.1,
+      "cer": 0.0082,
+      "cer_without_fillers": 0.0082,
+      "script_chars": 122,
+      "words": 40,
+      "words_timed": 40,
+      "zero_length_words": 0
+    },
+    {
+      "recording": "tts-cm-pause",
+      "style": "pause",
+      "audio_sec": 26.7,
+      "cer": 0.0082,
+      "cer_without_fillers": 0.0082,
+      "script_chars": 122,
+      "words": 40,
+      "words_timed": 40,
+      "zero_length_words": 0
+    },
+    {
+      "recording": "tts-cm-slow",
+      "style": "slow",
+      "audio_sec": 30.4,
+      "cer": 0.0082,
+      "cer_without_fillers": 0.0082,
+      "script_chars": 122,
+      "words": 40,
+      "words_timed": 40,
+      "zero_length_words": 0
+    },
+    {
+      "recording": "tts-ps-fast",
+      "style": "fast",
+      "audio_sec": 15.7,
+      "cer": 0.0169,
+      "cer_without_fillers": 0.0169,
+      "script_chars": 118,
+      "words": 37,
+      "words_timed": 37,
+      "zero_length_words": 0
+    },
+    {
+      "recording": "tts-ps-filler",
+      "style": "filler",
+      "audio_sec": 27.9,
+      "cer": 0.0315,
+      "cer_without_fillers": 0.0339,
+      "script_chars": 127,
+      "words": 46,
+      "words_timed": 46,
+      "zero_length_words": 0
+    },
+    {
+      "recording": "tts-ps-normal",
+      "style": "normal",
+      "audio_sec": 22.1,
+      "cer": 0.0,
+      "cer_without_fillers": 0.0,
+      "script_chars": 118,
+      "words": 38,
+      "words_timed": 38,
+      "zero_length_words": 1
+    },
+    {
+      "recording": "tts-ps-pause",
+      "style": "pause",
+      "audio_sec": 27.7,
+      "cer": 0.0,
+      "cer_without_fillers": 0.0,
+      "script_chars": 118,
+      "words": 38,
+      "words_timed": 38,
+      "zero_length_words": 1
+    },
+    {
+      "recording": "tts-ps-slow",
+      "style": "slow",
+      "audio_sec": 29.5,
+      "cer": 0.0,
+      "cer_without_fillers": 0.0,
+      "script_chars": 118,
+      "words": 38,
+      "words_timed": 38,
+      "zero_length_words": 0
+    }
+  ]
+}

@@ -20,6 +20,7 @@ from app.job_posting import structure_posting
 from app.metrics import METRICS_VERSION, compute_metrics
 from app.question_generation import generate_questions
 from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
+from app.run_log import collect_run_ids, link_attempt
 from app.stt import STT_MODEL, transcribe
 from app.tts import synthesize
 
@@ -200,9 +201,11 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
     attempt_no = await asyncio.to_thread(_next_attempt_no, session, question)
 
     log_ids = {"user_id": session["user_id"], "session_id": session["id"]}
-    transcript = await transcribe(data, **log_ids)
-    metrics = await asyncio.to_thread(_decode_and_measure, data, transcript["words"])
-    evaluation = await evaluate_answer(session["job"], question["competency_id"], question["text"], transcript["text"], **log_ids)
+    # the attempt does not exist yet, so its stt/answer_evaluation log rows are linked after the insert below
+    with collect_run_ids() as run_ids:
+        transcript = await transcribe(data, **log_ids)
+        metrics = await asyncio.to_thread(_decode_and_measure, data, transcript["words"])
+        evaluation = await evaluate_answer(session["job"], question["competency_id"], question["text"], transcript["text"], **log_ids)
     result = {"star": evaluation["star"], "competency": evaluation["competency"]}
 
     db = get_db()
@@ -222,6 +225,7 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
         if e.code != "23505":   # unique_violation
             raise
         raise ApiError(409, "ATTEMPT_LIMIT_EXCEEDED", "이 질문에 더 답할 수 없습니다.") from e
+    await link_attempt(run_ids, attempt["id"])
     return AnswerSaved(
         answer_id=attempt["id"], attempt=attempt_no, rubric_version=attempt["rubric_version"],
         attempted_at=attempt["attempted_at"], transcript=transcript, metrics=metrics, evaluation=result,
