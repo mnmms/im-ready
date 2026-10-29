@@ -12,8 +12,12 @@ export function watchVoice(stream: MediaStream, silenceMs: number, onSilence: (h
   const samples = new Float32Array(analyser.fftSize)
   let heard = false
   let lastVoice = Date.now()
+  let stopped = false
 
+  // Safe to call twice: the silence stop and the recorder's onstop both call it
   const stop = () => {
+    if (stopped) return
+    stopped = true
     window.clearInterval(id)
     void ctx.close()
   }
@@ -44,7 +48,10 @@ export function watchLevel(stream: MediaStream, onLevel: (rms: number, voice: bo
     const rms = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length)
     onLevel(rms, rms > VOICE_RMS)
   }, POLL_MS)
+  let stopped = false
   return () => {
+    if (stopped) return
+    stopped = true
     window.clearInterval(id)
     void ctx.close()
   }
