@@ -1,4 +1,4 @@
-import type { CreateSessionInput, SessionCreated } from './types'
+import type { CreateSessionInput, ResumeRedacted, SessionCreated } from './types'
 
 // shortcut: fixed mock questions until F1-4 generates them
 const QUESTIONS = [
@@ -11,4 +11,12 @@ const QUESTIONS = [
 
 export function mockCreateSession(input: CreateSessionInput): SessionCreated {
   return { session_id: 's_mock', job: input.job, persona: input.persona, mode: input.mode, questions: QUESTIONS }
+}
+
+export function mockRedactResume(): ResumeRedacted {
+  return {
+    text: '가상 이력서\n연락처: [이메일]\n경력: 가상회사 AI 엔지니어 2022.03-현재, RAG 기반 사내 검색 개발\n기술: Python, PyTorch, LangChain',
+    removed: [{ type: '이메일', value: 'user@example.com' }],
+    truncated: false,
+  }
 }

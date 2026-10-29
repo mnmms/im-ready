@@ -1,9 +1,28 @@
-import { mockCreateSession } from './mock'
+import { mockCreateSession, mockRedactResume } from './mock'
 import { getToken } from './token'
-import type { CreateSessionInput, SessionCreated } from './types'
+import type { CreateSessionInput, EndReason, ResumeRedacted, SessionCreated } from './types'
+
+const isMock = () => import.meta.env.VITE_USE_MOCK === 'true'
+
+async function call(path: string, init: RequestInit = {}): Promise<Response> {
+  let res: Response
+  try {
+    res = await fetch(`${import.meta.env.VITE_API_BASE_URL}${path}`, {
+      ...init,
+      headers: { Authorization: `Bearer ${getToken()}` },
+    })
+  } catch {
+    throw new Error('서버에 연결하지 못했습니다.')
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => null)
+    throw new Error(data?.error?.message ?? '요청에 실패했습니다.')
+  }
+  return res
+}
 
 export async function createSession(input: CreateSessionInput): Promise<SessionCreated> {
-  if (import.meta.env.VITE_USE_MOCK === 'true') return mockCreateSession(input)
+  if (isMock()) return mockCreateSession(input)
 
   const body = new FormData()
   body.append('resume_text', input.resumeText)
@@ -13,17 +32,35 @@ export async function createSession(input: CreateSessionInput): Promise<SessionC
   if (input.jobPostingId) body.append('job_posting_id', input.jobPostingId)
   if (input.jobPostingText) body.append('job_posting_text', input.jobPostingText)
 
-  let res: Response
-  try {
-    res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/sessions`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${getToken()}` },
-      body,
-    })
-  } catch {
-    throw new Error('서버에 연결하지 못했습니다.')
-  }
-  const data = await res.json().catch(() => null)
-  if (!res.ok) throw new Error(data?.error?.message ?? '요청에 실패했습니다.')
-  return data
+  return (await call('/sessions', { method: 'POST', body })).json()
+}
+
+// API.md 7-1: PDF -> text with personal details replaced, for the user to confirm before any AI call
+export async function redactResume(file: File): Promise<ResumeRedacted> {
+  if (isMock()) return mockRedactResume()
+  const body = new FormData()
+  body.append('file', file)
+  return (await call('/resumes/redact', { method: 'POST', body })).json()
+}
+
+// Returns an object URL for the question audio (API.md section 2). Caller revokes it.
+export async function fetchQuestionAudio(sessionId: string, questionId: string): Promise<string> {
+  if (isMock()) return ''
+  const res = await call(`/sessions/${sessionId}/questions/${questionId}/audio`)
+  return URL.createObjectURL(await res.blob())
+}
+
+export async function submitAnswer(sessionId: string, questionId: string, audio: Blob): Promise<void> {
+  if (isMock()) return
+  const body = new FormData()
+  body.append('question_id', questionId)
+  body.append('audio', audio, 'answer.webm')
+  await call(`/sessions/${sessionId}/answers`, { method: 'POST', body })
+}
+
+export async function endSession(sessionId: string, reason: EndReason): Promise<void> {
+  if (isMock()) return
+  const body = new FormData()
+  body.append('end_reason', reason)
+  await call(`/sessions/${sessionId}/end`, { method: 'POST', body })
 }

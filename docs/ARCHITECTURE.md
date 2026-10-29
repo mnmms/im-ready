@@ -26,13 +26,14 @@ F0-4에서 백엔드·프론트엔드 골격만 만들었다. 아래 구조는 *
 |---|---|---|
 | `backend/` | API 서버: 세션 관리, 업로드, 리포트, 모델 호출·음성 지표·평가 모듈, 프롬프트. 코드는 `backend/app/`, 테스트는 `backend/tests/` | 골격 있음 (F0-4: 헬스 체크, 공통 오류 형식, 임시 토큰 인증, `POST /sessions` 목 응답) |
 | `frontend/` | 프론트엔드 묶음. 하위에 `web/`, `dashboard/`를 둔다 | `web/` 있음 |
-| `frontend/web/` | 사용자용 웹 화면: 면접 진행, 마이크 녹음·업로드, 피드백·리포트, 회차별·직무별 관리 페이지 | 골격 있음 (F0-4: 임시 토큰, API 클라이언트, 목 데이터 질문 표시 화면 1장) |
+| `frontend/web/` | 사용자용 웹 화면: 면접 진행, 마이크 녹음·업로드, 피드백·리포트, 회차별·직무별 관리 페이지 | 골격 있음 (F0-4: 임시 토큰, API 클라이언트). 문답 화면 있음 (F2-3: 질문 음성 재생, 마이크 녹음 최대 2분, 무음 10초 자동 종료, 답변 업로드, 다음 질문, 세션 종료. 연습 모드 질문 선택·다시 말하기는 F4-2). 준비 화면 `Setup.tsx`·`Ready.tsx` 있음 (F1-5: 직무 선택, 이력서 PDF 개인정보 확인, 공고 입력, 모드 선택, 준비 루틴(호흡, 마이크 음량 확인). 카메라 미리보기는 자리만 있고 F10) |
 | `frontend/dashboard/` | 운영 대시보드 (사용자용 관리 페이지와 다름) | [미정] 대시보드 범위가 확정된 뒤 생성 |
 | `data-analysis/` | 데이터 분석 기록과 코드 (입력 데이터, 음성 지표·평가 결과의 분포·오류 확인) | README만 있음 [제안] |
 | `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (rubric 검증·보정 실험, 모델 후보 비교 실험, 프롬프트 개선 기록, 평가셋, 개선 전후 비교) | README, `rubric/`, `realtime-poc/` 있음 [제안] |
 | `docs/` | 기획·명세·기록 | 있음 |
 | `data/samples/` | 가상 샘플 데이터만 | 있음 |
 | `scripts/` | 설치·유틸 스크립트 (훅 설치 등) | `setup-hooks.*` 있음 |
+| `tools/` | 팀원이 개발·검증에 쓰는 도구 (서비스 코드와 실험 기록이 아닌 것) | `scoring-page/` 있음 [제안: 10.28] |
 
 모델 호출, 음성 지표, 평가 모듈과 프롬프트는 `backend/` 안에서 구현한다 (질문 생성, STT, TTS, 지표, 평가). 평가 기준(rubric)의 원본은 [backend/app/rubric/](../backend/app/rubric/README.md)의 직무별 TOML(버전 포함)이고, backend가 평가할 때마다 이를 읽어 평가 프롬프트를 만들고 `rubric_version`을 기록한다 [제안: 10.27]. 근거 조사는 [docs/research/](research/competency-basis.md), 검증 실험은 [model-labs/rubric/](../model-labs/rubric/README.md)에 둔다. 서비스가 매번 읽는 설정을 실험 폴더에 두면 `backend/`만 배포할 때 읽지 못하기 때문이다. 하위 구성은 [미정]이며 구현을 시작할 때 정한다.
 
@@ -112,7 +113,7 @@ flowchart LR
 | 테이블 | 역할 |
 |---|---|
 | users | 사용자. F7 전에는 임시 단일 user 1명(개발 시드 `backend/db/seeds/dev_user.sql`) |
-| competencies, weakness_tags | 직무별 평가 역량과 약점 표준 키. 역량 원본은 `backend/app/rubric/*.toml`(F1-1)이고, 백엔드가 세션을 처음 만들 때 그 직무의 역량을 이 테이블에 upsert한다 [제안: 10.27, F2-1]. 약점 키는 F3-1에서 확정 후 채운다 |
+| competencies, weakness_tags | 직무별 평가 역량과 약점 표준 키. 역량 원본은 `backend/app/rubric/*.toml`(F1-1)이고, 백엔드가 세션을 처음 만들 때 그 직무의 역량을 이 테이블에 upsert한다 [확정: 10.28, 이소정 확인. 추가 DB 작업 없음]. 약점 키는 F3-1에서 확정 후 채운다 |
 | sessions | 면접 한 회차. 직무, 모드, 페르소나, 구조화된 이력서·공고, 루브릭 버전, 종료 사유 |
 | questions | 세션당 질문 5개 |
 | attempts | 답변 시도. 저장 키 9개(사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각)와 전사, 단어 타임스탬프, 음성 지표, 평가, 피드백, 영상 분석(세부 항목, 저장 여부, 계산 위치 [미정])과 모델·프롬프트 버전(`llm_model`, `stt_model`, `metrics_module`, `prompt_version`, 각각 문자열 열)을 담는다. 회차별 비교는 이 테이블로 한다 |
