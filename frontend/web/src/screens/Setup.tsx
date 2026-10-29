@@ -1,4 +1,4 @@
-import { FlowHeader, Gnb, PageTitle } from '../components/Layout'
+import { FlowHeader, PageTitle } from '../components/Layout'
 import { to } from '../router'
 
 const MODES = [
@@ -22,92 +22,61 @@ const PERSONAS = [
   { id: 'strict', name: '엄격한 관리자', sample: '“결과가 빠졌습니다. 개선 전후 수치를 근거로 다시 말씀해 주세요.”' },
 ]
 
-// TODO(F1-5): summary values come from the upload step and the choices on this screen
-const SUMMARY = [
-  ['지원 직무', 'AI 엔지니어'],
-  ['모드', '연습용'],
-  ['면접관', '친절한 관리자'],
-  ['질문', '예상 질문 5개'],
-  ['답변 시간', '질문당 최대 2분'],
-  ['서류', '이력서 1건, 공고 1건'],
-]
-
 export default function Setup() {
   return (
-    <>
-      <Gnb active="interview" />
+    <div className="screen">
       <FlowHeader step={1} />
       <main className="container">
-        <PageTitle title="어떤 면접을 볼까요?" lead="모드와 면접관을 고르면 카메라·마이크를 확인하는 준비 단계로 넘어가요." />
-        <div className="cols cols-setup">
-          <div className="col-main stack-lg">
-            <div className="card">
-              <fieldset>
-                <legend>면접 모드</legend>
-                <div className="row row-stretch">
-                  {MODES.map((m, i) => (
-                    <label key={m.id} className="choice">
-                      <span className="choice-title">
-                        <input type="radio" name="mode" defaultChecked={i === 0} />
-                        {m.name}
-                      </span>
-                      <span className="sub">{m.desc}</span>
-                      <ul className="checks">
-                        {m.points.map((p) => (
-                          <li key={p}>{p}</li>
-                        ))}
-                      </ul>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-            <div className="card">
-              <fieldset>
-                <legend>면접관</legend>
-                <p className="sub">면접관에 따라 질문과 피드백의 말투만 달라져요. 평가 기준과 점수는 같아요.</p>
-                <div className="row row-stretch">
-                  {PERSONAS.map((p, i) => (
-                    <label key={p.id} className="choice">
-                      <span className="choice-title">
-                        <input type="radio" name="persona" defaultChecked={i === 0} />
-                        {p.name}
-                      </span>
-                      <span className="voice">{p.sample}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
+        <PageTitle className="none" title="어떤 면접을 볼까요?" lead="모드와 면접관을 고르면 카메라·마이크를 확인하는 준비 단계로 넘어가요." />
+        <div className="fit-row fit">
+          <div className="card col">
+            <fieldset>
+              <legend>면접 모드</legend>
+              <div className="row row-stretch">
+                {MODES.map((m, i) => (
+                  <label key={m.id} className="choice">
+                    <span className="choice-title">
+                      <input type="radio" name="mode" defaultChecked={i === 0} />
+                      {m.name}
+                    </span>
+                    <span className="sub">{m.desc}</span>
+                    <ul className="checks">
+                      {m.points.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
-          <aside className="card col-side setup-aside" aria-labelledby="sum-t">
-            <h2 id="sum-t">면접 요약</h2>
-            <ul className="kv">
-              {SUMMARY.map(([k, v]) => (
-                <li key={k}>
-                  <span>{k}</span>
-                  <span>{v}</span>
-                </li>
-              ))}
-            </ul>
-            <section className="stack-sm" aria-labelledby="rule-t">
-              <h3 id="rule-t">진행 방식</h3>
-              <ul className="stack-sm sub">
-                <li>질문은 음성으로 들려주고 화면에도 글로 보여줘요.</li>
-                <li>답변은 종료 버튼을 누르거나, 2분이 지나거나, 10초 동안 말이 없으면 끝나요.</li>
-                <li>답변하는 동안 자막은 보여주지 않아요. 답변을 마치면 전사를 볼 수 있어요.</li>
-                <li>목소리와 시선은 점수로 매기지 않고, 고칠 수 있는 가이드로 알려줘요.</li>
-              </ul>
-            </section>
-            <a className="btn-primary setup-next" href={to('prepare')}>
-              준비 시작
-            </a>
-            <a className="btn-link" href={to('upload')}>
-              서류 다시 올리기
-            </a>
-          </aside>
+          <div className="card col">
+            <fieldset>
+              <legend>면접관</legend>
+              <p className="sub">면접관에 따라 질문과 피드백의 말투만 달라져요. 평가 기준과 점수는 같아요.</p>
+              <div className="row row-stretch">
+                {PERSONAS.map((p, i) => (
+                  <label key={p.id} className="choice">
+                    <span className="choice-title">
+                      <input type="radio" name="persona" defaultChecked={i === 0} />
+                      {p.name}
+                    </span>
+                    <span className="voice">{p.sample}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <div className="row-between actions none">
+          <a className="btn" href={to('upload')}>
+            서류 다시 올리기
+          </a>
+          <a className="btn-primary setup-next" href={to('prepare')}>
+            준비 시작
+          </a>
         </div>
       </main>
-    </>
+    </div>
   )
 }

@@ -20,58 +20,61 @@ export default function Upload() {
     document.getElementById(`tab-${next}`)?.focus()
   }
   return (
-    <>
+    <div className="screen">
       <Gnb active="interview" />
       <main className="container">
         <PageTitle
+          className="none"
           title="서류를 올리면, 나에게 맞춘 면접이 시작돼요"
           lead="이력서와 지원할 채용공고를 함께 분석해서, 공고의 자격요건과 내 경험을 잇는 질문을 만들어요."
         />
-        <div className="card">
-          <fieldset>
-            <legend>지원 직무</legend>
-            <div className="row">
-              {JOBS.map((j, i) => (
-                <label key={j.id} className="choice">
-                  <span className="choice-title">
-                    <input type="radio" name="job" defaultChecked={i === 0} />
-                    {j.name}
-                  </span>
-                  <span className="sub">{j.desc}</span>
-                </label>
-              ))}
+        <div className="cols fit-row fit">
+          <div className="col fit-col">
+            <div className="card none">
+              <fieldset>
+                <legend>지원 직무</legend>
+                <div className="row">
+                  {JOBS.map((j, i) => (
+                    <label key={j.id} className="choice">
+                      <span className="choice-title">
+                        <input type="radio" name="job" defaultChecked={i === 0} />
+                        {j.name}
+                      </span>
+                      <span className="sub">{j.desc}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </div>
-          </fieldset>
-        </div>
-        <div className="cols cols-stretch">
-          {/* TODO(F1-5): PDF drop zone, POST /resumes/redact, show extracted skills */}
-          <section className="card col" aria-labelledby="cv-t">
-            <div className="row-between">
-              <h2 id="cv-t">이력서</h2>
-              <Chip>텍스트 PDF만</Chip>
-            </div>
-            <div className="inset">
-              <strong>이력서_AI엔지니어_신입.pdf</strong>
-              <span className="chips">
-                <Chip>1페이지</Chip>
-                <Chip>글자 2,140자 추출</Chip>
-                <Chip kind="ok">분석 완료</Chip>
-              </span>
-            </div>
-            <div className="stack-sm">
-              <span className="sub">이력서에서 찾은 경험·기술</span>
-              <div className="chips">
-                {['Python', 'PyTorch', '감성 분류', 'RAG', 'LangChain', '컴퓨터공학 졸업'].map((s) => (
-                  <Chip key={s} kind="primary">
-                    {s}
-                  </Chip>
-                ))}
+            {/* TODO(F1-5): PDF drop zone, POST /resumes/redact, show extracted skills */}
+            <section className="card fill" aria-labelledby="cv-t">
+              <div className="row-between">
+                <h2 id="cv-t">이력서</h2>
+                <Chip>텍스트 PDF만</Chip>
               </div>
-            </div>
-            <button type="button" className="btn self-start">
-              다른 파일로 바꾸기
-            </button>
-          </section>
+              <div className="inset">
+                <strong>이력서_AI엔지니어_신입.pdf</strong>
+                <span className="chips">
+                  <Chip>1페이지</Chip>
+                  <Chip>글자 2,140자 추출</Chip>
+                  <Chip kind="ok">분석 완료</Chip>
+                </span>
+              </div>
+              <div className="stack-sm">
+                <span className="sub">이력서에서 찾은 경험·기술</span>
+                <div className="chips">
+                  {['Python', 'PyTorch', '감성 분류', 'RAG', 'LangChain', '컴퓨터공학 졸업'].map((s) => (
+                    <Chip key={s} kind="primary">
+                      {s}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+              <button type="button" className="btn self-start">
+                다른 파일로 바꾸기
+              </button>
+            </section>
+          </div>
           {/* TODO(F1-5): Wanted lookup by URL/ID, fall back to pasted text, show structured requirements */}
           <section className="card col" aria-labelledby="jp-t">
             <h2 id="jp-t">채용공고</h2>
@@ -100,7 +103,7 @@ export default function Upload() {
                 <textarea placeholder="채용공고 본문을 붙여넣어 주세요" />
               </label>
             </div>
-            <div className="inset">
+            <div className="inset fill">
               <span className="chips">
                 <Chip>가상 공고</Chip>
               </span>
@@ -116,7 +119,7 @@ export default function Upload() {
             <p className="sub">원티드에서 찾을 수 없는 공고는 &quot;텍스트 붙여넣기&quot;로 넣어 주세요.</p>
           </section>
         </div>
-        <div className="row-between">
+        <div className="row-between none">
           <p className="note">
             이력서 원본 파일은 저장하지 않아요. 질문과 평가에 필요한 경력·기술 요약만 내 기록에 남아요. 분석을 위해
             이력서·공고 텍스트가 AI 모델(OpenAI)로 전송돼요.
@@ -126,6 +129,6 @@ export default function Upload() {
           </a>
         </div>
       </main>
-    </>
+    </div>
   )
 }
