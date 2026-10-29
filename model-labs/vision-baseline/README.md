@@ -37,7 +37,7 @@ API.md의 예시와 같은 모양에 `face_ratio`, `seconds`를 더했다. 녹�
 ## 4. 실행
 1. 저장소 루트에서 정적 서버를 띄운다: `uv run python -m http.server 8765 --directory model-labs/vision-baseline`
 2. 크롬에서 http://localhost:8765/record.html (`localhost`여야 카메라 권한이 뜬다). 모델 로딩에 몇 초 걸린다
-3. 환경 메모(예: `laptop-glasses-daylight`)를 적고 "녹화 시작". 안내 문구대로 8구간(약 2분)을 따라 한다
+3. 실험 이름(카메라·안경·조명, 예: `laptop-glasses-daylight`)을 적고 "● 녹화 시작". 이름 같은 개인정보는 적지 않는다(결과 파일에 들어간다). 안내 문구대로 8구간(약 2분)을 따라 한다
 
    | 구간 | 시간 | 동작 | 기대 |
    |---|---|---|---|
@@ -51,7 +51,24 @@ API.md의 예시와 같은 모양에 `face_ratio`, `seconds`를 더했다. 녹�
    | sway | 10초 | 상체 좌우로 흔들기 | 흔들림 큼 |
 4. 끝나면 구간별 미리보기 표(임시 기준값)가 나온다. "JSON 내려받기" 파일을 `model-labs/vision-baseline/recordings/`에 넣는다
 5. 환경(안경, 조명, 카메라 높이)을 바꿔 여러 번 녹화한다
-6. 분석: `uv run python -I model-labs/vision-baseline/analyze.py` → 구간별 분포, 제안 기준값, 이탈 최소 지속시간별 이탈 횟수, `results/thresholds.json`
+6. 분석: `uv run python -I model-labs/vision-baseline/analyze.py` → 구간별 분포, 제안 기준값, 이탈 최소 지속시간별 이탈 횟수, 녹화별 속도, `results/thresholds.json`
+
+### 화면 구성
+realtime-poc와 같은 배치다. 위에서 아래 순서: 상태 줄(진행 상태, 분석 fps, 모델별 추론 시간) → 실험 이름 → 카메라 영상(홍채 점, 어깨선)과 실시간 판정 → 안내 문구와 버튼 → 실시간 측정값 → 구간별 결과 → 속도 표
+
+### 속도 항목
+시간은 ms다. 녹화가 끝나면 표가 채워지고 JSON의 `perf`에도 저장된다. analyze.py가 녹화별로 모아 보여 준다.
+
+| 항목 | 의미 |
+|---|---|
+| WASM 로딩, Face·Pose 모델 로딩 | 라이브러리와 모델 파일을 CDN에서 받아 준비하는 시간. 브라우저 캐시가 있으면 짧다 |
+| 카메라 시작 | `getUserMedia` 권한 응답부터 영상 재생까지 |
+| 카메라 해상도·fps | 카메라가 실제로 내주는 값 |
+| 페이지 열기→측정 준비 | 사용자가 체감하는 첫 대기 시간 (위 항목 합 + 페이지 로딩) |
+| Face·Pose 추론 평균 / p95 | 프레임 1장을 각 모델이 분석하는 시간. p95는 느린 5% 경계 |
+| 프레임당 합계 평균 / p95 | 두 모델을 합친 시간. 33ms 안이면 30fps를 따라간다. 서비스에서는 녹음·화면 그리기와 같이 돌므로 여유가 필요하다 |
+| 분석 fps | 녹화 구간에서 실제로 분석한 프레임 수 / 초 |
+| JS 메모리 사용(MB) | 크롬에서만 나온다 |
 
 영상은 저장하지 않는다. `recordings/`의 JSON은 실제 사람의 프레임별 얼굴·자세 숫자라 `.gitignore`로 막고, 구간 단위 집계인 `results/thresholds.json`만 커밋한다.
 

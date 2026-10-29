@@ -159,6 +159,23 @@ def main():
         if lb in sway:
             print(f"- {lb}: {sway[lb]}")
 
+    print("\n## 속도 (녹화별)\n")
+    speed = []
+    for p, r in zip(files, recs):
+        fr = r["frames"]
+        tot = [f["face_ms"] + f["pose_ms"] for f in fr if "face_ms" in f]
+        rec_sec = sum(s["end"] - s["start"] for s in r["segments"]) / 1000
+        row = {
+            "experiment": r.get("experiment"),
+            "frame_ms_avg": round(statistics.mean(tot), 1) if tot else None,
+            "frame_ms_p95": round(pct(tot, 95), 1) if tot else None,
+            "fps": round(len(fr) / rec_sec, 1) if rec_sec else None,
+            "load": {k: v for k, v in (r.get("perf") or {}).items() if "로딩" in k or "시작" in k or "준비" in k},
+        }
+        speed.append(row)
+        print(f"- {p.name} ({row['experiment']}): 프레임당 {row['frame_ms_avg']}ms (p95 {row['frame_ms_p95']}), "
+              f"{row['fps']} fps, 로딩 {row['load']}")
+
     out = {
         "recordings": len(recs),
         "thresholds": t,
@@ -167,7 +184,7 @@ def main():
         "away_count_by_min_ms": away_min,
         "front_ratio_by_segment": front_ratio,
         "sway_by_segment": sway,
-        "infer_ms_avg": [r.get("infer_ms_avg") for r in recs],
+        "speed": speed,
     }
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "thresholds.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
