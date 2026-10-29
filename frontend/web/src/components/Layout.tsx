@@ -3,7 +3,8 @@ import { to } from '../router'
 
 type Tab = 'interview' | 'history' | 'improve'
 
-export function Gnb({ active }: { active?: Tab }) {
+// `minimal` shows only the logo (login screen, before there is an account to show)
+export function Gnb({ active, minimal = false }: { active?: Tab; minimal?: boolean }) {
   const link = (tab: Tab, route: string, label: string) => (
     <a href={to(route)} aria-current={active === tab ? 'page' : undefined}>
       {label}
@@ -16,19 +17,23 @@ export function Gnb({ active }: { active?: Tab }) {
           <a className="logo" href={to('upload')}>
             I&apos;m Ready
           </a>
-          <nav aria-label="주요 메뉴">
-            {link('interview', 'upload', '모의 면접')}
-            {link('history', 'history', '면접 기록')}
-            {link('improve', 'improve', '개선 결과')}
-          </nav>
+          {!minimal && (
+            <nav aria-label="주요 메뉴">
+              {link('interview', 'upload', '모의 면접')}
+              {link('history', 'history', '면접 기록')}
+              {link('improve', 'improve', '개선 결과')}
+            </nav>
+          )}
         </div>
-        <a className="gnb-account" href={to('login')} aria-label="내 계정">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21a8 8 0 0 1 16 0" />
-          </svg>
-          <span>내 계정</span>
-        </a>
+        {!minimal && (
+          <a className="gnb-account" href={to('login')} aria-label="내 계정">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21a8 8 0 0 1 16 0" />
+            </svg>
+            <span>내 계정</span>
+          </a>
+        )}
       </div>
     </header>
   )
@@ -61,9 +66,9 @@ export function FlowHeader({ step, meta }: { step: 1 | 2 | 3 | 4; meta?: ReactNo
   )
 }
 
-export function PageTitle({ title, lead }: { title: string; lead?: string }) {
+export function PageTitle({ title, lead, className = '' }: { title: string; lead?: string; className?: string }) {
   return (
-    <div className="stack-sm">
+    <div className={`stack-sm ${className}`}>
       <h1 className="page-title" tabIndex={-1}>{title}</h1>
       {lead && <p className="lead">{lead}</p>}
     </div>
