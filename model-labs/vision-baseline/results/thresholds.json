@@ -1,0 +1,521 @@
+{
+  "recordings": [
+    "calib-20261029-075352.json",
+    "calib-20261029-080040.json",
+    "calib-20261029-080314.json",
+    "calib-20261029-080642.json"
+  ],
+  "blink_recorded": [],
+  "thresholds": {
+    "yaw": 40,
+    "pitch": 10,
+    "eye": 0.2,
+    "blink": 0.5,
+    "away_min_ms": 1500
+  },
+  "accuracy": {
+    "balanced": 0.836,
+    "front_kept": 0.807,
+    "away_caught": 0.864
+  },
+  "leave_one_out": [
+    {
+      "recording": "calib-20261029-075352.json",
+      "t_yaw": 10,
+      "t_pitch": 10,
+      "t_eye": 0.2,
+      "balanced": 0.811,
+      "front_kept": 0.739,
+      "away_caught": 0.883
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "t_yaw": 40,
+      "t_pitch": 7,
+      "t_eye": 0.35,
+      "balanced": 0.608,
+      "front_kept": 0.822,
+      "away_caught": 0.394
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "t_yaw": 40,
+      "t_pitch": 10,
+      "t_eye": 0.2,
+      "balanced": 0.854,
+      "front_kept": 0.786,
+      "away_caught": 0.922
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "t_yaw": 40,
+      "t_pitch": 10,
+      "t_eye": 0.2,
+      "balanced": 0.945,
+      "front_kept": 0.937,
+      "away_caught": 0.953
+    }
+  ],
+  "tilt": {
+    "threshold_deg": 3.0,
+    "balanced": 0.953
+  },
+  "away_count_by_min_ms": [
+    {
+      "min_ms": 0,
+      "front_still": 5.5,
+      "front_talk": 14.5,
+      "look_down": 3.5,
+      "look_side": 6.5,
+      "look_up": 2.5,
+      "eyes_only": 7.5,
+      "tilt": 6.5
+    },
+    {
+      "min_ms": 300,
+      "front_still": 0.75,
+      "front_talk": 6,
+      "look_down": 2.25,
+      "look_side": 5.25,
+      "look_up": 2,
+      "eyes_only": 6.25,
+      "tilt": 1.75
+    },
+    {
+      "min_ms": 500,
+      "front_still": 0.25,
+      "front_talk": 3.25,
+      "look_down": 2,
+      "look_side": 4.25,
+      "look_up": 1.75,
+      "eyes_only": 4.75,
+      "tilt": 1.25
+    },
+    {
+      "min_ms": 800,
+      "front_still": 0.25,
+      "front_talk": 2,
+      "look_down": 1.5,
+      "look_side": 2.75,
+      "look_up": 1.75,
+      "eyes_only": 3,
+      "tilt": 0.5
+    },
+    {
+      "min_ms": 1000,
+      "front_still": 0,
+      "front_talk": 1.5,
+      "look_down": 1.5,
+      "look_side": 2.25,
+      "look_up": 1.75,
+      "eyes_only": 2.25,
+      "tilt": 0.5
+    },
+    {
+      "min_ms": 1500,
+      "front_still": 0,
+      "front_talk": 0.75,
+      "look_down": 1.25,
+      "look_side": 1.25,
+      "look_up": 1.25,
+      "eyes_only": 1,
+      "tilt": 0.25
+    }
+  ],
+  "segments": [
+    {
+      "recording": "calib-20261029-075352.json",
+      "segment": "front_still",
+      "frames": 443,
+      "face_ratio": 1.0,
+      "front_ratio": 0.968,
+      "away_count": 0,
+      "yaw_dev_med": 0.24,
+      "pitch_dev_med": 0.71,
+      "eye_dev_med": 0.01,
+      "tilt_med": 1.93
+    },
+    {
+      "recording": "calib-20261029-075352.json",
+      "segment": "front_talk",
+      "frames": 584,
+      "face_ratio": 1.0,
+      "front_ratio": 0.625,
+      "away_count": 1,
+      "yaw_dev_med": 5.27,
+      "pitch_dev_med": 3.39,
+      "eye_dev_med": 0.124,
+      "tilt_med": 1.23
+    },
+    {
+      "recording": "calib-20261029-075352.json",
+      "segment": "look_down",
+      "frames": 234,
+      "face_ratio": 1.0,
+      "front_ratio": 0.021,
+      "away_count": 1,
+      "yaw_dev_med": 2.21,
+      "pitch_dev_med": 15.7,
+      "eye_dev_med": 0.055,
+      "tilt_med": 0.96
+    },
+    {
+      "recording": "calib-20261029-075352.json",
+      "segment": "look_side",
+      "frames": 238,
+      "face_ratio": 1.0,
+      "front_ratio": 0.118,
+      "away_count": 2,
+      "yaw_dev_med": 41.92,
+      "pitch_dev_med": 6.32,
+      "eye_dev_med": 0.347,
+      "tilt_med": 1.33
+    },
+    {
+      "recording": "calib-20261029-075352.json",
+      "segment": "look_up",
+      "frames": 239,
+      "face_ratio": 1.0,
+      "front_ratio": 0.0,
+      "away_count": 1,
+      "yaw_dev_med": 4.64,
+      "pitch_dev_med": 25.64,
+      "eye_dev_med": 0.121,
+      "tilt_med": 1.15
+    },
+    {
+      "recording": "calib-20261029-075352.json",
+      "segment": "eyes_only",
+      "frames": 239,
+      "face_ratio": 1.0,
+      "front_ratio": 0.351,
+      "away_count": 0,
+      "yaw_dev_med": 0.52,
+      "pitch_dev_med": 3.83,
+      "eye_dev_med": 0.437,
+      "tilt_med": 0.58
+    },
+    {
+      "recording": "calib-20261029-075352.json",
+      "segment": "tilt",
+      "frames": 241,
+      "face_ratio": 1.0,
+      "front_ratio": 0.817,
+      "away_count": 0,
+      "yaw_dev_med": 3.23,
+      "pitch_dev_med": 1.84,
+      "eye_dev_med": 0.131,
+      "tilt_med": 8.89
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "segment": "front_still",
+      "frames": 427,
+      "face_ratio": 1.0,
+      "front_ratio": 0.984,
+      "away_count": 0,
+      "yaw_dev_med": 0.1,
+      "pitch_dev_med": 0.47,
+      "eye_dev_med": 0.021,
+      "tilt_med": 0.65
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "segment": "front_talk",
+      "frames": 580,
+      "face_ratio": 1.0,
+      "front_ratio": 0.624,
+      "away_count": 2,
+      "yaw_dev_med": 0.95,
+      "pitch_dev_med": 2.96,
+      "eye_dev_med": 0.146,
+      "tilt_med": 1.64
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "segment": "look_down",
+      "frames": 236,
+      "face_ratio": 1.0,
+      "front_ratio": 0.39,
+      "away_count": 1,
+      "yaw_dev_med": 0.42,
+      "pitch_dev_med": 1.73,
+      "eye_dev_med": 0.228,
+      "tilt_med": 0.53
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "segment": "look_side",
+      "frames": 228,
+      "face_ratio": 1.0,
+      "front_ratio": 0.215,
+      "away_count": 0,
+      "yaw_dev_med": 1.44,
+      "pitch_dev_med": 3.48,
+      "eye_dev_med": 0.25,
+      "tilt_med": 0.3
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "segment": "look_up",
+      "frames": 230,
+      "face_ratio": 1.0,
+      "front_ratio": 0.243,
+      "away_count": 2,
+      "yaw_dev_med": 1.18,
+      "pitch_dev_med": 4.83,
+      "eye_dev_med": 0.421,
+      "tilt_med": 0.26
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "segment": "eyes_only",
+      "frames": 244,
+      "face_ratio": 1.0,
+      "front_ratio": 0.193,
+      "away_count": 1,
+      "yaw_dev_med": 1.3,
+      "pitch_dev_med": 2.14,
+      "eye_dev_med": 0.385,
+      "tilt_med": 0.27
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "segment": "tilt",
+      "frames": 238,
+      "face_ratio": 1.0,
+      "front_ratio": 0.971,
+      "away_count": 0,
+      "yaw_dev_med": 1.43,
+      "pitch_dev_med": 1.27,
+      "eye_dev_med": 0.028,
+      "tilt_med": 8.08
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "segment": "front_still",
+      "frames": 438,
+      "face_ratio": 1.0,
+      "front_ratio": 0.858,
+      "away_count": 0,
+      "yaw_dev_med": 0.53,
+      "pitch_dev_med": 1.32,
+      "eye_dev_med": 0.071,
+      "tilt_med": 0.83
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "segment": "front_talk",
+      "frames": 596,
+      "face_ratio": 1.0,
+      "front_ratio": 0.733,
+      "away_count": 0,
+      "yaw_dev_med": 1.06,
+      "pitch_dev_med": 2.14,
+      "eye_dev_med": 0.082,
+      "tilt_med": 1.23
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "segment": "look_down",
+      "frames": 242,
+      "face_ratio": 1.0,
+      "front_ratio": 0.037,
+      "away_count": 2,
+      "yaw_dev_med": 1.89,
+      "pitch_dev_med": 10.47,
+      "eye_dev_med": 0.215,
+      "tilt_med": 0.69
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "segment": "look_side",
+      "frames": 231,
+      "face_ratio": 1.0,
+      "front_ratio": 0.143,
+      "away_count": 2,
+      "yaw_dev_med": 6.24,
+      "pitch_dev_med": 2.3,
+      "eye_dev_med": 0.677,
+      "tilt_med": 2.05
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "segment": "look_up",
+      "frames": 228,
+      "face_ratio": 1.0,
+      "front_ratio": 0.004,
+      "away_count": 1,
+      "yaw_dev_med": 0.29,
+      "pitch_dev_med": 14.44,
+      "eye_dev_med": 0.114,
+      "tilt_med": 2.04
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "segment": "eyes_only",
+      "frames": 234,
+      "face_ratio": 1.0,
+      "front_ratio": 0.128,
+      "away_count": 2,
+      "yaw_dev_med": 2.46,
+      "pitch_dev_med": 1.5,
+      "eye_dev_med": 0.698,
+      "tilt_med": 1.94
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "segment": "tilt",
+      "frames": 240,
+      "face_ratio": 1.0,
+      "front_ratio": 0.379,
+      "away_count": 1,
+      "yaw_dev_med": 3.99,
+      "pitch_dev_med": 4.34,
+      "eye_dev_med": 0.23,
+      "tilt_med": 5.64
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "segment": "front_still",
+      "frames": 272,
+      "face_ratio": 1.0,
+      "front_ratio": 0.949,
+      "away_count": 0,
+      "yaw_dev_med": 0.27,
+      "pitch_dev_med": 0.88,
+      "eye_dev_med": 0.043,
+      "tilt_med": 0.27
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "segment": "front_talk",
+      "frames": 396,
+      "face_ratio": 1.0,
+      "front_ratio": 0.929,
+      "away_count": 0,
+      "yaw_dev_med": 0.47,
+      "pitch_dev_med": 1.75,
+      "eye_dev_med": 0.042,
+      "tilt_med": 0.71
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "segment": "look_down",
+      "frames": 142,
+      "face_ratio": 1.0,
+      "front_ratio": 0.0,
+      "away_count": 1,
+      "yaw_dev_med": 0.11,
+      "pitch_dev_med": 3.96,
+      "eye_dev_med": 0.605,
+      "tilt_med": 0.34
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "segment": "look_side",
+      "frames": 141,
+      "face_ratio": 1.0,
+      "front_ratio": 0.0,
+      "away_count": 1,
+      "yaw_dev_med": 22.18,
+      "pitch_dev_med": 10.96,
+      "eye_dev_med": 0.64,
+      "tilt_med": 0.55
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "segment": "look_up",
+      "frames": 145,
+      "face_ratio": 1.0,
+      "front_ratio": 0.0,
+      "away_count": 1,
+      "yaw_dev_med": 7.19,
+      "pitch_dev_med": 25.54,
+      "eye_dev_med": 0.25,
+      "tilt_med": 0.29
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "segment": "eyes_only",
+      "frames": 142,
+      "face_ratio": 1.0,
+      "front_ratio": 0.19,
+      "away_count": 1,
+      "yaw_dev_med": 0.75,
+      "pitch_dev_med": 6.43,
+      "eye_dev_med": 0.751,
+      "tilt_med": 0.32
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "segment": "tilt",
+      "frames": 134,
+      "face_ratio": 1.0,
+      "front_ratio": 0.851,
+      "away_count": 0,
+      "yaw_dev_med": 1.78,
+      "pitch_dev_med": 3.56,
+      "eye_dev_med": 0.052,
+      "tilt_med": 5.77
+    }
+  ],
+  "speed": [
+    {
+      "recording": "calib-20261029-075352.json",
+      "experiment": null,
+      "frame_ms_avg": 33.9,
+      "frame_ms_p95": 39.5,
+      "fps": 28.2,
+      "face_load_ms": 276,
+      "pose_load_ms": 172,
+      "camera_ms": 692,
+      "ready_ms": 1423,
+      "exclude_speed": false,
+      "note": null
+    },
+    {
+      "recording": "calib-20261029-080040.json",
+      "experiment": null,
+      "frame_ms_avg": 34.5,
+      "frame_ms_p95": 40.3,
+      "fps": 27.6,
+      "face_load_ms": 276,
+      "pose_load_ms": 172,
+      "camera_ms": 692,
+      "ready_ms": 1423,
+      "exclude_speed": false,
+      "note": null
+    },
+    {
+      "recording": "calib-20261029-080314.json",
+      "experiment": null,
+      "frame_ms_avg": 33.9,
+      "frame_ms_p95": 40.0,
+      "fps": 28.0,
+      "face_load_ms": 276,
+      "pose_load_ms": 172,
+      "camera_ms": 692,
+      "ready_ms": 1423,
+      "exclude_speed": false,
+      "note": null
+    },
+    {
+      "recording": "calib-20261029-080642.json",
+      "experiment": null,
+      "frame_ms_avg": 57.0,
+      "frame_ms_p95": 76.3,
+      "fps": 16.9,
+      "face_load_ms": 276,
+      "pose_load_ms": 172,
+      "camera_ms": 692,
+      "ready_ms": 1423,
+      "exclude_speed": true,
+      "note": "화면 녹화 프로그램을 같이 실행. 시선 판정에는 쓰고 평소 속도에서는 뺀다"
+    }
+  ],
+  "speed_usual": {
+    "frame_ms_avg": 34.1,
+    "fps": 27.9
+  }
+}

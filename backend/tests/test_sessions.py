@@ -138,6 +138,36 @@ def llm(monkeypatch):
     return state
 
 
+@pytest.fixture(autouse=True)
+def answer_pipeline(monkeypatch):
+    """Stands in for STT (F2-4), voice metrics (F3-3) and BARS evaluation (F3-4)."""
+    state = {"stt_error": None, "eval_error": None, "calls": []}
+    words = [{"word": "저는", "start": 0.0, "end": 0.4}, {"word": "리더를", "start": 0.5, "end": 1.0}]
+
+    async def fake_transcribe(audio, *, user_id=None, session_id=None, **_):
+        state["calls"].append(("stt", audio, session_id))
+        if state["stt_error"]:
+            raise state["stt_error"]
+        return {"text": "저는 리더를", "words": words}
+
+    def fake_decode_and_measure(data, w):
+        state["calls"].append(("metrics", w))
+        return {"speech_rate_wpm": 120}
+
+    async def fake_evaluate(job, competency_id, question, transcript, *, user_id=None, session_id=None, **_):
+        state["calls"].append(("evaluation", job, competency_id, question, transcript))
+        if state["eval_error"]:
+            raise state["eval_error"]
+        return {"star": {"s": True, "t": False, "a": True, "r": False},
+                "competency": {"competency_id": competency_id, "score": 3, "evidence": ["저는 리더를"], "comment": "가상 코멘트"},
+                "rubric_version": "v1", "prompt_version": "v-test", "llm_model": "m-test"}
+
+    monkeypatch.setattr(sessions, "transcribe", fake_transcribe)
+    monkeypatch.setattr(sessions, "_decode_and_measure", fake_decode_and_measure)
+    monkeypatch.setattr(sessions, "evaluate_answer", fake_evaluate)
+    return state
+
+
 def post_session(form=base_form, headers=AUTH):
     return client.post("/sessions", data=form, headers=headers)
 
@@ -282,10 +312,48 @@ def test_answers_are_saved_as_numbered_attempts(db):
     q1, q2 = body["questions"][0], body["questions"][1]
     first, second, other = (post_answer(body["session_id"], q["id"]).json() for q in (q1, q1, q2))
     assert (first["attempt"], second["attempt"], other["attempt"]) == (1, 2, 1)
-    assert first["rubric_version"] == "v1" and first["transcript"] is None
+    assert first["rubric_version"] == "v1"
     row = next(a for a in db.tables["attempts"] if a["id"] == second["answer_id"])
     assert (row["question_id"], row["competency_id"], row["mode"], row["user_id"]) == (
         q1["id"], q1["competency_id"], "practice", sessions.DEV_USER_ID)
+
+
+def test_answer_runs_stt_metrics_and_evaluation_and_stores_them(db, answer_pipeline):
+    body = post_session().json()
+    q = body["questions"][0]
+    res = post_answer(body["session_id"], q["id"]).json()
+    assert res["transcript"]["text"] == "저는 리더를" and len(res["transcript"]["words"]) == 2
+    assert res["metrics"] == {"speech_rate_wpm": 120}
+    assert res["evaluation"]["competency"]["score"] == 3 and res["evaluation"]["star"]["a"] is True
+    assert res["feedback"] is None and "vision" not in res
+    # the metrics read STT's words, the evaluation reads the question text and STT's transcript
+    assert [c[0] for c in answer_pipeline["calls"]] == ["stt", "metrics", "evaluation"]
+    assert answer_pipeline["calls"][1][1] == res["transcript"]["words"]
+    assert answer_pipeline["calls"][2][1:] == ("ai_engineer", q["competency_id"], q["text"], "저는 리더를")
+    (row,) = db.tables["attempts"]
+    assert (row["transcript_text"], row["transcript_words"], row["metrics"]) == ("저는 리더를", res["transcript"]["words"], res["metrics"])
+    assert (row["evaluation"], row["score"]) == (res["evaluation"], 3)
+    assert (row["stt_model"], row["metrics_module"], row["llm_model"], row["prompt_version"]) == ("whisper-1", "v1", "m-test", "v-test")
+
+
+@pytest.mark.parametrize("step", ["stt_error", "eval_error"])
+def test_failed_stt_or_evaluation_saves_no_attempt(db, answer_pipeline, step):
+    answer_pipeline[step] = ApiError(502, "STT_FAILED", "실패")
+    body = post_session(form=base_form | {"mode": "real"}).json()
+    qid = body["questions"][0]["id"]
+    assert post_answer(body["session_id"], qid).status_code == 502
+    assert db.tables.get("attempts", []) == []
+    answer_pipeline[step] = None
+    assert post_answer(body["session_id"], qid).status_code == 200   # real mode has one attempt, and it was not used up
+
+
+def test_attempt_limit_is_checked_before_stt(answer_pipeline):
+    body = post_session(form=base_form | {"mode": "real"}).json()
+    qid = body["questions"][0]["id"]
+    post_answer(body["session_id"], qid)
+    answer_pipeline["calls"].clear()
+    assert post_answer(body["session_id"], qid).status_code == 409
+    assert answer_pipeline["calls"] == []
 
 
 @pytest.mark.parametrize(("mode", "limit"), [("practice", 5), ("real", 1)])

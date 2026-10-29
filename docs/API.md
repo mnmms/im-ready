@@ -105,8 +105,30 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 | 필드 | 자료형 | 필수 | 설명 |
 |---|---|---|---|
 | question_id | string | 필수 | 답하는 질문 ID |
-| audio | file | 필수 | 녹음 파일 `audio/webm` [제안: 10.26]. 크롬 MediaRecorder 기본 포맷이라 변환 없이 올리고, STT `whisper-1`이 webm을 받는다 (PoC `model-labs/realtime-poc`에서 같은 경로로 동작) |
-| vision | string (JSON) | 선택 | 브라우저에서 계산한 영상 관찰 요약 [제안: 10.28] (PRD 6번). 예: `{"gaze": {"front_ratio": 0.82, "away_count": 3}, "posture": {"shoulder_tilt_deg": 2.1, "sway": 0.04}, "frames": 3600, "module": "v1"}`. 필드 이름과 기준값은 F10-1에서 정한다. 웹캠을 끄거나 거부하면 보내지 않는다. 서버는 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 |
+| audio | file | 필수 | 녹음 파일 `audio/webm` [제안: 10.26]. 크롬 MediaRecorder 기본 포맷이라 변환 없이 올리고, STT `whisper-1`이 webm을 받는다 (PoC `model-labs/practice-latency-poc`에서 같은 경로로 동작) |
+| vision | string (JSON) | 선택 | 브라우저에서 계산한 답변 하나의 영상 관찰 요약 [제안: 10.28] (PRD 6번). 형식은 아래 "vision 형식". 웹캠을 끄거나 거부하면 보내지 않는다. 서버는 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 |
+
+vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vision-baseline/README.md) 3·6번):
+
+```json
+{"gaze": {"front_ratio": 0.82, "away_count": 3},
+ "posture": {"shoulder_tilt_deg": 2.1},
+ "face_ratio": 0.98, "seconds": 62.3, "module": "v1"}
+```
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| gaze.front_ratio | number (0~1) | 답변 중 정면으로 판정된 프레임 비율 |
+| gaze.away_count | number | 1.5초 이상 이어진 시선 이탈 횟수 |
+| posture | object \| null | 어깨가 안 보이면 null |
+| posture.shoulder_tilt_deg | number | 어깨선 기울기 절댓값의 중앙값(도). 3° 넘으면 기울었다고 본다 |
+| face_ratio | number (0~1) | 얼굴이 감지된 프레임 비율. 낮으면 위 값을 믿기 어렵다 |
+| seconds | number | 관찰한 답변 길이(초) |
+| module | string | 계산 방식 버전. 기준값이 바뀌면 올린다 |
+
+- 이탈 판정: 면접 전 "정면 맞추기"에서 잡은 개인 기준 대비 고개 위아래 10° 또는 눈동자 점수 +0.2를 넘으면 이탈이다 (고개 좌우 40°는 사실상 쓰이지 않음, 깜빡임 프레임은 눈 판정 제외). 기준값은 녹화 4개로 정한 [제안]이다
+- 점수가 아니다. BARS 점수와 합치지 않는다 (PRD 6번)
+- 상체 흔들림 `sway`는 10.29에 뺐다 (PRD 6번)
 
 평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 질문당 첫 답변을 포함한 전체 시도가 5번이다(`attempt_no` 1~5, 10.26 회의록). 한도를 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` [제안: 10.26]. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
 
@@ -138,7 +160,7 @@ F2-1 구현 [제안: 10.27]:
 - [제안: 10.28, 이소정] 응답에 이 질문에 남은 시도 수 `attempts_left`를 넣으면 화면이 모드별 한도를 몰라도 된다. 409를 받았을 때의 안내 문구와 함께 연습 모드 화면(F4-2) 때 정한다
 - 종료된 세션에 답하면 409 `SESSION_ENDED`. 다른 세션의 질문 ID면 404 `NOT_FOUND`. 빈 녹음 파일이면 400 `INVALID_AUDIO`
 - 질문 순서는 서버가 강제하지 않는다. 연습 모드는 질문을 골라 답하고, 실전 모드는 화면이 `questions` 순서대로 진행한다
-- `transcript`, `metrics`, `evaluation`, `feedback`은 해당 태스크가 붙기 전까지 `null`이다. STT(F2-4)와 음성 지표(F3-3)를 이 API에 연결하는 일은 F2-5에서 한다 (10.28, 박은영 제안·이소정 동의)
+- STT(F2-4)·음성 지표(F3-3)·BARS 평가(F3-4)는 F2-5에서 이 API에 연결했다 [제안: 10.29]. 순서는 시도 한도 검사 → STT → 음성 지표 → 평가 → 시도 저장이고, 어느 단계가 실패하면 시도를 저장하지 않아 시도 횟수를 쓰지 않는다. 한도 검사가 STT·LLM 호출보다 먼저라 한도를 넘긴 요청은 비용이 들지 않는다. `transcript`, `metrics`, `evaluation`은 응답에 채워지고 `attempts`에 저장된다(`transcript_text`, `transcript_words`, `metrics`, `evaluation`, `score`, `stt_model`, `metrics_module`, `llm_model`, `prompt_version`). `feedback`은 F4-1, `vision`은 F10-3 전까지 `null`이다 (10.28, 박은영 제안·이소정 동의)
 - [제안: 10.28, 박은영] 실전 모드에서 409 `ATTEMPT_LIMIT_EXCEEDED`를 받으면 화면은 안내 없이 다음 질문으로 넘어간다. 다음 질문 음성(2번)은 앞 답변 중에 미리 받아 둔다 (F2-3, 지연 근거는 F2-2 `model-labs/tts-latency`)
 
 ## 3-1. 세션 종료 [제안: 10.27]

@@ -1,0 +1,10 @@
+{
+  "calib-20261029-074609.json": {
+    "excluded": true,
+    "note": "안내 일부를 놓쳐 이전 요청 동작으로 녹화. recordings/excluded/로 옮겨 분석에서 뺐다"
+  },
+  "calib-20261029-080642.json": {
+    "exclude_speed": true,
+    "note": "화면 녹화 프로그램을 같이 실행. 시선 판정에는 쓰고 평소 속도에서는 뺀다"
+  }
+}
