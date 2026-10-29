@@ -1,0 +1,3 @@
+# Raw calibration recordings: per-frame face and posture numbers of a real person. Kept on the local PC;
+# only the aggregate results/thresholds.json is committed.
+recordings/
