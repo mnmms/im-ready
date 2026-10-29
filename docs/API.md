@@ -18,6 +18,7 @@
   - 401 `UNAUTHORIZED`: 토큰이 없거나 `Bearer <값>` 형식이 아님. 다른 검사보다 먼저 확인한다
   - 400 `INVALID_REQUEST`: 필수 필드 누락, 허용하지 않는 값(예: 10.26에 제거된 `job=server_dev`). FastAPI 기본 422 응답 대신 위 오류 형식 하나로 통일하려고 400으로 바꿨다
   - 404 `NOT_FOUND`, 405 `METHOD_NOT_ALLOWED`: 없는 주소, 허용하지 않는 요청 방식. 같은 이유로 FastAPI 기본 `{"detail": ...}` 대신 위 형식으로 돌려준다
+  - 503 `DB_UNAVAILABLE` [제안: 10.28]: 저장소(Supabase) 연결 실패나 시간 초과. 연결 단계 오류는 서버가 1회 재시도한 뒤에도 실패한 경우다. 처리되지 않은 500은 CORS 헤더가 없어 화면이 내용을 읽지 못하므로 이 형식으로 돌려준다. 응답 대기 중 시간 초과면 저장이 이미 됐을 수도 있다
 
 ## 1. 세션 생성 + 질문 생성
 관련 요구사항: REQ-01, REQ-06, REQ-08 · 관련 기능: F0, F1(질문 생성), F2(세션 관리), F6
@@ -105,6 +106,7 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 |---|---|---|---|
 | question_id | string | 필수 | 답하는 질문 ID |
 | audio | file | 필수 | 녹음 파일 `audio/webm` [제안: 10.26]. 크롬 MediaRecorder 기본 포맷이라 변환 없이 올리고, STT `whisper-1`이 webm을 받는다 (PoC `model-labs/realtime-poc`에서 같은 경로로 동작) |
+| vision | string (JSON) | 선택 | 브라우저에서 계산한 영상 관찰 요약 [제안: 10.28] (PRD 6번). 예: `{"gaze": {"front_ratio": 0.82, "away_count": 3}, "posture": {"shoulder_tilt_deg": 2.1, "sway": 0.04}, "frames": 3600, "module": "v1"}`. 필드 이름과 기준값은 F10-1에서 정한다. 웹캠을 끄거나 거부하면 보내지 않는다. 서버는 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 |
 
 평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 질문당 첫 답변을 포함한 전체 시도가 5번이다(`attempt_no` 1~5, 10.26 회의록). 한도를 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` [제안: 10.26]. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
 
@@ -126,6 +128,7 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 | metrics.tremor | object \| null | 떨림 `{ jitter_pct: number, shimmer_pct: number, flag: "high" \| null }` [제안: 10.27] |
 | evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
+| vision | object \| null | 요청의 `vision`을 그대로 돌려준다. 보내지 않았으면 null [제안: 10.28] |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
 
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
@@ -148,6 +151,13 @@ F2-1 구현 [제안: 10.27]:
 
 응답 `200`: `{ session_id, status: "ended", end_reason, ended_at }`
 오류: 400 INVALID_REQUEST, 404 NOT_FOUND, 409 SESSION_ENDED (이미 종료됨)
+
+`evaluation`을 만드는 모듈 [제안: 10.28] (F3-4): `backend/app/evaluation.py`의 `evaluate_answer(job, competency_id, question, transcript)`. 엔드포인트 연결은 답변 저장 쪽에서 붙인다.
+- 질문의 역량 하나만 채점한다 (위 `evaluation.competency`가 객체 하나. PRD 10번 "A안"은 [미정]). 그 역량의 정의·행동지표·반증지표·앵커와 직무의 채점 규칙을 `backend/app/rubric/`에서 읽는다
+- LLM 호출 1회, strict JSON. 출력 순서는 STAR → 근거 → comment → score (읽고 앵커와 비교한 뒤 점수)
+- 코드 검사: STAR 구절과 `evidence`는 답변 전사에 실제로 있는 것만 남긴다(띄어쓰기·문장부호 차이는 허용). 행동 구절의 주어가 다른 사람("저희 팀이", "팀장님이")이면 본인 행동이 아니다. 본인 행동과 결과가 함께 없으면 3점 이상을 2점으로 낮추고 comment에 그 이유를 덧붙인다 (루브릭 채점 규칙)
+- 반환에 `rubric_version`, `prompt_version`, `llm_model`을 같이 돌려준다 (`attempts` 저장 열). 페르소나는 받지 않는다 (F6 검수 기준)
+- `run_logs`에는 `answer_evaluation` 노드로 점수, STAR, 근거 수, 답변에 없어 버린 구절 수만 남기고 답변 원문은 남기지 않는다
 
 ## 4. 종합 리포트 (실전 모드)
 관련 요구사항: REQ-07, REQ-10 · 관련 기능: F5. 연습 모드의 질문 단위 리포트는 REQ-09, F4다

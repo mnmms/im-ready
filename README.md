@@ -64,6 +64,7 @@ AI 에이전트를 쓴다면 [AGENTS.md](AGENTS.md)가 공통 지침이다.
 | `model-labs/` | 모델 성능 테스트와 개선 기록과 코드 (README만 있음) |
 | `data/samples/` | 가상 샘플 데이터 |
 | `scripts/` | 보조 스크립트 (훅 설치 `setup-hooks.*` 포함) |
+| `tools/` | 팀원이 개발·검증에 쓰는 도구 (샘플 답변 채점 페이지 등) [제안] |
 | `.githooks/` | 커밋 메시지 검사 훅 |
 
 ## 시작하기

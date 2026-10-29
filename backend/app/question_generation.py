@@ -20,9 +20,9 @@ from openai import AsyncOpenAI, OpenAIError
 from app import persona as personas
 from app import rubric
 from app.errors import ApiError
+from app.llm_config import llm_model
 from app.run_log import log_node, text_summary
 
-LLM_MODEL = "gpt-4o-mini"
 QUESTION_PROMPT_VERSION = "v1"   # bump with SYSTEM_PROMPT/schema and add a row to docs/VERSIONS.md 7번
 MAX_TRIES = 2                    # a second try only when a banned topic or an overused resume item slipped through
 MAX_SAME_BASIS = 2               # one resume item may back at most this many of the 5 questions
@@ -51,11 +51,24 @@ text (질문)
 - 한두 문장, 존댓말로 쓴다. 물음은 하나만 한다. "그리고 ~", "그 이유는 ~"처럼 물음을 덧붙이지 않는다 (이어지는 질문은 답변을 듣고 따로 한다)
 - 다음은 묻지 않는다: 신체조건(키, 체중, 외모), 출신 지역, 혼인 여부, 재산, 가족(부모·형제·자녀)의 학력·직업·재산, 나이, 성별, 종교, 건강"""
 
-# Fair Hiring Procedure Act items (PRD 8번) plus age/gender/religion/health. Kept narrow on purpose: a bare
-# "키" or "가족" would also match "키워드", "API 키", "제품 가족". The prompt is the first line of defence.
+# Fair Hiring Procedure Act items (PRD 8번) plus age/gender/religion/health, caught only when the question asks the
+# applicant about them: a topic word followed by an asking form. A bare word would also catch work sentences
+# ("연령대별 고객 분석", "지식재산권", "자매회사", "서비스 건강 상태 모니터링", "결혼정보 서비스").
+# The prompt is the first line of defence.
+_ASK = (r"\s*(?:의|이|가|은|는|을|를)?\s*"
+        r"(?:여부|어떻게|무엇|뭐|어디|어떠|있으|있나|없으|얼마|하셨|하시|하실|이신|이세요|계신|계시|계세요|계획"
+        r"|말씀|알려|여쭤|가지고|가지신"
+        # "몇 살", "몇 세인가요" ask the applicant; "몇 세인지 분석" / "몇 개" are work sentences
+        r"|몇\s*(?:살|이세|이에|이야|입니|인가|세\s*(?:이신|이세|인가|입니|예요|에요)))")
+_TOPIC = (r"신장|체중|몸무게|외모|용모|출신\s*지역|출신지|고향|혼인|결혼|미혼|기혼|나이|연세|연령|성별|종교"
+          r"|건강\s*상태|건강|병력|재산")
+_FAMILY = r"부모님|가족|형제|자매|자녀|배우자"
 _BANNED = re.compile(
-    r"신장|체중|몸무게|외모|용모|출신\s*지역|고향|출신지|혼인|결혼|미혼|기혼|재산|부모님|형제|자매|자녀|"
-    r"나이가|연령|성별|종교|건강\s*상태|병력"
+    rf"(?:{_TOPIC}){_ASK}"
+    rf"|(?:{_FAMILY})\s*(?:께서는|께서|의|분들|분|이|가|은|는)?\s*"
+    r"(?:직업|학력|재산|하시는|계시|계신|있으|몇|어떻게|무엇|무슨|어떤|관계)"
+    # height only when a measurement is asked ("키가 몇 센티"), not "API 키가 몇 개"
+    r"|몇\s*살|(?<![가-힣A-Za-z])키(?:가|는)\s*(?:몇\s*(?:인|이세|이에|이야|입|센티|cm|㎝)|어떻게\s*되|얼마)"
 )
 
 # Field order matters: the model writes the bases first, then a question built on them.
@@ -154,13 +167,14 @@ async def _reword(llm: AsyncOpenAI, questions: list[dict[str, Any]], persona: st
     neutral = {q["competency_id"]: q["text"] for q in questions}
     reworded_schema = {"type": "object", "properties": {cid: {"type": "string"} for cid in neutral},
                        "required": list(neutral), "additionalProperties": False}
+    model = llm_model()
     async with log_node(
-        "question_persona", user_id=user_id, session_id=session_id, model=LLM_MODEL,
+        "question_persona", user_id=user_id, session_id=session_id, model=model,
         prompt_version=personas.PERSONA_VERSION, input_summary={"persona": persona, "questions": len(neutral)},
     ) as run:
         try:
             res = await llm.chat.completions.create(
-                model=LLM_MODEL, temperature=0,
+                model=model, temperature=0,
                 messages=[{"role": "system", "content": f"{REWORD_PROMPT}\n\n{personas.style(persona, 'question')}"},
                           {"role": "user", "content": json.dumps(neutral, ensure_ascii=False)}],
                 response_format={"type": "json_schema",
@@ -179,13 +193,14 @@ async def _reword(llm: AsyncOpenAI, questions: list[dict[str, Any]], persona: st
 
 
 async def _call(llm: AsyncOpenAI, job: str, message: str, *, user_id: str | None, session_id: str | None) -> dict:
+    model = llm_model()
     async with log_node(
         "question_generation", user_id=user_id, session_id=session_id,
-        model=LLM_MODEL, prompt_version=QUESTION_PROMPT_VERSION, input_summary={"job": job, **text_summary(message)},
+        model=model, prompt_version=QUESTION_PROMPT_VERSION, input_summary={"job": job, **text_summary(message)},
     ) as run:
         try:
             res = await llm.chat.completions.create(
-                model=LLM_MODEL, temperature=0,
+                model=model, temperature=0,
                 messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": message}],
                 response_format={"type": "json_schema",
                                  "json_schema": {"name": "questions", "strict": True, "schema": schema(job)}},

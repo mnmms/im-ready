@@ -10,15 +10,15 @@ case "$first_line" in
   "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
 esac
 
-# Task IDs: F<feature>-<n> (feature milestones F0-F9) or P-<n> (presentation track)
-pattern='^(feat|fix|docs|chore|refactor|test)(\((F[0-9]|P)-[0-9]+\))?: .+'
+# Task IDs: F<feature>-<n> (feature milestones F0-F10) or P-<n> (presentation track)
+pattern='^(feat|fix|docs|chore|refactor|test)(\((F[0-9]+|P)-[0-9]+\))?: .+'
 if ! printf '%s\n' "$first_line" | grep -Eq "$pattern"; then
   cat >&2 <<'EOF'
 커밋 메시지 형식이 맞지 않습니다.
 
   형식: type(작업ID): 한국어 요약
   type: feat, fix, docs, chore, refactor, test
-  작업ID: F0-1 ~ F9-n (기능), P-1 ~ P-n (발표 준비)
+  작업ID: F0-1 ~ F10-n (기능), P-1 ~ P-n (발표 준비)
   예시: docs(F3-1): BARS 루브릭 초안 작성
         chore: .gitignore 보강   (작업 ID가 없으면 scope 생략)
 
