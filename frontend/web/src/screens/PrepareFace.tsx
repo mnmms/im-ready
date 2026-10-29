@@ -1,8 +1,49 @@
-import { PageTitle, Placeholder } from '../components/Layout'
+import { useEffect, useRef, useState } from 'react'
+import { CameraView } from '../components/Camera'
+import { PageTitle } from '../components/Layout'
 import { PrepHeader } from '../components/Prep'
 import { to } from '../router'
+import { CAMERA_DENIED_GUIDE, CAMERA_LOST_GUIDE, useCamera } from '../vision/camera'
+import { captureBaseline, useVision } from '../vision/observer'
 
+type Step = 'wait' | 'capturing' | 'ok' | 'no-face' | 'unavailable'
+
+const MESSAGES: Record<Step, string> = {
+  wait: '카메라를 켜는 중이에요.',
+  capturing: '화면을 바라봐 주세요. 3초 동안 정면 기준을 잡아요.',
+  ok: '정면 기준을 잡았어요. 답변 중 시선은 이 기준으로 봐요.',
+  'no-face': '얼굴이 잘 보이지 않아요. 얼굴을 화면 가운데에 맞추고 다시 맞춰 주세요.',
+  unavailable: '지금은 시선·자세를 볼 수 없어요. 면접은 그대로 진행돼요. 인터넷 연결을 확인하고 다시 맞춰 볼 수 있어요.',
+}
+
+// The face guide also takes this person's facing baseline for the gaze summary (F10-2): cameras sit at different
+// heights and eye scores lean differently per person (F10-1)
 export default function PrepareFace() {
+  const camera = useCamera()
+  const vision = useVision()
+  const [step, setStep] = useState<Step>(vision.base ? 'ok' : 'wait')
+  const [tries, setTries] = useState(0)
+  // an earlier baseline (coming back to this step) is kept unless the user asks to take it again
+  const hadBase = useRef(!!vision.base)
+
+  useEffect(() => {
+    if (camera.status !== 'on' || (hadBase.current && tries === 0)) return
+    let live = true
+    setStep('capturing')
+    void captureBaseline().then((r) => live && setStep(r))
+    return () => {
+      live = false
+    }
+  }, [camera.status, tries])
+
+  const message =
+    camera.status === 'denied'
+      ? CAMERA_DENIED_GUIDE
+      : camera.status === 'lost'
+        ? CAMERA_LOST_GUIDE
+        : vision.status === 'loading' && step === 'capturing'
+          ? '얼굴 인식을 준비하고 있어요. 잠시만 기다려 주세요.'
+          : MESSAGES[step]
   return (
     <div className="screen">
       <PrepHeader />
@@ -10,20 +51,29 @@ export default function PrepareFace() {
         <PageTitle title="정면을 바라보고 얼굴을 화면에 맞춰주세요" lead="더 정확한 분석을 위해 얼굴이 화면 중앙에 오도록 해주세요." />
         <section className="card" aria-label="정면 맞추기">
           <div className="frame">
-            {/* TODO(F2-3, F10): camera preview with the face-in-guide check */}
-            <Placeholder dark label="정면 안내 카메라 미리보기" task="F2-3" className="video" />
+            <CameraView label="정면 안내 카메라 미리보기" className="video" />
             <b className="tl" aria-hidden="true" />
             <b className="tr" aria-hidden="true" />
             <b className="bl" aria-hidden="true" />
             <b className="br" aria-hidden="true" />
           </div>
+          <p role="status" className="sub">
+            {message}
+          </p>
           <div className="row-between actions">
             <a className="btn" href={to('prepare/speak')}>
               이전
             </a>
-            <a className="btn-primary" href={to('prepare/routine')}>
-              다음
-            </a>
+            <span className="row">
+              {camera.status === 'on' && (step === 'ok' || step === 'no-face' || step === 'unavailable') && (
+                <button type="button" className="btn" onClick={() => setTries(tries + 1)}>
+                  다시 맞추기
+                </button>
+              )}
+              <a className="btn-primary" href={to('prepare/routine')}>
+                다음
+              </a>
+            </span>
           </div>
         </section>
       </main>

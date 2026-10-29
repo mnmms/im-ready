@@ -46,7 +46,7 @@ export default function Real() {
       <main className="container">
         <div className="cols fit-row fit">
           <div className="col-main">
-            <Stage task="F10" />
+            <Stage />
             <QuestionCard question={question} recording={recording} leftMs={answer.leftMs} audioUrl={answer.audioUrl} audioFailed={answer.audioFailed}>
               <div className="ctl">
                 {recording ? (

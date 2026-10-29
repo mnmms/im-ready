@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { submitAnswer } from './api/client'
 import { errorMessage, questionAudio } from './session'
 import { watchVoice } from './silence'
+import type { VisionSummary } from './vision/features'
+import { beginAnswer, cancelAnswer, endAnswer } from './vision/observer'
 
 // Recording one answer (F2-3): question audio, mic recording with the 2 min limit and the 10 s silence stop, upload.
+// While it records, the webcam gaze/posture summary is gathered for the same upload (F10-2; none without a camera).
 // Used by the practice and the real screens; each decides what happens after the upload.
 
 export const MAX_ANSWER_MS = 120_000 // PRD 3: answer time limit is 2 minutes
@@ -22,6 +25,7 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
   const timer = useRef(0)
   const tick = useRef(0)
   const recorded = useRef<Blob | null>(null)
+  const recordedVision = useRef<VisionSummary | null>(null)
   const stopWatch = useRef<() => void>(() => {})
   const discard = useRef(false)
   const uploaded = useRef(onUploaded)
@@ -59,6 +63,7 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
       window.clearInterval(tick.current)
       stopWatch.current()
       discard.current = true
+      cancelAnswer()
       if (recorder.current?.state === 'recording') recorder.current.stop()
     },
     [],
@@ -69,7 +74,7 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
     setPhase('uploading')
     setError('')
     try {
-      await submitAnswer(sessionId, questionId, recorded.current)
+      await submitAnswer(sessionId, questionId, recorded.current, recordedVision.current)
       setPhase('uploaded')
       uploaded.current()
     } catch (e) {
@@ -97,17 +102,20 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
       window.clearTimeout(timer.current)
       window.clearInterval(tick.current)
       stopWatch.current()
-      if (discard.current) return
+      if (discard.current) return cancelAnswer()
       if (neverSpoke) {
         // PRD 8: a silent recording is not sent, the user records again
+        cancelAnswer()
         setError('목소리가 들리지 않았어요. 마이크를 확인하고 다시 답변해 주세요.')
         setPhase('idle')
         return
       }
       recorded.current = new Blob(chunks, { type: rec.mimeType })
+      recordedVision.current = endAnswer()
       void upload()
     }
     rec.start()
+    beginAnswer()
     recorder.current = rec
     const startedAt = Date.now()
     setLeftMs(MAX_ANSWER_MS)

@@ -1,5 +1,6 @@
 import { mockCreateSession, mockRedactResume } from './mock'
 import { getToken } from './token'
+import type { VisionSummary } from '../vision/features'
 import type { CreateSessionInput, EndReason, ResumeRedacted, SessionCreated } from './types'
 
 const isMock = () => import.meta.env.VITE_USE_MOCK === 'true'
@@ -50,11 +51,13 @@ export async function fetchQuestionAudio(sessionId: string, questionId: string):
   return URL.createObjectURL(await res.blob())
 }
 
-export async function submitAnswer(sessionId: string, questionId: string, audio: Blob): Promise<void> {
+// `vision` is the webcam summary (API.md 3번 "vision 형식", F10-2); left out when the camera was off or refused
+export async function submitAnswer(sessionId: string, questionId: string, audio: Blob, vision: VisionSummary | null = null): Promise<void> {
   if (isMock()) return
   const body = new FormData()
   body.append('question_id', questionId)
   body.append('audio', audio, 'answer.webm')
+  if (vision) body.append('vision', JSON.stringify(vision))
   await call(`/sessions/${sessionId}/answers`, { method: 'POST', body })
 }
 

@@ -1,0 +1,66 @@
+import { FilesetResolver } from '@mediapipe/tasks-vision'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { getCamera, openCamera, resetCamera } from './camera'
+import { beginAnswer, endAnswer, getVision, resetVision } from './observer'
+
+// MediaPipe is replaced: the models "load" at once and see no face. What is checked is when an answer gets a summary.
+vi.mock('@mediapipe/tasks-vision', () => {
+  const landmarker = { createFromOptions: vi.fn().mockResolvedValue({ detectForVideo: () => ({}) }) }
+  return { FilesetResolver: { forVisionTasks: vi.fn().mockResolvedValue({}) }, FaceLandmarker: landmarker, PoseLandmarker: landmarker }
+})
+
+// A camera stream whose video track can end, like an unplugged webcam
+function fakeCamera() {
+  let onEnded = () => {}
+  const track = { readyState: 'live', stop() {}, addEventListener: (_: string, f: () => void) => (onEnded = f) }
+  const stream = { getTracks: () => [track], getVideoTracks: () => [track] }
+  return { stream, unplug: () => ((track.readyState = 'ended'), onEnded()) }
+}
+
+let cam: ReturnType<typeof fakeCamera>
+beforeEach(() => {
+  cam = fakeCamera()
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockResolvedValue(cam.stream) } })
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => window.setTimeout(() => cb(0), 5))
+  vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue()
+})
+afterEach(() => {
+  resetVision()
+  resetCamera()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+async function recordWhileOn() {
+  await openCamera()
+  beginAnswer()
+  await vi.waitFor(() => expect(getVision().status).toBe('ready'))
+  await new Promise((r) => window.setTimeout(r, 30)) // a few frames
+}
+
+test('an answer recorded with the camera on gets a summary', async () => {
+  await recordWhileOn()
+  expect(endAnswer()).toMatchObject({ module: 'v1', face_ratio: 0 })
+})
+
+test('an answer during which the camera went away gets no summary (it saw only part of it)', async () => {
+  await recordWhileOn()
+  cam.unplug()
+  expect(getCamera().status).toBe('lost')
+  expect(endAnswer()).toBeNull()
+})
+
+test('without a camera an answer has no summary', async () => {
+  beginAnswer()
+  expect(endAnswer()).toBeNull()
+})
+
+test('a failed model download is tried again on the next answer', async () => {
+  vi.mocked(FilesetResolver.forVisionTasks).mockRejectedValueOnce(new Error('offline'))
+  await openCamera()
+  beginAnswer()
+  await vi.waitFor(() => expect(getVision().status).toBe('unavailable'))
+  endAnswer()
+  beginAnswer()
+  await vi.waitFor(() => expect(getVision().status).toBe('ready'))
+})
