@@ -1,0 +1,54 @@
+{
+ "answers": 30,
+ "raters": {
+  "agent-claude": {
+   "scored": 30,
+   "vs_expected": {
+    "n": 30,
+    "exact": 30,
+    "within1": 30,
+    "mean_diff": 0.0,
+    "qwk": 1.0
+   },
+   "vs_ai": {
+    "n": 30,
+    "exact": 17,
+    "within1": 30,
+    "mean_diff": 0.17,
+    "qwk": 0.902
+   },
+   "by_expected_band": {
+    "1": {
+     "n": 10,
+     "exact": 10,
+     "scores": {
+      "1": 10
+     }
+    },
+    "3": {
+     "n": 10,
+     "exact": 10,
+     "scores": {
+      "3": 10
+     }
+    },
+    "5": {
+     "n": 10,
+     "exact": 10,
+     "scores": {
+      "5": 10
+     }
+    }
+   },
+   "off_by_2_from_ai": []
+  }
+ },
+ "pairs": {},
+ "ai_vs_expected": {
+  "n": 30,
+  "exact": 17,
+  "within1": 30,
+  "mean_diff": -0.17,
+  "qwk": 0.902
+ }
+}

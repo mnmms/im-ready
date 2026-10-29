@@ -23,7 +23,7 @@
 | [research/](research/competency-basis.md) | 역량 근거 조사 (NCS, 원티드 공고) |
 | [research/interview-services.md](research/interview-services.md) | 기존 면접 연습 서비스 3개 비교와 차별점 점검 (P-1) |
 | [PRESENTATION.md](PRESENTATION.md) | 최종 발표 슬라이드에 쓸 소재와 원본 링크, 발표 전 확인할 것 (P-2) |
-| [model-labs/rubric/](../model-labs/rubric/README.md) | 평가 기준 검증·보정 실험 (사람 채점 대 AI 채점) |
+| [model-labs/rubric/](../model-labs/rubric/README.md) | 평가 기준 검증·보정 실험 (독립 채점 대 AI 채점) |
 | [understanding/](understanding/README.md) | 선택. 프로젝트·기능 이해를 돕는 설명 자료와 머리말 양식. 설명 자료 2건 (작업판과 산출물 연결 방식, 프로젝트 구조) |
 
 ## 작업별로 먼저 볼 문서

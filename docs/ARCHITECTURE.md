@@ -33,6 +33,7 @@ F0-4에서 백엔드·프론트엔드 골격만 만들었다. 아래 구조는 *
 | `docs/` | 기획·명세·기록 | 있음 |
 | `data/samples/` | 가상 샘플 데이터만 | 있음 |
 | `scripts/` | 설치·유틸 스크립트 (훅 설치 등) | `setup-hooks.*` 있음 |
+| `tools/` | 팀원이 개발·검증에 쓰는 도구 (서비스 코드와 실험 기록이 아닌 것) | `scoring-page/` 있음 [제안: 10.28] |
 
 모델 호출, 음성 지표, 평가 모듈과 프롬프트는 `backend/` 안에서 구현한다 (질문 생성, STT, TTS, 지표, 평가). 평가 기준(rubric)의 원본은 [backend/app/rubric/](../backend/app/rubric/README.md)의 직무별 TOML(버전 포함)이고, backend가 평가할 때마다 이를 읽어 평가 프롬프트를 만들고 `rubric_version`을 기록한다 [제안: 10.27]. 근거 조사는 [docs/research/](research/competency-basis.md), 검증 실험은 [model-labs/rubric/](../model-labs/rubric/README.md)에 둔다. 서비스가 매번 읽는 설정을 실험 폴더에 두면 `backend/`만 배포할 때 읽지 못하기 때문이다. 하위 구성은 [미정]이며 구현을 시작할 때 정한다.
 

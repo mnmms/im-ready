@@ -8,7 +8,7 @@
 | [data_scientist.toml](data_scientist.toml) | 데이터 사이언티스트 역량 5개 |
 | [`__init__.py`](__init__.py) | `load(job)`, `version(job)`, `competency(job, id)` |
 
-역량을 왜 골랐는지(NCS 연결, 공고 조사)는 [docs/research/competency-basis.md](../../../docs/research/competency-basis.md)에 있다. 사람 채점과 AI 채점 비교 같은 검증 실험은 [model-labs/rubric/](../../../model-labs/rubric/README.md)에서 한다.
+역량을 왜 골랐는지(NCS 연결, 공고 조사)는 [docs/research/competency-basis.md](../../../docs/research/competency-basis.md)에 있다. 독립 채점과 AI 채점 비교 같은 검증 실험은 [model-labs/rubric/](../../../model-labs/rubric/README.md)에서 한다.
 
 ## 파일 형식
 ```toml
