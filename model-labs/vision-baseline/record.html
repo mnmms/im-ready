@@ -36,26 +36,27 @@
 <table id="lat"></table>
 <script type="module">
 import { FaceLandmarker, PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
-import { features, summarize, isAway } from "./features.js";
+import { features, baseline, summarize, isAway } from "./features.js";
 
 // Guided script: each segment is one label the analysis compares. "front*" segments are what should count as facing the interviewer.
 const SEGMENTS = [
   { label: "front_still", sec: 15, cue: "화면 속 면접관을 보며 바른 자세로 가만히" },
   { label: "front_talk", sec: 20, cue: "화면을 보며 평소처럼 답변하듯 말하기 (손짓·고개 끄덕임 OK)" },
   { label: "look_down", sec: 8, cue: "책상 위 메모를 내려다보기" },
-  { label: "look_side", sec: 8, cue: "화면 밖 왼쪽·오른쪽을 번갈아 보기" },
+  { label: "look_side", sec: 8, cue: "고개를 돌려 화면 밖 왼쪽·오른쪽을 번갈아 보기" },
   { label: "look_up", sec: 8, cue: "위를 보며 생각하는 척하기" },
   { label: "eyes_only", sec: 8, cue: "고개는 정면, 눈동자만 옆으로 굴리기" },
   { label: "tilt", sec: 8, cue: "한쪽 어깨를 내리고 비스듬히 앉기" },
 ];
 const PREP_SEC = 3;
-// starting thresholds for the on-page preview only; analyze.py proposes the real ones
-const PREVIEW_T = { yaw: 20, pitch: 15, pitch0: 0, eye: 0.35, away_min_ms: 500 };
+// thresholds for the on-page preview only (proposal from the 10.29 recordings); analyze.py proposes the real ones
+const PREVIEW_T = { yaw: 30, pitch: 10, eye: 0.2, blink: 0.5, away_min_ms: 800 };
 const MODEL_BASE = "https://storage.googleapis.com/mediapipe-models";
 
 const $ = id => document.getElementById(id);
 const video = $("v"), canvas = $("c"), ctx = canvas.getContext("2d");
 let face, pose, recording = null, current = null, lastT = -1;
+let base = null;   // the person's facing-the-screen values, set once the front_still segment ends
 let faceAvg = 0, poseAvg = 0, fpsCount = 0;
 const lat = {};   // load-time and speed numbers, shown in the table and saved with the recording
 
@@ -144,9 +145,10 @@ function loop() {
     draw(fr, pr);
     if (current) recording.frames.push({ t: Math.round(t0 - recording.t0), label: current, face_ms: +faceMs.toFixed(1), pose_ms: +poseMs.toFixed(1), ...f });
     $("infer").textContent = `Face ${faceAvg.toFixed(1)} + Pose ${poseAvg.toFixed(1)}`;
-    $("vlive").textContent = f.face ? `시선 ${isAway(f, PREVIEW_T) ? "벗어남" : "정면"}` + (f.pose ? ` · 어깨 ${f.tilt}°` : " · 어깨 안 보임") : "얼굴 감지 안 됨";
+    const gaze = !f.face ? "" : base ? `시선 ${isAway(f, PREVIEW_T, base) ? "벗어남" : "정면"}` : "시선 판정은 정면 구간 뒤부터";
+    $("vlive").textContent = f.face ? gaze + (f.pose ? ` · 어깨 ${f.tilt}°` : " · 어깨 안 보임") : "얼굴 감지 안 됨";
     $("live").textContent = f.face
-      ? `머리 yaw ${f.yaw}° · pitch ${f.pitch}° · roll ${f.roll}°\n눈 L ${f.eye_l} · R ${f.eye_r} · U ${f.eye_u} · D ${f.eye_d}\n` +
+      ? `머리 yaw ${f.yaw}° · pitch ${f.pitch}° · roll ${f.roll}°\n눈 L ${f.eye_l} · R ${f.eye_r} · U ${f.eye_u} · D ${f.eye_d} · 깜빡임 ${f.blink}\n` +
         (f.pose ? `어깨 기울기 ${f.tilt}°` : "어깨 안 보임")
       : "얼굴 감지 안 됨";
   }
@@ -178,6 +180,7 @@ async function run() {
     video: { w: video.videoWidth, h: video.videoHeight }, user_agent: navigator.userAgent,
     t0: performance.now(), segments: [], frames: [],
   };
+  base = null;
   $("status").textContent = "녹화 중";
   for (const s of SEGMENTS) {
     $("q").className = "";
@@ -188,6 +191,7 @@ async function run() {
     for (let i = s.sec; i > 0; i--) { $("q").textContent = `● ${s.cue} (${i})`; await wait(1000); }
     current = null;
     recording.segments.push({ label: s.label, start, end: Math.round(performance.now() - recording.t0) });
+    if (s.label === "front_still") base = recording.baseline = baseline(recording.frames.filter(f => f.label === "front_still"));
   }
   $("q").className = ""; $("q").textContent = "끝. JSON을 내려받아 recordings/에 넣는다.";
   delete recording.t0;
@@ -220,13 +224,14 @@ function addSpeed() {
 function showSegments() {
   const rows = SEGMENTS.map(s => {
     const fr = recording.frames.filter(f => f.label === s.label);
-    const sm = summarize(fr, PREVIEW_T);
+    const sm = summarize(fr, PREVIEW_T, recording.baseline);
     if (!sm) return `<tr><td>${s.label}</td><td colspan="5">프레임 없음</td></tr>`;
     return `<tr><td>${s.label}</td><td>${fr.length}</td><td>${sm.face_ratio}</td><td>${sm.gaze.front_ratio}</td><td>${sm.gaze.away_count}</td>` +
       `<td>${sm.posture?.shoulder_tilt_deg ?? "-"}</td></tr>`;
   }).join("");
   $("seg").innerHTML = `<tr><th>구간</th><th>프레임</th><th>얼굴 감지</th><th>정면 비율</th><th>이탈 횟수</th><th>어깨 기울기°</th></tr>${rows}`;
-  $("segnote").textContent = `임시 기준: yaw ${PREVIEW_T.yaw}°, pitch ${PREVIEW_T.pitch}°, 눈 ${PREVIEW_T.eye}, 이탈 최소 ${PREVIEW_T.away_min_ms}ms. 실제 기준값은 analyze.py가 제안한다.`;
+  $("segnote").textContent = `임시 기준 (front_still 대비): 고개 좌우 ${PREVIEW_T.yaw}°, 위아래 ${PREVIEW_T.pitch}°, 눈 +${PREVIEW_T.eye}, ` +
+    `깜빡임 ${PREVIEW_T.blink} 넘으면 눈 판정 제외, 이탈 최소 ${PREVIEW_T.away_min_ms}ms. 실제 기준값은 analyze.py가 제안한다.`;
 }
 
 function save() {
