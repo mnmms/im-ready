@@ -6,12 +6,22 @@
 
 Failures and timeouts are recorded too, and the exception is raised again. A problem while writing the log
 never breaks the node itself. Never put raw text, resumes, audio or keys into the summaries: use text_summary().
+
+A row that belongs to an attempt cannot name it at the start: the attempt is saved only after STT and evaluation
+succeed (a failed answer uses no attempt), and run_logs.attempt_id must point at an existing row. So the caller
+collects the rows made meanwhile and links them once the attempt exists:
+
+    with collect_run_ids() as run_ids:
+        transcript = await transcribe(...)
+    attempt = save(...)
+    await link_attempt(run_ids, attempt["id"])
 """
 import asyncio
 import hashlib
 import logging
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -21,6 +31,8 @@ from app.db import get_db
 log = logging.getLogger(__name__)
 
 TABLE = "run_logs"
+# row ids created inside collect_run_ids(); a context variable, so nodes called from the block need no extra argument
+_collected: ContextVar[list[str] | None] = ContextVar("run_log_collected", default=None)
 
 
 @dataclass
@@ -46,6 +58,31 @@ def _update(row_id: str, row: dict[str, Any]) -> None:
     get_db().table(TABLE).update(row).eq("id", row_id).execute()
 
 
+def _link(row_ids: list[str], attempt_id: str) -> None:
+    get_db().table(TABLE).update({"attempt_id": attempt_id}).in_("id", row_ids).execute()
+
+
+@contextmanager
+def collect_run_ids():
+    """Collects the ids of the run_logs rows created inside the block (see the module docstring)."""
+    ids: list[str] = []
+    token = _collected.set(ids)
+    try:
+        yield ids
+    finally:
+        _collected.reset(token)
+
+
+async def link_attempt(row_ids: list[str], attempt_id: str) -> None:
+    """Points the given rows at the saved attempt. Like the rest of the log, a failure here only warns."""
+    if not row_ids:
+        return
+    try:
+        await asyncio.to_thread(_link, row_ids, attempt_id)
+    except Exception:
+        log.warning("run_logs attempt link failed for %d rows", len(row_ids), exc_info=True)
+
+
 @asynccontextmanager
 async def log_node(
     node: str,
@@ -67,6 +104,9 @@ async def log_node(
         row_id = await asyncio.to_thread(_insert, start)
     except Exception:
         log.warning("run_logs insert failed for node %s", node, exc_info=True)
+    collected = _collected.get()
+    if row_id and collected is not None:
+        collected.append(row_id)
 
     began = time.perf_counter()
     status, error = "success", None

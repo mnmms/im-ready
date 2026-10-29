@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from app import rubric, sessions
+from app import rubric, run_log, sessions
 from postgrest.exceptions import APIError
 
 from app.errors import ApiError
@@ -32,7 +32,11 @@ class FakeQuery:
         return self
 
     def eq(self, column, value):
-        self.filters.append((column, value))
+        self.filters.append((column, lambda v, want=value: v == want))
+        return self
+
+    def in_(self, column, values):
+        self.filters.append((column, lambda v, allowed=list(values): v in allowed))
         return self
 
     def insert(self, data):
@@ -57,7 +61,7 @@ class FakeQuery:
             raise RuntimeError(f"insert into {self.table} failed")
         if kind == "insert" and self.table in self.db.insert_error:
             raise self.db.insert_error[self.table]
-        matched = [r for r in self.rows if all(r.get(c) == v for c, v in self.filters)]
+        matched = [r for r in self.rows if all(ok(r.get(c)) for c, ok in self.filters)]
         if kind == "select":
             out = matched
         elif kind == "delete":
@@ -345,6 +349,44 @@ def test_failed_stt_or_evaluation_saves_no_attempt(db, answer_pipeline, step):
     assert db.tables.get("attempts", []) == []
     answer_pipeline[step] = None
     assert post_answer(body["session_id"], qid).status_code == 200   # real mode has one attempt, and it was not used up
+
+
+@pytest.fixture
+def logged_pipeline(db, answer_pipeline, monkeypatch):
+    """The fake STT and evaluation write run_logs rows through the real log_node, into the same fake DB."""
+    monkeypatch.setattr(run_log, "get_db", lambda: db)
+    stt, evaluate = sessions.transcribe, sessions.evaluate_answer
+
+    async def logged_transcribe(audio, **kw):
+        async with run_log.log_node("stt", session_id=kw.get("session_id")):
+            return await stt(audio, **kw)
+
+    async def logged_evaluate(*args, **kw):
+        async with run_log.log_node("answer_evaluation", session_id=kw.get("session_id")):
+            return await evaluate(*args, **kw)
+
+    monkeypatch.setattr(sessions, "transcribe", logged_transcribe)
+    monkeypatch.setattr(sessions, "evaluate_answer", logged_evaluate)
+    return answer_pipeline
+
+
+def test_answer_links_its_stt_and_evaluation_logs_to_the_attempt(db, logged_pipeline):
+    body = post_session().json()
+    first = post_answer(body["session_id"], body["questions"][0]["id"]).json()
+    second = post_answer(body["session_id"], body["questions"][1]["id"]).json()
+    logs = db.tables["run_logs"]
+    assert [(r["node"], r["attempt_id"]) for r in logs] == [
+        ("stt", first["answer_id"]), ("answer_evaluation", first["answer_id"]),
+        ("stt", second["answer_id"]), ("answer_evaluation", second["answer_id"]),
+    ]
+
+
+def test_failed_answer_leaves_its_logs_without_an_attempt(db, logged_pipeline):
+    logged_pipeline["eval_error"] = ApiError(502, "LLM_FAILED", "실패")
+    body = post_session().json()
+    assert post_answer(body["session_id"], body["questions"][0]["id"]).status_code == 502
+    logs = db.tables["run_logs"]
+    assert [(r["node"], r["status"], r["attempt_id"]) for r in logs] == [("stt", "success", None), ("answer_evaluation", "failed", None)]
 
 
 def test_attempt_limit_is_checked_before_stt(answer_pipeline):
