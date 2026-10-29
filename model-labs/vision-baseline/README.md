@@ -59,7 +59,7 @@ API.md의 예시에서 `posture.sway`를 빼고 `face_ratio`, `seconds`를 더�
 6. 녹화에 특이 사항이 있으면 `notes.json`에 적는다 (`exclude_speed`: 평소 속도에서 뺌). 분석에서 아예 뺄 녹화는 `recordings/excluded/`로 옮긴다
 7. 분석
    - 표로 보기: `uv run python -I model-labs/vision-baseline/analyze.py` → 터미널 표와 `results/thresholds.json`
-   - DataFrame으로 보기: `uv sync --group model-labs` 뒤 [analysis.ipynb](analysis.ipynb)를 열고 커널을 `.venv`로 골라 위에서부터 실행한다. `recordings/`가 없으면 커밋된 `results/thresholds.json`을 읽는다. 출력은 비운 채 커밋한다
+   - DataFrame으로 보기: `uv sync --group model-labs` 뒤 [analysis.ipynb](analysis.ipynb)를 열고 커널을 `.venv`로 골라 위에서부터 실행한다. `recordings/`가 없으면 커밋된 `results/thresholds.json`을 읽는다. 출력은 남긴 채 커밋해도 된다 (구간별 집계뿐이고, 녹화에 얼굴 형태나 영상이 없어 얼굴을 복원할 수 없다)
 
 ### 화면 구성
 [practice-latency-poc](../practice-latency-poc/README.md)와 같은 배치다. 위에서 아래 순서: 상태 줄(진행 상태, 분석 fps, 모델별 추론 시간) → 실험 이름 → 카메라 영상(홍채 점, 어깨선)과 실시간 판정 → 안내 문구와 버튼 → 실시간 측정값 → 구간별 결과 → 속도 표
