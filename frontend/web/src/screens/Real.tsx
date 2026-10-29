@@ -1,11 +1,14 @@
-import { Chip, FlowHeader, Placeholder } from '../components/Layout'
+import { useState } from 'react'
+import { QuestionCard, Stage } from '../components/Interview'
+import { Chip, FlowHeader } from '../components/Layout'
 import { to } from '../router'
 import { QUESTIONS } from './sample'
 
 export default function Real() {
+  const [recording, setRecording] = useState(false)
   const q = QUESTIONS[0]
   return (
-    <>
+    <div className="screen">
       <FlowHeader
         step={3}
         meta={
@@ -16,44 +19,27 @@ export default function Real() {
         }
       />
       <main className="container">
-        <div className="cols">
-          <div className="col-main stack-lg">
-            <section className="stack" aria-labelledby="q-t">
-              <div className="row-between">
-                <span className="row">
-                  <Chip kind="primary">질문 1</Chip>
-                  <Chip label="역량">{q.competency}</Chip>
-                  <Chip label="이력서">감성 분류 모델 졸업 프로젝트</Chip>
-                </span>
-                {/* TODO(F2-3): replay the TTS audio */}
-                <button type="button" className="btn">
-                  질문 다시 듣기
-                </button>
+        <div className="cols fit-row fit">
+          <div className="col-main">
+            <Stage task="F5-2" />
+            <QuestionCard competency={q.competency} text={q.text} recording={recording}>
+              {/* TODO(F5-2, F2-3): record the answer; the next question starts at 2 min or 10s of silence */}
+              <div className="ctl">
+                {recording ? (
+                  <a className="btn-primary" href={to('finish')}>
+                    답변 완료하고 다음 질문
+                  </a>
+                ) : (
+                  <button type="button" className="btn-primary" onClick={() => setRecording(true)}>
+                    시작하기
+                  </button>
+                )}
               </div>
-              <h1 id="q-t" className="question" tabIndex={-1}>
-                {q.text}
-              </h1>
-            </section>
-            <section className="card" aria-label="답변 녹음">
-              {/* TODO(F5-2, F2-3): webcam preview and recording; the next question starts automatically at 2 min or 10s of silence */}
-              <div className="stage">
-                <span className="stage-badge chips">
-                  <Chip kind="err">답변 중</Chip>
-                  <Chip>마이크 정상</Chip>
-                </span>
-                <Placeholder dark label="카메라와 음성 파형" task="F5-2" className="video" />
-              </div>
-              <div className="row-between actions">
-                <span className="sub">남은 시간 01:48</span>
-                <a className="btn-primary" href={to('finish')}>
-                  답변 완료하고 다음 질문
-                </a>
-              </div>
-            </section>
+            </QuestionCard>
           </div>
           <aside className="card col-side" aria-labelledby="order-t">
             <h2 id="order-t">질문 순서</h2>
-            <ol className="item-list stack-sm">
+            <ol className="item-list stack-sm fit-list">
               {QUESTIONS.map((x, i) => (
                 <li key={x.text} aria-current={i === 0 ? 'true' : undefined}>
                   <span>
@@ -70,6 +56,6 @@ export default function Real() {
           </aside>
         </div>
       </main>
-    </>
+    </div>
   )
 }

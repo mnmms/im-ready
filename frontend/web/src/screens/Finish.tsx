@@ -14,12 +14,15 @@ const KIND = { 완료: 'ok', '진행 중': 'primary', 대기: '' } as const
 export default function Finish() {
   return (
     <>
-      <FlowHeader step={4} meta={
+      <FlowHeader
+        step={4}
+        meta={
           <>
-            <Chip>총 11분 20초</Chip>
-            <Chip>답변 5개</Chip>
+            <Chip>엄격한 관리자</Chip>
+            <Chip kind="primary">질문 5개</Chip>
           </>
-        } />
+        }
+      />
       <main className="container narrow wide">
         <PageTitle title="면접이 끝났어요" lead="답변을 분석하고 있어요. 잠시만 기다려 주세요." />
         <section className="card" aria-label="분석 진행 상황">
@@ -38,7 +41,7 @@ export default function Finish() {
           <a className="btn-primary" href={to('report')}>
             종합 리포트 보기
           </a>
-          <a className="btn-link" href={to('history')}>
+          <a className="btn" href={to('history')}>
             마이페이지에서 나중에 보기
           </a>
         </section>
