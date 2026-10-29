@@ -52,6 +52,20 @@ F2 문답 기능의 완료 조건을 하나씩 확인한 기록이다 (보드 F2
 | 종료 뒤 답변 | 409 `SESSION_ENDED` |
 
 - 서버 로그에 오류 없음
+
+DB 저장 확인 (`db_check.py`, 개발용 Supabase를 직접 조회. 전사·이력서 내용은 출력하지 않는다):
+
+| 테이블 | 행 | 확인 |
+|---|---|---|
+| sessions | 1 | `mode=real`, `status=ended`, `end_reason=user_stop`, 시작·종료 시각, 이력서·공고 구조화 결과, `rubric_version=v1` |
+| questions | 5 | 순서 1~5, 역량 5개가 하나씩 |
+| attempts | 5 | 질문마다 시도 1. 저장 키(사용자, 직무, 세션, 모드, 질문, 역량, 시도 번호, 루브릭 버전, 시도 시각) 모두 채워짐, 역량이 질문의 역량과 같음. 전사 159~169자·단어 시각 38~42개, 음성 지표 6종, 평가(STAR·역량 점수), 모델·버전 열(`whisper-1`, `gpt-4o-mini`, `v1`). `feedback`·`vision`은 null(실전 모드, F10-3 전) |
+| run_logs | 20 | 세션 준비 4, `tts` 5, `stt` 5, `answer_evaluation` 5 모두 success. `stt` failed 1건은 무음 녹음 |
+
+- 거절된 요청은 저장하지 않았다: 무음(422)은 attempts에 없고 `stt` 실패 로그만 남았다. 실전 재답변·종료 뒤 답변(409)은 STT 전에 막혀 attempts·run_logs 모두 행이 없다
+- `run_logs.attempt_id`는 20건 모두 비어 있다. 시도 저장이 STT·평가 뒤라서이고 F2-5에서 알려진 항목이다
+- 연습 모드의 저장(시도 1·2번, 10행)은 F2-5 [db-rows.json](../f2-5-session-e2e/db-rows.json)에 있다
+
 - 한계: 한 번 실행. 배포 서버와 실제 네트워크, 브라우저에서 녹음을 멈춘 뒤 업로드가 시작되기까지는 재지 않았다
 
 ## 3. 화면 예외 안내 테스트 (`frontend/web/src/interviewErrors.test.tsx`)
@@ -73,5 +87,6 @@ F0-10에서 문답 화면이 바뀌면서 무음·TTS 실패를 화면에서 확
 uv run python -I model-labs/f2-6-f2-review/cer.py          # API 호출 없음
 uv run uvicorn app.main:app --app-dir backend --env-file .env --port 8000   # LLM_API_KEY·STT_API_KEY·TTS_API_KEY 필요 (OPENAI_API_KEY 값)
 uv run python -I model-labs/f2-6-f2-review/real_mode.py    # 다른 터미널. LLM 약 4, tts-1 5, whisper-1 6, 평가 5회
+uv run python -I model-labs/f2-6-f2-review/db_check.py     # 위 세션이 DB에 남긴 행 확인
 cd frontend/web && npx vitest run src/interviewErrors.test.tsx
 ```
