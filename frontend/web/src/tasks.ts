@@ -1,0 +1,21 @@
+// The board task that turns each static screen into a working one (frontend/README.md "화면 디자인"); shown on the screen
+export const SCREEN_TASKS: Record<string, string> = {
+  login: 'F7-1',
+  upload: 'F1-5',
+  setup: 'F1-5, F6-2',
+  prepare: 'F1-5',
+  'prepare/speak': 'F1-5',
+  'prepare/retry': 'F1-5',
+  'prepare/face': 'F1-5',
+  'prepare/routine': 'F1-5',
+  practice: 'F2-3, F4-2',
+  'practice/feedback': 'F4-2',
+  'practice/report': 'F4-2',
+  'practice/done': 'F4-2',
+  real: 'F2-3, F5-2',
+  finish: 'F5-2',
+  report: 'F5-2',
+  history: 'F7-2',
+  improve: 'F7-2',
+  errors: 'F1-5, F2-3, F4-2',
+}

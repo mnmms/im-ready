@@ -1491,6 +1491,38 @@ details[open] summary::before {
   .frame .video { height: 320px; }
 }
 
+/* which task wires this static screen (F0-10); a pill in the header so it never covers the page */
+.task-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  background: var(--color-warn-bg);
+  color: var(--color-warn);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.task-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+
+.gnb .task-note {
+  margin-left: auto;
+  margin-right: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .task-note span {
+    display: none;
+  }
+}
+
 /* Desktop "Fit" view: the page is laid out at the 1440x900 design size and zoomed to the window (App.tsx useFitZoom) */
 /* the zoomed page sits in the middle of a window with a different ratio; a long page starts at the top as usual */
 .fit body {

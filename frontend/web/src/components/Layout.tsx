@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { to } from '../router'
+import { to, useRoute } from '../router'
+import { SCREEN_TASKS } from '../tasks'
 
 type Tab = 'interview' | 'history' | 'improve'
 
@@ -25,6 +26,7 @@ export function Gnb({ active, minimal = false }: { active?: Tab; minimal?: boole
             </nav>
           )}
         </div>
+        <TaskNote />
         {!minimal && (
           <a className="gnb-account" href={to('login')} aria-label="내 계정">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -56,6 +58,7 @@ export function FlowHeader({ step, meta }: { step: 1 | 2 | 3 | 4; meta?: ReactNo
           </ol>
         </nav>
         <div className="flow-meta">
+          <TaskNote />
           {meta}
           <a className="btn" href={to('upload')}>
             나가기
@@ -91,3 +94,15 @@ export const Chip = ({ kind = '', label, children }: { kind?: 'primary' | 'ok' |
     {children}
   </span>
 )
+
+// Marks a static screen with the task that will wire it (F0-10); also the way to the error-state gallery
+export function TaskNote() {
+  const route = useRoute()
+  const task = SCREEN_TASKS[route] ?? SCREEN_TASKS.upload
+  return (
+    <aside className="task-note" aria-label="화면 구현 상태">
+      <span>시안 화면 · {task}에서 구현</span>
+      <a href={to('errors')}>예외 상태 보기</a>
+    </aside>
+  )
+}
