@@ -11,7 +11,7 @@ export default function Login() {
   }
   const invalid = error ? { 'aria-invalid': true, 'aria-describedby': 'login-error' } : {}
   return (
-    <>
+    <div className="screen">
       <Gnb minimal />
       <main className="container narrow">
         <PageTitle title="면접 연습을 이어서 시작해요" lead="로그인하면 지난 면접 기록과 역량 변화를 이어서 볼 수 있어요." />
@@ -37,6 +37,6 @@ export default function Login() {
           <p className="note">회원가입 없이 계정 1개로 운영해요. 로그인하지 않으면 기록이 저장되지 않아요.</p>
         </section>
       </main>
-    </>
+    </div>
   )
 }

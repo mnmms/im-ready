@@ -13,7 +13,7 @@ const KIND = { 완료: 'ok', '진행 중': 'primary', 대기: '' } as const
 
 export default function Finish() {
   return (
-    <>
+    <div className="screen">
       <FlowHeader
         step={4}
         meta={
@@ -46,6 +46,6 @@ export default function Finish() {
           </a>
         </section>
       </main>
-    </>
+    </div>
   )
 }

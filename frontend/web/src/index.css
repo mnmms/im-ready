@@ -287,6 +287,11 @@ main.narrow.wide {
   max-width: 640px;
 }
 
+/* inside the one-screen layout <main> already fills the height left by the header, so it is centered without a vh height */
+.screen > main.narrow {
+  min-height: 0;
+}
+
 main.sections {
   gap: var(--space-12);
 }
