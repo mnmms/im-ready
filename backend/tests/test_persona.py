@@ -101,3 +101,11 @@ def test_run_log_records_the_rewording_with_the_persona_version(logs):
     assert row["input_summary"] == {"persona": "friendly", "questions": 5}
     assert row["output_summary"] == {"questions": 5, "kept_neutral": 0}
     assert "질문" not in json.dumps(row, ensure_ascii=False)
+
+
+def test_setup_screen_shows_the_persona_examples():
+    # the persona picker (F6-2) copies each name and question example; a prompt change must update the screen too
+    from pathlib import Path
+    setup = (Path(__file__).resolve().parents[2] / "frontend/web/src/screens/Setup.tsx").read_text(encoding="utf-8")
+    for pid, p in persona.PERSONAS.items():
+        assert f"id: '{pid}', name: '{p['name']}', sample: '{p['examples']['question']}'" in setup

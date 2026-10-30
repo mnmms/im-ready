@@ -18,10 +18,10 @@ const MODES: { id: Mode; name: string; desc: string; points: string[] }[] = [
   },
 ]
 
-// TODO(F6-2): sample lines come from the persona prompts
+// Names and sample lines are PERSONAS[...]["name"] and ["examples"]["question"] in backend/app/persona.py (checked by test_persona.py)
 const PERSONAS: { id: Persona; name: string; sample: string }[] = [
-  { id: 'friendly', name: '친절한 관리자', sample: '“문제 원인을 잘 짚었어요. 바꾼 뒤 정확도가 얼마나 올랐는지 덧붙이면 더 좋아요.”' },
-  { id: 'strict', name: '엄격한 관리자', sample: '“결과가 빠졌습니다. 개선 전후 수치를 근거로 다시 말씀해 주세요.”' },
+  { id: 'friendly', name: '친절한 관리자', sample: '팀 프로젝트에서 동시성 문제를 해결하실 때 지원자님이 맡으신 역할을 편하게 말씀해 주세요.' },
+  { id: 'strict', name: '엄격한 관리자', sample: '동시성 문제를 해결한 경험을 말씀해 주십시오. 본인이 직접 한 판단을 중심으로 답해 주십시오.' },
 ]
 
 export default function Setup() {
@@ -70,7 +70,7 @@ export default function Setup() {
                       <input type="radio" name="persona" checked={draft.persona === p.id} onChange={() => updateDraft({ persona: p.id })} />
                       {p.name}
                     </span>
-                    <span className="voice">{p.sample}</span>
+                    <span className="voice">“{p.sample}”</span>
                   </label>
                 ))}
               </div>
