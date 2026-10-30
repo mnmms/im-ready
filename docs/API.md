@@ -151,7 +151,7 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 | evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | vision | object \| null | 요청의 `vision`을 그대로 돌려준다. 보내지 않았으면 null [제안: 10.28] |
-| feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
+| feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null. `previous_attempt`는 같은 질문의 직전 시도 `{ attempt, score, star, speech_rate_wpm, filler_count, summary }` [제안: 10.30, F4-1]. 수치는 저장된 시도에서 읽는다. `summary`의 점수 변화와 STAR 변화 문장은 코드가 쓰고, 이전 가이드를 반영했는지만 LLM이 쓴다. 첫 시도는 null |
 
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
@@ -196,7 +196,27 @@ F2-1 구현 [제안: 10.27]:
 | filler_word_correction | string | 습관어 교정 |
 | items | array | 질문별 `{ question_id, transcript, evaluation_feedback: string, model_answer: string }` |
 
-종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트의 엔드포인트는 `GET /sessions/{session_id}/questions/{question_id}/report` [제안: 10.26]이고, 필드는 F4-1에서 정한다 [미정]. 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트는 4-1번이다. 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 종합 리포트의 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+
+## 4-1. 질문 단위 리포트 (연습 모드) [제안: 10.30, F4-1]
+관련 요구사항: REQ-09 · 관련 기능: F4. 답변별 피드백(3번 `feedback`)이 다음 시도를 위한 팁이라면, 질문 단위 리포트는 한 질문의 모든 시도를 모아 남은 약점을 보완하게 한다
+
+`GET /sessions/{session_id}/questions/{question_id}/report` [제안: 10.26]
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| question_id | string | |
+| attempts_count | number | 리포트에 들어간 시도 수 |
+| trend | array | 시도마다 `{ attempt, attempted_at, score, star, speech_rate_wpm, filler_count, pause_total_sec }`, 오래된 순. 내용 점수와 음성 지표를 나란히 두고 합치지 않는다 |
+| weaknesses | object | `{ resolved: string[], remaining: string[] }`. 첫 시도에 없다가 마지막 시도에 들어간 STAR 요소, 마지막 시도에도 없는 STAR 요소 (코드로 계산) |
+| summary | string | 시도를 거치며 달라진 점 1~2문장 (LLM) |
+| practice | array | 남은 약점마다 `{ point, keep, add }` 최대 2개 (LLM). 남은 약점이 없으면 더 짧고 분명하게 말하는 연습 하나. `keep`은 마지막 답변 전사의 문장, `add`는 덧붙일 말의 틀로 지원자가 채울 자리를 `[수치]`처럼 빈칸으로 남긴다. `keep`이 전사에 없거나, `add`에 빈칸이 없거나, 빈칸 밖에 답변에 없는 숫자가 있으면 코드에서 버린다 |
+| last_feedback | object \| null | 마지막 시도의 `feedback` (3번) |
+
+- 세션이 진행 중이어도, 종료된 뒤에도 만든다. 처음 요청할 때 만들어 `reports`(`type = question`)에 저장하고 이후에는 DB에서 읽는다 [확정: 10.26]. 그 뒤 시도가 늘면 다시 만들어 같은 행을 고친다
+- 페르소나 말투는 넣지 않는다 (답변별 피드백만 말투를 바꾼다)
+- 오류: 404 NOT_FOUND (세션·질문이 없거나 다른 세션의 질문, 또는 실전 모드 질문), 409 NO_ATTEMPTS (아직 답한 기록 없음), 502 LLM_FAILED
+- 구현: `backend/app/question_report.py`의 `build_report`, 프롬프트 `backend/app/prompts/question_report.txt`. `run_logs`에 `question_report` 노드로 시도 수, 항목 수, 버린 항목 수만 남기고 답변 원문은 남기지 않는다
 
 ## 5. 회차별·직무별 기록
 관련 요구사항: REQ-11, REQ-12 · 관련 기능: F7
