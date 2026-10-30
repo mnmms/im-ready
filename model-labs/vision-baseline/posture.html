@@ -19,6 +19,8 @@
   .ok { color: #1e8449; font-weight: bold; }
   .t input { width: 70px; }
   .note { color: #555; font-size: 0.92em; }
+  #script th, #script td:nth-child(-n+3) { white-space: nowrap; }
+  #script td { vertical-align: top; padding-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -32,6 +34,10 @@
   <p>카메라 권한이 거절돼 있다. 주소창 왼쪽 아이콘(사이트 정보) → 카메라 <b>허용</b>으로 바꾸면 자동으로 다시 시도한다. 안 되면 아래 버튼을 누른다.</p>
   <button id="camretry">카메라 다시 시도</button>
 </div>
+<h3>녹화 순서 (시작 전에 읽기)</h3>
+<p class="note">"녹화 시작"을 누르면 아래 순서대로 화면에 안내가 나온다. 노트북 카메라 정면에 앉아 어깨까지 화면에 보이게 한다. 이름 등 개인정보는 기록하지 않는다.</p>
+<table id="script"></table>
+<p class="note" id="scriptTotal"></p>
 <p id="q">-</p>
 <button id="start" disabled>● 녹화 시작</button>
 <button id="save" disabled>JSON 내려받기</button>
@@ -73,11 +79,11 @@ import { prepare, analyse, evaluate, LABELS, TILTED } from "./posture-analysis.j
 // Guided script for posture. front_still is the baseline; look_side checks that looking aside is not taken for a tilt
 // (the head turns with the eyes); head_tilt is the case the 10.29 recordings did not have.
 const SEGMENTS = [
-  { label: "front_still", sec: 12, cue: "화면 속 면접관을 보며 바른 자세로 가만히" },
-  { label: "front_talk", sec: 15, cue: "바른 자세로 화면을 보며 평소처럼 답변하듯 말하기 (손짓·끄덕임 OK)" },
-  { label: "look_side", sec: 8, cue: "바른 자세로, 고개를 돌려 화면 밖 왼쪽·오른쪽을 번갈아 보기" },
-  { label: "head_tilt", sec: 8, cue: "몸은 바로, 고개만 한쪽 어깨 쪽으로 갸웃 기울이기" },
-  { label: "tilt", sec: 8, cue: "한쪽 어깨를 내리고 몸을 비스듬히 기울여 앉기" },
+  { label: "front_still", sec: 12, cue: "화면 속 면접관을 보며 바른 자세로 가만히", why: "개인 기준. 이 구간의 평소 머리 각도와 비교해 머리 기울기를 잰다" },
+  { label: "front_talk", sec: 15, cue: "바른 자세로 화면을 보며 평소처럼 답변하듯 말하기 (손짓·끄덕임 OK)", why: "말하며 움직여도 바른 자세로 보는지" },
+  { label: "look_side", sec: 8, cue: "바른 자세로, 고개를 돌려 화면 밖 왼쪽·오른쪽을 번갈아 보기", why: "시선만 움직였는데 기운 자세로 잡히지 않는지" },
+  { label: "head_tilt", sec: 8, cue: "몸은 바로, 고개만 한쪽 어깨 쪽으로 갸웃 기울이기", why: "기운 자세 (고개만). 10.29 녹화에 없던 구간" },
+  { label: "tilt", sec: 8, cue: "한쪽 어깨를 내리고 몸을 비스듬히 기울여 앉기", why: "기운 자세 (몸 전체). 10.29 녹화의 tilt와 같다" },
 ];
 const PREP_SEC = 3;
 // v2 proposal from the 4 recordings of 10.29 (README 6번 "v2 자세 항목"); same numbers as features.ts / guide.ts
@@ -89,6 +95,12 @@ const $ = id => document.getElementById(id);
 const video = $("v"), canvas = $("c"), ctx = canvas.getContext("2d");
 let face, pose, recording = null, current = null, lastT = -1;
 let base = null;   // facing values from front_still, for the live head tilt
+
+// the script shown before recording, so people know what they will be asked to do
+$("script").innerHTML = "<tr><th>순서</th><th>구간</th><th>시간</th><th>할 동작</th><th>목적</th></tr>" +
+  SEGMENTS.map((s, i) => `<tr><td>${i + 1}</td><td>${s.label}</td><td>${s.sec}초</td><td>${s.cue}</td><td>${s.why}</td></tr>`).join("");
+const totalSec = SEGMENTS.reduce((n, s) => n + s.sec + PREP_SEC, 0);
+$("scriptTotal").textContent = `구간마다 앞에 ${PREP_SEC}초 준비 안내가 있어 모두 약 ${Math.floor(totalSec / 60)}분 ${totalSec % 60}초 걸린다.`;
 let faceAvg = 0, poseAvg = 0, fpsCount = 0;
 const lat = {};
 const loaded = [];   // recordings to analyse: { name, frames, ... }
