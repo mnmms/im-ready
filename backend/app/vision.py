@@ -25,6 +25,9 @@ class Gaze(_Strict):
 
 class Posture(_Strict):
     shoulder_tilt_deg: float = Field(ge=0, le=90)
+    # v2 (vision-baseline README 7번); optional so a v1 summary still passes
+    head_tilt_deg: float | None = Field(default=None, ge=0, le=180)
+    tilted_ratio: float | None = Field(default=None, ge=0, le=1)
 
 
 class VisionSummary(_Strict):
@@ -45,6 +48,7 @@ def parse_vision(raw: str | None) -> dict[str, Any] | None:
     if len(raw) > MAX_CHARS:
         raise ApiError(400, "INVALID_REQUEST", "vision 요약이 너무 깁니다.")
     try:
-        return VisionSummary.model_validate(json.loads(raw)).model_dump()
+        # stored as sent: a v1 summary does not gain empty v2 fields
+        return VisionSummary.model_validate(json.loads(raw)).model_dump(exclude_unset=True)
     except (json.JSONDecodeError, ValidationError) as e:
         raise ApiError(400, "INVALID_REQUEST", "vision 요약 형식이 맞지 않습니다.") from e

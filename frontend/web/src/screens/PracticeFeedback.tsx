@@ -24,7 +24,7 @@ const OTHERS = [
   ['톤', '일정'],
 ]
 // Canvas sample for the gaze and posture rows when the screen is opened without a session
-const SAMPLE_VISION = { gaze: '정면 응시 81% · 시선 이탈 1회', posture: '어깨 기울기 1.2°', tip: '' }
+const SAMPLE_VISION = { gaze: '정면 응시 81% · 시선 이탈 1회', posture: '어깨 수평 기울기 1.2° · 두부 측방 경사 0.8° · 기운 시간 6%', tip: '' }
 
 export default function PracticeFeedback() {
   const { questions, index, question: q } = useQuestions()

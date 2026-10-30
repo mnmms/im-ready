@@ -75,7 +75,7 @@ test('submitAnswer posts question_id and audio to /sessions/{id}/answers', async
 
 test('submitAnswer adds the vision summary as JSON only when there is one (F10-2)', async () => {
   fetchMock.mockImplementation(async () => new Response('{}', { status: 200 }))
-  const vision = { gaze: { front_ratio: 0.82, away_count: 1 }, posture: { shoulder_tilt_deg: 2.1 }, face_ratio: 0.98, seconds: 30.2, module: 'v1' }
+  const vision = { gaze: { front_ratio: 0.82, away_count: 1 }, posture: { shoulder_tilt_deg: 2.1, head_tilt_deg: 1, tilted_ratio: 0.1 }, face_ratio: 0.98, seconds: 30.2, module: 'v2' }
   await submitAnswer('s_1', 'q_1', new Blob(['x']), vision)
   await submitAnswer('s_1', 'q_1', new Blob(['x']), null)
   expect(JSON.parse((fetchMock.mock.calls[0][1].body as FormData).get('vision') as string)).toEqual(vision)

@@ -35,7 +35,7 @@ class FakeRecorder {
   }
 }
 
-const SUMMARY = { gaze: { front_ratio: 0.9, away_count: 0 }, posture: { shoulder_tilt_deg: 1.2 }, face_ratio: 1, seconds: 12.3, module: 'v1' }
+const SUMMARY = { gaze: { front_ratio: 0.9, away_count: 0 }, posture: { shoulder_tilt_deg: 1.2, head_tilt_deg: 1, tilted_ratio: 0.1 }, face_ratio: 1, seconds: 12.3, module: 'v2' }
 // audio and video asks both succeed unless the test says the camera is refused
 const media = (cameraRefused = false) =>
   vi.fn((c: MediaStreamConstraints) => (c.video && cameraRefused ? Promise.reject(new Error('denied')) : Promise.resolve({ getTracks: () => [] })))
@@ -145,7 +145,7 @@ test('practice feedback shows this attempt\'s gaze and posture with a guide', as
   await user.click(await screen.findByRole('button', { name: '답변 완료' }))
   await screen.findByRole('dialog', { name: '답변 피드백' })
   expect(screen.getByText('정면 응시 90% · 시선 이탈 0회')).toBeTruthy()
-  expect(screen.getByText('어깨 기울기 1.2°')).toBeTruthy()
+  expect(screen.getByText('어깨 수평 기울기 1.2° · 두부 측방 경사 1° · 기운 시간 10%')).toBeTruthy()
   expect(screen.getByText('화면 속 면접관을 잘 보며 말했어요.')).toBeTruthy()
 })
 
@@ -162,7 +162,7 @@ test('the real-mode report shows gaze and posture over the five answers', async 
     location.hash = '#/report'
   })
   expect(await screen.findByText('정면 응시 평균 90% · 시선 이탈 0회')).toBeTruthy()
-  expect(screen.getByText('어깨 기울기 최대 1.2°')).toBeTruthy()
+  expect(screen.getByText('어깨 수평 기울기 최대 1.2° · 두부 측방 경사 최대 1° · 기운 시간 최대 10%')).toBeTruthy()
 })
 
 test('five taps on the face-guide camera open the hidden check panel; four do not', async () => {

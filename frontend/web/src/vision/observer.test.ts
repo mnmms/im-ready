@@ -40,7 +40,7 @@ async function recordWhileOn() {
 
 test('an answer recorded with the camera on gets a summary', async () => {
   await recordWhileOn()
-  expect(endAnswer()).toMatchObject({ module: 'v1', face_ratio: 0 })
+  expect(endAnswer()).toMatchObject({ module: 'v2', face_ratio: 0 })
 })
 
 test('an answer during which the camera went away gets no summary (it saw only part of it)', async () => {

@@ -1,12 +1,15 @@
 // Gaze and posture numbers per frame and the per-answer `vision` summary (F10-2, docs/API.md 3번 "vision 형식").
 // The calculation and thresholds come from the F10-1 recordings (model-labs/vision-baseline/features.js, README 6번);
-// change them there first, then here, and bump VISION_MODULE.
+// change them there first, then here, and bump VISION_MODULE (versions: README 7번).
 
-export const VISION_MODULE = 'v1'
+export const VISION_MODULE = 'v2'
 
 // [proposed] F10-1: from the person's facing baseline, pitch 10° or an eye score +0.2 is looking away (yaw 40° is the
 // search range end, so head turns are caught by the eyes first), and only runs of 1.5 s count as one away
 export const THRESHOLDS = { yaw: 40, pitch: 10, eye: 0.2, blink: 0.5, awayMinMs: 1500 } as const
+// [proposed] v2 (vision-baseline README 6번 "v2 자세 항목"): a frame's posture is tilted when the shoulder line is past
+// 3° or the head leans to a shoulder (두부 측방 경사, head roll from the baseline) past 8°
+export const POSTURE = { shoulder: 3, headFrame: 8 } as const
 
 const DEG = 180 / Math.PI
 const EYES = ['eyeL', 'eyeR', 'eyeU', 'eyeD'] as const
@@ -17,7 +20,7 @@ export interface Frame {
   pose: boolean
   yaw?: number
   pitch?: number
-  roll?: number // head tilted to a shoulder; shown in the check panel only, not in the summary or the judgement
+  roll?: number // head leaning to a shoulder (두부 측방 경사 against the baseline, v2)
   eyeL?: number
   eyeR?: number
   eyeU?: number
@@ -29,6 +32,7 @@ export interface Frame {
 export interface Baseline {
   yaw: number
   pitch: number
+  roll: number
   eyeL: number
   eyeR: number
   eyeU: number
@@ -37,7 +41,7 @@ export interface Baseline {
 
 export interface VisionSummary {
   gaze: { front_ratio: number; away_count: number }
-  posture: { shoulder_tilt_deg: number } | null
+  posture: { shoulder_tilt_deg: number; head_tilt_deg: number | null; tilted_ratio: number } | null
   face_ratio: number
   seconds: number
   module: string
@@ -103,7 +107,7 @@ export function baseline(frames: Frame[]): Baseline | null {
   const faced = frames.filter((f) => f.face)
   if (!faced.length) return null
   const med = (k: keyof Baseline) => median(faced.map((f) => f[k] ?? 0))
-  return { yaw: med('yaw'), pitch: med('pitch'), eyeL: med('eyeL'), eyeR: med('eyeR'), eyeU: med('eyeU'), eyeD: med('eyeD') }
+  return { yaw: med('yaw'), pitch: med('pitch'), roll: med('roll'), eyeL: med('eyeL'), eyeR: med('eyeR'), eyeU: med('eyeU'), eyeD: med('eyeD') }
 }
 
 // How far a frame is from the baseline on each of the three checks; `eye` is null on a blink frame (skipped), and the
@@ -125,6 +129,18 @@ export function isAway(f: Frame, b: Baseline): boolean {
   return d.yaw > THRESHOLDS.yaw || d.pitch > THRESHOLDS.pitch || (d.eye !== null && d.eye > THRESHOLDS.eye)
 }
 
+// Posture of one frame against the baseline (v2): shoulder line angle and the head's lean to a shoulder; null when
+// the shoulders are not seen (head is null without a face). isTilted() and the check panel both read this.
+export function postureOf(f: Frame, b: Baseline | null): { shoulder: number; head: number | null } | null {
+  if (!f.pose) return null
+  return { shoulder: Math.abs(f.tilt ?? 0), head: f.face && b ? Math.abs((f.roll ?? 0) - b.roll) : null }
+}
+
+export function isTilted(f: Frame, b: Baseline | null): boolean {
+  const p = postureOf(f, b)
+  return !!p && (p.shoulder > POSTURE.shoulder || (p.head !== null && p.head > POSTURE.headFrame))
+}
+
 // One answer's summary (API.md 3번). Without a baseline from the face-guide step the answer's own frames stand in.
 // null when the camera saw nothing.
 export function summarize(frames: Frame[], base: Baseline | null): VisionSummary | null {
@@ -143,10 +159,18 @@ export function summarize(frames: Frame[], base: Baseline | null): VisionSummary
   }
   const last = frames[frames.length - 1]
   if (runStart !== null && last.t - runStart >= THRESHOLDS.awayMinMs) count++
-  const tilts = frames.filter((f) => f.pose).map((f) => Math.abs(f.tilt ?? 0))
+  // v2: a lean held for part of an answer did not move the medians, so the share of tilted frames is added
+  const posed = frames.filter((f) => f.pose)
+  const heads = b ? posed.filter((f) => f.face).map((f) => Math.abs((f.roll ?? 0) - b.roll)) : []
   return {
     gaze: { front_ratio: round(frames.filter((f) => !away(f)).length / frames.length, 2), away_count: count },
-    posture: tilts.length ? { shoulder_tilt_deg: round(median(tilts), 1) } : null,
+    posture: posed.length
+      ? {
+          shoulder_tilt_deg: round(median(posed.map((f) => Math.abs(f.tilt ?? 0))), 1),
+          head_tilt_deg: heads.length ? round(median(heads), 1) : null,
+          tilted_ratio: round(posed.filter((f) => isTilted(f, b)).length / posed.length, 2),
+        }
+      : null,
     face_ratio: round(frames.filter((f) => f.face).length / frames.length, 2),
     seconds: round((last.t - frames[0].t) / 1000, 1),
     module: VISION_MODULE,

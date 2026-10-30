@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
-import { baseline, features, isAway, summarize, THRESHOLDS, type Frame } from './features'
+import { baseline, features, isAway, isTilted, POSTURE, summarize, THRESHOLDS, type Frame } from './features'
 
 // A frame as features() returns it; eye scores and angles relative to a person who sits a bit low (pitch -5°)
 // with eyes leaning left (0.3), like the F10-1 recordings
 const frame = (t: number, over: Partial<Frame> = {}): Frame => ({
-  t, face: true, pose: true, yaw: 1, pitch: -5, eyeL: 0.3, eyeR: 0.02, eyeU: 0.05, eyeD: 0.1, blink: 0.05, tilt: 1, ...over,
+  t, face: true, pose: true, yaw: 1, pitch: -5, roll: 2, eyeL: 0.3, eyeR: 0.02, eyeU: 0.05, eyeD: 0.1, blink: 0.05, tilt: 1, ...over,
 })
 const facing = (from: number, to: number, step = 100) => Array.from({ length: (to - from) / step }, (_, i) => frame(from + i * step))
 const base = baseline(facing(0, 3000))!
@@ -17,7 +17,7 @@ test('features reads head angles, eye and blink scores from the face, and should
   ]
   const shoulders = [...Array(11).fill({ x: 0, y: 0 }), { x: 0.6, y: 0.5, visibility: 0.9 }, { x: 0.4, y: 0.5, visibility: 0.9 }]
   const f = features({ facialTransformationMatrixes: [{ data: identity }], faceBlendshapes: [{ categories: cats }] }, { landmarks: [shoulders] }, 640, 480, 7)
-  expect(f).toMatchObject({ t: 7, face: true, pose: true, yaw: 0, pitch: 0, eyeL: 0.5, eyeR: 0, blink: 0.7, tilt: 0 })
+  expect(f).toMatchObject({ t: 7, face: true, pose: true, yaw: 0, pitch: 0, roll: 0, eyeL: 0.5, eyeR: 0, blink: 0.7, tilt: 0 })
 })
 
 test('features marks a frame without a face or with hidden shoulders', () => {
@@ -48,7 +48,24 @@ test('summary counts only away runs of 1.5 s or more and has the API.md vision s
   const s = summarize(frames, base)!
   expect(s.gaze.away_count).toBe(1)
   expect(s.gaze.front_ratio).toBeCloseTo((frames.length - 25) / frames.length, 2)
-  expect(s).toMatchObject({ posture: { shoulder_tilt_deg: 1 }, face_ratio: 1, seconds: 7.9, module: 'v1' })
+  expect(s).toMatchObject({ posture: { shoulder_tilt_deg: 1, head_tilt_deg: 0, tilted_ratio: 0 }, face_ratio: 1, seconds: 7.9, module: 'v2' })
+})
+
+test('v2: a lean held for part of an answer shows in the tilted share though the medians stay low', () => {
+  const frames = [
+    ...facing(0, 6000),
+    ...Array.from({ length: 40 }, (_, i) => frame(6000 + i * 100, { tilt: 8 })), // leaning for 4 of 10 s
+  ]
+  const s = summarize(frames, base)!
+  expect(s.posture).toMatchObject({ shoulder_tilt_deg: 1, tilted_ratio: 0.4 })
+})
+
+test('v2: the head leaning to a shoulder (두부 측방 경사) is measured from the baseline roll', () => {
+  expect(isTilted(frame(0), base)).toBe(false)
+  expect(isTilted(frame(0, { roll: 2 + POSTURE.headFrame + 1 }), base)).toBe(true)
+  expect(isTilted(frame(0, { tilt: POSTURE.shoulder + 1 }), base)).toBe(true)
+  const s = summarize(Array.from({ length: 30 }, (_, i) => frame(i * 100, { roll: 9 })), base)!
+  expect(s.posture?.head_tilt_deg).toBe(7)
 })
 
 test('summary without a baseline uses the answer itself; without frames there is no summary', () => {
