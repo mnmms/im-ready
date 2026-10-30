@@ -6,18 +6,45 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 // turned off). Both can be turned back on without reloading, which would lose the interview kept in memory.
 
 export type CameraStatus = 'off' | 'asking' | 'on' | 'denied' | 'lost'
+// why the camera could not be opened: blocked in the browser (the prompt is not shown again, only the address bar can
+// allow it), held by another app, or not there
+export type CameraReason = 'blocked' | 'busy' | 'missing' | null
 
 interface State {
   status: CameraStatus
   stream: MediaStream | null
+  reason: CameraReason
+  retryFailed: boolean // "카메라 다시 켜기" was pressed and it still did not open, so the screen says so
 }
 
-let state: State = { status: 'off', stream: null }
+let state: State = { status: 'off', stream: null, reason: null, retryFailed: false }
 const listeners = new Set<() => void>()
 
-function set(next: State) {
-  state = next
+function set(next: Partial<State> & Pick<State, 'status' | 'stream'>) {
+  state = { reason: null, retryFailed: false, ...next }
   listeners.forEach((l) => l())
+}
+
+// getUserMedia error names (Chrome's older names too)
+function reasonOf(e: unknown): CameraReason {
+  const name = (e as { name?: string })?.name
+  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') return 'busy'
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') return 'missing'
+  return 'blocked'
+}
+
+// What the camera slot says when it is off, and after a retry that did not work
+export function cameraOffText(s: Pick<State, 'status' | 'reason' | 'retryFailed'>): { title: string; hint: string | null } {
+  const title =
+    s.reason === 'busy' ? '다른 프로그램이 카메라를 쓰고 있어요'
+    : s.reason === 'missing' ? '카메라를 찾지 못했어요'
+    : s.status === 'lost' ? '카메라가 꺼졌어요'
+    : '카메라가 차단돼 있어요'
+  const hint = !s.retryFailed ? null
+    : s.reason === 'busy' ? '다시 켜지 못했어요. 카메라를 쓰는 프로그램(화상회의 등)을 끄고 다시 눌러 주세요.'
+    : s.reason === 'missing' ? '다시 켜지 못했어요. 카메라 연결을 확인하고 다시 눌러 주세요.'
+    : '다시 켜지 못했어요. 브라우저가 카메라를 막고 있어요. 주소창 왼쪽 아이콘 → 카메라 → 허용으로 바꾸면 바로 켜져요.'
+  return { title, hint }
 }
 
 const subscribe = (l: () => void) => {
@@ -34,7 +61,7 @@ export const hasVideo = (s: MediaStream | null): s is MediaStream => !!s?.getVid
 export const CAMERA_DENIED_GUIDE = '카메라를 쓸 수 없어요. 카메라 없이도 면접은 진행돼요 (시선·자세 관찰만 빠져요). 쓰려면 주소창 왼쪽 자물쇠 아이콘 → 카메라 → 허용을 눌러 주세요.'
 export const CAMERA_LOST_GUIDE = '카메라가 꺼졌어요. 면접은 그대로 진행돼요. 다시 켜면 다음 답변부터 시선·자세를 다시 봐요.'
 
-async function request() {
+async function request(retry = false) {
   set({ status: 'asking', stream: null })
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
@@ -46,8 +73,8 @@ async function request() {
     )
     set({ status: 'on', stream })
     return stream
-  } catch {
-    set({ status: 'denied', stream: null })
+  } catch (e) {
+    set({ status: 'denied', stream: null, reason: reasonOf(e), retryFailed: retry })
     return null
   }
 }
@@ -62,13 +89,13 @@ export async function openCamera(): Promise<MediaStream | null> {
 // "카메라 다시 켜기"
 export function retryCamera() {
   if (state.status === 'asking' || state.status === 'on') return
-  void request()
+  void request(true)
 }
 
 // Turns the camera light off when the interview ends; the next interview screen opens it again
 export function closeCamera() {
   const s = state.stream
-  set({ status: state.status === 'denied' ? 'denied' : 'off', stream: null })
+  set(state.status === 'denied' ? { ...state } : { status: 'off', stream: null })
   s?.getTracks().forEach((t) => t.stop())
 }
 
@@ -108,5 +135,5 @@ export function useCameraVideo() {
     v.srcObject = camera.stream
     void Promise.resolve(v.play()).catch(() => {})
   }, [camera.stream])
-  return { ref, status: camera.status }
+  return { ref, status: camera.status, camera }
 }

@@ -89,10 +89,26 @@ test('a refused camera says so and the interview still goes on without it', asyn
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: media(true) } })
   location.hash = '#/prepare'
   const { unmount } = render(<App />)
-  // the status chip and the video slot both say it
-  expect(await screen.findAllByText('카메라 꺼짐')).toHaveLength(2)
+  // the status chip says it is off, the video slot says why
+  expect(await screen.findByText('카메라 꺼짐')).toBeTruthy()
+  expect(screen.getByText('카메라가 차단돼 있어요')).toBeTruthy()
   expect(screen.getByText(/카메라 없이도 면접은 진행돼요/)).toBeTruthy()
   unmount()
+})
+
+test('a retry the browser refuses at once says so, by reason, instead of looking like nothing happened', async () => {
+  const busy = Object.assign(new Error('in use'), { name: 'NotReadableError' })
+  const ask = vi.fn((c: MediaStreamConstraints) => (c.video ? Promise.reject(busy) : Promise.resolve({ getTracks: () => [] })))
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: ask } })
+  location.hash = '#/prepare'
+  render(<App />)
+  expect(await screen.findByText('다른 프로그램이 카메라를 쓰고 있어요')).toBeTruthy()
+  expect(screen.queryByText(/다시 켜지 못했어요/)).toBeNull() // nothing was retried yet
+  await userEvent.click(screen.getByRole('button', { name: '카메라 다시 켜기' }))
+  expect(await screen.findByText(/다시 켜지 못했어요\. 카메라를 쓰는 프로그램/)).toBeTruthy()
+  ask.mockImplementation((c) => (c.video ? Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : Promise.resolve({ getTracks: () => [] })))
+  await userEvent.click(screen.getByRole('button', { name: '카메라 다시 켜기' }))
+  expect(await screen.findByText(/다시 켜지 못했어요\. 브라우저가 카메라를 막고 있어요/)).toBeTruthy()
 })
 
 test('a refused camera can be turned back on from the slot without reloading', async () => {
