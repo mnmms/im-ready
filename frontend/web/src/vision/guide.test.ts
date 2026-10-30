@@ -29,11 +29,12 @@ test('numbers are shown as they are, and the guide follows the front ratio band'
   expect(visionView(v(0.4, 5)).tip).toContain('자주 화면 밖으로')
 })
 
-test('a tilted posture adds one line: shoulders, then the head, then the tilted share; hidden shoulders say so', () => {
-  expect(visionView(v(0.9, 0, 4.5)).tip).toContain('어깨선이 한쪽으로 기울었어요')
-  expect(visionView(v(0.9, 0, 1, 1, { head_tilt_deg: 7 })).tip).toContain('머리가 한쪽 어깨 쪽으로 기울어')
-  expect(visionView(v(0.9, 0, 1, 1, { tilted_ratio: 0.65 })).tip).toContain('답변 시간의 65% 동안 자세가 기울어')
-  expect(visionView(v(0.9, 0, 1, 1, { tilted_ratio: 0.5 })).tip).not.toContain('자세가 기울어')
+test('a tilted posture adds one line: the shoulder median, then the tilted share; hidden shoulders say so', () => {
+  expect(visionView(v(0.9, 0, 3)).tip).toContain('어깨선이 한쪽으로 기울었어요')
+  expect(visionView(v(0.9, 0, 1, 1, { tilted_ratio: 0.65 })).tip).toContain('답변 시간의 65% 동안 몸이나 머리가 한쪽으로 기울어')
+  expect(visionView(v(0.9, 0, 1, 1, { tilted_ratio: 0.5 })).tip).not.toContain('기울어')
+  // looking aside tilts the head a little: a head tilt median alone gives no tip (README 6번, 8 recordings)
+  expect(visionView(v(0.9, 0, 1, 1, { head_tilt_deg: 7, tilted_ratio: 0.3 })).tip).not.toContain('기울어')
   expect(visionView(v(0.9, 0, null)).posture).toBe('어깨가 보이지 않음')
 })
 

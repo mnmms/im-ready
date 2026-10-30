@@ -44,12 +44,11 @@
 <h3>실시간 측정값</h3><pre id="live">-</pre>
 
 <h3>기준값</h3>
-<p class="note">숫자를 바꾸면 실시간 판정과 아래 "지금 기준값으로 본 결과"가 바로 바뀐다. 처음 값은 v2 제안값(녹화 4개, 10.30)이다.</p>
+<p class="note">숫자를 바꾸면 실시간 판정과 아래 "지금 기준값으로 본 결과"가 바로 바뀐다. 처음 값은 v2 제안값(녹화 8개, 10.30)이다. 머리 기울기는 프레임 판정에만 쓰고, 답변 안내는 어깨선 중앙값과 기운 시간 비율로 한다 (머리 기울기 중앙값은 옆을 볼 때도 커져 안내에 쓰지 않는다).</p>
 <table class="t">
   <tr><td>프레임: 어깨선 기울기(°)</td><td><input id="t_shoulder" type="number" step="0.5"></td><td class="note">프레임 하나의 어깨선이 이보다 기울면 기운 프레임</td></tr>
   <tr><td>프레임: 머리 기울기(°)</td><td><input id="t_head_frame" type="number" step="1"></td><td class="note">프레임 하나의 머리가 정면 기준보다 이만큼 넘게 기울면 기운 프레임</td></tr>
   <tr><td>안내: 어깨선 중앙값(°)</td><td><input id="t_shoulder_deg" type="number" step="0.5"></td><td class="note">답변 전체 어깨선 중앙값이 이보다 크면 어깨 안내</td></tr>
-  <tr><td>안내: 머리 기울기 중앙값(°)</td><td><input id="t_head_deg" type="number" step="0.5"></td><td class="note">답변 전체 머리 기울기 중앙값이 이보다 크면 머리 안내</td></tr>
   <tr><td>안내: 기운 시간 비율</td><td><input id="t_tilted_share" type="number" step="0.05"></td><td class="note">답변에서 기운 프레임 비율이 이보다 크면 자세 안내</td></tr>
 </table>
 <button id="useFound" disabled>찾은 기준값 넣기</button> <button id="useV2">v2 제안값으로 되돌리기</button>
@@ -60,7 +59,7 @@
 <ul id="reclist"></ul>
 
 <h3>1. 녹화로 찾은 기준값</h3>
-<p class="note">기운 구간(tilt 몸 기울이기, head_tilt 고개만 기울이기)과 바른 구간(나머지)을 가장 잘 가르는 값. analyze.py와 같은 방법이다: 프레임 기준은 어깨선 1~10°, 머리 기울기 2~30°를 함께 시험해 균형 정확도(바른 자세 유지율과 기운 자세 검출률의 평균)가 가장 높은 조합, 답변 안내 기준은 구간 하나를 답변 하나로 보고 정확도가 같은 범위의 가운데.</p>
+<p class="note">기운 구간(tilt 몸 기울이기, head_tilt 고개만 기울이기)과 바른 구간(나머지)을 가장 잘 가르는 값. analyze.py와 같은 방법이다: 프레임 기준은 어깨선 1~10°, 머리 기울기 2~30°를 함께 시험해 균형 정확도(바른 자세 유지율과 기운 자세 검출률의 평균)가 가장 높은 조합, 답변 안내의 기운 시간 비율은 구간 하나를 답변 하나로 보고 정확도가 같은 범위의 가운데.</p>
 <div id="found">녹화를 불러오면 계산한다.</div>
 <h3>2. 녹화 하나씩 빼고 시험</h3>
 <p class="note">나머지 녹화로 프레임 기준을 정해 뺀 녹화에 적용한다. 녹화마다 사람이 달라 처음 보는 사람에게 적용했을 때에 가깝다.</p>
@@ -86,8 +85,8 @@ const SEGMENTS = [
   { label: "tilt", sec: 8, cue: "한쪽 어깨를 내리고 몸을 비스듬히 기울여 앉기", why: "기운 자세 (몸 전체). 10.29 녹화의 tilt와 같다" },
 ];
 const PREP_SEC = 3;
-// v2 proposal from the 4 recordings of 10.29 (README 6번 "v2 자세 항목"); same numbers as features.ts / guide.ts
-const V2 = { shoulder: 4.5, head_frame: 11, shoulder_deg: 3, head_deg: 4.5, tilted_share: 0.6 };
+// v2 proposal from the 8 recordings of 10.29 and 10.30 (README 6번 "v2 자세 항목"); same numbers as features.ts / guide.ts
+const V2 = { shoulder: 3, head_frame: 8, shoulder_deg: 2.5, tilted_share: 0.55 };
 const KEYS = Object.keys(V2);
 const MODEL_BASE = "https://storage.googleapis.com/mediapipe-models";
 
@@ -305,7 +304,6 @@ function refresh() {
       <tr><td>프레임: 어깨선 기울기</td><td>${t.shoulder}°</td><td rowspan="2">프레임 판정 균형 정확도 ${a.balanced} (바른 자세 유지 ${a.upright_kept}, 기운 자세 검출 ${a.tilt_caught})</td></tr>
       <tr><td>프레임: 머리 기울기</td><td>${t.head_frame}°</td></tr>
       <tr><td>안내: 어깨선 중앙값</td><td>${t.shoulder_deg ?? "-"}°</td><td class="note">v1 방법 (바른 자세로 가만히 대 tilt). tilt 구간이 없으면 -</td></tr>
-      <tr><td>안내: 머리 기울기 중앙값</td><td>${t.head_deg ?? "-"}°</td><td class="note">${range(c.head_deg)}</td></tr>
       <tr><td>안내: 기운 시간 비율</td><td>${t.tilted_share ?? "-"}</td><td class="note">${range(c.tilted_share)}</td></tr></table>
       <p class="note">녹화 ${recs.length}개. 녹화가 적으면 같은 정확도 범위가 넓고, 처음 보는 사람에게 맞는지는 2번을 본다.</p>`;
     $("loo").innerHTML = recs.length < 2 ? "녹화가 2개 이상이어야 한다." : table(found.loo, [

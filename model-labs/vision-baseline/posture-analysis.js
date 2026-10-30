@@ -13,8 +13,7 @@ export const LABELS = [...UPRIGHT, ...TILTED];
 
 const steps = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => +(from + i * step).toFixed(2));
 export const GRID = {
-  shoulder: steps(1, 10, 0.5), head_frame: steps(2, 30, 1),
-  head_deg: steps(1, 20, 0.5), tilted_share: steps(0.05, 0.95, 0.05),
+  shoulder: steps(1, 10, 0.5), head_frame: steps(2, 30, 1), tilted_share: steps(0.05, 0.95, 0.05),
 };
 
 const median = xs => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -116,16 +115,18 @@ export function analyse(recs) {
     return { recording: r.name, t_shoulder: ti.shoulder, t_head_frame: ti.head_frame, balanced: r3(sc[0]), upright_kept: r3(sc[1]), tilt_caught: r3(sc[2]) };
   });
   const segs = segments(recs, found.t);
-  const cuts = { head_deg: cut(segs, "head_tilt_deg", GRID.head_deg), tilted_share: cut(segs, "tilted_ratio", GRID.tilted_share) };
+  // no answer rule on the head tilt median: looking aside tilts the head too, and with the posture.html recordings the
+  // medians of the upright and the tilted segments overlapped (README 6번); the head counts through the tilted share
+  const cuts = { tilted_share: cut(segs, "tilted_ratio", GRID.tilted_share) };
   return {
-    thresholds: { ...found.t, shoulder_deg: shoulderCut(recs), head_deg: cuts.head_deg?.cut ?? null, tilted_share: cuts.tilted_share?.cut ?? null },
+    thresholds: { ...found.t, shoulder_deg: shoulderCut(recs), tilted_share: cuts.tilted_share?.cut ?? null },
     accuracy: { balanced: r3(found.sc[0]), upright_kept: r3(found.sc[1]), tilt_caught: r3(found.sc[2]) },
     loo, cuts,
   };
 }
 
-// any thresholds t = {shoulder, head_frame, shoulder_deg, head_deg, tilted_share}: frame accuracy and, per segment,
-// the posture guide an answer like it would get (same order as guide.ts: shoulders, then head, then the tilted share)
+// any thresholds t = {shoulder, head_frame, shoulder_deg, tilted_share}: frame accuracy and, per segment, the posture
+// guide an answer like it would get (same order as guide.ts: the shoulder median, then the tilted share)
 export function evaluate(recs, t) {
   const all = rows(recs);
   const by = recs.map((r, i) => {
@@ -135,7 +136,7 @@ export function evaluate(recs, t) {
   const sc = scores(all, t);
   const segs = segments(recs, t).map(x => ({
     ...x,
-    guide: x.shoulder_tilt_deg > t.shoulder_deg ? "어깨" : (x.head_tilt_deg ?? 0) > t.head_deg ? "머리" : x.tilted_ratio > t.tilted_share ? "기운 시간" : "",
+    guide: x.shoulder_tilt_deg > t.shoulder_deg ? "어깨" : x.tilted_ratio > t.tilted_share ? "기운 시간" : "",
   }));
   return { accuracy: { balanced: r3(sc[0]), upright_kept: r3(sc[1]), tilt_caught: r3(sc[2]) }, by, segments: segs };
 }

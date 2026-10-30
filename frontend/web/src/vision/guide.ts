@@ -7,13 +7,12 @@ import type { VisionSummary } from './features'
 export const GAZE_GOOD = 0.8
 export const GAZE_LOW = 0.6
 const FACE_MIN = 0.6 // below this the camera mostly missed the face, so gaze numbers say little
-// F10-1: shoulder tilt over this separated "sitting tilted" from sitting straight (accuracy 0.95)
-export const TILT_DEG = 3
-// [proposed] v2 (vision-baseline README 6번, analyze.py on the 4 recordings): over the answer, the head tilt median
-// (sitting straight up to 6.7° when looking aside, sitting tilted from 4.9°) and the share of tilted frames
-// (sitting straight up to 0.28, sitting tilted from 0.94); a tip when either is past its cut
-export const HEAD_DEG = 4.5
-export const TILTED_SHARE = 0.6
+// [proposed] v2 (vision-baseline README 6번, 8 recordings): the shoulder median over the answer (the v1 rule, now from
+// all 8) and the share of tilted frames (sitting straight up to 0.445, leaning or tilting the head from 0.618). The
+// head tilt median gives no tip of its own: looking aside tilts the head too, and its medians overlapped those of the
+// tilted segments; a head held on one side shows in the tilted share instead.
+export const TILT_DEG = 2.5
+export const TILTED_SHARE = 0.55
 
 export interface VisionView {
   gaze: string // e.g. "정면 응시 82% · 시선 이탈 1회"
@@ -33,8 +32,8 @@ function postureLine(p: Posture, prefix = '') {
 // one posture tip, the plainest cause first
 function postureTip(p: Posture): string | null {
   if (p.shoulder_tilt_deg > TILT_DEG) return '어깨선이 한쪽으로 기울었어요. 등을 펴고 양쪽 어깨 높이를 맞춰 앉아 보세요.'
-  if ((p.head_tilt_deg ?? 0) > HEAD_DEG) return '머리가 한쪽 어깨 쪽으로 기울어 있었어요. 머리를 바로 세우고 답해 보세요.'
-  if ((p.tilted_ratio ?? 0) > TILTED_SHARE) return `답변 시간의 ${pct(p.tilted_ratio)} 동안 자세가 기울어 있었어요. 끝까지 바른 자세를 유지해 보세요.`
+  if ((p.tilted_ratio ?? 0) > TILTED_SHARE)
+    return `답변 시간의 ${pct(p.tilted_ratio)} 동안 몸이나 머리가 한쪽으로 기울어 있었어요. 어깨와 머리를 바로 하고 답해 보세요.`
   return null
 }
 

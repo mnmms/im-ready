@@ -29,11 +29,13 @@ EYES = ("eye_l", "eye_r", "eye_u", "eye_d")
 BLINK = 0.5   # eye judgement is skipped above this; recordings before 10.29 afternoon have no blink value
 GRID = {"yaw": range(4, 41, 2), "pitch": range(4, 31, 1), "eye": [round(0.05 * i, 2) for i in range(1, 13)]}
 MIN_RUNS_MS = (0, 300, 500, 800, 1000, 1500)
-# v2 posture: the person sits up straight in every segment but "tilt" (looking away moves the head, not the body)
+# v2 posture: the person sits up straight in the gaze segments; "tilt" leans the body (record.html, posture.html) and
+# "head_tilt" tilts only the head (posture.html recordings in recordings/posture/)
 UPRIGHT = (*FRONT, *AWAY)
-TILTED = ("tilt",)
+TILTED = ("tilt", "head_tilt")
+POSTURE_LABELS = (*UPRIGHT, *TILTED)
 POSTURE_GRID = {"shoulder": [x / 2 for x in range(2, 21)], "head_frame": range(2, 31)}
-CUT_GRID = {"head_deg": [x / 2 for x in range(2, 41)], "tilted_share": [round(0.05 * i, 2) for i in range(1, 20)]}
+SHARE_GRID = [round(0.05 * i, 2) for i in range(1, 20)]
 
 
 def load(src=None):
@@ -52,7 +54,9 @@ def load(src=None):
 def baseline(frames):
     """Medians of the facing-the-screen frames (same as features.js baseline())."""
     faced = [f for f in frames if f["face"]]
-    b = {k: statistics.median(f[k] for f in faced) for k in ("yaw", "pitch", "roll", *EYES)}
+    b = {k: statistics.median(f[k] for f in faced) for k in ("yaw", "pitch", *EYES)}
+    # roll is only used by the v2 posture, which takes the median the way features.js/features.ts do
+    b["roll"] = upper_median([f["roll"] for f in faced])
     return b
 
 
@@ -174,7 +178,7 @@ def posture_segments(recs, t):
     out = []
     for r in recs:
         b = r["baseline_used"]
-        for lb in LABELS:
+        for lb in POSTURE_LABELS:
             posed = [f for f in segment_frames(r, lb) if f["pose"]]
             if not posed:
                 continue
@@ -201,8 +205,8 @@ def cut(segs, key, grid):
 
 
 def posture_eval(recs, t):
-    """Try any posture thresholds on the recordings. t = {shoulder, head_frame (per frame), shoulder_deg, head_deg,
-    tilted_share (answer guide: shoulder median, head tilt median, tilted share)}.
+    """Try any posture thresholds on the recordings. t = {shoulder, head_frame (per frame), shoulder_deg,
+    tilted_share (answer guide: shoulder median, tilted share)}.
     Returns frame accuracy per recording, the segment table and which segments would get a posture guide."""
     for r in recs:
         r.setdefault("baseline_used", baseline(segment_frames(r, "front_still")))
@@ -215,9 +219,8 @@ def posture_eval(recs, t):
     sc = posture_scores(tilted, s, h, t)
     segs = posture_segments(recs, t)
     for x in segs:
-        # the same order as guide.ts: shoulders, then head, then the tilted share
+        # the same order as guide.ts: the shoulder median, then the tilted share
         x["guide"] = ("어깨" if x["shoulder_tilt_deg"] > t["shoulder_deg"]
-                      else "머리" if (x["head_tilt_deg"] or 0) > t["head_deg"]
                       else "기운 시간" if x["tilted_ratio"] > t["tilted_share"] else "")
     return {"accuracy": {"balanced": round(sc[0], 3), "upright_kept": round(sc[1], 3), "tilt_caught": round(sc[2], 3)},
             "by_recording": per_rec, "segments": segs}
@@ -235,12 +238,12 @@ def analyse_posture(recs):
         loo.append({"recording": r["name"], "t_shoulder": ti["shoulder"], "t_head_frame": ti["head_frame"],
                     "balanced": round(sc[0], 3), "upright_kept": round(sc[1], 3), "tilt_caught": round(sc[2], 3)})
     segs = posture_segments(recs, t)
-    cuts = {"head_deg": cut(segs, "head_tilt_deg", CUT_GRID["head_deg"]),
-            "tilted_share": cut(segs, "tilted_ratio", CUT_GRID["tilted_share"])}
+    # no answer rule on the head tilt median: looking aside tilts the head too, and its medians overlapped those of
+    # the tilted segments (README 6번); the head still counts through the tilted share
+    cuts = {"tilted_share": cut(segs, "tilted_ratio", SHARE_GRID)}
     return {
         # shoulder_deg: the v1 answer rule on the shoulder median (front_still vs tilt, tilt_cut), kept in v2
-        "thresholds": {**t, "shoulder_deg": tilt_cut(recs)[0], "head_deg": cuts["head_deg"]["cut"],
-                       "tilted_share": cuts["tilted_share"]["cut"]},
+        "thresholds": {**t, "shoulder_deg": tilt_cut(recs)[0], "tilted_share": cuts["tilted_share"]["cut"]},
         "accuracy": {"balanced": round(acc, 3), "upright_kept": round(kept, 3), "tilt_caught": round(caught, 3)},
         "leave_one_out": loo, "cuts": cuts, "segments": segs,
     }
@@ -259,8 +262,18 @@ def away_runs(frames, t, b):
     return runs
 
 
-def analyse(recs):
-    """Everything the README and the notebook show, as plain lists and dicts."""
+def posture_recordings(recs, posture=None):
+    """The gaze recordings plus the posture.html ones (recordings/posture/), each with its front_still baseline."""
+    posture = load(HERE / "recordings" / "posture") if posture is None else posture
+    both = [*recs, *posture]
+    for r in both:
+        r.setdefault("baseline_used", baseline(segment_frames(r, "front_still")))
+    return both
+
+
+def analyse(recs, posture=None):
+    """Everything the README and the notebook show, as plain lists and dicts. The gaze part uses recs (record.html);
+    the v2 posture part also the posture.html recordings (posture: list, or None to read recordings/posture/)."""
     for r in recs:
         r["baseline_used"] = baseline(segment_frames(r, "front_still"))
     away, y, p, e, idx = rows(recs)
@@ -328,8 +341,9 @@ def analyse(recs):
         })
     usual = [s for s in speed if not s["exclude_speed"] and s["frame_ms_avg"] is not None]
 
+    posture_recs = posture_recordings(recs, posture)
     return {
-        "posture_v2": analyse_posture(recs),
+        "posture_v2": {"recordings": [r["name"] for r in posture_recs], **analyse_posture(posture_recs)},
         "recordings": [r["name"] for r in recs],
         "blink_recorded": [r["name"] for r in recs if any("blink" in f for f in r["frames"])],
         "thresholds": t,
@@ -375,9 +389,9 @@ def main():
     print(table(out["speed"], ["recording", "frame_ms_avg", "frame_ms_p95", "fps", "exclude_speed", "note"]))
     pv = out["posture_v2"]
     pt, pa = pv["thresholds"], pv["accuracy"]
-    print("\n## v2 자세 제안 기준값 (tilt 구간 대 바로 앉은 구간)\n")
+    print(f"\n## v2 자세 제안 기준값 (기운 구간 tilt·head_tilt 대 바로 앉은 구간, 녹화 {len(pv['recordings'])}개)\n")
     print(f"- 프레임: 어깨선 {pt['shoulder']}° 또는 머리 기울기 {pt['head_frame']}° 넘으면 기운 프레임")
-    print(f"- 답변 안내: 어깨선 중앙값 {pt['shoulder_deg']}° (v1 그대로), 머리 기울기 중앙값 {pt['head_deg']}°, 기운 시간 비율 {pt['tilted_share']} 넘으면")
+    print(f"- 답변 안내: 어깨선 중앙값 {pt['shoulder_deg']}° 또는 기운 시간 비율 {pt['tilted_share']} 넘으면 (머리 기울기 중앙값은 안내에 쓰지 않음)")
     print(f"- 균형 정확도 {pa['balanced']} (바른 자세 유지 {pa['upright_kept']}, 기운 자세 검출 {pa['tilt_caught']})")
     for k, c in pv["cuts"].items():
         print(f"- 답변 안내 {k}: {c['cut']} (정확도 {c['balanced']}, 같은 정확도 범위 {c['tied_from']}~{c['tied_to']}, 바른 구간 최대 {c['upright_max']}, tilt 구간 최소 {c['tilt_min']})")
