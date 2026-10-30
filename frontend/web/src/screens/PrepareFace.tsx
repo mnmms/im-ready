@@ -62,7 +62,7 @@ export default function PrepareFace() {
           ? { kind: 'front', text: '정면을 보고 있어요' }
           : face === 'away'
             ? { kind: 'away', text: '시선이 벗어났어요' }
-            : { kind: 'away', text: '자세가 기울었어요' }
+            : { kind: 'tilted', text: '자세가 기울었어요' }
         : null
   return (
     <div className="screen">

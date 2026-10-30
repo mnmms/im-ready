@@ -558,6 +558,7 @@ legend {
 .face-badge.capture { background: rgb(47 111 237 / 0.9); }
 .face-badge.front { background: rgb(22 163 74 / 0.9); }
 .face-badge.away { background: rgb(245 158 11 / 0.95); }
+.face-badge.tilted { background: rgb(168 85 247 / 0.95); }
 .face-progress {
   position: absolute;
   left: 28px;
