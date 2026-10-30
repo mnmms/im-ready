@@ -22,7 +22,7 @@
 | 프롬프트·루브릭 | `v<번호>` (어떤 프롬프트인지는 열과 `run_logs.node`가 구분한다) | `v1` |
 | 음성 지표 모듈 | `v<번호>` (열 이름 `metrics_module`이 대상을 구분한다) | `v1` |
 | 영상 분석 모델 | MediaPipe 라이브러리 버전과 모델 파일 버전 | 라이브러리 `@mediapipe/tasks-vision 0.10.14`, Face 모델 `face_landmarker float16 v1`, Pose 모델 `pose_landmarker_lite float16 v1` (PoC 값) |
-| 영상 관찰 계산 방식 | `v<번호>`. 우리가 정한 판정·요약 규칙과 기준값의 버전으로, 모델 버전과 별개다. 답변 요약의 `vision.module`에 담긴다 | `v1` |
+| 영상 관찰 계산 방식 | `v<번호>`. 우리가 정한 판정·요약 규칙과 기준값의 버전으로, 모델 버전과 별개다. 답변 요약의 `vision.module`에 담긴다. 버전별 차이는 [vision-baseline](../model-labs/vision-baseline/README.md) 7번 | `v2` |
 
 - 로컬 모델(vLLM)은 양자화와 서빙 방식이 결과에 영향을 주므로 모델 ID에 포함하거나 `run_logs`에 따로 남긴다 (정할 것 3).
 - 모델을 뺀 모든 버전은 `v<번호>`로 쓴다 [제안: 10.27] (이소정 의견, 회의에서 확정). 무엇의 버전인지는 열 이름(`metrics_module`, `rubric_version`, `prompt_version`)과 노드가 알려 준다.
@@ -68,6 +68,8 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.30 | 영상 관찰 계산 방식 (`vision.module`) | `v2` [제안]: 자세에 두부 측방 경사(머리가 한쪽 어깨 쪽으로 기운 각도, 개인 기준 대비)와 기운 프레임 비율을 더함. 시선 판정은 v1과 같음 (`frontend/web/src/vision/features.ts`) | 몸을 크게 기울여도 답변 전체 중앙값에 안 잡히고, 고개를 기울여도 잡히지 않음. 같은 녹화 4개로 기준을 정함 ([model-labs/vision-baseline](../model-labs/vision-baseline/README.md) 6·7번) | 이소정 |
+| 26.10.29 | 영상 관찰 계산 방식 (`vision.module`) | `v1` [제안]: 개인 기준 대비 고개 위아래 10°, 눈 점수 +0.2로 시선 이탈, 1.5초 이상 이어지면 1회, 어깨선 기울기 중앙값 3° | 녹화 4개로 정함 ([model-labs/vision-baseline](../model-labs/vision-baseline/README.md) 6번) | 이소정 |
 | 26.10.28 | 답변 평가 prompt (`run_logs` `answer_evaluation` 노드의 `prompt_version`) | `v1`: 답변 하나를 질문의 역량 하나로 채점하는 시스템 프롬프트와 STAR → 근거 → comment → score 순서의 strict JSON 스키마, 코드 검사(인용 대조, 본인 행동, 3점 이상 조건) (`backend/app/evaluation.py`) | 점수대별 가상 답변 12개 × 3회로 고쳐 가며 정함 ([model-labs/rubric/llm-scoring](../model-labs/rubric/llm-scoring/README.md)) | 이소정 |
 | 26.10.27 | 면접관 페르소나 (`run_logs` `question_persona` 노드의 `prompt_version`) | `v1`: `friendly`(실무 팀장, 부드럽게 열고 강점 먼저), `strict`(임원·인사 평가자, 본인 역할 중심, 부족한 근거 먼저). 말투만 바꾸고 내용·점수는 바꾸지 않는다 (`backend/app/persona.py`) | 질문에 바로 넣으면 내용이 일반화되고 근거가 바뀌어, 중립 생성 뒤 말투만 바꾸는 두 단계로 정함 ([model-labs/persona](../model-labs/persona/README.md)) | 이소정 |
 | 26.10.27 | 이력서 구조화 prompt (`PROMPT_VERSION`) | `v1`: 이력서 텍스트를 `RESUME_SCHEMA`(학력, 경력, 프로젝트, 기술, 자격, 경력 개월 수, 요약)로 구조화하는 시스템 프롬프트와 strict JSON 스키마 (`backend/app/resume_parser.py`) | 가상 이력서로 7번 고쳐 가며 정함 ([model-labs/resume-parsing](../model-labs/resume-parsing/README.md) "실패와 수정") | 이소정 |
