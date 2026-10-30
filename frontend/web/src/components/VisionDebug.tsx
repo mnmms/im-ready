@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useCamera } from '../vision/camera'
 import { THRESHOLDS } from '../vision/features'
 import { keepObserving, toggleVisionDebug, useVision, useVisionDebug } from '../vision/observer'
@@ -36,14 +36,38 @@ export default function VisionDebug() {
   useEffect(() => {
     if (d.on && camera.status === 'on') keepObserving()
   }, [d.on, camera.status, camera.stream])
+  // dragged by its title bar, so it can sit beside the face while looking at the screen
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  const drag = useRef<{ dx: number; dy: number } | null>(null)
   if (!d.on) return null
+
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
+    drag.current = { dx: e.clientX - box.left, dy: e.clientY - box.top }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return
+    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
+    const x = Math.min(Math.max(0, e.clientX - drag.current.dx), window.innerWidth - box.width)
+    const y = Math.min(Math.max(0, e.clientY - drag.current.dy), window.innerHeight - 40)
+    setPos({ x, y })
+  }
+  const onUp = () => {
+    drag.current = null
+  }
   const f = d.frame
   const dev = d.dev
   const verdict = !f ? '-' : !f.face ? '이탈 (얼굴 없음)' : d.away === null ? '기준을 잡은 뒤 판정' : d.away ? '이탈' : '정면'
   const minS = THRESHOLDS.awayMinMs / 1000
   return (
-    <aside className="vision-debug" aria-label="영상 관찰 확인 패널">
-      <div className="row-between">
+    <aside
+      className="vision-debug"
+      aria-label="영상 관찰 확인 패널"
+      style={pos ? { left: pos.x, top: pos.y, bottom: 'auto', maxHeight: `calc(100vh - ${pos.y + 12}px)` } : undefined}
+    >
+      <div className="row-between vd-head" title="끌어서 옮기기" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <strong>영상 관찰 확인</strong>
         <button type="button" className="btn" onClick={toggleVisionDebug}>
           닫기

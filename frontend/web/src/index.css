@@ -581,31 +581,33 @@ legend {
   left: 12px;
   bottom: 12px;
   z-index: 1000;
-  width: 320px;
+  width: min(400px, calc(100vw - 24px));
   max-height: 80vh;
   overflow: auto;
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   background: rgb(0 0 0 / 0.82);
   color: #fff;
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.45;
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
+.vision-debug .vd-head { cursor: move; touch-action: none; user-select: none; }
 .vision-debug section { display: grid; gap: 4px; }
-.vision-debug h4 { margin: 0; font-size: 12px; color: #9cc4ff; }
-.vision-debug pre { margin: 0; white-space: pre-wrap; font-size: 11px; }
-.vision-debug .btn { padding: 2px 10px; min-height: 0; font-size: 12px; }
+.vision-debug h4 { margin: 0; font-size: 14px; color: #9cc4ff; }
+.vision-debug pre { margin: 0; white-space: pre-wrap; font-size: 13px; }
+.vision-debug .btn { padding: 2px 10px; min-height: 0; font-size: 13px; }
 .vd-sub { color: #ccc; font-variant-numeric: tabular-nums; }
 .vd-verdict { font-weight: 700; color: #6ee7a0; }
 .vd-verdict.away { color: #fbbf24; }
-.vd-check { display: grid; grid-template-columns: 72px 1fr 92px; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
-.vd-bar { position: relative; height: 8px; border-radius: 4px; background: rgb(255 255 255 / 0.15); overflow: hidden; }
+.vd-check { display: grid; grid-template-columns: 84px 1fr 108px; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.vd-bar { position: relative; height: 10px; border-radius: 4px; background: rgb(255 255 255 / 0.15); overflow: hidden; }
 .vd-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #6ee7a0; }
 .vd-check.over .vd-bar i { background: #fbbf24; }
 .vd-check.over span:last-child { color: #fbbf24; font-weight: 700; }
 .vd-bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; }
-.vd-strip { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: rgb(255 255 255 / 0.1); }
+.vd-strip { display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: rgb(255 255 255 / 0.1); }
 .vd-strip i { flex: 1; min-width: 0; }
 .vd-strip i.front { background: #22c55e; }
 .vd-strip i.away { background: #f59e0b; }
