@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v2 자세 기준 PoC</title>
+<style>
+  body { font-family: sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; }
+  button { padding: 8px 14px; margin-right: 6px; }
+  pre { background: #f4f4f4; padding: 10px; white-space: pre-wrap; }
+  #q { font-size: 1.15em; font-weight: bold; }
+  #q.rec { color: #c0392b; }
+  table { border-collapse: collapse; margin: 6px 0; }
+  td, th { padding: 2px 12px 2px 0; text-align: left; font-variant-numeric: tabular-nums; }
+  th { border-bottom: 1px solid #ccc; }
+  .stage { position: relative; width: 480px; max-width: 100%; aspect-ratio: 4 / 3; background: #000; }
+  .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); } /* mirror like a selfie view */
+  .tilted { color: #c0392b; font-weight: bold; }
+  .ok { color: #1e8449; font-weight: bold; }
+  .t input { width: 70px; }
+  .note { color: #555; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<h2>v2 자세 기준 PoC (Face · Pose Landmarker)</h2>
+<p class="note">record.html(v1, 시선·자세 녹화)의 자세 편이다. 몸은 바로 두고 고개만 기울이는 구간을 더해 녹화하고, 이 페이지에서 바로 v2 자세 기준값(프레임 어깨선·머리 기울기, 답변 안내 기준)을 찾는다. 기존 녹화(calib-*.json)도 불러와 같이 분석할 수 있다. 영상과 녹화 파일은 이 PC 밖으로 나가지 않는다.</p>
+<div>상태: <span id="status">모델 로딩 중…</span> · 분석 <span id="fps">-</span> fps · 추론 <span id="infer">-</span> ms</div>
+<div>실험 이름 <input id="exp" placeholder="예: laptop-glasses-daylight (카메라·안경·조명. 이름 등 개인정보 X)" size="44"></div>
+<div class="stage"><video id="v" playsinline muted></video><canvas id="c" width="640" height="480"></canvas></div>
+<div>화상: <span id="vstatus">카메라 로딩 중…</span> · <span id="vlive">-</span></div>
+<div id="camhelp" hidden>
+  <p>카메라 권한이 거절돼 있다. 주소창 왼쪽 아이콘(사이트 정보) → 카메라 <b>허용</b>으로 바꾸면 자동으로 다시 시도한다. 안 되면 아래 버튼을 누른다.</p>
+  <button id="camretry">카메라 다시 시도</button>
+</div>
+<p id="q">-</p>
+<button id="start" disabled>● 녹화 시작</button>
+<button id="save" disabled>JSON 내려받기</button>
+<h3>실시간 측정값</h3><pre id="live">-</pre>
+
+<h3>기준값</h3>
+<p class="note">숫자를 바꾸면 실시간 판정과 아래 "지금 기준값으로 본 결과"가 바로 바뀐다. 처음 값은 v2 제안값(녹화 4개, 10.30)이다.</p>
+<table class="t">
+  <tr><td>프레임: 어깨선 기울기(°)</td><td><input id="t_shoulder" type="number" step="0.5"></td><td class="note">프레임 하나의 어깨선이 이보다 기울면 기운 프레임</td></tr>
+  <tr><td>프레임: 머리 기울기(°)</td><td><input id="t_head_frame" type="number" step="1"></td><td class="note">프레임 하나의 머리가 정면 기준보다 이만큼 넘게 기울면 기운 프레임</td></tr>
+  <tr><td>안내: 어깨선 중앙값(°)</td><td><input id="t_shoulder_deg" type="number" step="0.5"></td><td class="note">답변 전체 어깨선 중앙값이 이보다 크면 어깨 안내</td></tr>
+  <tr><td>안내: 머리 기울기 중앙값(°)</td><td><input id="t_head_deg" type="number" step="0.5"></td><td class="note">답변 전체 머리 기울기 중앙값이 이보다 크면 머리 안내</td></tr>
+  <tr><td>안내: 기운 시간 비율</td><td><input id="t_tilted_share" type="number" step="0.05"></td><td class="note">답변에서 기운 프레임 비율이 이보다 크면 자세 안내</td></tr>
+</table>
+<button id="useFound" disabled>찾은 기준값 넣기</button> <button id="useV2">v2 제안값으로 되돌리기</button>
+
+<h3>분석할 녹화</h3>
+<p class="note">이 페이지에서 녹화하면 자동으로 들어간다. 기존 녹화는 <code>recordings/</code>의 calib-*.json, 이 페이지 녹화는 <code>recordings/posture/</code>의 posture-*.json을 고른다 (여러 개 선택 가능).</p>
+<input id="files" type="file" accept=".json,application/json" multiple>
+<ul id="reclist"></ul>
+
+<h3>1. 녹화로 찾은 기준값</h3>
+<p class="note">기운 구간(tilt 몸 기울이기, head_tilt 고개만 기울이기)과 바른 구간(나머지)을 가장 잘 가르는 값. analyze.py와 같은 방법이다: 프레임 기준은 어깨선 1~10°, 머리 기울기 2~30°를 함께 시험해 균형 정확도(바른 자세 유지율과 기운 자세 검출률의 평균)가 가장 높은 조합, 답변 안내 기준은 구간 하나를 답변 하나로 보고 정확도가 같은 범위의 가운데.</p>
+<div id="found">녹화를 불러오면 계산한다.</div>
+<h3>2. 녹화 하나씩 빼고 시험</h3>
+<p class="note">나머지 녹화로 프레임 기준을 정해 뺀 녹화에 적용한다. 녹화마다 사람이 달라 처음 보는 사람에게 적용했을 때에 가깝다.</p>
+<div id="loo">-</div>
+<h3>3. 지금 기준값으로 본 결과</h3>
+<p class="note">녹화 × 구간마다, 그 구간을 답변 하나로 봤을 때 나올 자세 안내. <b>tilt·head_tilt 열에만 안내가 있고 나머지가 빈칸</b>이면 잘 가른 것이다.</p>
+<div id="eval">-</div>
+<h3>속도 (ms)</h3>
+<table id="lat"></table>
+
+<script type="module">
+import { FaceLandmarker, PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { features, baseline, isTilted } from "./features.js";
+import { prepare, analyse, evaluate, LABELS, TILTED } from "./posture-analysis.js";
+
+// Guided script for posture. front_still is the baseline; look_side checks that looking aside is not taken for a tilt
+// (the head turns with the eyes); head_tilt is the case the 10.29 recordings did not have.
+const SEGMENTS = [
+  { label: "front_still", sec: 12, cue: "화면 속 면접관을 보며 바른 자세로 가만히" },
+  { label: "front_talk", sec: 15, cue: "바른 자세로 화면을 보며 평소처럼 답변하듯 말하기 (손짓·끄덕임 OK)" },
+  { label: "look_side", sec: 8, cue: "바른 자세로, 고개를 돌려 화면 밖 왼쪽·오른쪽을 번갈아 보기" },
+  { label: "head_tilt", sec: 8, cue: "몸은 바로, 고개만 한쪽 어깨 쪽으로 갸웃 기울이기" },
+  { label: "tilt", sec: 8, cue: "한쪽 어깨를 내리고 몸을 비스듬히 기울여 앉기" },
+];
+const PREP_SEC = 3;
+// v2 proposal from the 4 recordings of 10.29 (README 6번 "v2 자세 항목"); same numbers as features.ts / guide.ts
+const V2 = { shoulder: 4.5, head_frame: 11, shoulder_deg: 3, head_deg: 4.5, tilted_share: 0.6 };
+const KEYS = Object.keys(V2);
+const MODEL_BASE = "https://storage.googleapis.com/mediapipe-models";
+
+const $ = id => document.getElementById(id);
+const video = $("v"), canvas = $("c"), ctx = canvas.getContext("2d");
+let face, pose, recording = null, current = null, lastT = -1;
+let base = null;   // facing values from front_still, for the live head tilt
+let faceAvg = 0, poseAvg = 0, fpsCount = 0;
+const lat = {};
+const loaded = [];   // recordings to analyse: { name, frames, ... }
+let found = null;
+
+try { $("exp").value = localStorage.getItem("vision_exp") || ""; } catch (e) {}
+$("exp").oninput = () => { try { localStorage.setItem("vision_exp", $("exp").value); } catch (e) {} };
+
+// ---- thresholds ----
+function setT(t) { for (const k of KEYS) $("t_" + k).value = t[k]; showEval(); }
+function getT() { return Object.fromEntries(KEYS.map(k => [k, Number($("t_" + k).value)])); }
+for (const k of KEYS) $("t_" + k).oninput = showEval;
+$("useV2").onclick = () => setT(V2);
+$("useFound").onclick = () => found && setT(found.thresholds);
+setT(V2);
+
+// ---- camera and models (as record.html) ----
+function showLat() { $("lat").innerHTML = Object.entries(lat).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join(""); }
+const since = t0 => Math.round(performance.now() - t0);
+
+async function init() {
+  let t0 = performance.now();
+  const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  lat["WASM 로딩"] = since(t0);
+  t0 = performance.now();
+  face = await FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: `${MODEL_BASE}/face_landmarker/face_landmarker/float16/1/face_landmarker.task`, delegate: "GPU" },
+    runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true,
+  });
+  lat["Face 모델 로딩"] = since(t0);
+  t0 = performance.now();
+  pose = await PoseLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: `${MODEL_BASE}/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task`, delegate: "GPU" },
+    runningMode: "VIDEO", numPoses: 1,
+  });
+  lat["Pose 모델 로딩"] = since(t0);
+  showLat();
+  setInterval(() => { $("fps").textContent = fpsCount; fpsCount = 0; }, 1000);
+  watchPermission();
+  await startCamera();
+}
+
+let cameraOn = false, cameraStarting = false;
+async function startCamera() {
+  if (cameraOn || cameraStarting) return;
+  cameraStarting = true;
+  $("status").textContent = "카메라 켜는 중…"; $("vstatus").textContent = "카메라 권한 요청 중…";
+  const t0 = performance.now();
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    await video.play();
+  } catch (e) {
+    cameraStarting = false;
+    $("status").textContent = "카메라 없음";
+    $("vstatus").textContent = e.name === "NotAllowedError" ? "카메라 권한 거절됨" : `카메라를 켤 수 없음 (${e.name}: ${e.message})`;
+    $("camhelp").hidden = false;
+    return;
+  }
+  cameraOn = true; cameraStarting = false;
+  $("camhelp").hidden = true;
+  lat["카메라 시작"] = since(t0);
+  showLat();
+  $("vstatus").textContent = "측정 중"; $("status").textContent = "대기";
+  $("start").disabled = false;
+  requestAnimationFrame(loop);
+}
+async function watchPermission() {
+  try {
+    const p = await navigator.permissions.query({ name: "camera" });
+    p.onchange = () => { if (p.state !== "denied") startCamera(); };
+  } catch (e) { /* not supported: the retry button still works */ }
+}
+$("camretry").onclick = () => startCamera();
+
+function loop() {
+  if (video.currentTime !== lastT) {
+    lastT = video.currentTime;
+    const t0 = performance.now();
+    const fr = face.detectForVideo(video, t0);
+    const t1 = performance.now();
+    const pr = pose.detectForVideo(video, t1);
+    const faceMs = t1 - t0, poseMs = performance.now() - t1;
+    faceAvg = faceAvg * 0.9 + faceMs * 0.1; poseAvg = poseAvg * 0.9 + poseMs * 0.1; fpsCount++;
+    const f = features(fr, pr, video.videoWidth, video.videoHeight);
+    const t = getT();
+    const tilted = f.pose && base ? isTilted(f, t, base) : null;
+    draw(fr, pr, tilted);
+    if (current) recording.frames.push({ t: Math.round(t0 - recording.t0), label: current, face_ms: +faceMs.toFixed(1), pose_ms: +poseMs.toFixed(1), ...f });
+    $("infer").textContent = `Face ${faceAvg.toFixed(1)} + Pose ${poseAvg.toFixed(1)}`;
+    const head = f.face && base ? Math.abs(f.roll - base.roll) : null;
+    $("vlive").innerHTML = !f.pose ? "어깨 안 보임"
+      : tilted === null ? "자세 판정은 '바른 자세로 가만히' 구간 뒤부터"
+      : tilted ? '<span class="tilted">기운 자세</span>' : '<span class="ok">바른 자세</span>';
+    $("live").textContent =
+      (f.pose ? `어깨선 기울기 ${Math.abs(f.tilt).toFixed(1)}° (프레임 기준 ${t.shoulder}°)` : "어깨 안 보임") + "\n" +
+      (head !== null ? `머리 기울기 ${head.toFixed(1)}° (정면 기준 대비, 프레임 기준 ${t.head_frame}°)` : f.face ? `머리 기울기 원값 ${f.roll}° (정면 기준은 첫 구간 뒤)` : "얼굴 감지 안 됨");
+  }
+  requestAnimationFrame(loop);
+}
+
+function draw(fr, pr, tilted) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const color = tilted === null ? "white" : tilted ? "#ff5a4f" : "lime";
+  ctx.strokeStyle = color; ctx.lineWidth = 4;
+  const lm = fr.faceLandmarks?.[0];
+  if (lm) {   // head axis: forehead (10) to chin (152), tilts with the head
+    ctx.beginPath(); ctx.moveTo(lm[10].x * canvas.width, lm[10].y * canvas.height);
+    ctx.lineTo(lm[152].x * canvas.width, lm[152].y * canvas.height); ctx.stroke();
+  }
+  const pl = pr.landmarks?.[0];
+  if (pl) {   // shoulder line 11-12
+    ctx.beginPath(); ctx.moveTo(pl[11].x * canvas.width, pl[11].y * canvas.height);
+    ctx.lineTo(pl[12].x * canvas.width, pl[12].y * canvas.height); ctx.stroke();
+  }
+}
+
+// ---- guided recording ----
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function run() {
+  $("start").disabled = true; $("save").disabled = true;
+  recording = {
+    module: "vision-v2-posture", created_at: new Date().toISOString(), experiment: $("exp").value.trim() || null,
+    video: { w: video.videoWidth, h: video.videoHeight }, user_agent: navigator.userAgent,
+    t0: performance.now(), segments: [], frames: [],
+  };
+  base = null;
+  $("status").textContent = "녹화 중";
+  for (const s of SEGMENTS) {
+    $("q").className = "";
+    for (let i = PREP_SEC; i > 0; i--) { $("q").textContent = `${i}… 다음: ${s.cue}`; await wait(1000); }
+    $("q").className = "rec";
+    const start = Math.round(performance.now() - recording.t0);
+    current = s.label;
+    for (let i = s.sec; i > 0; i--) { $("q").textContent = `● ${s.cue} (${i})`; await wait(1000); }
+    current = null;
+    recording.segments.push({ label: s.label, start, end: Math.round(performance.now() - recording.t0) });
+    if (s.label === "front_still") base = recording.baseline = baseline(recording.frames.filter(f => f.label === "front_still"));
+  }
+  $("q").className = ""; $("q").textContent = "끝. JSON을 내려받아 recordings/posture/에 넣는다. 아래 분석에 이 녹화가 들어갔다.";
+  delete recording.t0;
+  const fr = recording.frames, total = fr.map(f => f.face_ms + f.pose_ms);
+  const recSec = recording.segments.reduce((n, s) => n + (s.end - s.start), 0) / 1000;
+  lat["프레임당 합계 평균"] = total.length ? (total.reduce((a, b) => a + b, 0) / total.length).toFixed(1) : "-";
+  lat["분석 fps (녹화 구간 평균)"] = recSec ? (fr.length / recSec).toFixed(1) : "-";
+  showLat();
+  recording.perf = { ...lat };
+  addRecording({ name: `이번 녹화 (${recording.created_at.slice(11, 19)})`, ...recording });
+  $("status").textContent = "완료";
+  $("start").disabled = false; $("start").textContent = "● 다시 녹화"; $("save").disabled = false;
+}
+
+function save() {
+  const stamp = recording.created_at.replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
+  const blob = new Blob([JSON.stringify(recording)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `posture-${stamp}.json`; a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("start").onclick = run;
+$("save").onclick = save;
+
+// ---- analysis ----
+function addRecording(r) {
+  const i = loaded.findIndex(x => x.name === r.name);
+  if (i >= 0) loaded.splice(i, 1);
+  loaded.push(r);
+  refresh();
+}
+
+$("files").onchange = async e => {
+  for (const file of e.target.files) {
+    try { addRecording({ name: file.name, ...JSON.parse(await file.text()) }); }
+    catch (err) { alert(`${file.name}: 녹화 JSON이 아니다 (${err.message})`); }
+  }
+  e.target.value = "";
+};
+
+const table = (rows, cols) => rows.length
+  ? `<table><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] ? c[2](r) : ""}">${r[c[0]] ?? "-"}</td>`).join("")}</tr>`).join("") + "</table>"
+  : "-";
+
+function usable() { return prepare(loaded.filter(r => r.frames?.some(f => f.label === "front_still"))); }
+
+function refresh() {
+  $("reclist").innerHTML = loaded.map((r, i) => {
+    const labels = [...new Set(r.frames.map(f => f.label))].filter(l => LABELS.includes(l));
+    return `<li>${r.name} · 구간 ${labels.join(", ")} <button data-i="${i}">빼기</button></li>`;
+  }).join("");
+  $("reclist").querySelectorAll("button").forEach(b => b.onclick = () => { loaded.splice(+b.dataset.i, 1); refresh(); });
+  const recs = usable();
+  found = recs.length ? analyse(recs) : null;
+  $("useFound").disabled = !found;
+  if (!found) {
+    $("found").textContent = recs.length ? "기운 구간(tilt, head_tilt)과 바른 구간이 모두 있어야 계산한다." : "녹화를 불러오면 계산한다.";
+    $("loo").textContent = "-";
+  } else {
+    const t = found.thresholds, a = found.accuracy, c = found.cuts;
+    const range = x => x ? ` (같은 정확도 범위 ${x.tied_from}~${x.tied_to}, 정확도 ${x.balanced}, 바른 구간 최대 ${x.upright_max}, 기운 구간 최소 ${x.tilt_min})` : "";
+    $("found").innerHTML = `<table>
+      <tr><td>프레임: 어깨선 기울기</td><td>${t.shoulder}°</td><td rowspan="2">프레임 판정 균형 정확도 ${a.balanced} (바른 자세 유지 ${a.upright_kept}, 기운 자세 검출 ${a.tilt_caught})</td></tr>
+      <tr><td>프레임: 머리 기울기</td><td>${t.head_frame}°</td></tr>
+      <tr><td>안내: 어깨선 중앙값</td><td>${t.shoulder_deg ?? "-"}°</td><td class="note">v1 방법 (바른 자세로 가만히 대 tilt). tilt 구간이 없으면 -</td></tr>
+      <tr><td>안내: 머리 기울기 중앙값</td><td>${t.head_deg ?? "-"}°</td><td class="note">${range(c.head_deg)}</td></tr>
+      <tr><td>안내: 기운 시간 비율</td><td>${t.tilted_share ?? "-"}</td><td class="note">${range(c.tilted_share)}</td></tr></table>
+      <p class="note">녹화 ${recs.length}개. 녹화가 적으면 같은 정확도 범위가 넓고, 처음 보는 사람에게 맞는지는 2번을 본다.</p>`;
+    $("loo").innerHTML = recs.length < 2 ? "녹화가 2개 이상이어야 한다." : table(found.loo, [
+      ["recording", "뺀 녹화"], ["t_shoulder", "어깨선 기준(°)"], ["t_head_frame", "머리 기울기 기준(°)"],
+      ["balanced", "균형 정확도"], ["upright_kept", "바른 자세 유지"], ["tilt_caught", "기운 자세 검출"]]);
+  }
+  showEval();
+}
+
+function showEval() {
+  const recs = usable();
+  if (!recs.length) { $("eval").textContent = "-"; return; }
+  const t = getT();
+  if (KEYS.some(k => !Number.isFinite(t[k]))) { $("eval").textContent = "기준값을 모두 숫자로 넣는다."; return; }
+  const ev = evaluate(recs, t);
+  const present = LABELS.filter(l => ev.segments.some(s => s.segment === l));
+  const pivot = recs.map(r => Object.fromEntries([["recording", r.name],
+    ...present.map(l => [l, ev.segments.find(s => s.recording === r.name && s.segment === l)?.guide ?? "·"])]));
+  const wrong = ev.segments.filter(s => (s.guide !== "") !== !s.upright);
+  $("eval").innerHTML =
+    `<p>프레임 판정 균형 정확도 ${ev.accuracy.balanced ?? "-"} (바른 자세 유지 ${ev.accuracy.upright_kept ?? "-"}, 기운 자세 검출 ${ev.accuracy.tilt_caught ?? "-"}) · ` +
+    `안내가 틀린 구간 <b>${wrong.length}</b>개 / ${ev.segments.length}개</p>` +
+    "<b>자세 안내</b> (빈칸: 안내 없음, ·: 그 구간 없음)" +
+    table(pivot, [["recording", "녹화"], ...present.map(l => [l, l + (TILTED.includes(l) ? " (기운)" : ""),
+      r => (r[l] !== "" && r[l] !== "·") !== TILTED.includes(l) && r[l] !== "·" ? "tilted" : ""])]) +
+    "<b>구간 값</b>" +
+    table(ev.segments, [["recording", "녹화"], ["segment", "구간"], ["frames", "프레임"], ["shoulder_tilt_deg", "어깨선 중앙값(°)"],
+      ["head_tilt_deg", "머리 기울기 중앙값(°)"], ["tilted_ratio", "기운 시간 비율"], ["guide", "안내"]]) +
+    "<b>녹화별 프레임 판정</b>" +
+    table(ev.by, [["recording", "녹화"], ["balanced", "균형 정확도"], ["upright_kept", "바른 자세 유지"], ["tilt_caught", "기운 자세 검출"]]);
+}
+
+init().catch(e => { $("status").textContent = "사용 불가"; $("vstatus").textContent = "사용 불가: " + e.message; });
+</script>
+</body>
+</html>

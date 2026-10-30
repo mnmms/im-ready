@@ -52,7 +52,7 @@
         "balanced": 0.979,
         "tied_from": 4.0,
         "tied_to": 4.5,
-        "upright_max": 6.72,
+        "upright_max": 6.78,
         "tilt_min": 4.86
       },
       "tilted_share": {
@@ -86,15 +86,15 @@
         "segment": "look_down",
         "upright": true,
         "shoulder_tilt_deg": 0.96,
-        "head_tilt_deg": 1.8,
+        "head_tilt_deg": 1.81,
         "tilted_ratio": 0.0
       },
       {
         "recording": "calib-20261029-075352.json",
         "segment": "look_side",
         "upright": true,
-        "shoulder_tilt_deg": 1.33,
-        "head_tilt_deg": 6.72,
+        "shoulder_tilt_deg": 1.34,
+        "head_tilt_deg": 6.78,
         "tilted_ratio": 0.282
       },
       {
@@ -174,7 +174,7 @@
         "segment": "tilt",
         "upright": false,
         "shoulder_tilt_deg": 8.08,
-        "head_tilt_deg": 4.86,
+        "head_tilt_deg": 4.88,
         "tilted_ratio": 0.937
       },
       {
@@ -197,8 +197,8 @@
         "recording": "calib-20261029-080314.json",
         "segment": "look_down",
         "upright": true,
-        "shoulder_tilt_deg": 0.69,
-        "head_tilt_deg": 1.6,
+        "shoulder_tilt_deg": 0.7,
+        "head_tilt_deg": 1.61,
         "tilted_ratio": 0.0
       },
       {
@@ -213,8 +213,8 @@
         "recording": "calib-20261029-080314.json",
         "segment": "look_up",
         "upright": true,
-        "shoulder_tilt_deg": 2.04,
-        "head_tilt_deg": 0.28,
+        "shoulder_tilt_deg": 2.05,
+        "head_tilt_deg": 0.29,
         "tilted_ratio": 0.0
       },
       {
@@ -222,15 +222,15 @@
         "segment": "eyes_only",
         "upright": true,
         "shoulder_tilt_deg": 1.94,
-        "head_tilt_deg": 1.5,
+        "head_tilt_deg": 1.52,
         "tilted_ratio": 0.0
       },
       {
         "recording": "calib-20261029-080314.json",
         "segment": "tilt",
         "upright": false,
-        "shoulder_tilt_deg": 5.64,
-        "head_tilt_deg": 8.97,
+        "shoulder_tilt_deg": 5.66,
+        "head_tilt_deg": 8.99,
         "tilted_ratio": 0.988
       },
       {
@@ -253,7 +253,7 @@
         "recording": "calib-20261029-080642.json",
         "segment": "look_down",
         "upright": true,
-        "shoulder_tilt_deg": 0.34,
+        "shoulder_tilt_deg": 0.35,
         "head_tilt_deg": 0.79,
         "tilted_ratio": 0.0
       },
@@ -286,7 +286,7 @@
         "segment": "tilt",
         "upright": false,
         "shoulder_tilt_deg": 5.77,
-        "head_tilt_deg": 10.6,
+        "head_tilt_deg": 10.63,
         "tilted_ratio": 1.0
       }
     ]

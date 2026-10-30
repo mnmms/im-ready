@@ -149,6 +149,16 @@ API.md의 예시에서 `posture.sway`를 빼고 `face_ratio`, `seconds`를 더�
 - 한계: 이 녹화에는 몸은 바로 두고 고개만 기울이는 구간이 없다. 머리 기울기 기준은 몸과 같이 기운 머리로만 정해졌다. tilt 구간은 4개뿐이라 답변 안내 기준의 범위가 넓다
 - 기준값을 바꿔 시험하려면 `analysis.ipynb` 8번에서 숫자를 바꿔 실행한다. 녹화 × 구간마다 그 기준이면 나올 자세 안내가 표로 나온다
 
+### v2 자세 브라우저 PoC (`posture.html`)
+record.html처럼 브라우저에서 녹화하고, 같은 페이지에서 v2 자세 기준값을 찾는다. 위 한계(고개만 기울이는 구간 없음)를 채우려고 만들었다.
+1. 실행은 record.html과 같다 (4번): 저장소 루트에서 `uv run python -m http.server 8765 --directory model-labs/vision-baseline` 뒤 크롬에서 `http://localhost:8765/posture.html`
+2. **녹화** (약 1분): 바른 자세로 가만히(12초, 개인 기준) → 바른 자세로 말하기(15초) → 바른 자세로 옆 보기(8초, 시선만 움직여도 기운 자세로 잡히는지) → **고개만 기울이기**(8초, `head_tilt`) → 몸 기울이기(8초, `tilt`). 끝나면 "JSON 내려받기"로 `recordings/posture/`에 넣는다 (커밋 안 함)
+3. **분석**: 이 페이지 녹화는 자동으로, 기존 녹화(`recordings/calib-*.json`)와 다른 사람의 `posture-*.json`은 "파일 선택"으로 넣는다. 녹화가 바뀔 때마다 다시 계산한다
+   - 1번 녹화로 찾은 기준값: analyze.py와 같은 방법(프레임 기준 격자 탐색, 답변 안내 기준은 같은 정확도 범위의 가운데). 기운 구간은 `tilt`, `head_tilt`
+   - 2번 녹화 하나씩 빼고 시험
+   - 3번 지금 기준값으로 본 결과: 기준값 칸의 숫자를 바꾸면 바로 다시 계산한다. 녹화 × 구간마다 나올 자세 안내와 "안내가 틀린 구간" 수
+4. 계산은 `posture-analysis.js`이고, 기존 녹화 4개에서 analyze.py와 같은 값이 나오는 것을 확인했다(10.30)
+
 ## 7. 계산 방식 버전 (`module`)
 MediaPipe 모델 버전이 아니라 우리 판정 규칙과 기준값의 버전이다. 판정이 바뀌면 이 파일 `features.js`부터 고치고 올린다. 서비스 코드는 `frontend/web/src/vision/features.ts`다.
 
@@ -166,9 +176,11 @@ MediaPipe 모델 버전이 아니라 우리 판정 규칙과 기준값의 버전
 | 파일 | 역할 |
 |---|---|
 | `record.html` | 안내형 녹화 페이지. Face·Pose Landmarker(`@mediapipe/tasks-vision` 0.10.14, CDN)를 브라우저에서 돌린다 |
+| `posture.html` | v2 자세 녹화와 기준값 찾기를 브라우저에서 한다 (6번 "v2 자세 브라우저 PoC"). 기존 녹화 JSON도 불러온다 |
+| `posture-analysis.js` | `posture.html`의 계산. analyze.py의 v2 자세 분석과 같은 방법이다 |
 | `features.js` | 프레임 측정값 `features()`, 개인 기준 `baseline()`, 이탈 판정 `isAway()`, 답변 요약 `summarize()` |
 | `analyze.py` | 녹화 JSON을 읽어 시선 기준값과 v2 자세 기준값을 제안한다. 판정은 `features.js`와 같다 (numpy). `posture_eval()`은 아무 자세 기준값이나 녹화에 적용해 본다 |
 | `analysis.ipynb` | `analyze.py`의 결과를 pandas DataFrame으로 본다. 7번 v2 자세, 8번 기준값 직접 바꿔 시험 |
 | `notes.json` | 녹화별 특이 사항 (분석 제외, 속도 제외 이유) |
-| `recordings/` | 녹화 JSON (커밋 안 함). `excluded/`는 분석에서 뺀 녹화 |
+| `recordings/` | 녹화 JSON (커밋 안 함). `excluded/`는 분석에서 뺀 녹화, `posture/`는 posture.html 녹화(analyze.py는 읽지 않음) |
 | `results/thresholds.json` | 기준값과 구간 단위 집계 (커밋). 프레임 값은 없다 |

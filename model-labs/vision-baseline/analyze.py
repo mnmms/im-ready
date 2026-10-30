@@ -163,6 +163,12 @@ def posture_search(tilted, s, h):
     return best
 
 
+def upper_median(xs):
+    """The median as features.js/features.ts take it: the upper middle value when the count is even."""
+    s = sorted(xs)
+    return s[len(s) // 2]
+
+
 def posture_segments(recs, t):
     """One row per recording x segment with the answer-level posture values (what summarize() would send)."""
     out = []
@@ -175,8 +181,8 @@ def posture_segments(recs, t):
             heads = [posture_devs(f, b)[1] for f in posed if f["face"]]
             out.append({
                 "recording": r["name"], "segment": lb, "upright": lb in UPRIGHT,
-                "shoulder_tilt_deg": round(statistics.median(abs(f["tilt"]) for f in posed), 2),
-                "head_tilt_deg": round(statistics.median(heads), 2) if heads else None,
+                "shoulder_tilt_deg": round(upper_median([abs(f["tilt"]) for f in posed]), 2),
+                "head_tilt_deg": round(upper_median(heads), 2) if heads else None,
                 "tilted_ratio": round(sum(is_tilted(f, t, b) for f in posed) / len(posed), 3),
             })
     return out
