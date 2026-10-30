@@ -39,5 +39,6 @@ def install_error_handlers(app: FastAPI) -> None:
     # Supabase calls go through httpx; without this they surface as a bare 500 that skips CORS headers
     @app.exception_handler(httpx.ConnectError)
     @app.exception_handler(httpx.TimeoutException)
+    @app.exception_handler(httpx.RemoteProtocolError)
     async def _db_unavailable(_: Request, __: httpx.HTTPError) -> JSONResponse:
         return _error(503, "DB_UNAVAILABLE", "잠시 저장소에 연결하지 못했습니다. 다시 시도해 주세요.")

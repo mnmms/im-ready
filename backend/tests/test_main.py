@@ -14,6 +14,8 @@ def _raise_test_error():
 @app.get("/_test_db_down/{kind}")
 def _raise_db_down(kind: str):
     req = httpx.Request("GET", "https://db.test")
+    if kind == "disconnect":
+        raise httpx.RemoteProtocolError("Server disconnected", request=req)
     raise httpx.ConnectError("reset", request=req) if kind == "connect" else httpx.ReadTimeout("slow", request=req)
 
 
@@ -75,7 +77,7 @@ def test_cors_origins_tolerate_spaces_after_commas(monkeypatch):
         importlib.reload(main)
 
 
-@pytest.mark.parametrize("kind", ["connect", "timeout"])
+@pytest.mark.parametrize("kind", ["connect", "timeout", "disconnect"])
 def test_db_connection_error_is_503_with_cors(kind):
     res = client.get(f"/_test_db_down/{kind}", headers={"Origin": "http://localhost:5173"})
     assert res.status_code == 503
