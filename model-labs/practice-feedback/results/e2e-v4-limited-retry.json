@@ -1,0 +1,478 @@
+{
+ "base": "http://127.0.0.1:8041",
+ "steps": [
+  {
+   "step": "create_session",
+   "status": 201,
+   "sec": 10.35,
+   "questions": 5,
+   "first_competency": "problem_solving"
+  },
+  {
+   "step": "answer_q1_attempt1",
+   "file": "tts-ps-normal.webm",
+   "status": 200,
+   "sec": 11.28,
+   "attempt": 1,
+   "error": null,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "feedback": {
+    "strengths": [
+     "지원자님, \"제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다.\"라고 말씀하신 점이 좋았어요. 문제를 증상과 원인으로 나누어 설명한 것이 인상적이었습니다."
+    ],
+    "improvements": [
+     "해결책을 제시하셨지만, 가설 검증을 위한 근거나 결과 수치가 부족하여 신뢰성을 높일 수 있는 부분이 필요합니다."
+    ],
+    "guide": "가설 검증을 위한 데이터나 로그 분석을 덧붙이면 좋을 것 같습니다. 예를 들어, 모델 로딩 시간을 측정한 수치나 개선 후의 성과를 구체적으로 제시해 보세요.",
+    "previous_attempt": null
+   }
+  },
+  {
+   "step": "report_after_1",
+   "status": 200,
+   "sec": 2.82,
+   "error": null,
+   "body": {
+    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "attempts_count": 1,
+    "trend": [
+     {
+      "attempt": 1,
+      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "score": 3,
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "speech_rate_wpm": 104,
+      "filler_count": 0,
+      "pause_total_sec": 1.6
+     }
+    ],
+    "weaknesses": {
+     "resolved": [],
+     "remaining": [
+      "과제"
+     ]
+    },
+    "summary": "지원자는 문제의 증상과 원인을 구분하여 해결책을 제시했으나, 가설 검증 과정이 부족하여 3점으로 평가되었다. 마지막 답변에서는 과제가 명확히 언급되지 않았다.",
+    "practice": [
+     {
+      "point": "과제를 명확히 언급하여 문제 해결 과정의 중요성을 강조해야 합니다.",
+      "keep": "그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
+      "add": "[문제를 해결하기 위해 어떤 기준으로 과제를 설정했는지]를 먼저 말한 뒤 이 결과로 마무리합니다."
+     }
+    ],
+    "last_feedback": {
+     "guide": "가설 검증을 위한 데이터나 로그 분석을 덧붙이면 좋을 것 같습니다. 예를 들어, 모델 로딩 시간을 측정한 수치나 개선 후의 성과를 구체적으로 제시해 보세요.",
+     "strengths": [
+      "지원자님, \"제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다.\"라고 말씀하신 점이 좋았어요. 문제를 증상과 원인으로 나누어 설명한 것이 인상적이었습니다."
+     ],
+     "improvements": [
+      "해결책을 제시하셨지만, 가설 검증을 위한 근거나 결과 수치가 부족하여 신뢰성을 높일 수 있는 부분이 필요합니다."
+     ],
+     "previous_attempt": null
+    }
+   }
+  },
+  {
+   "step": "answer_q1_attempt2",
+   "file": "ai-ps-5.mp3",
+   "status": 200,
+   "sec": 12.66,
+   "attempt": 2,
+   "error": null,
+   "score": 4,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "feedback": {
+    "strengths": [
+     "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+    ],
+    "improvements": [
+     "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+    ],
+    "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+    "previous_attempt": {
+     "attempt": 1,
+     "score": 3,
+     "star": {
+      "a": true,
+      "r": true,
+      "s": true,
+      "t": false
+     },
+     "speech_rate_wpm": 104,
+     "filler_count": 0,
+     "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다."
+    }
+   }
+  },
+  {
+   "step": "report_after_2",
+   "status": 200,
+   "sec": 3.2,
+   "error": null,
+   "body": {
+    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "attempts_count": 2,
+    "trend": [
+     {
+      "attempt": 1,
+      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "score": 3,
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "speech_rate_wpm": 104,
+      "filler_count": 0,
+      "pause_total_sec": 1.6
+     },
+     {
+      "attempt": 2,
+      "attempted_at": "2026-10-30T05:33:53.554003+00:00",
+      "score": 4,
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "speech_rate_wpm": 98,
+      "filler_count": 0,
+      "pause_total_sec": 2.4
+     }
+    ],
+    "weaknesses": {
+     "resolved": [],
+     "remaining": [
+      "과제"
+     ]
+    },
+    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후, 이를 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 과제 요소가 여전히 부족하여 5점에는 미치지 못했습니다.",
+    "practice": [
+     {
+      "point": "과제 요소를 보완하여 문제 해결 과정에서의 본인의 역할을 명확히 해야 합니다.",
+      "keep": "적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
+      "add": "[문제 해결 과정에서 제가 맡았던 역할이나 기여한 부분]을 강조한 뒤 이 결과로 마무리합니다."
+     }
+    ],
+    "last_feedback": {
+     "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+     "strengths": [
+      "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+     ],
+     "improvements": [
+      "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+     ],
+     "previous_attempt": {
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "score": 3,
+      "attempt": 1,
+      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다.",
+      "filler_count": 0,
+      "speech_rate_wpm": 104
+     }
+    }
+   }
+  },
+  {
+   "step": "report_again",
+   "status": 200,
+   "sec": 0.17,
+   "error": null,
+   "body": {
+    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "attempts_count": 2,
+    "trend": [
+     {
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "score": 3,
+      "attempt": 1,
+      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "filler_count": 0,
+      "pause_total_sec": 1.6,
+      "speech_rate_wpm": 104
+     },
+     {
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "score": 4,
+      "attempt": 2,
+      "attempted_at": "2026-10-30T05:33:53.554003+00:00",
+      "filler_count": 0,
+      "pause_total_sec": 2.4,
+      "speech_rate_wpm": 98
+     }
+    ],
+    "weaknesses": {
+     "resolved": [],
+     "remaining": [
+      "과제"
+     ]
+    },
+    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후, 이를 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 과제 요소가 여전히 부족하여 5점에는 미치지 못했습니다.",
+    "practice": [
+     {
+      "add": "[문제 해결 과정에서 제가 맡았던 역할이나 기여한 부분]을 강조한 뒤 이 결과로 마무리합니다.",
+      "keep": "적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
+      "point": "과제 요소를 보완하여 문제 해결 과정에서의 본인의 역할을 명확히 해야 합니다."
+     }
+    ],
+    "last_feedback": {
+     "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+     "strengths": [
+      "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+     ],
+     "improvements": [
+      "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+     ],
+     "previous_attempt": {
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "score": 3,
+      "attempt": 1,
+      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다.",
+      "filler_count": 0,
+      "speech_rate_wpm": 104
+     }
+    }
+   }
+  },
+  {
+   "step": "answer_q2_attempt1",
+   "file": "tts-cm-normal.webm",
+   "status": 200,
+   "sec": 9.32,
+   "attempt": 1,
+   "error": null,
+   "score": 2,
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "feedback": {
+    "strengths": [],
+    "improvements": [
+     "모델 선택 이유와 평가 지표에 대한 설명이 빠져 있습니다.",
+     "모델 설계와 관련된 상황과 과제가 언급되지 않았습니다."
+    ],
+    "guide": "모델 선택 이유와 평가 지표를 구체적으로 설명해 보세요. 예를 들어, KoELECTRA를 선택한 이유와 어떤 평가 지표를 사용했는지, 그 지표가 왜 중요한지를 덧붙여 보세요.",
+    "previous_attempt": null
+   }
+  },
+  {
+   "step": "report_unanswered_q3",
+   "status": 409,
+   "sec": 0.11,
+   "error": "NO_ATTEMPTS",
+   "body": null
+  },
+  {
+   "step": "end",
+   "status": 200,
+   "sec": 0.09
+  },
+  {
+   "step": "report_after_end",
+   "status": 200,
+   "sec": 0.14,
+   "error": null,
+   "body": {
+    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "attempts_count": 2,
+    "trend": [
+     {
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "score": 3,
+      "attempt": 1,
+      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "filler_count": 0,
+      "pause_total_sec": 1.6,
+      "speech_rate_wpm": 104
+     },
+     {
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "score": 4,
+      "attempt": 2,
+      "attempted_at": "2026-10-30T05:33:53.554003+00:00",
+      "filler_count": 0,
+      "pause_total_sec": 2.4,
+      "speech_rate_wpm": 98
+     }
+    ],
+    "weaknesses": {
+     "resolved": [],
+     "remaining": [
+      "과제"
+     ]
+    },
+    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후, 이를 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 과제 요소가 여전히 부족하여 5점에는 미치지 못했습니다.",
+    "practice": [
+     {
+      "add": "[문제 해결 과정에서 제가 맡았던 역할이나 기여한 부분]을 강조한 뒤 이 결과로 마무리합니다.",
+      "keep": "적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
+      "point": "과제 요소를 보완하여 문제 해결 과정에서의 본인의 역할을 명확히 해야 합니다."
+     }
+    ],
+    "last_feedback": {
+     "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+     "strengths": [
+      "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+     ],
+     "improvements": [
+      "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+     ],
+     "previous_attempt": {
+      "star": {
+       "a": true,
+       "r": true,
+       "s": true,
+       "t": false
+      },
+      "score": 3,
+      "attempt": 1,
+      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다.",
+      "filler_count": 0,
+      "speech_rate_wpm": 104
+     }
+    }
+   }
+  }
+ ],
+ "session_id": "ff9a09e4-9171-478b-8305-471fbc9311e7",
+ "answer_sec": {
+  "median": 11.28,
+  "min": 9.32,
+  "max": 12.66,
+  "n": 3
+ },
+ "db": {
+  "attempts": [
+   {
+    "attempt_no": 1,
+    "mode": "practice",
+    "score": 3,
+    "feedback_keys": [
+     "guide",
+     "improvements",
+     "previous_attempt",
+     "strengths"
+    ]
+   },
+   {
+    "attempt_no": 2,
+    "mode": "practice",
+    "score": 4,
+    "feedback_keys": [
+     "guide",
+     "improvements",
+     "previous_attempt",
+     "strengths"
+    ]
+   },
+   {
+    "attempt_no": 1,
+    "mode": "practice",
+    "score": 2,
+    "feedback_keys": [
+     "guide",
+     "improvements",
+     "previous_attempt",
+     "strengths"
+    ]
+   }
+  ],
+  "reports": [
+   {
+    "type": "question",
+    "llm_model": "gpt-4o-mini",
+    "prompt_version": "v2",
+    "attempts_count": 2
+   }
+  ],
+  "run_logs": {
+   "resume_structuring/success": 1,
+   "posting_structuring/success": 1,
+   "question_generation/success": 1,
+   "question_persona/success": 1,
+   "stt/success": 3,
+   "answer_evaluation/success": 3,
+   "answer_feedback/success": 3,
+   "feedback_persona/success": 3,
+   "question_report/success": 2
+  },
+  "run_logs_prompt_versions": [
+   "answer_evaluation=v1",
+   "answer_feedback=v4",
+   "feedback_persona=v1",
+   "posting_structuring=v1",
+   "question_generation=v1",
+   "question_persona=v1",
+   "question_report=v2",
+   "resume_structuring=v1",
+   "stt=v1"
+  ],
+  "feedback_logs_linked": true
+ },
+ "checks": {
+  "three_answers_200": true,
+  "feedback_in_every_practice_answer": true,
+  "first_attempt_has_no_previous": true,
+  "retry_has_previous_attempt_1": true,
+  "retry_previous_score_is_stored_first_score": true,
+  "report_made_with_1_then_2_attempts": true,
+  "report_again_same_content": true,
+  "unanswered_report_409": true,
+  "report_after_end_200": true,
+  "one_report_row_with_2_attempts": true,
+  "feedback_stored_in_attempts": true,
+  "feedback_logs_linked_to_attempts": true,
+  "answers_within_15s": true
+ }
+}

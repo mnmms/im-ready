@@ -17,10 +17,9 @@ from openai import AsyncOpenAI, OpenAIError
 from app import prompts, rubric
 from app.errors import ApiError
 from app.evaluation import _quoted
-from app.llm_config import llm_model
+from app.llm_config import PROMPT_VERSION, llm_model
 from app.run_log import log_node, text_summary
 
-REPORT_PROMPT_VERSION = "v2"   # bump with prompts/question_report.txt or SCHEMA; add a row to docs/VERSIONS.md 7번
 MAX_PRACTICE = 2
 STAR_NAMES = {"s": "상황", "t": "과제", "a": "본인 행동", "r": "결과"}
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
@@ -99,7 +98,7 @@ async def build_report(
     model = llm_model()
     llm = llm or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY"))
     async with log_node(
-        "question_report", user_id=user_id, session_id=session_id, model=model, prompt_version=REPORT_PROMPT_VERSION,
+        "question_report", user_id=user_id, session_id=session_id, model=model, prompt_version=PROMPT_VERSION,
         input_summary={"job": job, "competency_id": competency_id, "attempts": len(attempts), **text_summary(transcripts)},
     ) as run:
         try:

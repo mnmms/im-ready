@@ -6,8 +6,8 @@ import pytest
 
 from app import run_log
 from app.errors import ApiError
-from app.practice_feedback import (FEEDBACK_PROMPT_VERSION, change_text, generate_feedback, neutral_feedback,
-                                   previous_summary, reword_feedback)
+from app.llm_config import PROMPT_VERSION
+from app.practice_feedback import change_text, generate_feedback, neutral_feedback, previous_summary, reword_feedback
 from test_question_generation import FakeLLM
 
 QUESTION = "가상 추천 프로젝트에서 모델 성능이 떨어졌을 때 원인을 어떻게 찾으셨나요?"
@@ -57,7 +57,7 @@ def test_strength_quote_not_in_the_answer_is_dropped_and_counts_are_capped(logs)
     assert [s["quote"] for s in out["strengths"]] == [EVALUATION["competency"]["evidence"][0]]
     assert out["improvements"] == ["a", "b"]
     row = logs["r1"]
-    assert row["node"] == "answer_feedback" and row["prompt_version"] == FEEDBACK_PROMPT_VERSION
+    assert row["node"] == "answer_feedback" and row["prompt_version"] == PROMPT_VERSION
     assert row["output_summary"]["dropped_quotes"] == 1
     assert TRANSCRIPT not in str(row["input_summary"])   # never the answer text in run_logs
 

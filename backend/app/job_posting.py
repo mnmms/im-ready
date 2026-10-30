@@ -12,11 +12,10 @@ import httpx
 from openai import AsyncOpenAI, OpenAIError
 
 from app.errors import ApiError
-from app.llm_config import llm_model
+from app.llm_config import PROMPT_VERSION, llm_model
 from app.run_log import log_node, text_summary
 
 WANTED_DETAIL_URL = "https://openapi.wanted.jobs/v1/jobs/{id}"
-POSTING_PROMPT_VERSION = "v1"   # bump with SYSTEM_PROMPT/SCHEMA and add a row to docs/VERSIONS.md 7번
 MAX_POSTING_CHARS = 20_000   # pasted text goes to the LLM as is; a real posting body is a few thousand characters
 # A bare ID or a posting URL (query and hash ignored)
 POSTING_ID = re.compile(r"(?:https?://(?:www\.)?wanted\.co\.kr/wd/)?(\d+)(?:[/?#].*)?")
@@ -113,7 +112,7 @@ async def _structure(text: str, llm: AsyncOpenAI | None, *, user_id: str | None,
     model = llm_model()
     async with log_node(
         "posting_structuring", user_id=user_id, session_id=session_id,
-        model=model, prompt_version=POSTING_PROMPT_VERSION, input_summary=text_summary(text),
+        model=model, prompt_version=PROMPT_VERSION, input_summary=text_summary(text),
     ) as run:
         try:
             llm = llm or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY"))

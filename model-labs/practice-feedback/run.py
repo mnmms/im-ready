@@ -32,8 +32,8 @@ from openai import AsyncOpenAI  # noqa: E402
 from app import run_log  # noqa: E402
 from app.errors import ApiError  # noqa: E402
 from app.evaluation import _quoted, evaluate_answer  # noqa: E402
-from app.practice_feedback import (FEEDBACK_PROMPT_VERSION, change_text, neutral_feedback, previous_summary,  # noqa: E402
-                                   reword_feedback)
+from app.llm_config import PROMPT_VERSION  # noqa: E402
+from app.practice_feedback import change_text, neutral_feedback, previous_summary, reword_feedback  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 HERE = Path(__file__).parent
@@ -148,7 +148,7 @@ async def main() -> None:
                     for it in ok for s in it["neutral"]["strengths"])
     metrics = {
         "items": len(items), "single": len(singles), "retry": len(retries), "errors": len(items) - len(ok),
-        "prompt_version": FEEDBACK_PROMPT_VERSION, "llm_model": os.getenv("LLM_MODEL") or "gpt-4o-mini",
+        "prompt_version": PROMPT_VERSION, "llm_model": os.getenv("LLM_MODEL") or "gpt-4o-mini",
         "latency_ms": {"evaluation+feedback+persona": {"p50": p(total, 50), "p95": p(total, 95), "max": max(total)},
                        **{k: {"p50": p(v, 50), "p95": p(v, 95)} for k, v in nodes.items()}},
         "tokens_per_item_eval+feedback": {"mean": round(statistics.mean(tokens))},

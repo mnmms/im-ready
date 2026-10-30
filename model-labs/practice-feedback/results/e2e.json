@@ -4,7 +4,7 @@
   {
    "step": "create_session",
    "status": 201,
-   "sec": 10.35,
+   "sec": 9.9,
    "questions": 5,
    "first_competency": "problem_solving"
   },
@@ -12,7 +12,7 @@
    "step": "answer_q1_attempt1",
    "file": "tts-ps-normal.webm",
    "status": 200,
-   "sec": 11.28,
+   "sec": 15.64,
    "attempt": 1,
    "error": null,
    "score": 3,
@@ -24,27 +24,45 @@
    },
    "feedback": {
     "strengths": [
-     "지원자님, \"제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다.\"라고 말씀하신 점이 좋았어요. 문제를 증상과 원인으로 나누어 설명한 것이 인상적이었습니다."
+     "지원자님, \"제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데... 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.\"라고 말씀하신 부분에서 문제를 증상과 원인으로 나누어 분석한 점이 좋았어요."
     ],
     "improvements": [
-     "해결책을 제시하셨지만, 가설 검증을 위한 근거나 결과 수치가 부족하여 신뢰성을 높일 수 있는 부분이 필요합니다."
+     "해결 후 지표 변화나 재발 방지 방안에 대해 언급하지 않으셨습니다."
     ],
-    "guide": "가설 검증을 위한 데이터나 로그 분석을 덧붙이면 좋을 것 같습니다. 예를 들어, 모델 로딩 시간을 측정한 수치나 개선 후의 성과를 구체적으로 제시해 보세요.",
+    "guide": "가설 검증을 위해 어떤 데이터나 로그를 분석했는지와 그 결과를 덧붙이면 좋을 것 같습니다.",
     "previous_attempt": null
+   },
+   "evaluation": {
+    "star": {
+     "s": true,
+     "t": false,
+     "a": true,
+     "r": true
+    },
+    "competency": {
+     "competency_id": "problem_solving",
+     "score": 3,
+     "evidence": [
+      "추천 API 응답이 평소보다 두 배 정도 느려졌습니다.",
+      "제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데... 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
+      "그 뒤로는 느려지는 문제가 없어졌습니다."
+     ],
+     "comment": "지원자는 문제의 증상을 명확히 구분하고 원인으로 모델 로딩 문제를 파악했으나, 가설 검증을 위한 데이터나 로그 분석이 부족하여 3점 앵커의 조건을 충족하지 못했다."
+    }
    }
   },
   {
    "step": "report_after_1",
    "status": 200,
-   "sec": 2.82,
+   "sec": 2.72,
    "error": null,
    "body": {
-    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "question_id": "a8ffe636-742b-4415-8e79-aacf6d690514",
     "attempts_count": 1,
     "trend": [
      {
       "attempt": 1,
-      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "attempted_at": "2026-10-30T05:53:58.693717+00:00",
       "score": 3,
       "star": {
        "a": true,
@@ -63,21 +81,21 @@
       "과제"
      ]
     },
-    "summary": "지원자는 문제의 증상과 원인을 구분하여 해결책을 제시했으나, 가설 검증 과정이 부족하여 3점으로 평가되었다. 마지막 답변에서는 과제가 명확히 언급되지 않았다.",
+    "summary": "지원자는 문제의 증상과 원인을 구분하여 설명했으나, 과제에 대한 언급이 부족하여 점수는 3점으로 유지되었다. 마지막 답변에서 과제 요소가 추가되지 않아 STAR 요소가 완전하지 않았다.",
     "practice": [
      {
-      "point": "과제를 명확히 언급하여 문제 해결 과정의 중요성을 강조해야 합니다.",
-      "keep": "그래서 모델 로딩 쪽을 의심했고 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
-      "add": "[문제를 해결하기 위해 어떤 기준으로 과제를 설정했는지]를 먼저 말한 뒤 이 결과로 마무리합니다."
+      "point": "과제를 명확히 언급하여 답변을 보완합니다.",
+      "keep": "그 뒤로는 느려지는 문제가 없어졌습니다.",
+      "add": "[모델 로딩 문제를 해결하기 위해 어떤 추가적인 조치를 취했는지]를 설명한 뒤 이 결과로 마무리합니다."
      }
     ],
     "last_feedback": {
-     "guide": "가설 검증을 위한 데이터나 로그 분석을 덧붙이면 좋을 것 같습니다. 예를 들어, 모델 로딩 시간을 측정한 수치나 개선 후의 성과를 구체적으로 제시해 보세요.",
+     "guide": "가설 검증을 위해 어떤 데이터나 로그를 분석했는지와 그 결과를 덧붙이면 좋을 것 같습니다.",
      "strengths": [
-      "지원자님, \"제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데 트래픽은 평소와 같았습니다.\"라고 말씀하신 점이 좋았어요. 문제를 증상과 원인으로 나누어 설명한 것이 인상적이었습니다."
+      "지원자님, \"제가 먼저 트래픽 문제인지 모델 문제인지 나눠봤는데... 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.\"라고 말씀하신 부분에서 문제를 증상과 원인으로 나누어 분석한 점이 좋았어요."
      ],
      "improvements": [
-      "해결책을 제시하셨지만, 가설 검증을 위한 근거나 결과 수치가 부족하여 신뢰성을 높일 수 있는 부분이 필요합니다."
+      "해결 후 지표 변화나 재발 방지 방안에 대해 언급하지 않으셨습니다."
      ],
      "previous_attempt": null
     }
@@ -87,7 +105,7 @@
    "step": "answer_q1_attempt2",
    "file": "ai-ps-5.mp3",
    "status": 200,
-   "sec": 12.66,
+   "sec": 13.42,
    "attempt": 2,
    "error": null,
    "score": 4,
@@ -99,12 +117,12 @@
    },
    "feedback": {
     "strengths": [
-     "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+     "지원자님, \"저는 증상이 피크 시간에만 나온다는 걸 대시보드로 확인하고 트래픽 증가, 모델 크기, 피처 조회 세 가지 가설을 세웠습니다.\"라고 말씀하신 부분이 인상 깊었습니다. 문제의 증상을 명확히 구분하고 원인 가설을 세운 점이 좋았어요."
     ],
     "improvements": [
-     "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+     "문제 해결 전후의 지표 변화에 대한 설명이 더 필요하다고 생각합니다."
     ],
-    "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+    "guide": "가설 검증을 위해 어떤 데이터나 로그를 분석했는지와 그 결과를 덧붙이면 좋을 것 같습니다. 또한, 문제 해결 전후의 지표 변화에 대한 구체적인 수치를 추가해 보세요.",
     "previous_attempt": {
      "attempt": 1,
      "score": 3,
@@ -116,22 +134,40 @@
      },
      "speech_rate_wpm": 104,
      "filler_count": 0,
-     "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다."
+     "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 답변에서 요구한 데이터나 로그 분석 내용은 이번 답변에 포함되지 않았습니다."
+    }
+   },
+   "evaluation": {
+    "star": {
+     "s": true,
+     "t": false,
+     "a": true,
+     "r": true
+    },
+    "competency": {
+     "competency_id": "problem_solving",
+     "score": 4,
+     "evidence": [
+      "추천 API의 PE25 지연이 120ms에서 300ms로 올라갔습니다.",
+      "저는 증상이 피크 시간에만 나온다는 걸 대시보드로 확인하고 트래픽 증가, 모델 크기, 피처 조회 세 가지 가설을 세웠습니다.",
+      "적용 후 PE25가 110ms로 돌아왔고, 이후 PE25가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다."
+     ],
+     "comment": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후, 이를 검증하여 해결책을 도출했습니다. 그러나 원인 분석 과정에서 데이터나 로그를 통한 검증이 부족하여 5점에는 미치지 못했습니다."
     }
    }
   },
   {
    "step": "report_after_2",
    "status": 200,
-   "sec": 3.2,
+   "sec": 2.83,
    "error": null,
    "body": {
-    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "question_id": "a8ffe636-742b-4415-8e79-aacf6d690514",
     "attempts_count": 2,
     "trend": [
      {
       "attempt": 1,
-      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "attempted_at": "2026-10-30T05:53:58.693717+00:00",
       "score": 3,
       "star": {
        "a": true,
@@ -145,7 +181,7 @@
      },
      {
       "attempt": 2,
-      "attempted_at": "2026-10-30T05:33:53.554003+00:00",
+      "attempted_at": "2026-10-30T05:54:14.840283+00:00",
       "score": 4,
       "star": {
        "a": true,
@@ -153,9 +189,9 @@
        "s": true,
        "t": false
       },
-      "speech_rate_wpm": 98,
+      "speech_rate_wpm": 101,
       "filler_count": 0,
-      "pause_total_sec": 2.4
+      "pause_total_sec": 3.88
      }
     ],
     "weaknesses": {
@@ -164,21 +200,21 @@
       "과제"
      ]
     },
-    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후, 이를 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 과제 요소가 여전히 부족하여 5점에는 미치지 못했습니다.",
+    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 여전히 과제가 부족하여 5점에는 미치지 못했습니다.",
     "practice": [
      {
-      "point": "과제 요소를 보완하여 문제 해결 과정에서의 본인의 역할을 명확히 해야 합니다.",
-      "keep": "적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
-      "add": "[문제 해결 과정에서 제가 맡았던 역할이나 기여한 부분]을 강조한 뒤 이 결과로 마무리합니다."
+      "point": "문제 해결 전후의 지표 변화에 대한 설명을 더 보완해야 합니다.",
+      "keep": "적용 후 PE25가 110ms로 돌아왔고, 이후 PE25가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
+      "add": "[PE25의 지연이 120ms에서 300ms로 증가한 이유와 그로 인해 발생한 고객 불만 사항]을 먼저 언급한 뒤 이 결과로 마무리합니다."
      }
     ],
     "last_feedback": {
-     "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+     "guide": "가설 검증을 위해 어떤 데이터나 로그를 분석했는지와 그 결과를 덧붙이면 좋을 것 같습니다. 또한, 문제 해결 전후의 지표 변화에 대한 구체적인 수치를 추가해 보세요.",
      "strengths": [
-      "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+      "지원자님, \"저는 증상이 피크 시간에만 나온다는 걸 대시보드로 확인하고 트래픽 증가, 모델 크기, 피처 조회 세 가지 가설을 세웠습니다.\"라고 말씀하신 부분이 인상 깊었습니다. 문제의 증상을 명확히 구분하고 원인 가설을 세운 점이 좋았어요."
      ],
      "improvements": [
-      "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+      "문제 해결 전후의 지표 변화에 대한 설명이 더 필요하다고 생각합니다."
      ],
      "previous_attempt": {
       "star": {
@@ -189,7 +225,7 @@
       },
       "score": 3,
       "attempt": 1,
-      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다.",
+      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 답변에서 요구한 데이터나 로그 분석 내용은 이번 답변에 포함되지 않았습니다.",
       "filler_count": 0,
       "speech_rate_wpm": 104
      }
@@ -199,10 +235,10 @@
   {
    "step": "report_again",
    "status": 200,
-   "sec": 0.17,
+   "sec": 0.49,
    "error": null,
    "body": {
-    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "question_id": "a8ffe636-742b-4415-8e79-aacf6d690514",
     "attempts_count": 2,
     "trend": [
      {
@@ -214,7 +250,7 @@
       },
       "score": 3,
       "attempt": 1,
-      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "attempted_at": "2026-10-30T05:53:58.693717+00:00",
       "filler_count": 0,
       "pause_total_sec": 1.6,
       "speech_rate_wpm": 104
@@ -228,10 +264,10 @@
       },
       "score": 4,
       "attempt": 2,
-      "attempted_at": "2026-10-30T05:33:53.554003+00:00",
+      "attempted_at": "2026-10-30T05:54:14.840283+00:00",
       "filler_count": 0,
-      "pause_total_sec": 2.4,
-      "speech_rate_wpm": 98
+      "pause_total_sec": 3.88,
+      "speech_rate_wpm": 101
      }
     ],
     "weaknesses": {
@@ -240,21 +276,21 @@
       "과제"
      ]
     },
-    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후, 이를 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 과제 요소가 여전히 부족하여 5점에는 미치지 못했습니다.",
+    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 여전히 과제가 부족하여 5점에는 미치지 못했습니다.",
     "practice": [
      {
-      "add": "[문제 해결 과정에서 제가 맡았던 역할이나 기여한 부분]을 강조한 뒤 이 결과로 마무리합니다.",
-      "keep": "적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
-      "point": "과제 요소를 보완하여 문제 해결 과정에서의 본인의 역할을 명확히 해야 합니다."
+      "add": "[PE25의 지연이 120ms에서 300ms로 증가한 이유와 그로 인해 발생한 고객 불만 사항]을 먼저 언급한 뒤 이 결과로 마무리합니다.",
+      "keep": "적용 후 PE25가 110ms로 돌아왔고, 이후 PE25가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
+      "point": "문제 해결 전후의 지표 변화에 대한 설명을 더 보완해야 합니다."
      }
     ],
     "last_feedback": {
-     "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+     "guide": "가설 검증을 위해 어떤 데이터나 로그를 분석했는지와 그 결과를 덧붙이면 좋을 것 같습니다. 또한, 문제 해결 전후의 지표 변화에 대한 구체적인 수치를 추가해 보세요.",
      "strengths": [
-      "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+      "지원자님, \"저는 증상이 피크 시간에만 나온다는 걸 대시보드로 확인하고 트래픽 증가, 모델 크기, 피처 조회 세 가지 가설을 세웠습니다.\"라고 말씀하신 부분이 인상 깊었습니다. 문제의 증상을 명확히 구분하고 원인 가설을 세운 점이 좋았어요."
      ],
      "improvements": [
-      "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+      "문제 해결 전후의 지표 변화에 대한 설명이 더 필요하다고 생각합니다."
      ],
      "previous_attempt": {
       "star": {
@@ -265,7 +301,7 @@
       },
       "score": 3,
       "attempt": 1,
-      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다.",
+      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 답변에서 요구한 데이터나 로그 분석 내용은 이번 답변에 포함되지 않았습니다.",
       "filler_count": 0,
       "speech_rate_wpm": 104
      }
@@ -276,7 +312,7 @@
    "step": "answer_q2_attempt1",
    "file": "tts-cm-normal.webm",
    "status": 200,
-   "sec": 9.32,
+   "sec": 9.78,
    "attempt": 1,
    "error": null,
    "score": 2,
@@ -290,31 +326,48 @@
     "strengths": [],
     "improvements": [
      "모델 선택 이유와 평가 지표에 대한 설명이 빠져 있습니다.",
-     "모델 설계와 관련된 상황과 과제가 언급되지 않았습니다."
+     "고객 문의 분류 모델에 대한 상황과 과제가 언급되지 않았습니다."
     ],
     "guide": "모델 선택 이유와 평가 지표를 구체적으로 설명해 보세요. 예를 들어, KoELECTRA를 선택한 이유와 어떤 평가 지표를 사용했는지, 그 지표가 왜 중요한지를 덧붙여 보세요.",
     "previous_attempt": null
+   },
+   "evaluation": {
+    "star": {
+     "s": false,
+     "t": false,
+     "a": true,
+     "r": true
+    },
+    "competency": {
+     "competency_id": "model_development",
+     "score": 2,
+     "evidence": [
+      "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 3가지를 막대 그래프 한 장으로 정리했습니다.",
+      "발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
+     ],
+     "comment": "지원자는 고객 이탈 예측 모델에 대한 발표 경험을 언급했지만, 모델 선택 이유와 평가 지표에 대한 설명이 부족하여 3점 앵커의 조건을 충족하지 못했다. 행동과 결과는 명확하지만, 모델 설계와 관련된 핵심 요소가 결여되어 있다."
+    }
    }
   },
   {
    "step": "report_unanswered_q3",
    "status": 409,
-   "sec": 0.11,
+   "sec": 0.15,
    "error": "NO_ATTEMPTS",
    "body": null
   },
   {
    "step": "end",
    "status": 200,
-   "sec": 0.09
+   "sec": 0.11
   },
   {
    "step": "report_after_end",
    "status": 200,
-   "sec": 0.14,
+   "sec": 0.16,
    "error": null,
    "body": {
-    "question_id": "382ca688-8652-4cbf-8ee0-e3d38ac2c4df",
+    "question_id": "a8ffe636-742b-4415-8e79-aacf6d690514",
     "attempts_count": 2,
     "trend": [
      {
@@ -326,7 +379,7 @@
       },
       "score": 3,
       "attempt": 1,
-      "attempted_at": "2026-10-30T05:33:38.065299+00:00",
+      "attempted_at": "2026-10-30T05:53:58.693717+00:00",
       "filler_count": 0,
       "pause_total_sec": 1.6,
       "speech_rate_wpm": 104
@@ -340,10 +393,10 @@
       },
       "score": 4,
       "attempt": 2,
-      "attempted_at": "2026-10-30T05:33:53.554003+00:00",
+      "attempted_at": "2026-10-30T05:54:14.840283+00:00",
       "filler_count": 0,
-      "pause_total_sec": 2.4,
-      "speech_rate_wpm": 98
+      "pause_total_sec": 3.88,
+      "speech_rate_wpm": 101
      }
     ],
     "weaknesses": {
@@ -352,21 +405,21 @@
       "과제"
      ]
     },
-    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후, 이를 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 과제 요소가 여전히 부족하여 5점에는 미치지 못했습니다.",
+    "summary": "지원자는 문제의 증상을 명확히 구분하고 원인 가설을 세운 후 검증하여 해결책을 도출하는 과정에서 점수가 3점에서 4점으로 상승했습니다. 그러나 여전히 과제가 부족하여 5점에는 미치지 못했습니다.",
     "practice": [
      {
-      "add": "[문제 해결 과정에서 제가 맡았던 역할이나 기여한 부분]을 강조한 뒤 이 결과로 마무리합니다.",
-      "keep": "적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
-      "point": "과제 요소를 보완하여 문제 해결 과정에서의 본인의 역할을 명확히 해야 합니다."
+      "add": "[PE25의 지연이 120ms에서 300ms로 증가한 이유와 그로 인해 발생한 고객 불만 사항]을 먼저 언급한 뒤 이 결과로 마무리합니다.",
+      "keep": "적용 후 PE25가 110ms로 돌아왔고, 이후 PE25가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
+      "point": "문제 해결 전후의 지표 변화에 대한 설명을 더 보완해야 합니다."
      }
     ],
     "last_feedback": {
-     "guide": "가설 검증을 위한 데이터나 로그 분석을 구체적으로 덧붙이면 좋을 것 같습니다. 예를 들어, 피처 저장소 조회의 성능을 수치로 제시하거나 개선 후의 성과를 더 명확히 설명해 보세요.",
+     "guide": "가설 검증을 위해 어떤 데이터나 로그를 분석했는지와 그 결과를 덧붙이면 좋을 것 같습니다. 또한, 문제 해결 전후의 지표 변화에 대한 구체적인 수치를 추가해 보세요.",
      "strengths": [
-      "지원자님, \"적용 후 PV15가 110ms로 돌아왔고, 이후 PV15가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 문제 해결 후 결과 지표와 재발 방지 기준을 잘 제시하셨습니다."
+      "지원자님, \"저는 증상이 피크 시간에만 나온다는 걸 대시보드로 확인하고 트래픽 증가, 모델 크기, 피처 조회 세 가지 가설을 세웠습니다.\"라고 말씀하신 부분이 인상 깊었습니다. 문제의 증상을 명확히 구분하고 원인 가설을 세운 점이 좋았어요."
      ],
      "improvements": [
-      "가설 검증 후의 성과나 개선된 지표에 대한 구체적인 수치가 빠져 있습니다."
+      "문제 해결 전후의 지표 변화에 대한 설명이 더 필요하다고 생각합니다."
      ],
      "previous_attempt": {
       "star": {
@@ -377,7 +430,7 @@
       },
       "score": 3,
       "attempt": 1,
-      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 가이드에서 요구한 가설 검증을 위한 데이터나 로그 분석이 이번 답변에 포함되지 않았습니다.",
+      "summary": "점수가 3점에서 4점으로 올랐습니다. STAR 요소는 이전과 같습니다. 이전 답변에서 요구한 데이터나 로그 분석 내용은 이번 답변에 포함되지 않았습니다.",
       "filler_count": 0,
       "speech_rate_wpm": 104
      }
@@ -385,26 +438,15 @@
    }
   }
  ],
- "session_id": "ff9a09e4-9171-478b-8305-471fbc9311e7",
+ "session_id": "b171a0c3-d06e-4c3c-b282-ef92c0d3b056",
  "answer_sec": {
-  "median": 11.28,
-  "min": 9.32,
-  "max": 12.66,
+  "median": 13.42,
+  "min": 9.78,
+  "max": 15.64,
   "n": 3
  },
  "db": {
   "attempts": [
-   {
-    "attempt_no": 1,
-    "mode": "practice",
-    "score": 3,
-    "feedback_keys": [
-     "guide",
-     "improvements",
-     "previous_attempt",
-     "strengths"
-    ]
-   },
    {
     "attempt_no": 2,
     "mode": "practice",
@@ -414,6 +456,23 @@
      "improvements",
      "previous_attempt",
      "strengths"
+    ],
+    "weakness_tags": []
+   },
+   {
+    "attempt_no": 1,
+    "mode": "practice",
+    "score": 3,
+    "feedback_keys": [
+     "guide",
+     "improvements",
+     "previous_attempt",
+     "strengths"
+    ],
+    "weakness_tags": [
+     "problem_solving.unverified_hypothesis",
+     "problem_solving.no_before_after",
+     "problem_solving.no_recurrence_prevention"
     ]
    },
    {
@@ -425,6 +484,11 @@
      "improvements",
      "previous_attempt",
      "strengths"
+    ],
+    "weakness_tags": [
+     "model_development.no_choice_rationale",
+     "model_development.no_eval_metric",
+     "model_development.no_baseline"
     ]
    }
   ],
@@ -432,7 +496,7 @@
    {
     "type": "question",
     "llm_model": "gpt-4o-mini",
-    "prompt_version": "v2",
+    "prompt_version": "v3",
     "attempts_count": 2
    }
   ],
@@ -443,20 +507,22 @@
    "question_persona/success": 1,
    "stt/success": 3,
    "answer_evaluation/success": 3,
+   "weakness_tagging/success": 3,
    "answer_feedback/success": 3,
    "feedback_persona/success": 3,
    "question_report/success": 2
   },
   "run_logs_prompt_versions": [
-   "answer_evaluation=v1",
-   "answer_feedback=v4",
-   "feedback_persona=v1",
-   "posting_structuring=v1",
-   "question_generation=v1",
-   "question_persona=v1",
-   "question_report=v2",
-   "resume_structuring=v1",
-   "stt=v1"
+   "answer_evaluation=v3",
+   "answer_feedback=v3",
+   "feedback_persona=v3",
+   "posting_structuring=v3",
+   "question_generation=v3",
+   "question_persona=v3",
+   "question_report=v3",
+   "resume_structuring=v3",
+   "stt=v3",
+   "weakness_tagging=v3"
   ],
   "feedback_logs_linked": true
  },
@@ -473,6 +539,8 @@
   "one_report_row_with_2_attempts": true,
   "feedback_stored_in_attempts": true,
   "feedback_logs_linked_to_attempts": true,
-  "answers_within_15s": true
+  "answers_within_15s": false,
+  "weakness_tagging_ran_for_every_answer": true,
+  "tags_not_in_the_answer_response": true
  }
 }

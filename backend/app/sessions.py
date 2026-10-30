@@ -18,9 +18,9 @@ from app.errors import ApiError
 from app.evaluation import evaluate_answer
 from app.job_posting import structure_posting
 from app.metrics import METRICS_VERSION, compute_metrics
-from app.llm_config import llm_model
+from app.llm_config import PROMPT_VERSION, llm_model
 from app.practice_feedback import generate_feedback
-from app.question_report import REPORT_PROMPT_VERSION, build_report
+from app.question_report import build_report
 from app.question_generation import generate_questions
 from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
 from app.run_log import collect_run_ids, link_attempt
@@ -86,9 +86,13 @@ class SessionEnded(BaseModel):
 
 @cache
 def ensure_competencies(job: Job) -> None:
-    """questions.competency_id references competencies, so copy the rubric (the source of truth) into the table once per process."""
-    rows = [{"id": c["id"], "job": job, "name": c["name"], "definition": c["definition"]} for c in rubric.load(job)["competencies"]]
+    """questions.competency_id references competencies, so copy the rubric (the source of truth) into the table once per process.
+    Weakness tags go along, so attempts.weakness_tags ids can be read back with their labels."""
+    competencies = rubric.load(job)["competencies"]
+    rows = [{"id": c["id"], "job": job, "name": c["name"], "definition": c["definition"]} for c in competencies]
     get_db().table("competencies").upsert(rows).execute()
+    tags = [{"id": w["id"], "competency_id": c["id"], "label": w["label"]} for c in competencies for w in c["weaknesses"]]
+    get_db().table("weakness_tags").upsert(tags).execute()
 
 
 def _one(table: str, **filters: str) -> dict[str, Any] | None:
@@ -241,6 +245,7 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
             "rubric_version": session["rubric_version"],
             "transcript_text": transcript["text"], "transcript_words": transcript["words"], "metrics": metrics,
             "evaluation": result, "score": evaluation["competency"]["score"], "feedback": feedback,
+            "weakness_tags": evaluation["weakness_tags"],
             "llm_model": evaluation["llm_model"], "stt_model": STT_MODEL, "metrics_module": METRICS_VERSION,
             "prompt_version": evaluation["prompt_version"],
         }).execute().data[0]
@@ -263,7 +268,7 @@ def _attempts_of(question: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _save_report(session_id: str, question_id: str, stored: dict[str, Any] | None, content: dict[str, Any]) -> None:
-    row = {"content": content, "llm_model": llm_model(), "prompt_version": REPORT_PROMPT_VERSION}
+    row = {"content": content, "llm_model": llm_model(), "prompt_version": PROMPT_VERSION}
     if stored:   # more attempts since the stored report; one row per question (reports_question_uidx)
         get_db().table("reports").update(row).eq("id", stored["id"]).execute()
     else:

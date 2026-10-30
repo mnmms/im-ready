@@ -6,7 +6,8 @@ import pytest
 
 from app import run_log
 from app.errors import ApiError
-from app.question_report import REPORT_PROMPT_VERSION, build_report, trend, weaknesses
+from app.llm_config import PROMPT_VERSION
+from app.question_report import build_report, trend, weaknesses
 from test_question_generation import FakeLLM
 
 QUESTION = "가상 추천 프로젝트에서 모델 성능이 떨어졌을 때 원인을 어떻게 찾으셨나요?"
@@ -69,7 +70,7 @@ def test_report_shape_and_prompt_has_every_attempt_in_order(logs):
     assert message.index("[1회차]") < message.index("[2회차]") and "[남은 약점] 결과" in message
     assert "결과 수치가 없습니다" in message   # the last feedback's improvements
     row = logs["r1"]
-    assert (row["node"], row["prompt_version"]) == ("question_report", REPORT_PROMPT_VERSION)
+    assert (row["node"], row["prompt_version"]) == ("question_report", PROMPT_VERSION)
     assert "임베딩" not in str(row["input_summary"])   # never the answer text in run_logs
 
 

@@ -52,7 +52,8 @@ def answer(c, sid, qid, name, data, mime):
     ev = (body.get("evaluation") or {}).get("competency") or {}
     return {"file": name, "status": r.status_code, "sec": sec, "attempt": body.get("attempt"),
             "error": (body.get("error") or {}).get("code"), "score": ev.get("score"),
-            "star": (body.get("evaluation") or {}).get("star"), "feedback": body.get("feedback")}
+            "star": (body.get("evaluation") or {}).get("star"), "feedback": body.get("feedback"),
+            "evaluation": body.get("evaluation")}
 
 
 def report(c, sid, qid):
@@ -65,12 +66,13 @@ def report(c, sid, qid):
 def db_check(sid):
     """Counts and filled fields only; never the resume or transcripts."""
     db = get_db()
-    attempts = db.table("attempts").select("id,question_id,attempt_no,mode,score,feedback").eq("session_id", sid).execute().data
+    attempts = db.table("attempts").select("id,question_id,attempt_no,mode,score,feedback,weakness_tags").eq("session_id", sid).execute().data
     reports = db.table("reports").select("type,question_id,llm_model,prompt_version,content").eq("session_id", sid).execute().data
     logs = db.table("run_logs").select("node,status,attempt_id,prompt_version").eq("session_id", sid).execute().data
     return {
         "attempts": [{"attempt_no": a["attempt_no"], "mode": a["mode"], "score": a["score"],
-                      "feedback_keys": sorted((a["feedback"] or {}).keys())} for a in attempts],
+                      "feedback_keys": sorted((a["feedback"] or {}).keys()),
+                      "weakness_tags": a["weakness_tags"]} for a in attempts],
         "reports": [{"type": r["type"], "llm_model": r["llm_model"], "prompt_version": r["prompt_version"],
                      "attempts_count": r["content"].get("attempts_count")} for r in reports],
         "run_logs": {f"{n}/{s}": k for (n, s), k in Counter((r["node"], r["status"]) for r in logs).items()},
@@ -127,6 +129,8 @@ def main():
         "feedback_stored_in_attempts": all(a["feedback_keys"] for a in out["db"]["attempts"]),
         "feedback_logs_linked_to_attempts": out["db"]["feedback_logs_linked"],
         "answers_within_15s": max(t["sec"] for t in ok) <= 15,
+        "weakness_tagging_ran_for_every_answer": out["db"]["run_logs"].get("weakness_tagging/success") == 3,
+        "tags_not_in_the_answer_response": all("weakness_tags" not in (t.get("evaluation") or {}) for t in turns),
     }
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "e2e.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

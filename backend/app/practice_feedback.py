@@ -20,10 +20,9 @@ from app import persona as personas
 from app import prompts, rubric
 from app.errors import ApiError
 from app.evaluation import _quoted, _squash
-from app.llm_config import llm_model
+from app.llm_config import PROMPT_VERSION, llm_model
 from app.run_log import log_node, text_summary
 
-FEEDBACK_PROMPT_VERSION = "v4"   # bump with prompts/answer_feedback.txt, feedback_reword.txt or SCHEMA; add a row to docs/VERSIONS.md 7번
 MAX_STRENGTHS = 1
 MAX_IMPROVEMENTS = 2
 MAX_TRIES = 2
@@ -149,7 +148,7 @@ async def neutral_feedback(
     model = llm_model()
     llm = llm or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY"))
     async with log_node(
-        "answer_feedback", user_id=user_id, session_id=session_id, model=model, prompt_version=FEEDBACK_PROMPT_VERSION,
+        "answer_feedback", user_id=user_id, session_id=session_id, model=model, prompt_version=PROMPT_VERSION,
         input_summary={"job": job, "competency_id": competency_id, "score": evaluation["competency"]["score"],
                        "previous": previous is not None, **text_summary(transcript)},
     ) as run:
@@ -199,7 +198,7 @@ async def reword_feedback(
     llm = llm or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY"))
     async with log_node(
         "feedback_persona", user_id=user_id, session_id=session_id, model=model,
-        prompt_version=personas.PERSONA_VERSION, input_summary={"persona": persona},
+        prompt_version=PROMPT_VERSION, input_summary={"persona": persona},
     ) as run:
         out = await _chat(llm, model, f"{REWORD_PROMPT}\n\n{personas.style(persona, 'feedback')}",
                           json.dumps(plain, ensure_ascii=False), "reworded_feedback", schema, run)
