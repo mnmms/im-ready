@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
 import { getCamera, hasVideo } from './camera'
-import { baseline, deviations, features, isAway, summarize, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
+import { baseline, deviations, features, isAway, summarize, THRESHOLDS, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
 // frames into the `vision` summary for the upload (F10-2). The engine (about 9 MB) is ours; the model files (about
@@ -17,6 +17,13 @@ const MODELS = 'https://storage.googleapis.com/mediapipe-models'
 // F10-1 measured Face + Pose at about 34 ms a frame (just over 30 fps) with nothing else running. Shoulder tilt
 // changes slowly, so Pose runs on every 3rd frame and the frames in between keep its last result.
 const POSE_EVERY = 3
+// The models run on the page's main thread, so analysing every camera frame (30 fps x about 34 ms) leaves no time for
+// the screen: the video, the outline and dragging stutter. Frames are analysed at most every MIN_GAP_MS and the gap
+// grows with the measured cost, keeping analysis to about 40% of the time. F10-1 judged as well at 17 fps as at 28.
+const MIN_GAP_MS = 50 // with a 30 fps camera this lands at about 15 fps (the next camera frame after the gap)
+const BUSY_SHARE = 0.4
+const MAX_GAP_MS = 250 // never fewer than 4 analysed frames a second, or a 1.5 s look-away has too few frames
+const WARMUP_FRAMES = 3
 const BASELINE_MS = 3000
 const MIN_FACE_RATIO = 0.6 // a baseline needs the face in most of its frames
 // Face Landmarker points around the face, in order (MediaPipe's FACE_OVAL connections), for the outline on screen
@@ -120,10 +127,23 @@ let video: HTMLVideoElement | null = null
 let running = false
 let sinks: Frame[][] = []
 
-async function ensureRunning(): Promise<boolean> {
+// Callers that arrive while the models load (the face guide, its outline, the check panel) share one start; starting
+// one loop each ran the models two or three times per frame
+let starting: { stream: MediaStream; done: Promise<boolean> } | null = null
+
+function ensureRunning(): Promise<boolean> {
   const stream = getCamera().stream
-  if (!hasVideo(stream)) return false
-  if (running && video?.srcObject === stream) return true
+  if (!hasVideo(stream)) return Promise.resolve(false)
+  if (running && video?.srcObject === stream) return Promise.resolve(true)
+  if (starting?.stream === stream) return starting.done
+  const done = start(stream).finally(() => {
+    if (starting?.done === done) starting = null
+  })
+  starting = { stream, done }
+  return done
+}
+
+async function start(stream: MediaStream): Promise<boolean> {
   set({ status: 'loading' })
   const m = await loadModels()
   if (!m) {
@@ -145,15 +165,18 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
   let lastTime = -1
   let n = 0
   let pose: PoseResult | null = null
+  let nextAt = 0
+  let cost = 0 // smoothed ms per analysed frame
   const tick = () => {
     // the camera closed or changed: stop; the next user of the loop starts a new one
     if (getCamera().stream !== stream || !hasVideo(stream)) {
-      running = false
+      if (video === v) running = false // a newer loop on the new stream keeps running
       return
     }
-    if (v.currentTime !== lastTime && (sinks.length || liveListeners.size || debug.on)) {
+    const now = performance.now()
+    if (now >= nextAt && v.currentTime !== lastTime && (sinks.length || liveListeners.size || debug.on)) {
       lastTime = v.currentTime
-      const t = performance.now()
+      const t = now
       try {
         const face = m.face.detectForVideo(v, t)
         if (n++ % POSE_EVERY === 0) pose = m.pose.detectForVideo(v, t)
@@ -171,10 +194,14 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
           }
           liveListeners.forEach((l) => l(live))
         }
-        if (debug.on) showDebugFrame(f, t, away)
+        // the first frames set up the GPU (seconds); an outlier like that would hold the next frame back for long
+        const spent = performance.now() - t
+        if (n > WARMUP_FRAMES && spent < MAX_GAP_MS) cost = cost ? cost * 0.8 + spent * 0.2 : spent
+        if (debug.on) showDebugFrame(f, t, away, cost)
       } catch {
         // a dropped frame is fine; the summary uses the frames it has
       }
+      nextAt = performance.now() + Math.min(MAX_GAP_MS, Math.max(MIN_GAP_MS, cost / BUSY_SHARE))
     }
     requestAnimationFrame(tick)
   }
@@ -248,7 +275,9 @@ export interface VisionDebug {
   frame: Frame | null // the latest frame
   away: boolean | null // its judgement; null before the face guide sets a baseline
   dev: ReturnType<typeof deviations> // how far it is from the baseline on each check
+  ms: number // smoothed analysis time per frame (Face + Pose on the main thread)
   awayFor: number // ms the current away run has lasted (counts as one away once it reaches THRESHOLDS.awayMinMs)
+  broken: { ms: number; blink: boolean } | null // the last away run that ended before it counted, and whether a blink ended it
   history: { t: number; mark: Mark }[] // the last 10 s, for the strip
   answerFrames: number // frames gathered for the answer being recorded
   tally: VisionSummary | null // the summary so far while an answer is recorded
@@ -258,7 +287,7 @@ export interface VisionDebug {
 
 const HISTORY_MS = 10_000
 const DEBUG_OFF: VisionDebug = {
-  on: false, fps: 0, frame: null, away: null, dev: null, awayFor: 0, history: [], answerFrames: 0, tally: null, last: null, lastAt: null,
+  on: false, fps: 0, frame: null, away: null, dev: null, ms: 0, awayFor: 0, broken: null, history: [], answerFrames: 0, tally: null, last: null, lastAt: null,
 }
 let debug = DEBUG_OFF
 const debugListeners = new Set<() => void>()
@@ -280,7 +309,8 @@ let fpsFrom = 0
 let shownAt = 0
 let awayFrom: number | null = null
 let history: { t: number; mark: Mark }[] = []
-function showDebugFrame(f: Frame, t: number, away: boolean | null) {
+let broken: VisionDebug['broken'] = null
+function showDebugFrame(f: Frame, t: number, away: boolean | null, ms: number) {
   fpsFrames++
   if (t - fpsFrom >= 1000) {
     setDebug({ fps: Math.round((fpsFrames * 1000) / (t - fpsFrom)) })
@@ -291,11 +321,15 @@ function showDebugFrame(f: Frame, t: number, away: boolean | null) {
   history.push({ t, mark })
   while (history.length && t - history[0].t > HISTORY_MS) history.shift()
   if (away || !f.face) awayFrom ??= t
-  else awayFrom = null
+  else {
+    // one facing frame ends the run (summarize() counts the same way); keep why, to see runs that never reach 1.5 s
+    if (awayFrom !== null && t - awayFrom < THRESHOLDS.awayMinMs) broken = { ms: t - awayFrom, blink: (f.blink ?? 0) > THRESHOLDS.blink }
+    awayFrom = null
+  }
   if (t - shownAt < 200) return
   shownAt = t
   setDebug({
-    frame: f, away, dev: state.base ? deviations(f, state.base) : null, awayFor: awayFrom === null ? 0 : t - awayFrom,
+    frame: f, away, dev: state.base ? deviations(f, state.base) : null, ms: Math.round(ms), broken, awayFor: awayFrom === null ? 0 : t - awayFrom,
     history: [...history], answerFrames: answerFrames?.length ?? 0,
     tally: answerFrames?.length ? summarize(answerFrames, state.base) : null,
   })
@@ -316,8 +350,10 @@ export function resetVision() {
   debug = DEBUG_OFF
   history = []
   awayFrom = null
+  broken = null
   capture = null
   sinks = []
+  starting = null
   liveListeners.clear()
   answerFrames = null
   answerStream = null
