@@ -2,7 +2,6 @@ import { Chip, Gnb, PageTitle } from '../components/Layout'
 import { to } from '../router'
 
 // Design reference for the failure states in docs/PRD.md 4번 (예외·실패 분기). Each screen shows its own state where it happens.
-// TODO(F1-5, F2-3, F4-2): render these inline from the screen that hits the error instead of this gallery
 const ERRORS = [
   ['공고', '공고를 불러오지 못했어요', '공고가 마감됐거나 링크가 맞지 않을 수 있어요. 공고 내용을 복사해 붙여넣어 주세요.', '텍스트로 붙여넣기', 'upload'],
   ['준비', '마이크를 쓸 수 없어요', '브라우저 주소창 왼쪽 자물쇠 아이콘 → 마이크 → 허용을 누른 뒤 새로고침해 주세요.', '다시 확인', 'prepare'],

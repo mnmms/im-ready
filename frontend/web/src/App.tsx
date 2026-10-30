@@ -9,7 +9,7 @@ import Upload from './screens/Upload'
 const DESIGN_W = 1440
 const DESIGN_H = 900
 const FIT_MIN_WIDTH = 1024
-const LONG_ROUTES = new Set(['report'])
+const LONG_ROUTES = new Set(['report', 'practice/report'])
 
 function useFitZoom(route: string) {
   useLayoutEffect(() => {

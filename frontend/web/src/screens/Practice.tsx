@@ -4,16 +4,16 @@ import { QuestionCard, Stage } from '../components/Interview'
 import { useQuestions } from '../questions'
 import { Chip, FlowHeader } from '../components/Layout'
 import { to } from '../router'
-import { countAttempt, goToQuestion, useSession } from '../session'
+import { addAnswer, goToQuestion, MAX_ATTEMPTS, useEndPractice, useSession } from '../session'
 
 const PERSONA_LABELS = { friendly: '친절한 관리자', strict: '엄격한 관리자' }
 
-export function PracticeHeader() {
+export function PracticeHeader({ step = 3 }: { step?: 3 | 4 }) {
   const { draft } = useSession()
   const { index, questions } = useQuestions()
   return (
     <FlowHeader
-      step={3}
+      step={step}
       meta={
         <>
           <Chip>{PERSONA_LABELS[draft.persona]}</Chip>
@@ -29,15 +29,20 @@ export function PracticeHeader() {
 // The practice screen body; the feedback dialog shows it behind the dim with `backdrop`
 export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
   const { session, questions, index, question } = useQuestions()
-  const { attempts } = useSession()
+  const { answers } = useSession()
   const [guide, setGuide] = useState(false)
-  // After the upload the immediate feedback opens over this screen (F4-2 fills in the evaluation)
-  const answer = useAnswer(backdrop ? null : (session?.session_id ?? null), question.id, () => {
-    countAttempt(question.id)
+  const finish = useEndPractice()
+  // After the upload the immediate feedback opens over this screen
+  const answer = useAnswer(backdrop ? null : (session?.session_id ?? null), question.id, (result) => {
+    addAnswer(question.id, result)
     location.hash = to('practice/feedback')
   })
   const recording = backdrop || answer.phase === 'recording'
+  // The upload takes 10-20 s and its result belongs to this question, so the question cannot change meanwhile
+  const busy = recording || answer.phase === 'uploading'
   const last = index === questions.length - 1
+  const tries = answers[question.id]?.length ?? 0
+  const error = answer.error || finish.error
 
   return (
     <div className="cols fit-row fit">
@@ -49,6 +54,7 @@ export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
           leftMs={answer.leftMs}
           audioUrl={answer.audioUrl}
           audioFailed={answer.audioFailed}
+          autoPlay={tries === 0} // coming back from the feedback must not read the same question again
           heading={!backdrop}
         >
           <div className="ctl">
@@ -58,42 +64,49 @@ export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
               </button>
             ) : answer.phase === 'uploading' ? (
               <button type="button" className="btn-primary" disabled>
-                답변 올리는 중…
+                답변 분석하는 중…
               </button>
             ) : answer.phase === 'failed' ? (
               <>
-                <button type="button" className="btn-primary" onClick={answer.retryUpload}>
-                  다시 올리기
-                </button>
-                <button type="button" className="btn" onClick={answer.start}>
+                {answer.canRetryUpload && (
+                  <button type="button" className="btn-primary" onClick={answer.retryUpload}>
+                    다시 올리기
+                  </button>
+                )}
+                <button type="button" className={answer.canRetryUpload ? 'btn' : 'btn-primary'} onClick={answer.start}>
                   다시 녹음
                 </button>
               </>
             ) : (
-              <button type="button" className="btn-primary" onClick={answer.start} disabled={!session}>
+              <button type="button" className="btn-primary" onClick={answer.start} disabled={!session || tries >= MAX_ATTEMPTS}>
                 시작하기
               </button>
             )}
-            <button
-              type="button"
-              className="btn"
-              disabled={answer.phase === 'uploading' || recording}
-              onClick={() => (last ? (location.hash = to('practice/done')) : goToQuestion(index + 1))}
-            >
+            <button type="button" className="btn" disabled={busy} onClick={() => (last ? void finish.end() : goToQuestion(index + 1))}>
               이 질문 건너뛰기
             </button>
+            {tries > 0 && !busy && (
+              <a className="btn" href={to('practice/feedback')}>
+                피드백 다시 보기
+              </a>
+            )}
             <button type="button" className="btn keep-slot" hidden={!recording} onClick={answer.restart}>
               처음부터 다시 답변
             </button>
           </div>
+          {tries >= MAX_ATTEMPTS && !backdrop && (
+            <p className="sub">
+              이 질문은 {MAX_ATTEMPTS}번 모두 연습했어요. <a href={to('practice/report')}>질문 리포트</a>에서 변화를 확인하거나 다른 질문을 골라 연습할 수 있어요.
+            </p>
+          )}
           {!session && !backdrop && (
             <p className="sub">
               시안 질문이에요. <a href={to('upload')}>서류 업로드</a>부터 시작하면 내 질문으로 녹음할 수 있어요.
             </p>
           )}
-          {answer.error && (
+          {error && (
             <p role="alert" className="error">
-              {answer.error}
+              {error}
             </p>
           )}
         </QuestionCard>
@@ -106,15 +119,15 @@ export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
           </div>
           <ol className="item-list stack-sm fit-list">
             {questions.map((x, i) => {
-              const tries = attempts[x.id] ?? 0
+              const done = answers[x.id] ?? []
+              const lastScore = done.at(-1)?.evaluation.competency.score
               return (
                 <li key={x.id} aria-current={i === index ? 'true' : undefined}>
-                  <button type="button" className="item-btn" disabled={recording} onClick={() => goToQuestion(i)}>
+                  <button type="button" className="item-btn" disabled={busy} onClick={() => goToQuestion(i)}>
                     <span>
                       <strong>{i + 1}</strong> {x.competency}
                     </span>
-                    {/* TODO(F4-2): the last score next to the attempt count */}
-                    <Chip kind={i === index ? 'primary' : ''}>{tries ? `시도 ${tries}` : i === index ? '지금' : '대기'}</Chip>
+                    <Chip kind={i === index ? 'primary' : ''}>{done.length ? `시도 ${done.length} · ${lastScore}점` : i === index ? '지금' : '대기'}</Chip>
                   </button>
                 </li>
               )

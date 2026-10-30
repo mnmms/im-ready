@@ -59,10 +59,12 @@ export default function Real() {
                   </button>
                 ) : answer.phase === 'failed' ? (
                   <>
-                    <button type="button" className="btn-primary" onClick={answer.retryUpload}>
-                      다시 올리기
-                    </button>
-                    <button type="button" className="btn" onClick={answer.start}>
+                    {answer.canRetryUpload && (
+                      <button type="button" className="btn-primary" onClick={answer.retryUpload}>
+                        다시 올리기
+                      </button>
+                    )}
+                    <button type="button" className={answer.canRetryUpload ? 'btn' : 'btn-primary'} onClick={answer.start}>
                       다시 녹음
                     </button>
                   </>

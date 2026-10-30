@@ -2,7 +2,7 @@ import { Chip, Gnb, PageTitle, Placeholder } from '../components/Layout'
 import { to } from '../router'
 import { restartPractice } from '../session'
 
-// TODO(F4-2, F7-2): rows come from comparing the first and the latest attempt of the same question
+// TODO(F7-2): rows come from comparing the first and the latest attempt of the same question
 const ROWS = [
   ['STAR 구조', '결과(R) 없음', '상황 → 과제 → 행동 → 결과', '완성'],
   ['근거 수치', '없음', '정확도 71% → 84%', '추가'],

@@ -21,13 +21,14 @@ type QuestionCardProps = {
   leftMs?: number
   audioUrl?: string
   audioFailed?: boolean
+  autoPlay?: boolean
   // false when the card sits behind a dialog and the dialog owns the page heading
   heading?: boolean
   children: ReactNode
 }
 
 // The question with its timer and answer controls; the timer keeps its slot before recording starts
-export function QuestionCard({ question, recording, leftMs = MAX_ANSWER_MS, audioUrl = '', audioFailed = false, heading = true, children }: QuestionCardProps) {
+export function QuestionCard({ question, recording, leftMs = MAX_ANSWER_MS, audioUrl = '', audioFailed = false, autoPlay = true, heading = true, children }: QuestionCardProps) {
   const audio = useRef<HTMLAudioElement>(null)
   function replay() {
     if (!audio.current) return
@@ -46,7 +47,7 @@ export function QuestionCard({ question, recording, leftMs = MAX_ANSWER_MS, audi
           <span className="timer" role="timer" aria-label={`남은 시간 ${left}`} hidden={!recording}>
             {left}
           </span>
-          {audioUrl && <audio ref={audio} src={audioUrl} autoPlay aria-label="질문 음성" />}
+          {audioUrl && <audio ref={audio} src={audioUrl} autoPlay={autoPlay} aria-label="질문 음성" />}
           <button type="button" className="btn" onClick={replay} disabled={!audioUrl}>
             질문 다시 듣기
           </button>

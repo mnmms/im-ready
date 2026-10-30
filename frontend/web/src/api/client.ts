@@ -1,8 +1,17 @@
-import { mockCreateSession, mockRedactResume } from './mock'
+import { mockCreateSession, mockQuestionReport, mockRedactResume, mockSubmitAnswer } from './mock'
 import { getToken } from './token'
-import type { CreateSessionInput, EndReason, ResumeRedacted, SessionCreated } from './types'
+import type { AnswerResult, CreateSessionInput, EndReason, QuestionReport, ResumeRedacted, SessionCreated } from './types'
 
 const isMock = () => import.meta.env.VITE_USE_MOCK === 'true'
+
+// Carries the status so a screen can tell "try again" (5xx) from "this request will never pass" (4xx)
+export class HttpError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
 
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   let res: Response
@@ -16,7 +25,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
   }
   if (!res.ok) {
     const data = await res.json().catch(() => null)
-    throw new Error(data?.error?.message ?? '요청에 실패했습니다.')
+    throw new HttpError(res.status, data?.error?.message ?? '요청에 실패했습니다.')
   }
   return res
 }
@@ -50,12 +59,17 @@ export async function fetchQuestionAudio(sessionId: string, questionId: string):
   return URL.createObjectURL(await res.blob())
 }
 
-export async function submitAnswer(sessionId: string, questionId: string, audio: Blob): Promise<void> {
-  if (isMock()) return
+export async function submitAnswer(sessionId: string, questionId: string, audio: Blob): Promise<AnswerResult> {
+  if (isMock()) return mockSubmitAnswer(questionId)
   const body = new FormData()
   body.append('question_id', questionId)
   body.append('audio', audio, 'answer.webm')
-  await call(`/sessions/${sessionId}/answers`, { method: 'POST', body })
+  return (await call(`/sessions/${sessionId}/answers`, { method: 'POST', body })).json()
+}
+
+export async function fetchQuestionReport(sessionId: string, questionId: string): Promise<QuestionReport> {
+  if (isMock()) return mockQuestionReport(questionId)
+  return (await call(`/sessions/${sessionId}/questions/${questionId}/report`)).json()
 }
 
 export async function endSession(sessionId: string, reason: EndReason): Promise<void> {

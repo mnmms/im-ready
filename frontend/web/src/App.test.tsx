@@ -151,6 +151,59 @@ test('practice: answer, then the feedback dialog opens; next question moves on',
   expect(await screen.findByRole('heading', { level: 1, name: /의견이 달랐을 때/ })).toBeTruthy()
 })
 
+const answerOnce = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(await screen.findByRole('button', { name: '시작하기' }))
+  await user.click(await screen.findByRole('button', { name: '답변 완료' }))
+  return screen.findByRole('dialog', { name: '답변 피드백' })
+}
+
+test('practice: a second attempt shows the comparison, the report and the summary', async () => {
+  const user = await startInterview(/연습용/)
+  await answerOnce(user)
+  expect(screen.queryByText('지난 시도와 비교')).toBeNull()
+  await user.click(screen.getByRole('link', { name: /다시 말하기/ }))
+  await answerOnce(user)
+  expect(screen.getByText('시도 2 / 5')).toBeTruthy()
+  expect(screen.getByText('지난 시도보다 +1')).toBeTruthy()
+  expect(screen.getByText('지난 시도와 비교')).toBeTruthy()
+  expect(screen.getByText(/캐시를 고친 뒤/)).toBeTruthy()
+
+  await user.click(screen.getByRole('link', { name: '질문 리포트 보기' }))
+  expect(await screen.findByRole('img', { name: '시도별 내용 점수: 1회 2점, 2회 3점' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: '이 질문 다시 연습 (3번 남음)' })).toBeTruthy()
+
+  await go('practice/feedback')
+  await user.click(await screen.findByRole('button', { name: '연습 마치기' }))
+  expect(await screen.findByText(/질문 1개에 답하고 4개는 건너뛰었어요/)).toBeTruthy()
+  expect(screen.getByText('2 → 3 / 5')).toBeTruthy()
+
+  await user.click(screen.getByRole('link', { name: '질문 리포트' }))
+  expect(await screen.findByRole('link', { name: '연습 결과로 돌아가기' })).toBeTruthy()
+  expect(screen.queryByRole('link', { name: /다시 연습/ })).toBeNull()
+})
+
+test('practice: after five attempts the question takes no more answers', async () => {
+  const user = await startInterview(/연습용/)
+  for (let n = 1; n <= 4; n++) {
+    await answerOnce(user)
+    await user.click(screen.getByRole('link', { name: /다시 말하기/ }))
+  }
+  await answerOnce(user)
+  expect((screen.getByRole('button', { name: '다시 말하기 (5번 모두 함)' }) as HTMLButtonElement).disabled).toBe(true)
+  await user.click(screen.getByRole('link', { name: '피드백을 닫고 같은 질문 화면에 머무르기' }))
+  expect((await screen.findByRole('button', { name: '시작하기' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByText(/5번 모두 연습했어요/)).toBeTruthy()
+})
+
+test('practice: skipping the last question ends the session before the summary', async () => {
+  const user = await startInterview(/연습용/)
+  for (let n = 1; n <= 5; n++) {
+    await screen.findByText(`질문 ${n} / 5`)
+    await user.click(button('이 질문 건너뛰기'))
+  }
+  expect(await screen.findByText(/질문 0개에 답하고 5개는 건너뛰었어요/)).toBeTruthy()
+})
+
 test('real: five answers in a row end the session on the analysis screen', async () => {
   const user = await startInterview(/실전용/)
   for (let n = 1; n <= 5; n++) {

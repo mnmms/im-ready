@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from 'react'
-import { createSession, endSession, fetchQuestionAudio } from './api/client'
-import type { CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
+import { useState, useSyncExternalStore } from 'react'
+import { createSession, endSession, fetchQuestionAudio, HttpError } from './api/client'
+import type { AnswerResult, CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
+import { to } from './router'
 
 // State shared by the hash-routed screens: the documents and choices entered on upload/setup,
 // the session POST /sessions returns, and where the user is in the questions. Kept in memory only
@@ -27,7 +28,8 @@ interface State {
   error: string
   audioReady: boolean // every question audio is fetched (or failed), so the questions start without buffering
   index: number // current question
-  attempts: Record<string, number> // uploaded answers per question id
+  answers: Record<string, AnswerResult[]> // uploaded answers per question id, oldest first
+  ended: boolean // POST /sessions/{id}/end succeeded, so answers are refused (409 SESSION_ENDED)
 }
 
 // Same limit as POST /sessions (API.md section 1)
@@ -52,7 +54,8 @@ const INITIAL: State = {
   error: '',
   audioReady: false,
   index: 0,
-  attempts: {},
+  answers: {},
+  ended: false,
 }
 
 let state = INITIAL
@@ -117,7 +120,7 @@ function clearAudio() {
 export function startSession() {
   const id = ++request
   clearAudio()
-  set({ session: null, creating: true, error: '', audioReady: false, index: 0, attempts: {} })
+  set({ session: null, creating: true, error: '', audioReady: false, index: 0, answers: {}, ended: false })
   createSession(toInput(state.draft)).then(
     (s) => {
       if (id !== request) return
@@ -139,12 +142,34 @@ export function goToQuestion(index: number) {
   set({ index })
 }
 
-export function countAttempt(questionId: string) {
-  set({ attempts: { ...state.attempts, [questionId]: (state.attempts[questionId] ?? 0) + 1 } })
+export function addAnswer(questionId: string, answer: AnswerResult) {
+  set({ answers: { ...state.answers, [questionId]: [...(state.answers[questionId] ?? []), answer] } })
 }
 
 export async function finishSession(reason: EndReason = 'user_stop') {
-  if (state.session) await endSession(state.session.session_id, reason)
+  if (!state.session || state.ended) return
+  try {
+    await endSession(state.session.session_id, reason)
+  } catch (e) {
+    // A lost response can leave the session already ended, so the retry gets 409 SESSION_ENDED
+    if (!(e instanceof HttpError && e.status === 409)) throw e
+  }
+  set({ ended: true })
+}
+
+// Ends the session before the practice summary
+export function useEndPractice() {
+  const [error, setError] = useState('')
+  async function end() {
+    setError('')
+    try {
+      await finishSession('user_stop')
+      location.hash = to('practice/done')
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }
+  return { end, error }
 }
 
 // Tests start from an empty state
