@@ -146,11 +146,6 @@ export function isTilted(f: Frame, b: Baseline | null): boolean {
 // measured from it, so a baseline taken with the head on one side makes sitting straight look tilted. Absolute values
 // here (no baseline yet), with the same per-frame limits: in the F10-1 recordings people sitting straight held the
 // head within 1° and the shoulders within 2°. Medians over the capture, so a moment's movement does not fail it.
-export function uprightPosture(f: Frame): boolean {
-  if (f.pose && Math.abs(f.tilt ?? 0) > POSTURE.shoulder) return false
-  return !(f.face && Math.abs(f.roll ?? 0) > POSTURE.headFrame)
-}
-
 export function baselineTilted(frames: Frame[]): boolean {
   const shoulders = frames.filter((f) => f.pose).map((f) => Math.abs(f.tilt ?? 0))
   const heads = frames.filter((f) => f.face).map((f) => Math.abs(f.roll ?? 0))

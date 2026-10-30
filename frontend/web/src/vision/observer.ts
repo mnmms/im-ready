@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
 import { getCamera, hasVideo } from './camera'
-import { baseline, baselineTilted, deviations, features, isAway, isTilted, postureOf, uprightPosture, summarize, THRESHOLDS, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
+import { baseline, baselineTilted, deviations, features, isAway, isTilted, postureOf, summarize, THRESHOLDS, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
 // frames into the `vision` summary for the upload (F10-2). The engine (about 9 MB) is ours; the model files (about
@@ -36,7 +36,7 @@ interface State {
   status: VisionStatus
   base: Baseline | null
   baseFrames: number // frames the baseline was taken from
-  capture: { progress: number; faceRatio: number; tilted: boolean } | null // while the face guide takes the baseline (0-1; tilted: the posture right now)
+  capture: { progress: number; faceRatio: number } | null // while the face guide takes the baseline (0-1)
 }
 
 const IDLE: State = { status: 'idle', base: null, baseFrames: 0, capture: null }
@@ -184,7 +184,7 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
         const f = features(face, pose, v.videoWidth, v.videoHeight, t)
         sinks.forEach((s) => s.push(f))
         const away = state.base ? isAway(f, state.base) : null
-        if (capture) showCapture(t, f)
+        if (capture) showCapture(t)
         if (liveListeners.size) {
           const lm = face.faceLandmarks?.[0]
           const pl = pose?.landmarks?.[0]
@@ -244,17 +244,11 @@ export function cancelAnswer() {
 // state.capture so the screen can draw it.
 let capture: { start: number; frames: Frame[]; shownAt: number } | null = null
 
-function showCapture(t: number, f: Frame) {
+function showCapture(t: number) {
   if (!capture || t - capture.shownAt < 100) return
   capture.shownAt = t
-  const faced = capture.frames.filter((x) => x.face).length
-  set({
-    capture: {
-      progress: Math.min(1, (t - capture.start) / BASELINE_MS),
-      faceRatio: capture.frames.length ? faced / capture.frames.length : 0,
-      tilted: !uprightPosture(f),
-    },
-  })
+  const faced = capture.frames.filter((f) => f.face).length
+  set({ capture: { progress: Math.min(1, (t - capture.start) / BASELINE_MS), faceRatio: capture.frames.length ? faced / capture.frames.length : 0 } })
 }
 
 // 'tilted': the shoulders or the head leaned during the capture, so it is not kept (features.ts baselineTilted)
@@ -264,7 +258,7 @@ export async function captureBaseline(): Promise<'ok' | 'no-face' | 'tilted' | '
   // a new baseline changes what counts as away, so the check panel's away count starts over with it
   resetAwayCount()
   capture = { start: performance.now(), frames, shownAt: 0 }
-  set({ capture: { progress: 0, faceRatio: 0, tilted: false } })
+  set({ capture: { progress: 0, faceRatio: 0 } })
   sinks.push(frames)
   await new Promise((r) => window.setTimeout(r, BASELINE_MS))
   sinks = sinks.filter((s) => s !== frames)

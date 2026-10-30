@@ -3,10 +3,10 @@ import { useCamera } from '../vision/camera'
 import { getVision, watchLive, type LiveFrame, type Point } from '../vision/observer'
 
 // The face outline and shoulder line drawn over the face-guide camera (F10-3), so the person sees that the face is
-// found and what the baseline step is doing: blue while the baseline is taken, then green when facing the screen
-// with the posture of the baseline, orange when looking away or sitting tilted from it. Drawn straight onto a canvas each frame; React only hears when facing/away changes.
+// found and what the baseline step is doing: blue while the baseline is taken, then the outline green when facing the
+// screen and orange when looking away, and the shoulder line green when sitting straight and orange when tilted. Drawn straight onto a canvas each frame; React only hears when facing/away changes.
 
-export type FaceState = 'front' | 'away' | 'tilted' | 'both' | 'none' // both: looking away and tilted
+export type FaceState = 'front' | 'away' | 'tilted' | 'none'
 
 const COLORS = { capture: '#2f6fed', front: '#16a34a', away: '#f59e0b', idle: '#ffffff' }
 
@@ -38,23 +38,21 @@ export default function FaceOverlay({ onState }: { onState?: (s: FaceState) => v
       const scale = Math.max(w / live.width, h / live.height)
       const ox = (w - live.width * scale) / 2, oy = (h - live.height * scale) / 2
       const at = (p: Point) => [ox + p.x * live.width * scale, oy + p.y * live.height * scale] as const
-      // facing the screen is not enough: a posture tilted from the baseline is flagged too
-      const state: FaceState = !live.oval ? 'none'
-        : live.away && live.tilted ? 'both'
-        : live.away ? 'away'
-        : live.tilted ? 'tilted'
-        : 'front'
-      const color = getVision().capture ? COLORS.capture : live.away === null ? COLORS.idle : state === 'front' ? COLORS.front : COLORS.away
-      ctx.strokeStyle = color
+      // one thing per mark: the face outline is the gaze, the shoulder line the posture; the gaze wins the one-line state
+      const state: FaceState = !live.oval ? 'none' : live.away ? 'away' : live.tilted ? 'tilted' : 'front'
+      const capturing = !!getVision().capture
+      const tone = (bad: boolean | null) => (capturing ? COLORS.capture : bad === null ? COLORS.idle : bad ? COLORS.away : COLORS.front)
       ctx.lineWidth = 3
       ctx.lineJoin = 'round'
       if (live.oval) {
+        ctx.strokeStyle = tone(live.away)
         ctx.beginPath()
         live.oval.forEach((p, i) => (i ? ctx.lineTo(...at(p)) : ctx.moveTo(...at(p))))
         ctx.closePath()
         ctx.stroke()
       }
       if (live.shoulders) {
+        ctx.strokeStyle = tone(live.tilted)
         ctx.beginPath()
         ctx.moveTo(...at(live.shoulders[0]))
         ctx.lineTo(...at(live.shoulders[1]))

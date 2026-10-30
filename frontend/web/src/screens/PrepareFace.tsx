@@ -56,21 +56,13 @@ export default function PrepareFace() {
   const badge = camera.status !== 'on'
     ? null
     : cap
-      ? {
-          kind: 'capture',
-          text: `정면 기준 재는 중 · ${(cap.progress * 3).toFixed(1)} / 3초 · 얼굴 인식 ${Math.round(cap.faceRatio * 100)}%` +
-            (cap.tilted ? ' · 자세를 바로 해 주세요' : ''),
-        }
-      : vision.base
-        ? face === 'none'
-          ? { kind: 'none', text: '얼굴을 찾고 있어요' }
-          : face === 'front'
-            ? { kind: 'front', text: '지금 정면을 보고 있어요' }
-            : face === 'tilted'
-              ? { kind: 'away', text: '자세가 기울었어요 · 어깨와 머리를 바로 해 주세요' }
-              : face === 'both'
-                ? { kind: 'away', text: '시선과 자세를 맞춰 주세요' }
-                : { kind: 'away', text: '시선이 벗어났어요' }
+      ? { kind: 'capture', text: `정면 기준 재는 중 · ${(cap.progress * 3).toFixed(1)} / 3초` }
+      : vision.base && face !== 'none'
+        ? face === 'front'
+          ? { kind: 'front', text: '정면을 보고 있어요' }
+          : face === 'away'
+            ? { kind: 'away', text: '시선이 벗어났어요' }
+            : { kind: 'away', text: '자세가 기울었어요' }
         : null
   return (
     <div className="screen">
@@ -95,7 +87,7 @@ export default function PrepareFace() {
             <b className="bl" aria-hidden="true" />
             <b className="br" aria-hidden="true" />
           </div>
-          <p role="status" className="sub">
+          <p role="status">
             {message}
           </p>
           {refit && (
