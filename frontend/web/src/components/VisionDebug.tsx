@@ -36,25 +36,28 @@ export default function VisionDebug() {
   useEffect(() => {
     if (d.on && camera.status === 'on') keepObserving()
   }, [d.on, camera.status, camera.stream])
-  // dragged by its title bar, so it can sit beside the face while looking at the screen
+  // dragged by its title bar, so it can sit beside the face while looking at the screen. The drag moves the box
+  // directly (no re-render per mouse move); the place is kept in state when the drag ends.
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
-  const drag = useRef<{ dx: number; dy: number } | null>(null)
+  const drag = useRef<{ dx: number; dy: number; x: number; y: number } | null>(null)
   if (!d.on) return null
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return
     const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
-    drag.current = { dx: e.clientX - box.left, dy: e.clientY - box.top }
+    drag.current = { dx: e.clientX - box.left, dy: e.clientY - box.top, x: box.left, y: box.top }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return
-    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
-    const x = Math.min(Math.max(0, e.clientX - drag.current.dx), window.innerWidth - box.width)
+    const panel = e.currentTarget.parentElement as HTMLElement
+    const x = Math.min(Math.max(0, e.clientX - drag.current.dx), window.innerWidth - panel.offsetWidth)
     const y = Math.min(Math.max(0, e.clientY - drag.current.dy), window.innerHeight - 40)
-    setPos({ x, y })
+    Object.assign(drag.current, { x, y })
+    Object.assign(panel.style, { left: `${x}px`, top: `${y}px`, bottom: 'auto' })
   }
   const onUp = () => {
+    if (drag.current) setPos({ x: drag.current.x, y: drag.current.y })
     drag.current = null
   }
   const f = d.frame
@@ -74,7 +77,7 @@ export default function VisionDebug() {
         </button>
       </div>
       <div className="vd-sub">
-        카메라 {camera.status} · 모델 {vision.status} · {d.fps} fps
+        카메라 {camera.status} · 모델 {vision.status} · 분석 {d.fps} fps · 프레임당 {d.ms}ms
       </div>
 
       <section>
@@ -98,6 +101,7 @@ export default function VisionDebug() {
         <div className="vd-sub">
           깜빡임 {n(f?.blink, 2)} (0.5 넘으면 눈 판정 제외) · 어깨 기울기 {f?.pose ? `${n(Math.abs(f.tilt ?? 0))}°` : '안 보임'} (3° 넘으면 안내)
         </div>
+        <div className="vd-sub">고개 갸우뚱 {f?.face ? `${n(Math.abs(f.roll ?? 0))}°` : '-'} (참고용, 아직 판정에 안 씀)</div>
       </section>
 
       <section>
@@ -105,6 +109,12 @@ export default function VisionDebug() {
         <div className="vd-sub">
           {d.awayFor > 0 ? `이탈 ${(d.awayFor / 1000).toFixed(1)}초째 · ${d.awayFor >= THRESHOLDS.awayMinMs ? '답변 중이면 1회로 셈' : `${minS}초가 안 돼 아직 안 셈`}` : '정면 유지 중'}
         </div>
+        {d.broken && (
+          <div className="vd-sub">
+            직전 이탈은 {(d.broken.ms / 1000).toFixed(1)}초에서 끊겨 안 셈 ·{' '}
+            {d.broken.blink ? '깜빡임이라 눈 판정이 빠진 프레임이 정면으로 판정됨' : '세 항목이 모두 기준 안으로 돌아온 프레임'}
+          </div>
+        )}
         <div className="vd-strip" aria-label="최근 10초 정면·이탈">
           {d.history.map((h, i) => (
             <i key={i} className={h.mark} />

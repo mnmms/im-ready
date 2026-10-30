@@ -17,6 +17,7 @@ export interface Frame {
   pose: boolean
   yaw?: number
   pitch?: number
+  roll?: number // head tilted to a shoulder; shown in the check panel only, not in the summary or the judgement
   eyeL?: number
   eyeR?: number
   eyeU?: number
@@ -69,6 +70,7 @@ export function features(face: FaceResult | null, pose: PoseResult | null, w: nu
     f.face = true
     f.yaw = round(Math.asin(Math.max(-1, Math.min(1, -r(2, 0)))) * DEG, 2)
     f.pitch = round(Math.atan2(r(2, 1), r(2, 2)) * DEG, 2)
+    f.roll = round(Math.atan2(r(1, 0), r(0, 0)) * DEG, 2)
     f.eyeL = round((score(cats, 'eyeLookOutLeft') + score(cats, 'eyeLookInRight')) / 2, 3)
     f.eyeR = round((score(cats, 'eyeLookInLeft') + score(cats, 'eyeLookOutRight')) / 2, 3)
     f.eyeU = round((score(cats, 'eyeLookUpLeft') + score(cats, 'eyeLookUpRight')) / 2, 3)
