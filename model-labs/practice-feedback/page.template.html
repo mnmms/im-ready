@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피드백 채점</title>
+<style>
+  :root { --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #deddd6; --card: #fff; --accent: #2f5d50; --on: #e4efe9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171716; --fg: #ecebe6; --muted: #a09f98; --line: #3a3a36; --card: #20201e; --accent: #8cc3ad; --on: #2a3a33; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width: 1440px; margin: 0 auto; padding: 16px; }
+  .layout { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(300px, 380px); gap: 16px; align-items: start; }
+  .layout > nav, .layout > aside { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .layout > nav, .layout > aside { position: static; max-height: none; } }
+  .col-title { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  h1 { font-size: 18px; margin: 0; }
+  .nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  .nav button { min-width: 40px; padding: 4px 6px; }
+  .nav button.done { background: var(--on); }
+  .nav button.cur { outline: 2px solid var(--accent); }
+  .nav button.revisit::after { content: "!"; color: #c0392b; font-weight: 700; margin-left: 2px; }
+  table.ai { border-collapse: collapse; width: 100%; font-size: 13px; margin: 6px 0; }
+  table.ai td, table.ai th { border: 1px solid var(--line); padding: 2px 4px; text-align: center; }
+  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+  h2 { font-size: 13px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+  ul { margin: 4px 0; padding-left: 20px; }
+  details summary { cursor: pointer; color: var(--muted); }
+  .feedback { border-color: var(--accent); }
+  .crit { display: grid; gap: 4px; margin-bottom: 12px; }
+  .crit .q { font-weight: 600; }
+  .crit .a { color: var(--muted); font-size: 13px; }
+  .scale { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scale button[aria-pressed="true"] { background: var(--accent); color: var(--card); border-color: var(--accent); }
+  textarea { width: 100%; min-height: 56px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  .row { display: flex; gap: 8px; justify-content: space-between; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>답변 피드백 채점 <span id="progress" style="color:var(--muted);font-weight:400"></span></h1>
+    <div>
+      <label>채점자 이름표 <input id="rater" value="human-a" size="10"></label>
+      <button id="export">JSON 내보내기</button>
+    </div>
+  </header>
+  <p style="color:var(--muted);margin:0">읽는 순서: 답변 전사 → 평가 결과 → 피드백 → 평가표. 5점 답변은 피드백이 요구한 내용이 전사에 이미 있는지 확인합니다. 피드백이 길거나 친절하다고 점수를 더 주지 않습니다. 기준 v1.1: v1 점수가 미리 채워져 있고, <b style="color:#c0392b">!</b> 표시는 AI 판정과 2점 이상 달라 다시 볼 항목입니다. 점수는 이 브라우저에만 저장됩니다. 키보드: 1~5는 현재 기준, ←/→ 항목 이동.</p>
+  <div class="layout" style="margin-top:12px">
+    <nav aria-label="번호"><p class="col-title">번호</p><div class="nav" id="nav"></div></nav>
+    <div><p class="col-title">근거</p><div id="view"></div></div>
+    <aside aria-label="평가표"><p class="col-title">평가표</p><div id="rate"></div>
+      <div class="row"><button id="prev">← 이전</button><button id="next">다음 →</button></div></aside>
+  </div>
+</main>
+<script>
+const DATA = __DATA__;
+const STAR = { s: "상황", t: "과제", a: "본인 행동", r: "결과" };
+const KEY = "practice-feedback-ratings-" + DATA.criteria.version;
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { store = null; }
+store = store || JSON.parse(JSON.stringify(DATA.prefill || {}));   // start v1.1 from the v1 scores
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} renderNav(); renderRate(); };
+let cur = 0, focusCrit = 0;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const crits = item => DATA.criteria.scores.filter(c => !c.retry_only || item.previous);
+const done = item => { const s = store[item.label] || {}; return crits(item).every(c => s[c.id]) && DATA.criteria.checks.every(c => s[c.id] != null); };
+
+function renderNav() {
+  document.getElementById("progress").textContent = `${DATA.items.filter(done).length}/${DATA.items.length}`;
+  document.getElementById("nav").innerHTML = DATA.items.map((it, i) =>
+    `<button class="${done(it) ? "done" : ""} ${i === cur ? "cur" : ""} ${(DATA.revisit || []).includes(it.label) ? "revisit" : ""}" data-i="${i}">${it.label.slice(1)}</button>`).join("");
+}
+
+// scoring redraws only the rating column, so the reading position in the evidence column stays put
+function renderRate() {
+  const item = DATA.items[cur], s = store[item.label] || {};
+  const scale = c => `<div class="crit"><div class="q">${esc(c.name)}: ${esc(c.question)}</div>
+      <div class="a">${Object.entries(c.anchors).map(([k, v]) => `${k}점 ${esc(v)}`).join(" · ")}</div>
+      <div class="scale">${[1, 2, 3, 4, 5].map(n => `<button aria-pressed="${s[c.id] === n}" data-c="${c.id}" data-n="${n}">${n}</button>`).join("")}</div></div>`;
+  document.getElementById("rate").innerHTML = `<section><h2>${item.label}</h2>${crits(item).map(scale).join("")}
+      ${DATA.criteria.checks.map(c => `<div class="crit"><div class="q">${esc(c.name)}: ${esc(c.question)}</div>
+        <div class="scale">${[["예", true], ["아니오", false]].map(([t, v]) => `<button aria-pressed="${s[c.id] === v}" data-check="${c.id}" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("")}
+      <label>메모 (선택)<textarea id="memo">${esc(s.memo)}</textarea></label></section>${aiView(item)}`;
+}
+
+// v1 AI judgments, only for items the person already rated in v1 (never for unrated items, to keep those blind)
+function aiView(item) {
+  const ai = (DATA.v1_ai || {})[item.label];
+  if (!ai || !Object.keys(ai).length) return "";
+  const keys = crits(item).map(c => c.id), mine = (DATA.prefill || {})[item.label] || {};
+  const row = (name, v) => `<tr><th>${name}</th>${keys.map(k => `<td>${v[k] ?? "-"}</td>`).join("")}<td>${v.intent_hit == null ? "-" : v.intent_hit ? "예" : "아니오"}</td></tr>`;
+  return `<details><summary>v1 판정 비교 보기</summary><table class="ai"><tr><th></th>${crits(item).map(c => `<th>${esc(c.name)}</th>`).join("")}<th>의도</th></tr>
+    ${row("나 (v1)", mine)}${Object.entries(ai).map(([n, v]) => row(n, v)).join("")}</table>
+    ${Object.entries(ai).map(([n, v]) => `<p style="margin:4px 0;font-size:13px"><b>${n}</b> ${esc(v.memo)}</p>`).join("")}</details>`;
+}
+
+function render() {
+  renderNav();
+  renderRate();
+  const item = DATA.items[cur], e = item.evaluation, f = item.feedback;
+  const anchors = Object.entries(item.competency.anchors).sort().map(([p, t]) => `<li>${p}점: ${esc(t)}</li>`).join("");
+  const prev = item.previous ? `<section><h2>이전 시도 (${item.previous.attempt}회차, 점수 ${item.previous.score})</h2>${esc(item.previous.transcript)}<p style="margin:8px 0 0"><b>이전 가이드</b> ${esc(item.previous.guide)}</p></section>` : "";
+  document.getElementById("view").innerHTML = `
+    <section><h2>${item.label} · 역량</h2><b>${esc(item.competency.name)}</b>: ${esc(item.competency.definition)}
+      <details><summary>앵커</summary><ul>${anchors}</ul></details></section>
+    <section><h2>질문</h2>${esc(item.question)}</section>
+    ${prev}
+    <section><h2>답변 전사${item.previous ? " (이번 시도)" : ""}</h2>${esc(item.transcript)}</section>
+    <section><h2>평가 결과 (F3-4)</h2>점수 ${e.competency.score} · STAR ${Object.entries(e.star).map(([k, v]) => `${STAR[k]} ${v ? "있음" : "없음"}`).join(", ")}
+      <ul>${e.competency.evidence.map(q => `<li>${esc(q)}</li>`).join("")}</ul>${esc(e.competency.comment)}</section>
+    <section><h2>답변 작성 의도</h2>${esc(item.intent)}</section>
+    <section class="feedback"><h2>피드백</h2>
+      <b>강점</b><ul>${f.strengths.map(x => `<li>${esc(x)}</li>`).join("") || "<li>(없음)</li>"}</ul>
+      <b>보완점</b><ul>${f.improvements.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <b>가이드</b><p style="margin:4px 0">${esc(f.guide)}</p>
+      ${item.previous ? `<b>이전 시도와 비교</b><p style="margin:4px 0">${esc(f.comparison)}</p>` : ""}</section>`;
+}
+
+const set = (k, v) => { const s = store[DATA.items[cur].label] ||= {}; s[k] = s[k] === v ? undefined : v; save(); };
+const go = i => { cur = Math.max(0, Math.min(DATA.items.length - 1, i)); focusCrit = 0; render(); window.scrollTo(0, 0); };
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.i) go(+b.dataset.i);
+  else if (b.dataset.c) { set(b.dataset.c, +b.dataset.n); focusCrit = crits(DATA.items[cur]).findIndex(c => c.id === b.dataset.c) + 1; }
+  else if (b.dataset.check) set(b.dataset.check, b.dataset.v === "true");
+});
+document.addEventListener("input", ev => { if (ev.target.id === "memo") { (store[DATA.items[cur].label] ||= {}).memo = ev.target.value; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} } });
+document.addEventListener("keydown", ev => {
+  if (ev.target.matches("input, textarea")) return;
+  if (ev.key === "ArrowRight") go(cur + 1);
+  else if (ev.key === "ArrowLeft") go(cur - 1);
+  else if (/^[1-5]$/.test(ev.key)) { const c = crits(DATA.items[cur])[focusCrit]; if (c) { set(c.id, +ev.key); focusCrit++; } }
+});
+document.getElementById("prev").onclick = () => go(cur - 1);
+document.getElementById("next").onclick = () => go(cur + 1);
+document.getElementById("export").onclick = () => {
+  const name = document.getElementById("rater").value.trim() || "human-a";
+  const scores = Object.fromEntries(Object.entries(store).filter(([, v]) => Object.values(v).some(x => x != null)));
+  const blob = new Blob([JSON.stringify({ rater: name, kind: "사람", criteria_version: DATA.criteria.version, scores }, null, 1)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${name}.json` });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+render();
+</script>
+</body>
+</html>

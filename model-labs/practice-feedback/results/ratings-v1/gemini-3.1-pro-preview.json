@@ -1,0 +1,458 @@
+{
+ "rater": "gemini-3.1-pro-preview",
+ "kind": "model (사람 채점 아님)",
+ "criteria_version": "v1",
+ "note": "gemini-3.1-pro-preview, temperature 0, 1회. items.json의 자료만 받음 (rate.py)",
+ "scores": {
+  "F01": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 구체적이고 평가 결과에 충실하지만, 가이드가 '구체적인 방법을 추가하라'는 방향성만 제시하여 무엇을 덧붙일지 명확하지 않습니다. 의도된 약점인 성공 지표와 검증 방법 부재는 정확히 짚었습니다."
+  },
+  "F02": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장과 배송 지연이라는 내용을 구체적으로 짚었으나, 5점 도달을 위한 핵심인 이해관계자 합의나 데이터 제약 고려를 놓쳤습니다. 또한 이전 가이드(문제 정의 및 가설 수립)의 반영 여부를 명시하지 않았고, 가이드에서 구체적으로 어떤 지표를 어떻게 덧붙일지 명확히 제시하지 않았습니다."
+  },
+  "F03": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "평가 결과를 충실히 반영했으나, 답변 작성 의도(모든 5점 요건을 충족함)와 달리 새 기법 검증 과정이 부족하다는 약점을 지어내어 지적했습니다. 또한 가이드가 다소 추상적입니다."
+  },
+  "F04": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 구체성을 확보했으며, 5점 앵커 도달에 필수적인 '모델 성능 변화 수치 제시'를 명확히 가이드하여 실행 가능성과 관련성이 모두 높습니다."
+  },
+  "F05": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 직접 인용하여 구체적이며 평가 결과에 충실합니다. 이전 시도와의 비교에서 STAR 요소의 변화는 맞게 짚었으나, 점수 변화나 이전 가이드 반영 여부를 언급하지 않았습니다."
+  },
+  "F06": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장(정확도 92% 등)을 직접 짚지 않아 구체성이 보통 수준이며, 가이드 역시 '고민해 보세요'로 끝나 구체적인 행동 지침으로는 다소 부족합니다. 하지만 평가 결과에 맞게 누락된 STAR 요소와 핵심 역량(성과 지표 및 측정)을 정확히 지적했습니다."
+  },
+  "F07": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 1,
+   "intent_hit": false,
+   "memo": "답변에 이미 청자별 메시지 차별화와 영업팀의 전략 반영 결과가 명확히 포함되어 있음에도 이를 부족하다고 지적하고, 이전 가이드를 그대로 반복하여 충실성과 관련성이 매우 낮습니다."
+  },
+  "F08": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "평가 코멘트를 거의 그대로 가져와 일반적인 조언에 머물렀으나(구체성 1점), 점수를 올리기 위해 필요한 핵심인 '갈등 지점과 설득 방법'을 정확히 요구하고 있습니다. 다만 구체적으로 어떤 내용을 덧붙일지(예: 어떤 기능이었는지, 왜 어려웠는지) 명시하지 않아 실행 가능성은 3점입니다."
+  },
+  "F09": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "답변은 이미 A/B 테스트로 외부 요인(가격 인하)을 통제해 기여분을 명확히 구분했고 평가도 5점 만점인데, 피드백은 이를 이해하지 못하고 불필요한 추가 분석을 요구하며 없는 약점을 지어냈습니다."
+  },
+  "F10": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "강점에서 누수 방지 관련 문장을 직접 인용해 놓고 보완점에서는 누수 방지 설명이 부족하다고 모순되게 평가했으며, 답변에 명확히 존재하는 모니터링 계획을 없다고 사실과 다르게 지적했습니다."
+  },
+  "F11": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 1,
+   "relevance": 3,
+   "comparison": 5,
+   "intent_hit": false,
+   "memo": "평가 결과를 충실히 따르고 이전 가이드 반영과 점수 변화를 잘 비교했으나, 가이드가 '더 구체적으로' 수준이라 실행하기 어렵습니다. 또한 답변에 이미 포함된 합의 과정과 대안 제시를 부족하다고 잘못 지적했습니다."
+  },
+  "F12": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용해 구체성을 확보했고 평가 결과에 충실하나, 이전 가이드 반영 여부를 언급하지 않았으며 가이드가 구체적인 예시 없이 한계와 대안을 추가하라고만 하여 실행 가능성이 다소 떨어집니다."
+  },
+  "F13": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": true,
+   "memo": "평가 코멘트를 그대로 가져와 답변의 구체적 맥락(실시간 vs 배치 등)을 짚지 못해 실행 가능성이 떨어지며, 이전 시도 비교에서 점수 변화나 가이드 반영 여부를 누락하고 이전 답변에 과제가 없었다고 틀리게 말했습니다."
+  },
+  "F14": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 1,
+   "intent_hit": false,
+   "memo": "답변에 이미 포함된 수치와 데이터(p95 지연 시간, 프로파일링 결과 등)가 없다고 잘못 지적했으며, 이전 시도와의 비교에서도 점수 변화나 가이드 반영 여부를 전혀 맞게 설명하지 못했습니다."
+  },
+  "F15": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 구체적으로 짚었으나, 이전 시도 비교에서 이전 답변에 결과가 있었음에도 없었다고 틀리게 말했고 이전 가이드 반영 여부도 누락했습니다. 가이드는 방향성은 있으나 구체적으로 무엇을 덧붙일지 명확히 지정하지 않아 실행 가능성이 3점입니다."
+  },
+  "F16": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 직접 인용하여 강점을 짚었으나, 가이드에서 요구하는 베이스라인 비교와 수치 제시가 답변 맥락(예: 단어 빈도 방식과의 F1 점수 비교)에 맞게 구체화되지 않아 실행 가능성은 3점이다."
+  },
+  "F17": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "memo": "답변에 명확히 존재하는 전후 수치(5.2%->4.1%->5.0%)가 부족하다고 지적하여 답변 내용과 정면으로 모순됩니다. 또한 5점 앵커를 이미 충족한 답변에 대해 불필요한 추가 문제 해결 사례(지연/비용)를 요구하여 관련성이 낮으며, 이전 가이드 반영 여부도 명시하지 않았습니다."
+  },
+  "F18": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "피드백이 평가 결과를 그대로 반영하여 충실성은 높으나, 답변에 이미 명확히 존재하는 전후 수치(5.2%->4.1%->5.0%)와 재발 방지 절차를 부족하다고 잘못 지적하여 의도 적중에 실패했습니다. 가이드 또한 이미 있는 내용을 '더 명확히', '구체적으로' 추가하라고만 하여 구체적인 실행 방법을 알기 어렵습니다."
+  },
+  "F19": {
+   "specificity": 5,
+   "faithfulness": 3,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용해 구체적이나, 인용된 문장은 증상만 나타내어 '증상과 원인을 구분했다'는 설명과 다소 어긋납니다. 이미 5점인 답변에 대안의 수치를 추가하라는 가이드는 방향성은 있으나 구체성이 떨어지며, 보완점을 비워두어 없는 약점을 지어내지 않은 점은 의도에 맞습니다."
+  },
+  "F20": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 1,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 '전처리 과정'을 언급하여 어느 정도 짚어주었으나, 가이드가 '구체적으로 설명하라'는 수준에 그쳐 구체적으로 어떤 내용을 덧붙여야 할지 알기 어렵습니다. 다만 다음 앵커(3점)로 가기 위해 품질 문제와 해결 방법을 요구한 점은 핵심을 잘 짚었습니다."
+  },
+  "F21": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 3,
+   "comparison": 5,
+   "intent_hit": false,
+   "memo": "평가 코멘트를 오독하여 답변에 이미 구체적으로 서술된 실패 실험의 교훈이 부족하다고 사실과 다르게 지적했습니다. 완벽한 답변임에도 억지로 약점을 만들어냈으며, 가이드 역시 '좀 더 구체적으로'라는 모호한 표현을 써서 무엇을 해야 할지 알 수 없습니다. 단, 이전 시도와의 비교는 정확하게 짚어냈습니다."
+  },
+  "F22": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "평가 결과를 충실히 반영하고 다음 앵커 도달을 위한 핵심을 짚었으나, 보완점과 가이드가 답변의 구체적인 맥락(예: 1시간 단위 갱신 제안 근거)을 짚지 않고 일반적인 지침에 머물러 실행 가능성이 다소 낮습니다."
+  },
+  "F23": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 직접 인용하여 강점을 짚었으며, 5점 앵커 도달을 위해 영업팀의 실제 전략이나 행동 변화(의사결정 반영)를 추가하라는 명확하고 실행 가능한 가이드를 제공했습니다."
+  },
+  "F24": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "피드백이 평가 결과('의사결정에 반영된 결과가 구체적으로 언급되었으나')와 정반대로 의사결정 결과를 더 구체적으로 언급하라고 지적하여 충실성이 1점입니다. 또한 이미 완벽하게 제시된 청자별 메시지 차별화를 지적하여 답변 의도와 어긋납니다."
+  },
+  "F25": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 1,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "피드백이 답변의 구체적인 내용(BERT 모델 등)을 언급하지 않고 일반적인 수준에 머물러 있으며, 가이드 역시 '구체적으로 설명하라'는 식이라 실행 가능성이 낮습니다. 하지만 다음 점수로 가기 위한 핵심 요소를 잘 짚었고 작성 의도와도 정확히 일치합니다."
+  },
+  "F26": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "memo": "답변에 이미 구체적인 데이터 기반 설득 과정이 포함되어 만점을 받았음에도, 피드백은 설득 과정이 부족하다며 평가 결과 및 사실과 다르게 지적하고 있습니다. 이전 가이드 반영 여부도 누락되었습니다."
+  },
+  "F27": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": false,
+   "memo": "답변에 명시된 '95% 신뢰구간'과 'A/B 테스트 제안'이 없다고 사실과 다르게 지적했으며, 이전 가이드를 잘 반영했다고 하면서도 보완점에서는 해당 내용이 없다고 모순되게 평가했습니다."
+  },
+  "F28": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "강점은 답변의 문장을 인용했으나 보완점과 가이드는 평가 기준을 거의 그대로 옮겨 적어 구체성과 실행 가능성이 다소 떨어지며, 가이드에서 핵심 보완점인 '한계 언급'을 누락했습니다."
+  },
+  "F29": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 구체적이고 평가 결과에 충실하게 작성되었으나, 가이드가 '구체적으로 언급해 보세요' 수준에 그쳐 어떤 내용을 덧붙일지 명확하지 않습니다."
+  },
+  "F30": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하고 앵커 상향에 필요한 baseline 비교와 수치 제시를 명확히 가이드했습니다. 다만 이전 시도 비교에서 이전 답변에 과제가 없었다고 틀리게 말했으며 이전 가이드 반영 여부도 누락했습니다."
+  },
+  "F31": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변이 이미 5점 만점이라 보완할 점이 없음을 정확히 파악하여 억지 약점을 지어내지 않았으며, 강점으로 5점 기준을 충족한 특정 문장을 잘 인용했습니다."
+  },
+  "F32": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": true,
+   "memo": "피드백에서 STAR 요소가 완전해졌다고 했으나 평가 결과에는 '과제 없음'으로 나와 있어 평가와 어긋나며, 이전 시도와의 비교도 틀렸습니다. 가이드는 방향을 제시하지만 구체적인 예시가 없어 3점입니다."
+  },
+  "F33": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "답변에 '95% 신뢰구간'이라는 정량적 수치가 명확히 있음에도 없다고 잘못 지적하여 충실성이 낮으며, 평가 결과에서 지적된 '과제(Task) 누락'은 다루지 않았습니다."
+  },
+  "F34": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 구체적이며 5점 앵커 도달을 위한 핵심(모델 성능 변화 등)을 잘 짚었으나, 이전 시도 비교에서 이전 가이드 반영 여부를 명시하지 않았고 가이드가 다소 포괄적입니다."
+  },
+  "F35": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변에서 배포 이후 경험이 없다고 한 점을 정확히 짚었으나, 경험이 없다고 한 지원자에게 경험을 추가하라고 요구하여 실행 가능성이 다소 떨어진다."
+  },
+  "F36": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 구체적으로 짚어주었으며, 평가 결과와 일치합니다. 또한 전후 비교 수치와 기여도를 제시하라는 명확한 행동 지침을 주어 다음 앵커로 가기 위한 핵심을 잘 짚었습니다."
+  },
+  "F37": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 직접 인용하여 구체성이 높고, 평가 기준에 맞춰 5점 도달을 위한 핵심(데이터/로그, 결과 수치)을 정확히 짚었습니다. 다만 가이드가 다소 포괄적이어서 구체적으로 답변의 어느 부분에 어떻게 덧붙일지 명확하지 않아 실행 가능성은 3점입니다."
+  },
+  "F38": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 상황(매출 감소 원인 분석 요청)을 언급하며 평가 결과에 맞게 문제 정의와 가설 수립의 필요성을 짚었으나, 구체적으로 어떤 내용을 덧붙여야 할지 예시가 없어 실행 가능성은 다소 아쉽습니다."
+  },
+  "F39": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 구체적인 내용(서버 교체 등)을 언급하지 않아 구체성이 낮지만, 다음 점수를 받기 위한 핵심인 원인 분석과 가설 검증을 정확히 짚어 관련성이 높습니다."
+  },
+  "F40": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 직접 인용하여 구체적이고 평가 기준에 충실하나, 이전 가이드 반영 여부를 언급하지 않았으며 다음 행동 가이드가 다소 포괄적입니다."
+  },
+  "F41": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "memo": "답변에 누수 방지와 모니터링 계획이 명확히 포함되어 있음에도 부족하다고 잘못 지적하여 충실성과 관련성이 낮습니다. 가이드 역시 '더 구체적으로' 수준이라 실행하기 어려우며, 이전 가이드 반영 여부도 언급하지 않았습니다."
+  },
+  "F42": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "피드백은 평가 결과를 충실히 반영하여 답변의 특정 내용을 짚었으나, 답변 작성 의도에 따르면 이미 충분히 제시된 합의 과정과 대안 제시를 부족하다고 지적하여 의도에 어긋납니다. 가이드는 '어떤 방식으로 조율했는지' 정도로 다소 추상적입니다."
+  },
+  "F43": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 1,
+   "intent_hit": false,
+   "memo": "평가 결과에서 과제가 있다고 했으나 피드백은 과제 설명이 부족하다고 모순된 지적을 했으며, 이전 가이드(성능 수치 제시) 반영 여부도 누락한 채 완벽한 답변에 없는 약점을 지어냈습니다."
+  },
+  "F44": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "답변의 특정 문장을 인용하여 구체성과 충실성은 높으나, 상관관계를 인과관계로 단정한 가장 핵심적인 오류(작성 의도)를 지적하지 못했습니다."
+  },
+  "F45": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 구체적이며 평가 결과에 충실합니다. 다만 이전 시도와의 비교에서 점수 변화나 가이드 반영 여부를 명확히 언급하지 않았고, 가이드에서 5점 달성에 필요한 구체적인 수치나 재발 방지책까지 짚어주지 않아 실행 가능성이 3점입니다."
+  },
+  "F46": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "memo": "답변에 이미 A/B 테스트 수치와 기여분이 명확히 포함되어 만점을 받았음에도, 이전 가이드를 그대로 복사해 없는 약점을 지어냈으며 이전 가이드 반영 여부도 언급하지 않았습니다."
+  },
+  "F47": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 특정 문장을 인용하여 강점을 짚고 있으며, 5점 앵커 도달에 핵심적인 '지표 기반 개선 사례와 전후 수치 제시'를 구체적인 예시와 함께 가이드하여 매우 유용합니다."
+  },
+  "F48": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "강점에서는 답변을 직접 인용해 구체적이나, 이미 5점 기준을 충족한 완벽한 답변에 대해 '더 구체적으로'라는 모호하고 불필요한 보완점을 지어내어 평가 결과와 어긋납니다."
+  },
+  "F49": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "답변의 부족한 점(검증 방법 및 지표 누락)을 평가 결과에 맞게 잘 짚었으나, 가이드에서 구체적으로 어떤 검증 방법(예: 데이터 분할, 특정 지표 등)을 추가해야 하는지 명시하지 않아 실행 가능성이 보통 수준입니다."
+  },
+  "F50": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "피드백이 답변의 구체적인 내용(영업팀, AUC 등)을 언급하지 않고 평가 코멘트의 일반적인 표현만 반복하여 구체성이 낮으며, 가이드 역시 방향성만 제시하고 있습니다. 하지만 평가 결과와 일치하며 다음 앵커로 가기 위한 핵심 요건을 잘 짚었습니다."
+  }
+ }
+}
