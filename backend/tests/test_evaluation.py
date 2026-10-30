@@ -129,6 +129,12 @@ def test_failed_tagging_keeps_the_evaluation_and_is_logged(logs):
     assert (logs["r2"]["node"], logs["r2"]["status"]) == ("weakness_tagging", "failed")
 
 
+def test_tagging_timeout_keeps_the_evaluation_and_is_logged(logs):
+    out = run(FakeLLM(result(), tag_error=TimeoutError()))
+    assert out["weakness_tags"] == [] and out["competency"]["score"] == 3
+    assert (logs["r2"]["node"], logs["r2"]["status"]) == ("weakness_tagging", "timeout")
+
+
 def test_tagging_is_logged_as_its_own_node(logs):
     run(FakeLLM(result(), tags={"problem_solving.no_root_cause": 0.9}), user_id="u-1", session_id="s-1")
     row = logs["r2"]

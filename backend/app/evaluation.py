@@ -12,6 +12,7 @@ The interviewer persona (F6) is never passed here: switching the persona must no
 Weakness tags are picked by a separate Decisions API call after scoring. Asked for in the scoring call, they took
 every 5 away (model-labs/weakness-tags), so the scoring prompt and schema never see the tag list.
 """
+import asyncio
 import json
 import logging
 import os
@@ -32,6 +33,7 @@ MAX_SCORE_WITHOUT_ACTION_RESULT = 2   # rubric scoring_rules: 3 points and up ne
 CAPPED_NOTE = " 다만 본인이 한 행동과 그 결과가 답변에 함께 나오지 않아 2점으로 조정했습니다."
 STAR_KEYS = ("s", "t", "a", "r")
 WEAKNESS_MODEL = "gpt-6-luna"   # the only model the Decisions API supports
+WEAKNESS_TIMEOUT_SEC = 10   # the score is already done, so a stuck tag call must not hold the answer (slowest measured: 2s)
 WEAKNESS_THRESHOLD = 0.5   # [제안] precision 0.96~0.98, recall 0.87~0.89 on 30 fake answers (model-labs/weakness-tags)
 
 SYSTEM_PROMPT = """너는 구조화 면접 평가자다. 지원자의 답변 하나를 주어진 역량 하나의 BARS 기준으로 채점한다.
@@ -135,12 +137,13 @@ async def _weakness_tags(
             input_summary={"job": job, "competency_id": competency_id, "rubric_version": rubric.version(job),
                            **text_summary(transcript)},
         ) as run:
-            body = (await llm.decisions.create(model=WEAKNESS_MODEL, input=message, questions=questions)).model_dump()
+            async with asyncio.timeout(WEAKNESS_TIMEOUT_SEC):
+                body = (await llm.decisions.create(model=WEAKNESS_MODEL, input=message, questions=questions)).model_dump()
             # a refused question has no probability and counts as not picked
             tags = [a["name"] for a in body["answers"] if (a.get("probability") or 0) >= WEAKNESS_THRESHOLD]
             run.tokens = body.get("usage")
             run.output_summary = {"weakness_tags": tags}
-    except (OpenAIError, TypeError, ValueError, KeyError):
+    except (OpenAIError, TimeoutError, TypeError, ValueError, KeyError):
         log.warning("weakness tagging failed for %s", competency_id, exc_info=True)
         return []
     return tags
