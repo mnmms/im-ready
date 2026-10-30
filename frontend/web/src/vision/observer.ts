@@ -17,6 +17,13 @@ const MODELS = 'https://storage.googleapis.com/mediapipe-models'
 // F10-1 measured Face + Pose at about 34 ms a frame (just over 30 fps) with nothing else running. Shoulder tilt
 // changes slowly, so Pose runs on every 3rd frame and the frames in between keep its last result.
 const POSE_EVERY = 3
+// The models run on the page's main thread, so analysing every camera frame (30 fps x about 34 ms) leaves no time for
+// the screen: the video and the page stutter. Frames are analysed at most every MIN_GAP_MS and the gap grows with the
+// measured cost, keeping analysis to about 40% of the time. F10-1 judged as well at 17 fps as at 28.
+const MIN_GAP_MS = 50 // with a 30 fps camera this lands at about 15 fps (the next camera frame after the gap)
+const BUSY_SHARE = 0.4
+const MAX_GAP_MS = 250 // never fewer than 4 analysed frames a second, or a 1.5 s look-away has too few frames
+const WARMUP_FRAMES = 3
 const BASELINE_MS = 3000
 const MIN_FACE_RATIO = 0.6 // a baseline needs the face in most of its frames
 
@@ -91,10 +98,23 @@ let video: HTMLVideoElement | null = null
 let running = false
 let sinks: Frame[][] = [] // frame lists currently being filled (an answer, a baseline capture)
 
-async function ensureRunning(): Promise<boolean> {
+// Callers that arrive while the models load (the face guide, an answer) share one start; starting one loop each ran
+// the models several times per frame
+let starting: { stream: MediaStream; done: Promise<boolean> } | null = null
+
+function ensureRunning(): Promise<boolean> {
   const stream = getCamera().stream
-  if (!hasVideo(stream)) return false
-  if (running && video?.srcObject === stream) return true
+  if (!hasVideo(stream)) return Promise.resolve(false)
+  if (running && video?.srcObject === stream) return Promise.resolve(true)
+  if (starting?.stream === stream) return starting.done
+  const done = start(stream).finally(() => {
+    if (starting?.done === done) starting = null
+  })
+  starting = { stream, done }
+  return done
+}
+
+async function start(stream: MediaStream): Promise<boolean> {
   set({ status: 'loading' })
   const m = await loadModels()
   if (!m) {
@@ -116,23 +136,29 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
   let lastTime = -1
   let n = 0
   let pose: PoseResult | null = null
+  let nextAt = 0
+  let cost = 0 // smoothed ms per analysed frame
   const tick = () => {
     // the camera closed or changed: stop; the next answer starts a new loop
     if (getCamera().stream !== stream || !hasVideo(stream)) {
-      running = false
+      if (video === v) running = false // a newer loop on the new stream keeps running
       return
     }
-    if (v.currentTime !== lastTime && sinks.length) {
+    const t = performance.now()
+    if (t >= nextAt && v.currentTime !== lastTime && sinks.length) {
       lastTime = v.currentTime
-      const t = performance.now()
       try {
         const face = m.face.detectForVideo(v, t)
         if (n++ % POSE_EVERY === 0) pose = m.pose.detectForVideo(v, t)
         const f = features(face, pose, v.videoWidth, v.videoHeight, t)
         sinks.forEach((s) => s.push(f))
+        // the first frames set up the GPU (seconds); an outlier like that would hold the next frame back for long
+        const spent = performance.now() - t
+        if (n > WARMUP_FRAMES && spent < MAX_GAP_MS) cost = cost ? cost * 0.8 + spent * 0.2 : spent
       } catch {
         // a dropped frame is fine; the summary uses the frames it has
       }
+      nextAt = performance.now() + Math.min(MAX_GAP_MS, Math.max(MIN_GAP_MS, cost / BUSY_SHARE))
     }
     requestAnimationFrame(tick)
   }
@@ -184,6 +210,7 @@ export async function captureBaseline(): Promise<'ok' | 'no-face' | 'unavailable
 // Tests start clean
 export function resetVision() {
   sinks = []
+  starting = null
   answerFrames = null
   answerStream = null
   running = false

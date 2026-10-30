@@ -1,7 +1,7 @@
 import { FaceLandmarker } from '@mediapipe/tasks-vision'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { getCamera, openCamera, resetCamera } from './camera'
-import { beginAnswer, endAnswer, getVision, resetVision } from './observer'
+import { beginAnswer, captureBaseline, endAnswer, getVision, resetVision } from './observer'
 
 // MediaPipe is replaced: the models "load" at once and see no face. What is checked is when an answer gets a summary.
 vi.mock('@mediapipe/tasks-vision', () => {
@@ -48,6 +48,15 @@ test('an answer during which the camera went away gets no summary (it saw only p
   cam.unplug()
   expect(getCamera().status).toBe('lost')
   expect(endAnswer()).toBeNull()
+})
+
+test('callers arriving while the models load share one frame loop', async () => {
+  const create = vi.spyOn(document, 'createElement')
+  await openCamera()
+  void captureBaseline() // the face guide
+  beginAnswer()
+  await vi.waitFor(() => expect(getVision().status).toBe('ready'))
+  expect(create.mock.calls.filter(([tag]) => tag === 'video')).toHaveLength(1)
 })
 
 test('without a camera an answer has no summary', async () => {
