@@ -1,17 +1,24 @@
 import { useSyncExternalStore } from 'react'
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
+// The WASM engine comes from the npm package and is served with our build (vite.config.ts alias), so it always matches
+// the installed library and needs no CDN. Browsers get the SIMD build or, without SIMD, the plain one; only one is fetched.
+import simdLoader from '@mediapipe-wasm/vision_wasm_internal.js?url'
+import simdBinary from '@mediapipe-wasm/vision_wasm_internal.wasm?url'
+import plainLoader from '@mediapipe-wasm/vision_wasm_nosimd_internal.js?url'
+import plainBinary from '@mediapipe-wasm/vision_wasm_nosimd_internal.wasm?url'
 import { getCamera, hasVideo } from './camera'
 import { baseline, features, summarize, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
-// frames into the `vision` summary for the upload (F10-2). The models come from the CDN, same files as the F10-1
-// recordings (about 18 MB): preloadModels() starts them on the upload screen, where the flow begins and the page is
-// mostly a form, so the busy environment-check screen does not also set them up. Nothing here throws: without a
-// camera or the models an answer simply has no vision.
+// frames into the `vision` summary for the upload (F10-2). The engine (about 9 MB) is ours; the model files (about
+// 9 MB, not in the npm package) come from Google's model storage, same files as the F10-1 recordings. preloadModels()
+// starts both on the upload screen, where the flow begins and the page is mostly a form, so the busy
+// environment-check screen does not also set them up. Nothing here throws: without a camera or the models an answer
+// simply has no vision.
 
-const VERSION = '0.10.14' // keep with package.json @mediapipe/tasks-vision
-const WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/wasm`
 const MODELS = 'https://storage.googleapis.com/mediapipe-models'
+// the package does not export its WasmFileset type, so it is taken from the call that receives it
+type WasmFileset = Parameters<typeof FaceLandmarker.createFromOptions>[0]
 // F10-1 measured Face + Pose at about 34 ms a frame (just over 30 fps) with nothing else running. Shoulder tilt
 // changes slowly, so Pose runs on every 3rd frame and the frames in between keep its last result.
 const POSE_EVERY = 3
@@ -52,7 +59,9 @@ function loadModels(): Promise<Models | null> {
   if (models) return models
   const p = import('@mediapipe/tasks-vision')
     .then(async ({ FilesetResolver, FaceLandmarker, PoseLandmarker }) => {
-      const files = await FilesetResolver.forVisionTasks(WASM)
+      const files: WasmFileset = (await FilesetResolver.isSimdSupported())
+        ? { wasmLoaderPath: simdLoader, wasmBinaryPath: simdBinary }
+        : { wasmLoaderPath: plainLoader, wasmBinaryPath: plainBinary }
       const [face, pose] = await Promise.all([
         FaceLandmarker.createFromOptions(files, {
           baseOptions: { modelAssetPath: `${MODELS}/face_landmarker/face_landmarker/float16/1/face_landmarker.task`, delegate: 'GPU' },
