@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
 import { getCamera, hasVideo } from './camera'
-import { baseline, deviations, features, isAway, summarize, THRESHOLDS, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
+import { baseline, deviations, features, isAway, isTilted, postureOf, summarize, THRESHOLDS, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
 // frames into the `vision` summary for the upload (F10-2). The engine (about 9 MB) is ours; the model files (about
@@ -276,8 +276,9 @@ export interface VisionDebug {
   away: boolean | null // its judgement; null before the face guide sets a baseline
   dev: ReturnType<typeof deviations> // how far it is from the baseline on each check
   ms: number // smoothed analysis time per frame (Face + Pose on the main thread)
-  awayFor: number // ms the current away run has lasted (counts as one away once it reaches THRESHOLDS.awayMinMs)
-  broken: { ms: number; blink: boolean } | null // the last away run that ended before it counted, and whether a blink ended it
+  awayCount: number // away runs of THRESHOLDS.awayMinMs or more since the panel opened (or was reset), as summarize() counts
+  posture: ReturnType<typeof postureOf> // the latest frame's shoulder line and head lean (v2)
+  tilted: boolean // whether that posture counts as tilted
   history: { t: number; mark: Mark }[] // the last 10 s, for the strip
   answerFrames: number // frames gathered for the answer being recorded
   tally: VisionSummary | null // the summary so far while an answer is recorded
@@ -287,7 +288,7 @@ export interface VisionDebug {
 
 const HISTORY_MS = 10_000
 const DEBUG_OFF: VisionDebug = {
-  on: false, fps: 0, frame: null, away: null, dev: null, ms: 0, awayFor: 0, broken: null, history: [], answerFrames: 0, tally: null, last: null, lastAt: null,
+  on: false, fps: 0, frame: null, away: null, dev: null, ms: 0, awayCount: 0, posture: null, tilted: false, history: [], answerFrames: 0, tally: null, last: null, lastAt: null,
 }
 let debug = DEBUG_OFF
 const debugListeners = new Set<() => void>()
@@ -309,7 +310,8 @@ let fpsFrom = 0
 let shownAt = 0
 let awayFrom: number | null = null
 let history: { t: number; mark: Mark }[] = []
-let broken: VisionDebug['broken'] = null
+let awayCount = 0
+let counted = false // the current away run was already counted
 function showDebugFrame(f: Frame, t: number, away: boolean | null, ms: number) {
   fpsFrames++
   if (t - fpsFrom >= 1000) {
@@ -320,19 +322,32 @@ function showDebugFrame(f: Frame, t: number, away: boolean | null, ms: number) {
   const mark: Mark = !f.face ? 'none' : away ? 'away' : 'front'
   history.push({ t, mark })
   while (history.length && t - history[0].t > HISTORY_MS) history.shift()
-  if (away || !f.face) awayFrom ??= t
-  else {
-    // one facing frame ends the run (summarize() counts the same way); keep why, to see runs that never reach 1.5 s
-    if (awayFrom !== null && t - awayFrom < THRESHOLDS.awayMinMs) broken = { ms: t - awayFrom, blink: (f.blink ?? 0) > THRESHOLDS.blink }
+  // a run counts once it has lasted 1.5 s; one facing frame ends it (summarize() counts the same way)
+  if (away || !f.face) {
+    awayFrom ??= t
+    if (!counted && t - awayFrom >= THRESHOLDS.awayMinMs) {
+      counted = true
+      awayCount++
+    }
+  } else {
     awayFrom = null
+    counted = false
   }
   if (t - shownAt < 200) return
   shownAt = t
+  const posture = postureOf(f, state.base)
   setDebug({
-    frame: f, away, dev: state.base ? deviations(f, state.base) : null, ms: Math.round(ms), broken, awayFor: awayFrom === null ? 0 : t - awayFrom,
+    frame: f, away, dev: state.base ? deviations(f, state.base) : null, ms: Math.round(ms), awayCount, posture, tilted: isTilted(f, state.base),
     history: [...history], answerFrames: answerFrames?.length ?? 0,
     tally: answerFrames?.length ? summarize(answerFrames, state.base) : null,
   })
+}
+
+// The panel's "다시 세기": counting starts over from now
+export function resetAwayCount() {
+  awayCount = 0
+  counted = awayFrom !== null
+  setDebug({ awayCount: 0 })
 }
 
 export function toggleVisionDebug() {
@@ -350,7 +365,8 @@ export function resetVision() {
   debug = DEBUG_OFF
   history = []
   awayFrom = null
-  broken = null
+  awayCount = 0
+  counted = false
   capture = null
   sinks = []
   starting = null
