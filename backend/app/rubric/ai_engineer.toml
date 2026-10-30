@@ -25,6 +25,12 @@ counter_indicators = [
   "해결책(도구 교체, 재시도)만 나열한다",
   "원인 확인 없이 \"해결됐다\"고 한다",
 ]
+weaknesses = [
+  { id = "problem_solving.no_root_cause", label = "원인 분석 없이 해결책만 말한다" },
+  { id = "problem_solving.unverified_hypothesis", label = "원인 가설을 로그·데이터로 검증하지 않는다" },
+  { id = "problem_solving.no_before_after", label = "해결 전후 결과·지표 변화가 없다" },
+  { id = "problem_solving.no_recurrence_prevention", label = "재발 방지(모니터링, 기준)가 없다" },
+]
 
 [competencies.anchors]
 1 = "문제 상황은 말하나 원인 분석 없이 해결책만 말하거나 가정형으로 답한다"
@@ -45,6 +51,12 @@ counter_indicators = [
   "지표 없이 \"성능이 좋아졌다\"고 한다",
   "본인 역할이 모호하다",
 ]
+weaknesses = [
+  { id = "model_development.no_choice_rationale", label = "모델·기법을 고른 이유가 없다" },
+  { id = "model_development.no_eval_metric", label = "평가 지표가 없다" },
+  { id = "model_development.no_baseline", label = "baseline 비교나 개선 수치가 없다" },
+  { id = "model_development.unclear_contribution", label = "본인 기여가 모호하다" },
+]
 
 [competencies.anchors]
 1 = "기성 모델이나 코드를 그대로 쓴 경험만 말하고 선택 이유, 평가 지표, 본인 역할이 없다"
@@ -63,6 +75,12 @@ indicators = [
 counter_indicators = [
   "데이터는 주어진 것을 썼다고만 한다",
   "\"정제했다\"처럼 과정이 없다",
+]
+weaknesses = [
+  { id = "data_handling.no_data_source", label = "데이터 출처·규모를 말하지 않는다" },
+  { id = "data_handling.vague_cleaning", label = "정제·전처리 과정이 추상적이다" },
+  { id = "data_handling.unmeasured_quality", label = "품질 문제를 정량으로 확인하지 않는다" },
+  { id = "data_handling.no_model_impact", label = "처리 전후 모델 성능 영향이 없다" },
 ]
 
 [competencies.anchors]
@@ -84,6 +102,12 @@ counter_indicators = [
   "운영 지표가 없다",
   "배포는 다른 팀 일이라 모른다고 한다",
 ]
+weaknesses = [
+  { id = "deployment_operation.experiment_only", label = "실험 단계에서 끝나고 서비스 적용이 없다" },
+  { id = "deployment_operation.no_ops_metric", label = "지연·비용·품질 운영 지표가 없다" },
+  { id = "deployment_operation.no_metric_driven_fix", label = "지표를 근거로 개선한 사례가 없다" },
+  { id = "deployment_operation.no_rollback_criteria", label = "재학습·롤백 기준이 없다" },
+]
 
 [competencies.anchors]
 1 = "서비스 적용·운영 경험이 없거나 실험 단계만 설명한다"
@@ -103,6 +127,12 @@ counter_indicators = [
   "\"잘 맞춰서 했다\"처럼 구체성이 없다",
   "갈등을 피하거나 상대 탓을 한다",
   "본인 역할이 없다",
+]
+weaknesses = [
+  { id = "collaboration.no_counterpart_needs", label = "상대의 요구와 제약을 파악하지 않는다" },
+  { id = "collaboration.vague_conflict", label = "갈등 지점과 조율 과정이 모호하다" },
+  { id = "collaboration.unclear_role", label = "본인 역할이 없다" },
+  { id = "collaboration.no_outcome", label = "조율 결과(일정·품질 변화)가 없다" },
 ]
 
 [competencies.anchors]

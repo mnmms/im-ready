@@ -1,0 +1,194 @@
+{
+ "rater": "human-a",
+ "kind": "사람",
+ "criteria_version": "v1",
+ "scores": {
+  "F03": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true,
+   "memo": "강점은 R>A>T>S 순으로 피드백 우선순위 두는게 좋을 듯. 책임감은 틀린건 아니나 과한 해석으로 보임 "
+  },
+  "F01": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F02": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F11": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F38": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F42": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F16": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F21": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F25": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F30": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F04": {
+   "specificity": 5,
+   "faithfulness": 3,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F20": {
+   "specificity": 5,
+   "faithfulness": 3,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F31": {
+   "intent_hit": false,
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "memo": "5점 답변에는 가이드를 어떻게 줘야할까?"
+  },
+  "F34": {
+   "specificity": 5,
+   "actionability": 5,
+   "faithfulness": 4,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F43": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 4,
+   "intent_hit": true
+  },
+  "F05": {
+   "specificity": 5,
+   "faithfulness": 3,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F06": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F09": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F36": {
+   "specificity": 5,
+   "faithfulness": 3,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F46": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F08": {
+   "specificity": 5,
+   "faithfulness": 4,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F13": {
+   "specificity": 5,
+   "faithfulness": 4,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true
+  },
+  "F22": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  },
+  "F26": {
+   "comparison": 5,
+   "intent_hit": true,
+   "relevance": 5,
+   "actionability": 5,
+   "faithfulness": 5,
+   "specificity": 5
+  },
+  "F48": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "intent_hit": true
+  }
+ }
+}

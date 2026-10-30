@@ -1,0 +1,42 @@
+{
+  "_note": "Claude가 답변 원문을 읽고 붙인 참고 라벨이다. 사람 검증 전이다. 값은 '답변에 분명히 나타나는 약점'의 키 목록이고, ambiguous는 판단이 갈릴 수 있는 항목이다",
+  "labels": {
+    "ai-ps-1": ["no_root_cause", "unverified_hypothesis", "no_before_after", "no_recurrence_prevention"],
+    "ai-ps-3": ["no_before_after", "no_recurrence_prevention"],
+    "ai-ps-5": [],
+    "ai-md-1": ["no_choice_rationale", "no_eval_metric", "no_baseline", "unclear_contribution"],
+    "ai-md-3": ["no_baseline"],
+    "ai-md-5": [],
+    "ai-dh-1": ["no_data_source", "vague_cleaning", "unmeasured_quality", "no_model_impact"],
+    "ai-dh-3": ["unmeasured_quality", "no_model_impact"],
+    "ai-dh-5": [],
+    "ai-do-1": ["experiment_only", "no_ops_metric", "no_metric_driven_fix", "no_rollback_criteria"],
+    "ai-do-3": ["no_metric_driven_fix", "no_rollback_criteria"],
+    "ai-do-5": [],
+    "ai-co-1": ["no_counterpart_needs", "vague_conflict", "no_outcome"],
+    "ai-co-3": ["no_outcome"],
+    "ai-co-5": [],
+    "ds-pd-1": ["given_analysis_only", "no_success_metric", "no_validation_method", "ignores_data_constraints"],
+    "ds-pd-3": ["no_success_metric", "no_validation_method", "ignores_data_constraints"],
+    "ds-pd-5": [],
+    "ds-da-1": ["tool_listing", "no_method_rationale", "causal_overclaim", "no_limitations"],
+    "ds-da-3": ["causal_overclaim", "no_limitations"],
+    "ds-da-5": [],
+    "ds-mv-1": ["no_holdout", "no_baseline", "ignores_leakage_overfit"],
+    "ds-mv-3": ["ignores_leakage_overfit"],
+    "ds-mv-5": [],
+    "ds-cm-1": ["jargon_only", "ignores_audience", "no_conclusion"],
+    "ds-cm-3": [],
+    "ds-cm-5": [],
+    "ds-bi-1": ["model_metric_only", "unmeasured_impact", "no_comparison", "no_contribution_limits"],
+    "ds-bi-3": ["unmeasured_impact", "no_comparison", "no_contribution_limits"],
+    "ds-bi-5": []
+  },
+  "ambiguous": {
+    "ai-ps-3": ["unverified_hypothesis"],
+    "ai-co-1": ["unclear_role"],
+    "ds-mv-1": ["single_metric"],
+    "ds-cm-1": ["no_evidence_reply"],
+    "ds-cm-3": ["no_conclusion", "no_evidence_reply"]
+  }
+}

@@ -6,7 +6,7 @@
 
 ## 공통
 - 형식: JSON (파일 업로드는 `multipart/form-data`)
-- 실시간 통신: 실시간 전사 표시는 하지 않고, 실시간 통신이 필요한 곳에는 WebSocket을 쓴다 [확정: 10.26]. 엔드포인트와 메시지 형식은 처음 쓰는 F4-1(연습 모드 피드백)에서 정한다 [제안: 10.26]. F0-4 골격에는 WebSocket을 쓰는 화면이 없어, 쓰임새 없이 형식을 먼저 정하지 않았다
+- 실시간 통신: 실시간 전사 표시는 하지 않고, 실시간 통신이 필요한 곳에는 WebSocket을 쓴다 [확정: 10.26]. F4-1(연습 모드 피드백)은 WebSocket을 쓰지 않고 `POST /sessions/{session_id}/answers`의 HTTP 응답으로 피드백을 돌려준다 [제안: 10.30]. 실측 응답이 STT 포함 9.3~15.6초라 HTTP로 충분하다고 봤고, 글자 단위로 보내면 코드 검사(인용, 이미 있는 내용 거르기) 전의 문장이 화면에 나가기 때문이다 ([model-labs/practice-feedback](../model-labs/practice-feedback/README.md) 결과 5번). F4-2 화면에서 대기가 문제로 확인되면 코드 검사를 통과한 항목만 보내는 항목 단위 전송을 별도 작업으로 검토한다. 엔드포인트와 메시지 형식은 그때 정한다
 - 인증: 모든 요청 헤더에 토큰을 담는다 (`Authorization: Bearer <token>`) [제안]
   - **F7 전까지 (임시)** [확정: 10.21]: 로그인된 것으로 가정한다. 브라우저 localStorage에 임의 값을 저장해 토큰으로 쓴다 [확정: 10.22] (F0-4)
   - **F7 이후**: 실제 로그인으로 받은 토큰으로 바꾸고 임시 토큰은 없앤다. 방식은 Supabase Auth [제안] (PRD REQ-11)
@@ -151,7 +151,7 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 | evaluation.star | object | `{ s: boolean, t: boolean, a: boolean, r: boolean }` 요소 존재 여부 |
 | evaluation.competency | object | `{ competency_id: string, score: number (1~5), evidence: string[] (근거 답변 문장), comment: string }` |
 | vision | object \| null | 요청의 `vision`을 그대로 돌려준다. 보내지 않았으면 null [제안: 10.28] |
-| feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null |
+| feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null. `previous_attempt`는 같은 질문의 직전 시도 `{ attempt, score, star, speech_rate_wpm, filler_count, summary }` [제안: 10.30, F4-1]. 수치는 저장된 시도에서 읽는다. `summary`의 점수 변화와 STAR 변화 문장은 코드가 쓰고, 이전 가이드를 반영했는지만 LLM이 쓴다. 첫 시도는 null |
 
 오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
@@ -160,7 +160,7 @@ F2-1 구현 [제안: 10.27]:
 - [제안: 10.28, 이소정] 응답에 이 질문에 남은 시도 수 `attempts_left`를 넣으면 화면이 모드별 한도를 몰라도 된다. 409를 받았을 때의 안내 문구와 함께 연습 모드 화면(F4-2) 때 정한다
 - 종료된 세션에 답하면 409 `SESSION_ENDED`. 다른 세션의 질문 ID면 404 `NOT_FOUND`. 빈 녹음 파일이면 400 `INVALID_AUDIO`
 - 질문 순서는 서버가 강제하지 않는다. 연습 모드는 질문을 골라 답하고, 실전 모드는 화면이 `questions` 순서대로 진행한다
-- STT(F2-4)·음성 지표(F3-3)·BARS 평가(F3-4)는 F2-5에서 이 API에 연결했다 [제안: 10.29]. 순서는 시도 한도 검사 → STT → 음성 지표 → 평가 → 시도 저장이고, 어느 단계가 실패하면 시도를 저장하지 않아 시도 횟수를 쓰지 않는다. 한도 검사가 STT·LLM 호출보다 먼저라 한도를 넘긴 요청은 비용이 들지 않는다. `transcript`, `metrics`, `evaluation`은 응답에 채워지고 `attempts`에 저장된다(`transcript_text`, `transcript_words`, `metrics`, `evaluation`, `score`, `stt_model`, `metrics_module`, `llm_model`, `prompt_version`). `feedback`은 F4-1, `vision`은 F10-3 전까지 `null`이다 (10.28, 박은영 제안·이소정 동의)
+- STT(F2-4)·음성 지표(F3-3)·BARS 평가(F3-4)는 F2-5에서 이 API에 연결했다 [제안: 10.29]. 순서는 시도 한도 검사 → STT → 음성 지표 → 평가 → 시도 저장이고, 어느 단계가 실패하면 시도를 저장하지 않아 시도 횟수를 쓰지 않는다. 한도 검사가 STT·LLM 호출보다 먼저라 한도를 넘긴 요청은 비용이 들지 않는다. `transcript`, `metrics`, `evaluation`은 응답에 채워지고 `attempts`에 저장된다(`transcript_text`, `transcript_words`, `metrics`, `evaluation`, `score`, `weakness_tags`, `stt_model`, `metrics_module`, `llm_model`, `prompt_version`). `feedback`은 F4-1, `vision`은 F10-3 전까지 `null`이다 (10.28, 박은영 제안·이소정 동의)
 - [제안: 10.28, 박은영] 실전 모드에서 409 `ATTEMPT_LIMIT_EXCEEDED`를 받으면 화면은 안내 없이 다음 질문으로 넘어간다. 다음 질문 음성(2번)은 앞 답변 중에 미리 받아 둔다 (F2-3, 지연 근거는 F2-2 `model-labs/tts-latency`)
 
 ## 3-1. 세션 종료 [제안: 10.27]
@@ -196,7 +196,27 @@ F2-1 구현 [제안: 10.27]:
 | filler_word_correction | string | 습관어 교정 |
 | items | array | 질문별 `{ question_id, transcript, evaluation_feedback: string, model_answer: string }` |
 
-종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트의 엔드포인트는 `GET /sessions/{session_id}/questions/{question_id}/report` [제안: 10.26]이고, 필드는 F4-1에서 정한다 [미정]. 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+종합 리포트는 실전 모드 종료 후 만든다 (PRD 3번). 연습 모드는 종합 리포트 없이 질문 단위 리포트(시도 추이 + 마지막 시도 피드백)를 만든다 [확정: 10.26]. 연습 모드 리포트는 4-1번이다. 내용 점수와 음성 지표는 합산하지 않고 따로 보여준다 [확정: 10.26] (PRD 8번). 종합 리포트의 세부 필드는 [미정]. 오류: 404 NOT_FOUND, 409 SESSION_NOT_FINISHED
+
+## 4-1. 질문 단위 리포트 (연습 모드) [제안: 10.30, F4-1]
+관련 요구사항: REQ-09 · 관련 기능: F4. 답변별 피드백(3번 `feedback`)이 다음 시도를 위한 팁이라면, 질문 단위 리포트는 한 질문의 모든 시도를 모아 남은 약점을 보완하게 한다
+
+`GET /sessions/{session_id}/questions/{question_id}/report` [제안: 10.26]
+
+| 필드 | 자료형 | 설명 |
+|---|---|---|
+| question_id | string | |
+| attempts_count | number | 리포트에 들어간 시도 수 |
+| trend | array | 시도마다 `{ attempt, attempted_at, score, star, speech_rate_wpm, filler_count, pause_total_sec }`, 오래된 순. 내용 점수와 음성 지표를 나란히 두고 합치지 않는다 |
+| weaknesses | object | `{ resolved: string[], remaining: string[] }`. 첫 시도에 없다가 마지막 시도에 들어간 STAR 요소, 마지막 시도에도 없는 STAR 요소 (코드로 계산) |
+| summary | string | 시도를 거치며 달라진 점 1~2문장 (LLM) |
+| practice | array | 남은 약점마다 `{ point, keep, add }` 최대 2개 (LLM). 남은 약점이 없으면 더 짧고 분명하게 말하는 연습 하나. `keep`은 마지막 답변 전사의 문장, `add`는 덧붙일 말의 틀로 지원자가 채울 자리를 `[수치]`처럼 빈칸으로 남긴다. `keep`이 전사에 없거나, `add`에 빈칸이 없거나, 빈칸 밖에 답변에 없는 숫자가 있으면 코드에서 버린다 |
+| last_feedback | object \| null | 마지막 시도의 `feedback` (3번) |
+
+- 세션이 진행 중이어도, 종료된 뒤에도 만든다. 처음 요청할 때 만들어 `reports`(`type = question`)에 저장하고 이후에는 DB에서 읽는다 [확정: 10.26]. 그 뒤 시도가 늘면 다시 만들어 같은 행을 고친다
+- 페르소나 말투는 넣지 않는다 (답변별 피드백만 말투를 바꾼다)
+- 오류: 404 NOT_FOUND (세션·질문이 없거나 다른 세션의 질문, 또는 실전 모드 질문), 409 NO_ATTEMPTS (아직 답한 기록 없음), 502 LLM_FAILED
+- 구현: `backend/app/question_report.py`의 `build_report`, 프롬프트 `backend/app/prompts/question_report.txt`. `run_logs`에 `question_report` 노드로 시도 수, 항목 수, 버린 항목 수만 남기고 답변 원문은 남기지 않는다
 
 ## 5. 회차별·직무별 기록
 관련 요구사항: REQ-11, REQ-12 · 관련 기능: F7

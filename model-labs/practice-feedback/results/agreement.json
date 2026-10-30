@@ -1,0 +1,663 @@
+{
+ "raters": {
+  "agent-claude-r2": {
+   "rated": 50,
+   "mean": {
+    "specificity": 3.06,
+    "faithfulness": 3.82,
+    "actionability": 3.16,
+    "relevance": 3.58,
+    "comparison": 3.35
+   },
+   "intent_hit": "33/50",
+   "eval_issue": "25/50"
+  },
+  "agent-claude-r3": {
+   "rated": 50,
+   "mean": {
+    "specificity": 3,
+    "faithfulness": 3.82,
+    "actionability": 3.16,
+    "relevance": 3.66,
+    "comparison": 3.45
+   },
+   "intent_hit": "32/50",
+   "eval_issue": "23/50"
+  },
+  "agent-claude-r4": {
+   "rated": 50,
+   "mean": {
+    "specificity": 3.2,
+    "faithfulness": 3.8,
+    "actionability": 3.18,
+    "relevance": 3.46,
+    "comparison": 3.4
+   },
+   "intent_hit": "30/50",
+   "eval_issue": "19/50"
+  },
+  "gpt-gpt-4o-mini-r1": {
+   "rated": 50,
+   "mean": {
+    "specificity": 3.7,
+    "faithfulness": 4.96,
+    "actionability": 3.92,
+    "relevance": 4.14,
+    "comparison": 4.95
+   },
+   "intent_hit": "19/50",
+   "eval_issue": "0/50"
+  },
+  "gpt-gpt-4o-mini-r2": {
+   "rated": 50,
+   "mean": {
+    "specificity": 3.72,
+    "faithfulness": 4.96,
+    "actionability": 3.92,
+    "relevance": 4.12,
+    "comparison": 5
+   },
+   "intent_hit": "19/50",
+   "eval_issue": "0/50"
+  },
+  "gpt-gpt-4o-mini-r3": {
+   "rated": 50,
+   "mean": {
+    "specificity": 3.72,
+    "faithfulness": 4.96,
+    "actionability": 3.96,
+    "relevance": 4.16,
+    "comparison": 5
+   },
+   "intent_hit": "23/50",
+   "eval_issue": "0/50"
+  }
+ },
+ "pairs": {
+  "agent-claude-r2 vs agent-claude-r3": {
+   "specificity": {
+    "n": 50,
+    "exact": 43,
+    "within1": 50,
+    "mean_diff": 0.06,
+    "qwk": 0.696
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 38,
+    "within1": 46,
+    "mean_diff": 0.0,
+    "qwk": 0.87
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 44,
+    "within1": 50,
+    "mean_diff": 0.0,
+    "qwk": 0.781
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 42,
+    "within1": 50,
+    "mean_diff": -0.08,
+    "qwk": 0.952
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 18,
+    "within1": 20,
+    "mean_diff": -0.1,
+    "qwk": 0.922
+   },
+   "intent_hit_same": "49/50",
+   "eval_issue_same": "48/50"
+  },
+  "agent-claude-r2 vs agent-claude-r4": {
+   "specificity": {
+    "n": 50,
+    "exact": 41,
+    "within1": 50,
+    "mean_diff": -0.14,
+    "qwk": 0.587
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 39,
+    "within1": 50,
+    "mean_diff": 0.02,
+    "qwk": 0.943
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 47,
+    "within1": 50,
+    "mean_diff": -0.02,
+    "qwk": 0.864
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 42,
+    "within1": 50,
+    "mean_diff": 0.12,
+    "qwk": 0.953
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 17,
+    "within1": 20,
+    "mean_diff": -0.05,
+    "qwk": 0.882
+   },
+   "intent_hit_same": "47/50",
+   "eval_issue_same": "44/50"
+  },
+  "agent-claude-r2 vs gpt-gpt-4o-mini-r1": {
+   "specificity": {
+    "n": 50,
+    "exact": 19,
+    "within1": 44,
+    "mean_diff": -0.64,
+    "qwk": -0.147
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 25,
+    "within1": 34,
+    "mean_diff": -1.14,
+    "qwk": 0.02
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 17,
+    "within1": 44,
+    "mean_diff": -0.76,
+    "qwk": 0.214
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 20,
+    "within1": 36,
+    "mean_diff": -0.56,
+    "qwk": -0.001
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 1,
+    "within1": 10,
+    "mean_diff": -1.6,
+    "qwk": 0.011
+   },
+   "intent_hit_same": "28/50",
+   "eval_issue_same": "25/50"
+  },
+  "agent-claude-r2 vs gpt-gpt-4o-mini-r2": {
+   "specificity": {
+    "n": 50,
+    "exact": 18,
+    "within1": 44,
+    "mean_diff": -0.66,
+    "qwk": -0.147
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 25,
+    "within1": 34,
+    "mean_diff": -1.14,
+    "qwk": 0.02
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 15,
+    "within1": 44,
+    "mean_diff": -0.76,
+    "qwk": 0.112
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 22,
+    "within1": 36,
+    "mean_diff": -0.54,
+    "qwk": 0.069
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 1,
+    "within1": 9,
+    "mean_diff": -1.65,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "34/50",
+   "eval_issue_same": "25/50"
+  },
+  "agent-claude-r2 vs gpt-gpt-4o-mini-r3": {
+   "specificity": {
+    "n": 50,
+    "exact": 18,
+    "within1": 44,
+    "mean_diff": -0.66,
+    "qwk": -0.147
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 25,
+    "within1": 34,
+    "mean_diff": -1.14,
+    "qwk": 0.02
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 13,
+    "within1": 44,
+    "mean_diff": -0.8,
+    "qwk": 0.151
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 23,
+    "within1": 36,
+    "mean_diff": -0.58,
+    "qwk": 0.045
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 1,
+    "within1": 9,
+    "mean_diff": -1.65,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "32/50",
+   "eval_issue_same": "25/50"
+  },
+  "agent-claude-r3 vs agent-claude-r4": {
+   "specificity": {
+    "n": 50,
+    "exact": 40,
+    "within1": 50,
+    "mean_diff": -0.2,
+    "qwk": 0.583
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 33,
+    "within1": 48,
+    "mean_diff": 0.02,
+    "qwk": 0.876
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 43,
+    "within1": 50,
+    "mean_diff": -0.02,
+    "qwk": 0.751
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 38,
+    "within1": 50,
+    "mean_diff": 0.2,
+    "qwk": 0.932
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 19,
+    "within1": 20,
+    "mean_diff": 0.05,
+    "qwk": 0.961
+   },
+   "intent_hit_same": "46/50",
+   "eval_issue_same": "46/50"
+  },
+  "agent-claude-r3 vs gpt-gpt-4o-mini-r1": {
+   "specificity": {
+    "n": 50,
+    "exact": 19,
+    "within1": 43,
+    "mean_diff": -0.7,
+    "qwk": -0.098
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 26,
+    "within1": 30,
+    "mean_diff": -1.14,
+    "qwk": 0.021
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 15,
+    "within1": 43,
+    "mean_diff": -0.76,
+    "qwk": 0.146
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 23,
+    "within1": 38,
+    "mean_diff": -0.48,
+    "qwk": 0.045
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 2,
+    "within1": 10,
+    "mean_diff": -1.5,
+    "qwk": 0.015
+   },
+   "intent_hit_same": "29/50",
+   "eval_issue_same": "27/50"
+  },
+  "agent-claude-r3 vs gpt-gpt-4o-mini-r2": {
+   "specificity": {
+    "n": 50,
+    "exact": 18,
+    "within1": 43,
+    "mean_diff": -0.72,
+    "qwk": -0.097
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 26,
+    "within1": 30,
+    "mean_diff": -1.14,
+    "qwk": 0.021
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 12,
+    "within1": 43,
+    "mean_diff": -0.76,
+    "qwk": 0.102
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 25,
+    "within1": 38,
+    "mean_diff": -0.46,
+    "qwk": 0.117
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 2,
+    "within1": 9,
+    "mean_diff": -1.55,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "35/50",
+   "eval_issue_same": "27/50"
+  },
+  "agent-claude-r3 vs gpt-gpt-4o-mini-r3": {
+   "specificity": {
+    "n": 50,
+    "exact": 18,
+    "within1": 43,
+    "mean_diff": -0.72,
+    "qwk": -0.097
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 26,
+    "within1": 30,
+    "mean_diff": -1.14,
+    "qwk": 0.021
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 11,
+    "within1": 43,
+    "mean_diff": -0.8,
+    "qwk": 0.087
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 24,
+    "within1": 38,
+    "mean_diff": -0.5,
+    "qwk": 0.07
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 2,
+    "within1": 9,
+    "mean_diff": -1.55,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "33/50",
+   "eval_issue_same": "27/50"
+  },
+  "agent-claude-r4 vs gpt-gpt-4o-mini-r1": {
+   "specificity": {
+    "n": 50,
+    "exact": 25,
+    "within1": 45,
+    "mean_diff": -0.5,
+    "qwk": 0.043
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 24,
+    "within1": 35,
+    "mean_diff": -1.16,
+    "qwk": 0.019
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 18,
+    "within1": 44,
+    "mean_diff": -0.74,
+    "qwk": 0.219
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 19,
+    "within1": 35,
+    "mean_diff": -0.68,
+    "qwk": 0.013
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 2,
+    "within1": 9,
+    "mean_diff": -1.55,
+    "qwk": 0.013
+   },
+   "intent_hit_same": "31/50",
+   "eval_issue_same": "31/50"
+  },
+  "agent-claude-r4 vs gpt-gpt-4o-mini-r2": {
+   "specificity": {
+    "n": 50,
+    "exact": 24,
+    "within1": 45,
+    "mean_diff": -0.52,
+    "qwk": 0.034
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 24,
+    "within1": 35,
+    "mean_diff": -1.16,
+    "qwk": 0.019
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 16,
+    "within1": 44,
+    "mean_diff": -0.74,
+    "qwk": 0.115
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 20,
+    "within1": 36,
+    "mean_diff": -0.66,
+    "qwk": 0.089
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 2,
+    "within1": 8,
+    "mean_diff": -1.6,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "35/50",
+   "eval_issue_same": "31/50"
+  },
+  "agent-claude-r4 vs gpt-gpt-4o-mini-r3": {
+   "specificity": {
+    "n": 50,
+    "exact": 24,
+    "within1": 45,
+    "mean_diff": -0.52,
+    "qwk": 0.034
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 24,
+    "within1": 35,
+    "mean_diff": -1.16,
+    "qwk": 0.019
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 14,
+    "within1": 44,
+    "mean_diff": -0.78,
+    "qwk": 0.154
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 22,
+    "within1": 35,
+    "mean_diff": -0.7,
+    "qwk": 0.055
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 2,
+    "within1": 8,
+    "mean_diff": -1.6,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "33/50",
+   "eval_issue_same": "31/50"
+  },
+  "gpt-gpt-4o-mini-r1 vs gpt-gpt-4o-mini-r2": {
+   "specificity": {
+    "n": 50,
+    "exact": 49,
+    "within1": 50,
+    "mean_diff": -0.02,
+    "qwk": 0.979
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 50,
+    "within1": 50,
+    "mean_diff": 0.0,
+    "qwk": 1.0
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 40,
+    "within1": 48,
+    "mean_diff": 0.0,
+    "qwk": 0.721
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 47,
+    "within1": 50,
+    "mean_diff": 0.02,
+    "qwk": 0.804
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 19,
+    "within1": 20,
+    "mean_diff": -0.05,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "44/50",
+   "eval_issue_same": "50/50"
+  },
+  "gpt-gpt-4o-mini-r1 vs gpt-gpt-4o-mini-r3": {
+   "specificity": {
+    "n": 50,
+    "exact": 49,
+    "within1": 50,
+    "mean_diff": -0.02,
+    "qwk": 0.979
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 50,
+    "within1": 50,
+    "mean_diff": 0.0,
+    "qwk": 1.0
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 43,
+    "within1": 49,
+    "mean_diff": -0.04,
+    "qwk": 0.832
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 47,
+    "within1": 50,
+    "mean_diff": -0.02,
+    "qwk": 0.821
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 19,
+    "within1": 20,
+    "mean_diff": -0.05,
+    "qwk": 0.0
+   },
+   "intent_hit_same": "44/50",
+   "eval_issue_same": "50/50"
+  },
+  "gpt-gpt-4o-mini-r2 vs gpt-gpt-4o-mini-r3": {
+   "specificity": {
+    "n": 50,
+    "exact": 50,
+    "within1": 50,
+    "mean_diff": 0.0,
+    "qwk": 1.0
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 50,
+    "within1": 50,
+    "mean_diff": 0.0,
+    "qwk": 1.0
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 45,
+    "within1": 49,
+    "mean_diff": -0.04,
+    "qwk": 0.851
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 46,
+    "within1": 50,
+    "mean_diff": -0.04,
+    "qwk": 0.751
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 20,
+    "within1": 20,
+    "mean_diff": 0.0,
+    "qwk": null
+   },
+   "intent_hit_same": "46/50",
+   "eval_issue_same": "50/50"
+  }
+ }
+}

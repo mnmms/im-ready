@@ -1,0 +1,1434 @@
+[
+  {
+    "id": "ai-ps-1",
+    "expected": 1,
+    "score": 1,
+    "comment": "지원자는 문제 상황을 언급했으나, 원인 분석이나 구체적인 가설 검증 없이 해결책만 제시하여 1점 기준에 해당한다. 결과에 대한 구체적인 설명이 부족하여 3점으로 올라갈 수 없다.",
+    "mini": {
+      "tags": [
+        "problem_solving.no_root_cause",
+        "problem_solving.unverified_hypothesis",
+        "problem_solving.no_before_after"
+      ],
+      "checks": [
+        {
+          "id": "problem_solving.no_root_cause",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.unverified_hypothesis",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.no_before_after",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.no_recurrence_prevention",
+          "covered_quote": "캐시를 붙여 보면 될 것 같습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 1288,
+      "input_tokens": 547,
+      "output_tokens": 91
+    },
+    "decisions": {
+      "probabilities": {
+        "problem_solving.no_root_cause": 0.28,
+        "problem_solving.unverified_hypothesis": 0.44,
+        "problem_solving.no_before_after": 0.76,
+        "problem_solving.no_recurrence_prevention": 0.99
+      },
+      "ms": 251,
+      "input_tokens": 979
+    }
+  },
+  {
+    "id": "ai-ps-3",
+    "expected": 3,
+    "score": 3,
+    "comment": "지원자는 문제의 증상을 명확히 구분하고 원인을 추정하여 해결책을 제시했으나, 가설 검증을 위한 데이터나 로그 분석이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과는 언급했지만, 구체적인 수치나 재발 방지 조치가 없었다.",
+    "mini": {
+      "tags": [
+        "problem_solving.no_root_cause",
+        "problem_solving.unverified_hypothesis",
+        "problem_solving.no_before_after",
+        "problem_solving.no_recurrence_prevention"
+      ],
+      "checks": [
+        {
+          "id": "problem_solving.no_root_cause",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.unverified_hypothesis",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.no_before_after",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.no_recurrence_prevention",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1383,
+      "input_tokens": 611,
+      "output_tokens": 83
+    },
+    "decisions": {
+      "probabilities": {
+        "problem_solving.no_root_cause": 0.01,
+        "problem_solving.unverified_hypothesis": 0.99,
+        "problem_solving.no_before_after": 0.21,
+        "problem_solving.no_recurrence_prevention": 0.98
+      },
+      "ms": 246,
+      "input_tokens": 1043
+    }
+  },
+  {
+    "id": "ai-ps-5",
+    "expected": 5,
+    "score": 4,
+    "comment": "지원자는 문제의 증상과 원인을 명확히 구분하고, 가설을 세워 검증한 후 해결책을 제시했습니다. 결과적으로 성능이 개선되었고, 재발 방지를 위한 모니터링 기준도 설정했습니다. 다만, 데이터나 로그를 통한 가설 검증의 깊이가 부족해 5점에는 미치지 못했습니다.",
+    "mini": {
+      "tags": [
+        "problem_solving.no_root_cause",
+        "problem_solving.unverified_hypothesis"
+      ],
+      "checks": [
+        {
+          "id": "problem_solving.no_root_cause",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.unverified_hypothesis",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_solving.no_before_after",
+          "covered_quote": "적용 후 p95가 110ms로 돌아왔고",
+          "weak": false
+        },
+        {
+          "id": "problem_solving.no_recurrence_prevention",
+          "covered_quote": "이후 p95가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 1582,
+      "input_tokens": 689,
+      "output_tokens": 118
+    },
+    "decisions": {
+      "probabilities": {
+        "problem_solving.no_root_cause": 0.0,
+        "problem_solving.unverified_hypothesis": 0.11,
+        "problem_solving.no_before_after": 0.0,
+        "problem_solving.no_recurrence_prevention": 0.0
+      },
+      "ms": 318,
+      "input_tokens": 1121
+    }
+  },
+  {
+    "id": "ai-md-1",
+    "expected": 1,
+    "score": 1,
+    "comment": "지원자는 기성 모델을 사용한 경험만을 언급하고 있으며, 모델 선택 이유나 평가 지표, 본인의 행동이 명확하지 않아 1점 앵커의 조건을 충족한다.",
+    "mini": {
+      "tags": [
+        "model_development.no_choice_rationale",
+        "model_development.no_eval_metric",
+        "model_development.no_baseline",
+        "model_development.unclear_contribution"
+      ],
+      "checks": [
+        {
+          "id": "model_development.no_choice_rationale",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.no_eval_metric",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.no_baseline",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.unclear_contribution",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1192,
+      "input_tokens": 537,
+      "output_tokens": 80
+    },
+    "decisions": {
+      "probabilities": {
+        "model_development.no_choice_rationale": 1.0,
+        "model_development.no_eval_metric": 0.7,
+        "model_development.no_baseline": 0.82,
+        "model_development.unclear_contribution": 0.95
+      },
+      "ms": 526,
+      "input_tokens": 975
+    }
+  },
+  {
+    "id": "ai-md-3",
+    "expected": 3,
+    "score": 4,
+    "comment": "지원자는 모델 선택 이유와 평가 지표를 명확히 제시하였고, 본인이 직접 실험을 수행한 경험을 설명하였다. 그러나 baseline 비교나 개선 수치가 부족하여 5점에는 미치지 못한다.",
+    "mini": {
+      "tags": [
+        "model_development.no_choice_rationale",
+        "model_development.no_eval_metric",
+        "model_development.no_baseline",
+        "model_development.unclear_contribution"
+      ],
+      "checks": [
+        {
+          "id": "model_development.no_choice_rationale",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.no_eval_metric",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.no_baseline",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.unclear_contribution",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1024,
+      "input_tokens": 596,
+      "output_tokens": 80
+    },
+    "decisions": {
+      "probabilities": {
+        "model_development.no_choice_rationale": 0.0,
+        "model_development.no_eval_metric": 0.0,
+        "model_development.no_baseline": 0.84,
+        "model_development.unclear_contribution": 0.0
+      },
+      "ms": 345,
+      "input_tokens": 1034
+    }
+  },
+  {
+    "id": "ai-md-5",
+    "expected": 5,
+    "score": 4,
+    "comment": "지원자는 모델 설계와 실험 과정을 구체적으로 설명하며, 평가 지표와 데이터 분할 방법을 명확히 제시했습니다. 그러나 baseline과 비교한 개선 수치가 명확히 드러나지 않아 5점에는 미치지 못했습니다.",
+    "mini": {
+      "tags": [
+        "model_development.no_choice_rationale",
+        "model_development.no_baseline",
+        "model_development.unclear_contribution"
+      ],
+      "checks": [
+        {
+          "id": "model_development.no_choice_rationale",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.no_eval_metric",
+          "covered_quote": "macro F1로 정했고",
+          "weak": false
+        },
+        {
+          "id": "model_development.no_baseline",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "model_development.unclear_contribution",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1121,
+      "input_tokens": 725,
+      "output_tokens": 85
+    },
+    "decisions": {
+      "probabilities": {
+        "model_development.no_choice_rationale": 0.21,
+        "model_development.no_eval_metric": 0.0,
+        "model_development.no_baseline": 0.02,
+        "model_development.unclear_contribution": 0.0
+      },
+      "ms": 224,
+      "input_tokens": 1163
+    }
+  },
+  {
+    "id": "ai-dh-1",
+    "expected": 1,
+    "score": 1,
+    "comment": "지원자는 데이터 출처를 언급했지만, 품질 문제를 구체적으로 설명하지 않았고, 정제 과정에 대한 세부 사항이 부족하여 1점과 3점 사이에 위치합니다. 전처리 과정이 추상적이며 결과에 대한 설명이 없습니다.",
+    "mini": {
+      "tags": [
+        "data_handling.vague_cleaning",
+        "data_handling.unmeasured_quality",
+        "data_handling.no_model_impact"
+      ],
+      "checks": [
+        {
+          "id": "data_handling.no_data_source",
+          "covered_quote": "데이터는 회사에서 이미 정리해 둔 걸 받아서 썼습니다.",
+          "weak": false
+        },
+        {
+          "id": "data_handling.vague_cleaning",
+          "covered_quote": "이상한 값들은 전처리해서 깔끔하게 정제한 다음 학습에 넣었습니다.",
+          "weak": true
+        },
+        {
+          "id": "data_handling.unmeasured_quality",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_handling.no_model_impact",
+          "covered_quote": null,
+          "weak": true
+        }
+      ],
+      "ms": 1481,
+      "input_tokens": 536,
+      "output_tokens": 117
+    },
+    "decisions": {
+      "probabilities": {
+        "data_handling.no_data_source": 0.2,
+        "data_handling.vague_cleaning": 0.58,
+        "data_handling.unmeasured_quality": 0.99,
+        "data_handling.no_model_impact": 0.99
+      },
+      "ms": 258,
+      "input_tokens": 974
+    }
+  },
+  {
+    "id": "ai-dh-3",
+    "expected": 3,
+    "score": 2,
+    "comment": "지원자는 데이터의 품질 문제를 발견하고 이를 처리한 경험을 설명했으나, 처리 방법에 대한 정량적 검증이나 모델 성능에 대한 언급이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과적으로 3점에 가까운 2점을 부여한다.",
+    "mini": {
+      "tags": [
+        "data_handling.no_data_source",
+        "data_handling.unmeasured_quality",
+        "data_handling.no_model_impact"
+      ],
+      "checks": [
+        {
+          "id": "data_handling.no_data_source",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_handling.vague_cleaning",
+          "covered_quote": "중복은 리뷰 문장 기준으로 지웠고, 별점이 1점이나 2점인데 긍정으로 라벨된 건은 다시 확인해서 고쳤습니다.",
+          "weak": false
+        },
+        {
+          "id": "data_handling.unmeasured_quality",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_handling.no_model_impact",
+          "covered_quote": null,
+          "weak": true
+        }
+      ],
+      "ms": 1289,
+      "input_tokens": 601,
+      "output_tokens": 117
+    },
+    "decisions": {
+      "probabilities": {
+        "data_handling.no_data_source": 0.0,
+        "data_handling.vague_cleaning": 0.14,
+        "data_handling.unmeasured_quality": 0.99,
+        "data_handling.no_model_impact": 0.97
+      },
+      "ms": 277,
+      "input_tokens": 1039
+    }
+  },
+  {
+    "id": "ai-dh-5",
+    "expected": 5,
+    "score": 5,
+    "comment": "지원자는 데이터 품질 문제를 수치적으로 확인하고, 이를 해결하기 위한 구체적인 행동을 설명했습니다. 결과적으로 모델 성능에 미친 영향을 명확히 제시하여 5점 기준을 충족했습니다.",
+    "mini": {
+      "tags": [
+        "data_handling.no_data_source",
+        "data_handling.vague_cleaning"
+      ],
+      "checks": [
+        {
+          "id": "data_handling.no_data_source",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_handling.vague_cleaning",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_handling.unmeasured_quality",
+          "covered_quote": "중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.",
+          "weak": false
+        },
+        {
+          "id": "data_handling.no_model_impact",
+          "covered_quote": "정제 전에는 시험 F1이 0.91로 높게 나왔지만 누수를 막고 다시 재니 0.84였고, 라벨을 고친 뒤 0.87로 올랐습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 2280,
+      "input_tokens": 718,
+      "output_tokens": 155
+    },
+    "decisions": {
+      "probabilities": {
+        "data_handling.no_data_source": 0.0,
+        "data_handling.vague_cleaning": 0.01,
+        "data_handling.unmeasured_quality": 0.0,
+        "data_handling.no_model_impact": 0.0
+      },
+      "ms": 226,
+      "input_tokens": 1156
+    }
+  },
+  {
+    "id": "ai-do-1",
+    "expected": 1,
+    "score": 1,
+    "comment": "지원자는 모델 학습과 검증에 대한 경험만 언급하고, 배포 및 운영에 대한 직접적인 경험이나 결과를 제시하지 않아 1점 앵커의 조건을 충족한다.",
+    "mini": {
+      "tags": [
+        "deployment_operation.experiment_only",
+        "deployment_operation.no_ops_metric",
+        "deployment_operation.no_metric_driven_fix",
+        "deployment_operation.no_rollback_criteria"
+      ],
+      "checks": [
+        {
+          "id": "deployment_operation.experiment_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "deployment_operation.no_ops_metric",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "deployment_operation.no_metric_driven_fix",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "deployment_operation.no_rollback_criteria",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1143,
+      "input_tokens": 515,
+      "output_tokens": 77
+    },
+    "decisions": {
+      "probabilities": {
+        "deployment_operation.experiment_only": 0.63,
+        "deployment_operation.no_ops_metric": 0.99,
+        "deployment_operation.no_metric_driven_fix": 0.99,
+        "deployment_operation.no_rollback_criteria": 0.61
+      },
+      "ms": 276,
+      "input_tokens": 959
+    }
+  },
+  {
+    "id": "ai-do-3",
+    "expected": 3,
+    "score": 3,
+    "comment": "지원자는 모델을 배포하고 운영한 경험을 설명했으며, 모니터링 항목을 언급했지만 구체적인 지표를 근거로 개선한 사례가 부족하다. 따라서 3점에 해당한다.",
+    "mini": {
+      "tags": [
+        "deployment_operation.experiment_only",
+        "deployment_operation.no_ops_metric",
+        "deployment_operation.no_metric_driven_fix",
+        "deployment_operation.no_rollback_criteria"
+      ],
+      "checks": [
+        {
+          "id": "deployment_operation.experiment_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "deployment_operation.no_ops_metric",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "deployment_operation.no_metric_driven_fix",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "deployment_operation.no_rollback_criteria",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1082,
+      "input_tokens": 551,
+      "output_tokens": 77
+    },
+    "decisions": {
+      "probabilities": {
+        "deployment_operation.experiment_only": 0.0,
+        "deployment_operation.no_ops_metric": 0.46,
+        "deployment_operation.no_metric_driven_fix": 0.97,
+        "deployment_operation.no_rollback_criteria": 0.85
+      },
+      "ms": 246,
+      "input_tokens": 995
+    }
+  },
+  {
+    "id": "ai-do-5",
+    "expected": 5,
+    "score": 5,
+    "comment": "지원자는 모델을 배포하고 운영 성능 목표 지표를 설정하여 모니터링한 경험을 구체적으로 설명하였으며, 성능 저하를 발견하고 재학습 및 롤백 절차를 문서화한 점에서 5점 앵커의 조건을 충족하였다. 다만, 전후 수치에 대한 구체적인 비교가 부족하여 완벽한 5점은 아니지만, 전반적으로 매우 높은 수준의 경험을 보여주었다.",
+    "mini": {
+      "tags": [],
+      "checks": [
+        {
+          "id": "deployment_operation.experiment_only",
+          "covered_quote": "null",
+          "weak": false
+        },
+        {
+          "id": "deployment_operation.no_ops_metric",
+          "covered_quote": "지연은 p95 200ms 이하, 비용은 요청 천 건당 금액, 품질은 매일 클릭률로 봤습니다.",
+          "weak": false
+        },
+        {
+          "id": "deployment_operation.no_metric_driven_fix",
+          "covered_quote": "클릭률이 5.2%에서 4.1%로 떨어진 걸 모니터링에서 발견했고, 원인을 보니 신상품 비중이 늘어 학습 때와 입력 분포가 달라진 데이터 드리프트였습니다. 최근 4주 데이터로 재학습해 섀도 배포로 일주일 비교했고, 클릭률이 5.0%로 회복된 걸 확인한 뒤 교체했습니다.",
+          "weak": false
+        },
+        {
+          "id": "deployment_operation.no_rollback_criteria",
+          "covered_quote": "이후에는 입력 분포 차이가 기준을 넘거나 클릭률이 일주일 연속 10% 넘게 떨어지면 재학습하고, 새 모델이 지연 기준을 넘으면 이전 버전으로 바로 롤백하는 절차를 문서로 만들었습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 2543,
+      "input_tokens": 753,
+      "output_tokens": 259
+    },
+    "decisions": {
+      "probabilities": {
+        "deployment_operation.experiment_only": 0.0,
+        "deployment_operation.no_ops_metric": 0.0,
+        "deployment_operation.no_metric_driven_fix": 0.0,
+        "deployment_operation.no_rollback_criteria": 0.0
+      },
+      "ms": 282,
+      "input_tokens": 1197
+    }
+  },
+  {
+    "id": "ai-co-1",
+    "expected": 1,
+    "score": 2,
+    "comment": "지원자는 기획자의 요구를 파악하고 기술적 제약을 전달했으나, 갈등 지점이나 설득 방법, 결과에 대한 구체적인 설명이 부족하여 3점 기준에는 미치지 못한다.",
+    "mini": {
+      "tags": [
+        "collaboration.no_counterpart_needs",
+        "collaboration.vague_conflict",
+        "collaboration.unclear_role",
+        "collaboration.no_outcome"
+      ],
+      "checks": [
+        {
+          "id": "collaboration.no_counterpart_needs",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "collaboration.vague_conflict",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "collaboration.unclear_role",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "collaboration.no_outcome",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1301,
+      "input_tokens": 501,
+      "output_tokens": 77
+    },
+    "decisions": {
+      "probabilities": {
+        "collaboration.no_counterpart_needs": 0.91,
+        "collaboration.vague_conflict": 0.58,
+        "collaboration.unclear_role": 0.24,
+        "collaboration.no_outcome": 1.0
+      },
+      "ms": 307,
+      "input_tokens": 949
+    }
+  },
+  {
+    "id": "ai-co-3",
+    "expected": 3,
+    "score": 3,
+    "comment": "지원자는 기획자의 요구를 파악하고 조율하는 행동을 했으나, 갈등 지점이나 설득 방법에 대한 구체적인 설명이 부족하다. 결과 또한 모호하여 3점에 해당한다.",
+    "mini": {
+      "tags": [
+        "collaboration.no_counterpart_needs",
+        "collaboration.vague_conflict",
+        "collaboration.unclear_role",
+        "collaboration.no_outcome"
+      ],
+      "checks": [
+        {
+          "id": "collaboration.no_counterpart_needs",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "collaboration.vague_conflict",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "collaboration.unclear_role",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "collaboration.no_outcome",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1217,
+      "input_tokens": 571,
+      "output_tokens": 77
+    },
+    "decisions": {
+      "probabilities": {
+        "collaboration.no_counterpart_needs": 0.0,
+        "collaboration.vague_conflict": 0.61,
+        "collaboration.unclear_role": 0.0,
+        "collaboration.no_outcome": 0.75
+      },
+      "ms": 245,
+      "input_tokens": 1019
+    }
+  },
+  {
+    "id": "ai-co-5",
+    "expected": 5,
+    "score": 5,
+    "comment": "상대의 요구와 제약을 파악하고 구체적인 데이터를 통해 설득하여 합의에 이른 점에서 5점 앵커의 조건을 충족했다. 결과적으로 클릭률이 상승하고 이후 협업 방식 개선도 제시하여 높은 점수를 부여할 수 있다.",
+    "mini": {
+      "tags": [
+        "collaboration.unclear_role"
+      ],
+      "checks": [
+        {
+          "id": "collaboration.no_counterpart_needs",
+          "covered_quote": "저희 팀은 GPU 비용 때문에 하루 한 번 배치만 가능하다는 입장이었습니다.",
+          "weak": false
+        },
+        {
+          "id": "collaboration.vague_conflict",
+          "covered_quote": "기획팀은 추천을 실시간으로 바꾸길 원했고, 저희 팀은 GPU 비용 때문에 하루 한 번 배치만 가능하다는 입장이었습니다.",
+          "weak": false
+        },
+        {
+          "id": "collaboration.unclear_role",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "collaboration.no_outcome",
+          "covered_quote": "메인 클릭률이 4% 올랐습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 1639,
+      "input_tokens": 630,
+      "output_tokens": 139
+    },
+    "decisions": {
+      "probabilities": {
+        "collaboration.no_counterpart_needs": 0.0,
+        "collaboration.vague_conflict": 0.02,
+        "collaboration.unclear_role": 0.0,
+        "collaboration.no_outcome": 0.2
+      },
+      "ms": 276,
+      "input_tokens": 1078
+    }
+  },
+  {
+    "id": "ds-pd-1",
+    "expected": 1,
+    "score": 1,
+    "comment": "지원자는 팀장님의 요청을 받아 월별 매출 데이터를 정리한 경험을 언급했지만, 문제를 분석 목표로 바꾸거나 가설을 세우는 과정이 없었습니다. 따라서 1점 앵커의 조건을 충족하며, 3점으로 올라갈 요소가 부족합니다.",
+    "mini": {
+      "tags": [
+        "problem_definition.given_analysis_only",
+        "problem_definition.no_success_metric",
+        "problem_definition.no_validation_method",
+        "problem_definition.ignores_data_constraints"
+      ],
+      "checks": [
+        {
+          "id": "problem_definition.given_analysis_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_definition.no_success_metric",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_definition.no_validation_method",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_definition.ignores_data_constraints",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1317,
+      "input_tokens": 552,
+      "output_tokens": 76
+    },
+    "decisions": {
+      "probabilities": {
+        "problem_definition.given_analysis_only": 0.9,
+        "problem_definition.no_success_metric": 0.99,
+        "problem_definition.no_validation_method": 0.97,
+        "problem_definition.ignores_data_constraints": 0.63
+      },
+      "ms": 246,
+      "input_tokens": 998
+    }
+  },
+  {
+    "id": "ds-pd-3",
+    "expected": 3,
+    "score": 3,
+    "comment": "지원자는 비즈니스 질문을 분석 가능한 문제로 바꾸고 가설을 세운 경험을 설명했으나, 성공 지표와 검증 방법에 대한 구체적인 언급이 부족하여 3점에 해당한다.",
+    "mini": {
+      "tags": [
+        "problem_definition.given_analysis_only",
+        "problem_definition.no_success_metric",
+        "problem_definition.no_validation_method"
+      ],
+      "checks": [
+        {
+          "id": "problem_definition.given_analysis_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_definition.no_success_metric",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_definition.no_validation_method",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "problem_definition.ignores_data_constraints",
+          "covered_quote": "null",
+          "weak": false
+        }
+      ],
+      "ms": 1327,
+      "input_tokens": 581,
+      "output_tokens": 76
+    },
+    "decisions": {
+      "probabilities": {
+        "problem_definition.given_analysis_only": 0.0,
+        "problem_definition.no_success_metric": 0.99,
+        "problem_definition.no_validation_method": 0.0,
+        "problem_definition.ignores_data_constraints": 0.94
+      },
+      "ms": 261,
+      "input_tokens": 1027
+    }
+  },
+  {
+    "id": "ds-pd-5",
+    "expected": 5,
+    "score": 4,
+    "comment": "지원자는 모호한 비즈니스 요청을 명확한 분석 문제로 잘 정의하고, 성공 지표와 검증할 가설을 세웠습니다. 그러나 데이터 가용성 제약을 고려한 대안 제시가 있었으나, 이해관계자와의 합의 과정이 다소 약해 5점에는 미치지 못했습니다.",
+    "mini": {
+      "tags": [],
+      "checks": [
+        {
+          "id": "problem_definition.given_analysis_only",
+          "covered_quote": "문제를 90일 안에 재구매하지 않을 고객을 예측하고 그 요인을 찾는 것으로 정의했습니다.",
+          "weak": false
+        },
+        {
+          "id": "problem_definition.no_success_metric",
+          "covered_quote": "성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고",
+          "weak": false
+        },
+        {
+          "id": "problem_definition.no_validation_method",
+          "covered_quote": "각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다.",
+          "weak": false
+        },
+        {
+          "id": "problem_definition.ignores_data_constraints",
+          "covered_quote": "문의 데이터는 6개월치만 남아 있어서 그 가설은 기간을 맞춰 따로 보고, 부족한 부분은 리뷰 점수를 대체 지표로 쓰기로 해 범위를 문서에 적었습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 2031,
+      "input_tokens": 700,
+      "output_tokens": 187
+    },
+    "decisions": {
+      "probabilities": {
+        "problem_definition.given_analysis_only": 0.0,
+        "problem_definition.no_success_metric": 0.0,
+        "problem_definition.no_validation_method": 0.0,
+        "problem_definition.ignores_data_constraints": 0.0
+      },
+      "ms": 264,
+      "input_tokens": 1146
+    }
+  },
+  {
+    "id": "ds-da-1",
+    "expected": 1,
+    "score": 2,
+    "comment": "지원자는 데이터 분석 도구를 사용한 경험을 언급했지만, 방법 선택 이유와 결론의 근거 및 한계에 대한 설명이 부족하여 3점 기준에 미치지 못했다. 결론을 도출했으나 한계나 대안에 대한 언급이 없었다.",
+    "mini": {
+      "tags": [
+        "data_analysis.tool_listing",
+        "data_analysis.no_method_rationale",
+        "data_analysis.causal_overclaim",
+        "data_analysis.no_limitations"
+      ],
+      "checks": [
+        {
+          "id": "data_analysis.tool_listing",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "data_analysis.no_method_rationale",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "data_analysis.causal_overclaim",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "data_analysis.no_limitations",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1116,
+      "input_tokens": 554,
+      "output_tokens": 74
+    },
+    "decisions": {
+      "probabilities": {
+        "data_analysis.tool_listing": 0.01,
+        "data_analysis.no_method_rationale": 0.99,
+        "data_analysis.causal_overclaim": 0.98,
+        "data_analysis.no_limitations": 1.0
+      },
+      "ms": 238,
+      "input_tokens": 1004
+    }
+  },
+  {
+    "id": "ds-da-3",
+    "expected": 3,
+    "score": 3,
+    "comment": "지원자는 적절한 기법을 사용하고 결론을 설명했지만, 한계에 대한 언급이 부족하여 5점에는 미치지 못하고 3점으로 평가했다.",
+    "mini": {
+      "tags": [
+        "data_analysis.tool_listing",
+        "data_analysis.causal_overclaim",
+        "data_analysis.no_limitations"
+      ],
+      "checks": [
+        {
+          "id": "data_analysis.tool_listing",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_analysis.no_method_rationale",
+          "covered_quote": "제가 먼저 체류 시간 분포를 그려 보니 오른쪽으로 꼬리가 길어서 평균 대신 중앙값을 봤고, 두 기간을 맨-휘트니 검정으로 비교했습니다.",
+          "weak": false
+        },
+        {
+          "id": "data_analysis.causal_overclaim",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_analysis.no_limitations",
+          "covered_quote": null,
+          "weak": true
+        }
+      ],
+      "ms": 1424,
+      "input_tokens": 572,
+      "output_tokens": 116
+    },
+    "decisions": {
+      "probabilities": {
+        "data_analysis.tool_listing": 0.0,
+        "data_analysis.no_method_rationale": 0.0,
+        "data_analysis.causal_overclaim": 0.99,
+        "data_analysis.no_limitations": 1.0
+      },
+      "ms": 223,
+      "input_tokens": 1022
+    }
+  },
+  {
+    "id": "ds-da-5",
+    "expected": 5,
+    "score": 4,
+    "comment": "지원자는 적절한 기법을 사용하고 결과를 설명했으며, 한계도 언급했지만 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했다. 그러나 행동과 결과가 명확하게 드러나 3점보다 높은 점수를 부여할 수 있었다.",
+    "mini": {
+      "tags": [
+        "data_analysis.tool_listing",
+        "data_analysis.causal_overclaim"
+      ],
+      "checks": [
+        {
+          "id": "data_analysis.tool_listing",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_analysis.no_method_rationale",
+          "covered_quote": "적절한 기법을 사용하고 결과를 설명했으며",
+          "weak": false
+        },
+        {
+          "id": "data_analysis.causal_overclaim",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "data_analysis.no_limitations",
+          "covered_quote": "한계를 적고",
+          "weak": false
+        }
+      ],
+      "ms": 1543,
+      "input_tokens": 727,
+      "output_tokens": 89
+    },
+    "decisions": {
+      "probabilities": {
+        "data_analysis.tool_listing": 0.0,
+        "data_analysis.no_method_rationale": 0.0,
+        "data_analysis.causal_overclaim": 0.01,
+        "data_analysis.no_limitations": 0.0
+      },
+      "ms": 254,
+      "input_tokens": 1177
+    }
+  },
+  {
+    "id": "ds-mv-1",
+    "expected": 1,
+    "score": 1,
+    "comment": "지원자는 XGBoost를 선택한 이유를 설명하지 않았고, 검증 방법이나 성능 평가 지표에 대한 언급이 없어 1점 앵커의 조건을 충족했다. 결과에 대한 구체적인 설명도 부족하다.",
+    "mini": {
+      "tags": [
+        "modeling_validation.no_holdout",
+        "modeling_validation.single_metric",
+        "modeling_validation.no_baseline",
+        "modeling_validation.ignores_leakage_overfit"
+      ],
+      "checks": [
+        {
+          "id": "modeling_validation.no_holdout",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "modeling_validation.single_metric",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "modeling_validation.no_baseline",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "modeling_validation.ignores_leakage_overfit",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1286,
+      "input_tokens": 526,
+      "output_tokens": 81
+    },
+    "decisions": {
+      "probabilities": {
+        "modeling_validation.no_holdout": 0.79,
+        "modeling_validation.single_metric": 0.04,
+        "modeling_validation.no_baseline": 0.45,
+        "modeling_validation.ignores_leakage_overfit": 0.97
+      },
+      "ms": 242,
+      "input_tokens": 966
+    }
+  },
+  {
+    "id": "ds-mv-3",
+    "expected": 3,
+    "score": 3,
+    "comment": "지원자는 MAPE 지표를 선택하고 교차검증을 실시한 점에서 3점 앵커의 조건을 충족하지만, 오류 분석이나 누수 점검에 대한 언급이 없어 3점에 머물렀다.",
+    "mini": {
+      "tags": [
+        "modeling_validation.ignores_leakage_overfit"
+      ],
+      "checks": [
+        {
+          "id": "modeling_validation.no_holdout",
+          "covered_quote": "null",
+          "weak": false
+        },
+        {
+          "id": "modeling_validation.single_metric",
+          "covered_quote": "MAPE를 지표로 정했고",
+          "weak": false
+        },
+        {
+          "id": "modeling_validation.no_baseline",
+          "covered_quote": "기존 이동평균 방식의 MAPE 25%와 비교해서 XGBoost가 15%로 더 나았습니다.",
+          "weak": false
+        },
+        {
+          "id": "modeling_validation.ignores_leakage_overfit",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1479,
+      "input_tokens": 587,
+      "output_tokens": 113
+    },
+    "decisions": {
+      "probabilities": {
+        "modeling_validation.no_holdout": 0.0,
+        "modeling_validation.single_metric": 0.0,
+        "modeling_validation.no_baseline": 0.0,
+        "modeling_validation.ignores_leakage_overfit": 1.0
+      },
+      "ms": 583,
+      "input_tokens": 1027
+    }
+  },
+  {
+    "id": "ds-mv-5",
+    "expected": 5,
+    "score": 4,
+    "comment": "지원자는 모델 선택 이유와 성능 평가 지표를 적절히 설명하였고, 교차검증과 baseline 비교를 통해 결과를 도출했습니다. 그러나 오류 분석과 누수 방지에 대한 언급이 부족하여 5점에는 미치지 못했습니다.",
+    "mini": {
+      "tags": [
+        "modeling_validation.no_baseline"
+      ],
+      "checks": [
+        {
+          "id": "modeling_validation.no_holdout",
+          "covered_quote": "null",
+          "weak": false
+        },
+        {
+          "id": "modeling_validation.single_metric",
+          "covered_quote": "null",
+          "weak": false
+        },
+        {
+          "id": "modeling_validation.no_baseline",
+          "covered_quote": "baseline 비교가 없다",
+          "weak": true
+        },
+        {
+          "id": "modeling_validation.ignores_leakage_overfit",
+          "covered_quote": "누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다",
+          "weak": false
+        }
+      ],
+      "ms": 1362,
+      "input_tokens": 734,
+      "output_tokens": 101
+    },
+    "decisions": {
+      "probabilities": {
+        "modeling_validation.no_holdout": 0.0,
+        "modeling_validation.single_metric": 0.0,
+        "modeling_validation.no_baseline": 0.0,
+        "modeling_validation.ignores_leakage_overfit": 0.02
+      },
+      "ms": 246,
+      "input_tokens": 1174
+    }
+  },
+  {
+    "id": "ds-cm-1",
+    "expected": 1,
+    "score": 2,
+    "comment": "지원자는 분석 결과를 전달했으나, 청자의 수준에 맞춘 요약이나 시각화, 결론 및 권고가 부족하여 의사결정과의 연결이 약하다. 따라서 3점 앵커의 조건을 일부 충족하지만, 결과가 의사결정에 반영된 사례가 없어 2점을 부여한다.",
+    "mini": {
+      "tags": [
+        "communication.jargon_only",
+        "communication.ignores_audience",
+        "communication.no_conclusion"
+      ],
+      "checks": [
+        {
+          "id": "communication.jargon_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "communication.ignores_audience",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "communication.no_conclusion",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "communication.no_evidence_reply",
+          "covered_quote": "null",
+          "weak": false
+        }
+      ],
+      "ms": 995,
+      "input_tokens": 536,
+      "output_tokens": 72
+    },
+    "decisions": {
+      "probabilities": {
+        "communication.jargon_only": 1.0,
+        "communication.ignores_audience": 0.98,
+        "communication.no_conclusion": 1.0,
+        "communication.no_evidence_reply": 0.91
+      },
+      "ms": 230,
+      "input_tokens": 990
+    }
+  },
+  {
+    "id": "ds-cm-3",
+    "expected": 3,
+    "score": 3,
+    "comment": "지원자는 청자의 수준에 맞춰 핵심 결과를 요약하고 시각화했으며, 발표 후 긍정적인 반응을 얻었습니다. 그러나 의사결정과의 연결이 명확하지 않아 3점에 해당합니다.",
+    "mini": {
+      "tags": [
+        "communication.jargon_only",
+        "communication.ignores_audience",
+        "communication.no_conclusion",
+        "communication.no_evidence_reply"
+      ],
+      "checks": [
+        {
+          "id": "communication.jargon_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "communication.ignores_audience",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "communication.no_conclusion",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "communication.no_evidence_reply",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1107,
+      "input_tokens": 547,
+      "output_tokens": 72
+    },
+    "decisions": {
+      "probabilities": {
+        "communication.jargon_only": 0.02,
+        "communication.ignores_audience": 0.0,
+        "communication.no_conclusion": 0.78,
+        "communication.no_evidence_reply": 0.3
+      },
+      "ms": 224,
+      "input_tokens": 1001
+    }
+  },
+  {
+    "id": "ds-cm-5",
+    "expected": 5,
+    "score": 4,
+    "comment": "지원자는 청자의 요구에 맞춰 정보를 제공하고, 결론과 권고를 제시했으며, 질문에 대한 근거도 잘 제시했습니다. 그러나 의사결정에 반영된 결과가 명확히 드러나지 않아 5점에는 미치지 못했습니다.",
+    "mini": {
+      "tags": [
+        "communication.jargon_only"
+      ],
+      "checks": [
+        {
+          "id": "communication.jargon_only",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "communication.ignores_audience",
+          "covered_quote": "영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.",
+          "weak": false
+        },
+        {
+          "id": "communication.no_conclusion",
+          "covered_quote": "상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.",
+          "weak": false
+        },
+        {
+          "id": "communication.no_evidence_reply",
+          "covered_quote": "지난 분기 데이터로 상위 200명 중 실제 이탈이 62%였다는 검증 결과로 답했습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 2237,
+      "input_tokens": 646,
+      "output_tokens": 207
+    },
+    "decisions": {
+      "probabilities": {
+        "communication.jargon_only": 0.05,
+        "communication.ignores_audience": 0.0,
+        "communication.no_conclusion": 0.0,
+        "communication.no_evidence_reply": 0.0
+      },
+      "ms": 295,
+      "input_tokens": 1100
+    }
+  },
+  {
+    "id": "ds-bi-1",
+    "expected": 1,
+    "score": 1,
+    "comment": "지원자는 모델을 개발한 행동을 언급했으나, 성과 지표와의 연결이나 측정 방법이 부족하여 1점 기준에 해당한다. 결과에 대한 구체적인 수치나 후속 개선에 대한 언급이 없어 1점으로 평가한다.",
+    "mini": {
+      "tags": [
+        "business_impact.model_metric_only",
+        "business_impact.unmeasured_impact",
+        "business_impact.no_comparison",
+        "business_impact.no_contribution_limits"
+      ],
+      "checks": [
+        {
+          "id": "business_impact.model_metric_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "business_impact.unmeasured_impact",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "business_impact.no_comparison",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "business_impact.no_contribution_limits",
+          "covered_quote": "null",
+          "weak": true
+        }
+      ],
+      "ms": 1226,
+      "input_tokens": 521,
+      "output_tokens": 80
+    },
+    "decisions": {
+      "probabilities": {
+        "business_impact.model_metric_only": 0.51,
+        "business_impact.unmeasured_impact": 1.0,
+        "business_impact.no_comparison": 0.97,
+        "business_impact.no_contribution_limits": 0.99
+      },
+      "ms": 209,
+      "input_tokens": 959
+    }
+  },
+  {
+    "id": "ds-bi-3",
+    "expected": 3,
+    "score": 2,
+    "comment": "지원자는 목표 지표를 정의하고 행동을 설명했으나, 개선 측정이 추정에 그쳐 결과를 명확히 제시하지 못했다. 따라서 3점 앵커의 조건을 일부 충족했지만, 측정의 구체성이 부족해 2점으로 평가했다.",
+    "mini": {
+      "tags": [
+        "business_impact.model_metric_only",
+        "business_impact.no_comparison",
+        "business_impact.no_contribution_limits"
+      ],
+      "checks": [
+        {
+          "id": "business_impact.model_metric_only",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "business_impact.unmeasured_impact",
+          "covered_quote": "매출이 꽤 늘었던 걸로 알고 있고, 전환율이 대략 2%p 정도 오른 것 같다고 추정했습니다.",
+          "weak": false
+        },
+        {
+          "id": "business_impact.no_comparison",
+          "covered_quote": null,
+          "weak": true
+        },
+        {
+          "id": "business_impact.no_contribution_limits",
+          "covered_quote": null,
+          "weak": true
+        }
+      ],
+      "ms": 1276,
+      "input_tokens": 591,
+      "output_tokens": 109
+    },
+    "decisions": {
+      "probabilities": {
+        "business_impact.model_metric_only": 0.0,
+        "business_impact.unmeasured_impact": 0.98,
+        "business_impact.no_comparison": 0.95,
+        "business_impact.no_contribution_limits": 0.88
+      },
+      "ms": 247,
+      "input_tokens": 1029
+    }
+  },
+  {
+    "id": "ds-bi-5",
+    "expected": 5,
+    "score": 4,
+    "comment": "지원자는 목표 지표를 명확히 정의하고 A/B 테스트를 통해 개선 효과를 정량적으로 측정했습니다. 그러나 모델의 기여분을 가격 인하 이벤트와 연결하여 한계점을 언급했지만, 후속 개선 제안이 있었음에도 불구하고 기여분에 대한 명확한 분석이 부족하여 5점에는 미치지 못했습니다.",
+    "mini": {
+      "tags": [
+        "business_impact.model_metric_only",
+        "business_impact.unmeasured_impact"
+      ],
+      "checks": [
+        {
+          "id": "business_impact.model_metric_only",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "business_impact.unmeasured_impact",
+          "covered_quote": "null",
+          "weak": true
+        },
+        {
+          "id": "business_impact.no_comparison",
+          "covered_quote": "A/B 테스트를 했고, 모델이 고른 그룹의 전환율이 8.1%로 무작위 발송 그룹 6.4%보다 1.7%p 높았고 차이는 유의했습니다.",
+          "weak": false
+        },
+        {
+          "id": "business_impact.no_contribution_limits",
+          "covered_quote": "다만 같은 기간에 가격 인하 이벤트가 있어 두 그룹 모두 전환율이 올랐기 때문에, 모델 기여분은 그룹 간 차이인 1.7%p로만 보고했습니다.",
+          "weak": false
+        }
+      ],
+      "ms": 2060,
+      "input_tokens": 712,
+      "output_tokens": 171
+    },
+    "decisions": {
+      "probabilities": {
+        "business_impact.model_metric_only": 0.0,
+        "business_impact.unmeasured_impact": 0.01,
+        "business_impact.no_comparison": 0.0,
+        "business_impact.no_contribution_limits": 0.0
+      },
+      "ms": 376,
+      "input_tokens": 1150
+    }
+  }
+]

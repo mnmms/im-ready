@@ -25,6 +25,12 @@ counter_indicators = [
   "주어진 분석만 수행했다고 한다",
   "지표 없이 \"인사이트를 찾았다\"고 한다",
 ]
+weaknesses = [
+  { id = "problem_definition.given_analysis_only", label = "주어진 분석만 했고 질문을 문제로 바꾼 과정이 없다" },
+  { id = "problem_definition.no_success_metric", label = "성공 지표가 없다" },
+  { id = "problem_definition.no_validation_method", label = "가설 검증 방법(유의수준, 검증 지표)이 없다" },
+  { id = "problem_definition.ignores_data_constraints", label = "데이터 가용성 제약을 고려하지 않는다" },
+]
 
 [competencies.anchors]
 1 = "주어진 분석을 수행한 경험만 말하고 질문을 문제로 바꾼 과정이 없다"
@@ -44,6 +50,12 @@ counter_indicators = [
   "도구 이름만 나열한다",
   "상관을 인과로 단정한다",
   "한계를 말하지 못한다",
+]
+weaknesses = [
+  { id = "data_analysis.tool_listing", label = "도구 이름만 나열한다" },
+  { id = "data_analysis.no_method_rationale", label = "분석 방법을 고른 이유가 없다" },
+  { id = "data_analysis.causal_overclaim", label = "상관을 인과로 단정한다" },
+  { id = "data_analysis.no_limitations", label = "결론의 한계(표본, 편향, 이상치)를 말하지 않는다" },
 ]
 
 [competencies.anchors]
@@ -65,6 +77,12 @@ counter_indicators = [
   "정확도 하나만 본다",
   "누수·과적합을 언급하지 않는다",
 ]
+weaknesses = [
+  { id = "modeling_validation.no_holdout", label = "학습 데이터로 평가하거나 분할·교차검증이 없다" },
+  { id = "modeling_validation.single_metric", label = "목적과 무관하게 정확도 하나만 본다" },
+  { id = "modeling_validation.no_baseline", label = "baseline 비교나 오류 분석이 없다" },
+  { id = "modeling_validation.ignores_leakage_overfit", label = "누수·과적합을 언급하지 않는다" },
+]
 
 [competencies.anchors]
 1 = "모델을 학습했다고만 하고 검증 방법이 없거나 정확도 하나만 말한다"
@@ -85,6 +103,12 @@ counter_indicators = [
   "청자를 고려하지 않는다",
   "결론이 없다",
 ]
+weaknesses = [
+  { id = "communication.jargon_only", label = "기술 용어와 수치만 나열한다" },
+  { id = "communication.ignores_audience", label = "청자의 요구·수준을 고려하지 않는다" },
+  { id = "communication.no_conclusion", label = "결론과 권고가 없다" },
+  { id = "communication.no_evidence_reply", label = "질문·반박에 근거로 답하지 않는다" },
+]
 
 [competencies.anchors]
 1 = "결과 수치와 기술 용어를 전달하는 데 그치고 청자를 고려하지 않는다"
@@ -103,6 +127,12 @@ indicators = [
 counter_indicators = [
   "모델 정확도만 말한다",
   "성과를 추정이나 느낌으로 말한다",
+]
+weaknesses = [
+  { id = "business_impact.model_metric_only", label = "모델 정확도만 말하고 비즈니스 지표가 없다" },
+  { id = "business_impact.unmeasured_impact", label = "성과를 추정이나 느낌으로 말한다" },
+  { id = "business_impact.no_comparison", label = "전후 비교나 실험으로 측정하지 않는다" },
+  { id = "business_impact.no_contribution_limits", label = "기여분과 한계를 말하지 않는다" },
 ]
 
 [competencies.anchors]
