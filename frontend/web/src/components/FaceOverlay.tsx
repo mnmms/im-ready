@@ -3,8 +3,9 @@ import { useCamera } from '../vision/camera'
 import { getVision, watchLive, type LiveFrame, type Point } from '../vision/observer'
 
 // The face outline and shoulder line drawn over the face-guide camera (F10-3), so the person sees that the face is
-// found and what the baseline step is doing: blue while the baseline is taken, then the outline green when facing the
-// screen and orange when looking away, and the shoulder line green when sitting straight and purple when tilted. Drawn straight onto a canvas each frame; React only hears when facing/away changes.
+// found and what the baseline step is doing: blue while the baseline is taken, then the outline in the colour of the
+// line above the video (green facing, orange looking away, purple facing but tilted), and the shoulder line green when
+// sitting straight and purple when tilted. Drawn straight onto a canvas each frame; React only hears when facing/away changes.
 
 export type FaceState = 'front' | 'away' | 'tilted' | 'none'
 
@@ -39,14 +40,15 @@ export default function FaceOverlay({ onState }: { onState?: (s: FaceState) => v
       const scale = Math.max(w / live.width, h / live.height)
       const ox = (w - live.width * scale) / 2, oy = (h - live.height * scale) / 2
       const at = (p: Point) => [ox + p.x * live.width * scale, oy + p.y * live.height * scale] as const
-      // one thing per mark: the face outline is the gaze, the shoulder line the posture; the gaze wins the one-line state
+      // the one-line state: looking away wins over a tilted posture; the shoulder line shows the posture on its own
       const state: FaceState = !live.oval ? 'none' : live.away ? 'away' : live.tilted ? 'tilted' : 'front'
       const capturing = !!getVision().capture
       const tone = (bad: boolean | null, badColor: string) => (capturing ? COLORS.capture : bad === null ? COLORS.idle : bad ? badColor : COLORS.front)
       ctx.lineWidth = 3
       ctx.lineJoin = 'round'
       if (live.oval) {
-        ctx.strokeStyle = tone(live.away, COLORS.away)
+        // the outline matches the one-line state above the video: looking away first, then a tilted posture
+        ctx.strokeStyle = state === 'tilted' ? tone(true, COLORS.tilted) : tone(live.away, COLORS.away)
         ctx.beginPath()
         live.oval.forEach((p, i) => (i ? ctx.lineTo(...at(p)) : ctx.moveTo(...at(p))))
         ctx.closePath()
