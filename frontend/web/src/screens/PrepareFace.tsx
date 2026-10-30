@@ -46,6 +46,8 @@ export default function PrepareFace() {
         : vision.status === 'loading' && step === 'capturing'
           ? '얼굴 인식을 준비하고 있어요. 잠시만 기다려 주세요.'
           : MESSAGES[step]
+  // "다시 맞추기" takes the baseline again (after moving the seat or the camera, or when the face was not seen)
+  const refit = camera.status === 'on' && (step === 'ok' || step === 'no-face' || step === 'unavailable')
   return (
     <div className="screen">
       <PrepHeader />
@@ -63,13 +65,18 @@ export default function PrepareFace() {
           <p role="status" className="sub">
             {message}
           </p>
+          {refit && (
+            <p id="refit-help" className="sub">
+              자리나 카메라 위치를 바꿨다면 <strong>다시 맞추기</strong>를 눌러 주세요. 3초 동안 화면을 보는 모습을 다시 재서, 답변 중 시선을 판단하는 정면 기준을 새로 잡아요.
+            </p>
+          )}
           <div className="row-between actions">
             <a className="btn" href={to('prepare/speak')}>
               이전
             </a>
             <span className="row">
-              {camera.status === 'on' && (step === 'ok' || step === 'no-face' || step === 'unavailable') && (
-                <button type="button" className="btn" onClick={() => setTries(tries + 1)}>
+              {refit && (
+                <button type="button" className="btn" aria-describedby="refit-help" onClick={() => setTries(tries + 1)}>
                   다시 맞추기
                 </button>
               )}
