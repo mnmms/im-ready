@@ -58,7 +58,11 @@ function ScoreChart({ trend }: { trend: Report['trend'] }) {
   )
 }
 
-const shortDate = (iso: string) => iso.slice(5, 10).replace('-', '.')
+// attempted_at comes in UTC; the date shown is the user's
+function shortDate(iso: string) {
+  const d = new Date(iso)
+  return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
+}
 
 export default function QuestionReport() {
   const { session, index, question: q } = useQuestions()

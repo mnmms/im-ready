@@ -2,8 +2,8 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
-import { endSession, fetchQuestionAudio, HttpError, submitAnswer } from './api/client'
-import { mockAnswer } from './api/mock'
+import { endSession, fetchQuestionAudio, fetchQuestionReport, HttpError, submitAnswer } from './api/client'
+import { mockAnswer, mockQuestionReport } from './api/mock'
 import { resetSession } from './session'
 import { watchVoice } from './silence'
 
@@ -13,6 +13,7 @@ vi.mock('./api/client', async (original) => ({
   ...(await original<typeof import('./api/client')>()),
   endSession: vi.fn(),
   fetchQuestionAudio: vi.fn(),
+  fetchQuestionReport: vi.fn(),
   submitAnswer: vi.fn(),
 }))
 vi.mock('./silence', async (original) => ({
@@ -119,6 +120,31 @@ test('ending the practice: a failure stays on the feedback, a session already en
   expect((await screen.findByRole('alert')).textContent).toContain('저장소에 연결하지 못했습니다')
   await user.click(screen.getByRole('button', { name: '연습 마치기' }))
   expect(await screen.findByRole('heading', { level: 1, name: '오늘 연습을 마쳤어요' })).toBeTruthy()
+})
+
+test('the question report shows a failure and tries again', async () => {
+  vi.mocked(fetchQuestionReport).mockRejectedValueOnce(new HttpError(502, '리포트를 만들지 못했습니다.'))
+  vi.mocked(fetchQuestionReport).mockResolvedValueOnce(mockQuestionReport('q1', 1))
+  const user = await startInterview(/연습용/)
+  await user.click(await screen.findByRole('button', { name: '시작하기' }))
+  await user.click(await screen.findByRole('button', { name: '답변 완료' }))
+  await user.click(await screen.findByRole('link', { name: '질문 리포트 보기' }))
+  expect((await screen.findByRole('alert')).textContent).toContain('리포트를 만들지 못했습니다')
+  await user.click(screen.getByRole('button', { name: '다시 시도' }))
+  expect(await screen.findByRole('img', { name: '시도별 내용 점수: 1회 2점' })).toBeTruthy()
+})
+
+test('an ended session takes no new answer when the user comes back to the question', async () => {
+  const user = await startInterview(/연습용/)
+  await user.click(await screen.findByRole('button', { name: '시작하기' }))
+  await user.click(await screen.findByRole('button', { name: '답변 완료' }))
+  await user.click(await screen.findByRole('button', { name: '연습 마치기' }))
+  await screen.findByRole('heading', { level: 1, name: '오늘 연습을 마쳤어요' })
+  act(() => {
+    location.hash = '#/practice'
+  })
+  expect((await screen.findByRole('button', { name: '시작하기' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByText(/이미 마친 연습이에요/)).toBeTruthy()
 })
 
 test('the question plays by itself only before its first answer', async () => {

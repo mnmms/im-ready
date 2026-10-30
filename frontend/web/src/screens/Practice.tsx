@@ -29,7 +29,7 @@ export function PracticeHeader({ step = 3 }: { step?: 3 | 4 }) {
 // The practice screen body; the feedback dialog shows it behind the dim with `backdrop`
 export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
   const { session, questions, index, question } = useQuestions()
-  const { answers } = useSession()
+  const { answers, ended } = useSession()
   const [guide, setGuide] = useState(false)
   const finish = useEndPractice()
   // After the upload the immediate feedback opens over this screen
@@ -78,7 +78,7 @@ export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
                 </button>
               </>
             ) : (
-              <button type="button" className="btn-primary" onClick={answer.start} disabled={!session || tries >= MAX_ATTEMPTS}>
+              <button type="button" className="btn-primary" onClick={answer.start} disabled={!session || ended || tries >= MAX_ATTEMPTS}>
                 시작하기
               </button>
             )}
@@ -94,6 +94,11 @@ export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
               처음부터 다시 답변
             </button>
           </div>
+          {ended && !backdrop && (
+            <p className="sub">
+              이미 마친 연습이에요. <a href={to('practice/done')}>연습 결과</a>에서 새 질문으로 다시 연습할 수 있어요.
+            </p>
+          )}
           {tries >= MAX_ATTEMPTS && !backdrop && (
             <p className="sub">
               이 질문은 {MAX_ATTEMPTS}번 모두 연습했어요. <a href={to('practice/report')}>질문 리포트</a>에서 변화를 확인하거나 다른 질문을 골라 연습할 수 있어요.
