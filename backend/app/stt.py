@@ -8,10 +8,10 @@ import os
 from openai import AsyncOpenAI, BadRequestError, OpenAIError
 
 from app.errors import ApiError
+from app.llm_config import PROMPT_VERSION
 from app.run_log import log_node
 
 STT_MODEL = "whisper-1"
-STT_PROMPT_VERSION = "v1"   # bump with FILLER_PROMPT and add a row to docs/VERSIONS.md 7번
 # Without a prompt whisper-1 drops "음"/"어" and stretches the neighbouring word over their time, which skews
 # pauses and speech rate. whisper copies the prompt's style, so fillers must sit inside a sentence: a list of
 # fillers alone kept 0-1 of 6, this sentence kept 6 and 5 (5 fake recordings, model-labs/stt-filler-prompt).
@@ -41,7 +41,7 @@ async def transcribe(
     buf.name = "answer.webm"   # audio/webm is the recording format (API.md 3번)
     async with log_node(
         "stt", user_id=user_id, session_id=session_id, attempt_id=attempt_id,
-        model=STT_MODEL, prompt_version=STT_PROMPT_VERSION, input_summary={"bytes": len(audio)},
+        model=STT_MODEL, prompt_version=PROMPT_VERSION, input_summary={"bytes": len(audio)},
     ) as run:
         try:
             client = client or AsyncOpenAI(api_key=os.getenv("STT_API_KEY"))

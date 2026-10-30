@@ -19,7 +19,8 @@
 |---|---|---|
 | 모델 | `<제공처>/<모델 ID>` | `openai/gpt-4o-mini`, `vllm/Qwen2.5-7B-Instruct`, `openai/whisper-1`, `openai/tts-1` |
 | TTS 음색 | 모델과 별도로 | `alloy` |
-| 프롬프트·루브릭 | `v<번호>` (어떤 프롬프트인지는 열과 `run_logs.node`가 구분한다) | `v1` |
+| 프롬프트 | `v<번호>`. 모든 프롬프트(평가, 공고·이력서 구조화, 질문 생성, 페르소나, STT)가 버전 하나를 함께 쓰고, 어느 하나라도 바뀌면 올린다. 원본은 `backend/app/llm_config.py`의 `PROMPT_VERSION`. 어떤 프롬프트의 호출인지는 `run_logs.node`가 구분한다 | `v2` |
+| 루브릭 | `v<번호>` (직무별 TOML의 `version`) | `v1` |
 | 음성 지표 모듈 | `v<번호>` (열 이름 `metrics_module`이 대상을 구분한다) | `v1` |
 | 영상 분석 모델 | MediaPipe 라이브러리 버전과 모델 파일 버전 | 라이브러리 `@mediapipe/tasks-vision 0.10.14`, Face 모델 `face_landmarker float16 v1`, Pose 모델 `pose_landmarker_lite float16 v1` (PoC 값) |
 | 영상 관찰 계산 방식 | `v<번호>`. 우리가 정한 판정·요약 규칙과 기준값의 버전으로, 모델 버전과 별개다. 답변 요약의 `vision.module`에 담긴다 | `v1` |
@@ -44,7 +45,7 @@
 | TTS | `tts-1`, 음색 `alloy` | 버전 기록 위치는 정할 것 5 |
 | 음성 지표 모듈 | 아직 없음 (F3-3) | |
 | 영상 분석 | MediaPipe Face Landmarker (PoC) | 모델·계산 위치·저장 여부 [미정] |
-| 프롬프트 | STT `v1`, 공고 구조화 `v1` (7번) | |
+| 프롬프트 | 전체 `v1` (7번) | 26.10.30부터 프롬프트 전체가 버전 하나를 쓴다 |
 | 루브릭 | 초안 (F3-1, `model-labs/rubric/`) | |
 
 ## 6. 정할 것 (회의 안건)

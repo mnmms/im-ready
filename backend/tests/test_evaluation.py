@@ -8,8 +8,8 @@ import pytest
 
 from app import rubric, run_log
 from app.errors import ApiError
-from app.evaluation import EVAL_PROMPT_VERSION, SCHEMA, SYSTEM_PROMPT, evaluate_answer
-from app.llm_config import llm_model
+from app.evaluation import SCHEMA, SYSTEM_PROMPT, evaluate_answer
+from app.llm_config import PROMPT_VERSION, llm_model
 from test_question_generation import FakeLLM
 
 QUESTION = "가상 추천 프로젝트에서 모델 성능이 떨어졌을 때 원인을 어떻게 찾으셨나요?"
@@ -53,7 +53,7 @@ def test_returns_the_api_evaluation_shape_with_versions():
                                  "evidence": ["로그를 보니까 신규 상품 비율이 늘어서 임베딩이 없는 상품이 많았습니다"],
                                  "comment": "원인 가설을 로그로 확인했으나 재발 방지가 없다"}
     assert (out["rubric_version"], out["prompt_version"], out["llm_model"]) == (
-        rubric.version("ai_engineer"), EVAL_PROMPT_VERSION, llm_model())
+        rubric.version("ai_engineer"), PROMPT_VERSION, llm_model())
 
 
 def test_llm_gets_the_competencys_criteria_question_and_answer_with_a_strict_schema():
@@ -168,7 +168,7 @@ def test_run_log_keeps_counts_not_the_answer(logs):
     made_up = result(evidence=["매출이 10% 늘었습니다", "클릭률이 3% 회복됐습니다"])
     run(FakeLLM(made_up), session_id="s-1")
     row = logs["r1"]
-    assert (row["node"], row["model"], row["prompt_version"]) == ("answer_evaluation", llm_model(), EVAL_PROMPT_VERSION)
+    assert (row["node"], row["model"], row["prompt_version"]) == ("answer_evaluation", llm_model(), PROMPT_VERSION)
     assert row["input_summary"]["competency_id"] == "problem_solving"
     assert row["output_summary"] == {"score": 3, "capped": False, "star": "star", "evidence": 1, "dropped_quotes": 1}
     dumped = json.dumps(row, ensure_ascii=False)

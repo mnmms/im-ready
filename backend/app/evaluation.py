@@ -18,10 +18,9 @@ from openai import AsyncOpenAI, OpenAIError
 
 from app import rubric
 from app.errors import ApiError
-from app.llm_config import llm_model
+from app.llm_config import PROMPT_VERSION, llm_model
 from app.run_log import log_node, text_summary
 
-EVAL_PROMPT_VERSION = "v1"   # bump with SYSTEM_PROMPT/SCHEMA and add a row to docs/VERSIONS.md 7번
 MAX_EVIDENCE = 3
 MAX_SCORE_WITHOUT_ACTION_RESULT = 2   # rubric scoring_rules: 3 points and up need the applicant's own action and result
 CAPPED_NOTE = " 다만 본인이 한 행동과 그 결과가 답변에 함께 나오지 않아 2점으로 조정했습니다."
@@ -125,7 +124,7 @@ async def evaluate_answer(
     model = llm_model()
     llm = llm or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY"))
     async with log_node(
-        "answer_evaluation", user_id=user_id, session_id=session_id, model=model, prompt_version=EVAL_PROMPT_VERSION,
+        "answer_evaluation", user_id=user_id, session_id=session_id, model=model, prompt_version=PROMPT_VERSION,
         input_summary={"job": job, "competency_id": competency_id, "rubric_version": rubric.version(job),
                        **text_summary(transcript)},
     ) as run:
@@ -162,6 +161,6 @@ async def evaluate_answer(
         "competency": {"competency_id": competency_id, "score": score, "evidence": evidence,
                        "comment": result["comment"] + (CAPPED_NOTE if score != result["score"] else "")},
         "rubric_version": rubric.version(job),
-        "prompt_version": EVAL_PROMPT_VERSION,
+        "prompt_version": PROMPT_VERSION,
         "llm_model": model,
     }
