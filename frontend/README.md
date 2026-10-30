@@ -43,7 +43,7 @@ Vite는 `VITE_`로 시작하는 환경 변수를 브라우저 코드에 그대�
 ### 영상 관찰 (F10-2)
 `src/vision/`이 웹캠 시선·자세를 브라우저 안에서만 계산한다. 영상은 서버로 보내지 않고 답변 하나의 요약만 업로드의 `vision` 필드로 보낸다 (API.md 3번 "vision 형식", PRD 6번).
 - `camera.ts`: 환경 체크·정면 맞추기·면접 화면이 같이 쓰는 카메라. 거부(`denied`)나 도중 끊김(`lost`, 영상 트랙 종료)이면 카메라 자리에 "카메라 다시 켜기"를 보여 주고, 주소창에서 허용으로 바꾸면 알아서 다시 켠다. 새로고침하면 메모리의 면접 진행이 사라지므로 새로고침 없이 복구한다. 세션이 끝나면(`finishSession`) 끈다
-- `observer.ts`: MediaPipe Face·Pose Landmarker(`@mediapipe/tasks-vision` 0.10.14)로 답변 녹음 동안 프레임을 모은다. WASM 엔진(약 9MB)은 npm 패키지의 파일을 빌드에 넣어 우리 서버에서 받고(`vite.config.ts`의 `@mediapipe-wasm` 별칭, SIMD 지원 여부에 따라 둘 중 하나만), 모델 파일(약 9MB)은 npm 패키지에 없어 Google 모델 저장소에서 받는다. 서류 업로드 화면에서 브라우저가 한가할 때 미리 받고(`preloadModels`), 실패하면 다음에 쓸 때 다시 받는다. Pose는 3프레임마다 돈다(F10-1 속도 측정). 정면 맞추기 화면에서 3초 동안 개인 기준을 잡는다
+- `observer.ts`: MediaPipe Face·Pose Landmarker(`@mediapipe/tasks-vision` 0.10.14)로 답변 녹음 동안 프레임을 모은다. WASM 엔진(약 9MB)은 npm 패키지의 파일을 우리 서버의 `/mediapipe-wasm/`에서 받고(`vite.config.ts`의 `mediapipeWasm` 플러그인: 개발 서버는 `node_modules`에서 바로 내주고 빌드는 결과물에 복사. SIMD 지원 여부에 따라 둘 중 하나만 받음. MediaPipe는 개발 서버 시작 때 미리 묶어 도중 새로고침을 막음), 모델 파일(약 9MB)은 npm 패키지에 없어 Google 모델 저장소에서 받는다. 서류 업로드 화면에서 브라우저가 한가할 때 미리 받고(`preloadModels`), 실패하면 다음에 쓸 때 다시 받는다. Pose는 3프레임마다 돈다(F10-1 속도 측정). 정면 맞추기 화면에서 3초 동안 개인 기준을 잡는다
 - `features.ts`: 계산과 기준값 v1. 원본은 [model-labs/vision-baseline](../model-labs/vision-baseline/README.md)이고, 바꾸면 거기 먼저 고치고 `VISION_MODULE`을 올린다
 - `guide.ts` (F10-3): 답변 응답의 `vision`을 숫자와 한 줄 가이드로 바꾼다. 연습 즉시 피드백 모달과 실전 종합 리포트의 "시선"·"자세" 칸에 쓴다. 응답은 `session.ts`의 `results`(질문별 시도 응답)에 쌓이고, 세션 없이 연 화면은 캔버스 샘플을 보여 준다. 두 화면의 다른 칸(점수, 피드백, 음성 지표)은 F4-2·F5-2가 채운다
 - 카메라를 거부·끄거나 모델을 못 불러오면 `vision` 없이 답변이 올라간다. 답변 도중 카메라가 끊기거나 바뀌었으면 그 답변도 `vision`을 빼고 올린다(일부만 본 값). 정면 기준을 못 잡았으면 그 답변의 프레임으로 기준을 대신한다
