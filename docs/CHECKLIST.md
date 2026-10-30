@@ -120,6 +120,11 @@
 - [x] 질문의 이력서·공고 키워드 포함을 사람이 3세트 모두 확인 (26.10.29. 이소정)
 - [x] 질문 근거가 문자열 `"null"`로 나오는 문제를 F1-4에서 고쳤다 (26.10.29. `question_generation.py`가 `"null"`·빈 문자열을 None으로 바꾼다. 테스트 추가, `pytest` 통과. 고친 뒤 실제 LLM 호출은 다시 하지 않았다)
 
+## 페르소나 선택 화면 (F6-2)
+- [x] 설정 화면의 페르소나 예시 문장을 `backend/app/persona.py`의 질문 예시와 맞춤 (26.10.30. 이름·예시가 어긋나면 `test_persona.py`가 실패한다)
+- [x] 선택값이 세션 생성에 전달됨 (26.10.30. 테스트로 확인: 설정에서 엄격한 관리자를 고르고 준비 시작 → 만든 세션의 `persona`가 `strict`(App.test, 가짜 API), `POST /sessions` 폼에 `persona` 필드가 들어감(client.test). 실제 브라우저에서 화면을 눌러 보지는 않음. `npx vitest run` 34개, `uv run pytest` 218개 통과)
+- [x] 기록 확인, 개발용 Supabase·LLM 실제 호출 (26.10.30. 박은영 PC, 가상 이력서·공고로 `friendly`, `strict` 세션을 하나씩 만듦. 둘 다 201. `q.py`로 `sessions.persona`가 각각 `friendly`·`strict`인 것, `run_logs`의 `question_persona` 노드가 세션마다 1건 success(`input_summary`에 persona와 질문 5개)인 것, `questions.text`가 페르소나 말투(~주세요 / ~하십시오)로 저장된 것을 확인)
+
 ## 적용 제외 항목
 - 별도 외부 API 문서: 서비스가 외부 STT·LLM·TTS를 쓰므로 API.md에 우리 서버 API를 기록하고, 외부 서비스 호출 형식은 업체 확정 후 추가한다
 - 작업판 외부 도구: artiboard를 도입한다 (보드를 원본으로 둠, 26.10.20 결정). 설치·보드 생성 전이라 위 "도입 단계" 항목으로 관리한다
