@@ -577,3 +577,21 @@ def test_question_report_needs_an_attempt_a_practice_question_and_a_token():
     assert get_report(real["session_id"], real["questions"][0]["id"]).status_code == 404
     assert get_report(body["session_id"], real["questions"][0]["id"]).status_code == 404
     assert get_report(body["session_id"], body["questions"][0]["id"], headers={}).status_code == 401
+
+
+def test_parallel_report_requests_both_succeed(db, answer_pipeline):
+    body = post_session().json()
+    qid = body["questions"][0]["id"]
+    post_answer(body["session_id"], qid)
+    # what PostgREST raises when the other request already saved this question's report
+    db.insert_error["reports"] = APIError({"code": "23505", "message": "duplicate key value violates unique constraint"})
+    assert get_report(body["session_id"], qid).status_code == 200
+
+
+def test_other_db_error_on_report_stays_a_500(db, answer_pipeline):
+    body = post_session().json()
+    qid = body["questions"][0]["id"]
+    post_answer(body["session_id"], qid)
+    db.insert_error["reports"] = APIError({"code": "08006", "message": "connection failure"})
+    with pytest.raises(APIError):
+        get_report(body["session_id"], qid)

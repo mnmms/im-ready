@@ -271,8 +271,12 @@ def _save_report(session_id: str, question_id: str, stored: dict[str, Any] | Non
     row = {"content": content, "llm_model": llm_model(), "prompt_version": PROMPT_VERSION}
     if stored:   # more attempts since the stored report; one row per question (reports_question_uidx)
         get_db().table("reports").update(row).eq("id", stored["id"]).execute()
-    else:
+        return
+    try:
         get_db().table("reports").insert({"session_id": session_id, "type": "question", "question_id": question_id, **row}).execute()
+    except APIError as e:
+        if e.code != "23505":   # unique_violation: a parallel request saved this report first, and its content is as good
+            raise
 
 
 @router.get("/sessions/{session_id}/questions/{question_id}/report", response_model=QuestionReport)
