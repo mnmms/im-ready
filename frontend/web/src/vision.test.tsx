@@ -196,6 +196,17 @@ test('five taps on the face-guide camera open the hidden check panel; four do no
   expect(screen.queryByLabelText('영상 관찰 확인 패널')).toBeNull()
 })
 
+test('taps on "카메라 다시 켜기" never open the hidden panel; only the live camera image counts', async () => {
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: media(true) } })
+  location.hash = '#/prepare/face'
+  render(<App />)
+  const user = userEvent.setup()
+  // the slot is redrawn after each press (asking, then refused again), so the button is found anew each time
+  for (let i = 0; i < 6; i++) await user.click(await screen.findByRole('button', { name: '카메라 다시 켜기' }))
+  await user.click(await screen.findByText('카메라가 차단돼 있어요'))
+  expect(screen.queryByLabelText('영상 관찰 확인 패널')).toBeNull()
+})
+
 test('without a camera the answer is uploaded with no vision', async () => {
   vi.mocked(endAnswer).mockReturnValue(null)
   const user = await startInterview(/실전용/)

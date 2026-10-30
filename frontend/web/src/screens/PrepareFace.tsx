@@ -69,8 +69,9 @@ export default function PrepareFace() {
       <main className="container face">
         <PageTitle title="정면을 바라보고 얼굴을 화면에 맞춰주세요" lead="더 정확한 분석을 위해 얼굴이 화면 중앙에 오도록 해주세요." />
         <section className="card" aria-label="정면 맞추기">
-          {/* 5 taps on the camera open the hidden gaze/posture check panel (components/VisionDebug) */}
-          <div className="frame" onClick={secretTap}>
+          {/* 5 taps on the live camera image open the hidden gaze/posture check panel (components/VisionDebug). Only
+              the video counts: taps on "카메라 다시 켜기" or the dark slot must never open it */}
+          <div className="frame" onClick={(e) => camera.status === 'on' && (e.target as HTMLElement).tagName === 'VIDEO' && secretTap()}>
             <CameraView label="정면 안내 카메라 미리보기" className="video" />
             {camera.status === 'on' && <FaceOverlay onState={setFace} />}
             {/* the live facing/away line changes many times a second, so it is not announced; the status line below is */}
