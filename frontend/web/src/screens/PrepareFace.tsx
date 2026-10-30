@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CameraView } from '../components/Camera'
+import { useSecretTaps } from '../vision/secretTaps'
 import { PageTitle } from '../components/Layout'
 import { PrepHeader } from '../components/Prep'
 import { to } from '../router'
@@ -25,6 +26,7 @@ export default function PrepareFace() {
   const [tries, setTries] = useState(0)
   // an earlier baseline (coming back to this step) is kept unless the user asks to take it again
   const hadBase = useRef(!!vision.base)
+  const secretTap = useSecretTaps()
 
   useEffect(() => {
     if (camera.status !== 'on' || (hadBase.current && tries === 0)) return
@@ -50,7 +52,8 @@ export default function PrepareFace() {
       <main className="container face">
         <PageTitle title="정면을 바라보고 얼굴을 화면에 맞춰주세요" lead="더 정확한 분석을 위해 얼굴이 화면 중앙에 오도록 해주세요." />
         <section className="card" aria-label="정면 맞추기">
-          <div className="frame">
+          {/* 5 taps on the camera open the hidden gaze/posture check panel (components/VisionDebug) */}
+          <div className="frame" onClick={secretTap}>
             <CameraView label="정면 안내 카메라 미리보기" className="video" />
             <b className="tl" aria-hidden="true" />
             <b className="tr" aria-hidden="true" />

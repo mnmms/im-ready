@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import VisionDebug from './components/VisionDebug'
 import { useRoute } from './router'
 import { SCREENS, SCREEN_NAMES } from './screens'
 import Upload from './screens/Upload'
@@ -40,5 +41,10 @@ export default function App() {
     window.scrollTo(0, 0)
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [route, known])
-  return <Screen />
+  return (
+    <>
+      <Screen />
+      <VisionDebug />
+    </>
+  )
 }

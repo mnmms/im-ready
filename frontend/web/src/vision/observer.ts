@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
 import { getCamera, hasVideo } from './camera'
-import { baseline, features, summarize, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
+import { baseline, features, isAway, summarize, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
 // frames into the `vision` summary for the upload (F10-2). The engine (about 9 MB) is ours; the model files (about
@@ -122,7 +122,7 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
       running = false
       return
     }
-    if (v.currentTime !== lastTime && sinks.length) {
+    if (v.currentTime !== lastTime && (sinks.length || debug.on)) {
       lastTime = v.currentTime
       const t = performance.now()
       try {
@@ -130,6 +130,7 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
         if (n++ % POSE_EVERY === 0) pose = m.pose.detectForVideo(v, t)
         const f = features(face, pose, v.videoWidth, v.videoHeight, t)
         sinks.forEach((s) => s.push(f))
+        if (debug.on) showDebugFrame(f, t)
       } catch {
         // a dropped frame is fine; the summary uses the frames it has
       }
@@ -159,7 +160,9 @@ export function endAnswer(): VisionSummary | null {
   const frames = answerFrames
   const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream)
   cancelAnswer()
-  return frames && whole ? summarize(frames, state.base) : null
+  const summary = frames && whole ? summarize(frames, state.base) : null
+  setDebug({ last: summary, lastAt: Date.now() })
+  return summary
 }
 
 export function cancelAnswer() {
@@ -181,8 +184,62 @@ export async function captureBaseline(): Promise<'ok' | 'no-face' | 'unavailable
   return 'ok'
 }
 
+// Hidden check view for trying the numbers with a real face (5 taps on the face-guide camera, components/VisionDebug).
+// While it is on the loop analyses every frame, not only during answers; the view updates 5 times a second.
+export interface VisionDebug {
+  on: boolean
+  fps: number
+  frame: Frame | null // the latest frame
+  away: boolean | null // its judgement; null before the face guide sets a baseline
+  answerFrames: number // frames gathered for the answer being recorded
+  last: VisionSummary | null // what the last answer uploaded (null: none, e.g. no camera or it went away)
+  lastAt: number | null
+}
+
+const DEBUG_OFF: VisionDebug = { on: false, fps: 0, frame: null, away: null, answerFrames: 0, last: null, lastAt: null }
+let debug = DEBUG_OFF
+const debugListeners = new Set<() => void>()
+function setDebug(patch: Partial<VisionDebug>) {
+  debug = { ...debug, ...patch }
+  debugListeners.forEach((l) => l())
+}
+export const useVisionDebug = () =>
+  useSyncExternalStore(
+    (l) => {
+      debugListeners.add(l)
+      return () => debugListeners.delete(l)
+    },
+    () => debug,
+  )
+
+let fpsFrames = 0
+let fpsFrom = 0
+let shownAt = 0
+function showDebugFrame(f: Frame, t: number) {
+  fpsFrames++
+  if (t - fpsFrom >= 1000) {
+    setDebug({ fps: Math.round((fpsFrames * 1000) / (t - fpsFrom)) })
+    fpsFrames = 0
+    fpsFrom = t
+  }
+  if (t - shownAt < 200) return
+  shownAt = t
+  setDebug({ frame: f, away: state.base ? isAway(f, state.base) : null, answerFrames: answerFrames?.length ?? 0 })
+}
+
+export function toggleVisionDebug() {
+  setDebug({ on: !debug.on })
+  if (debug.on) void ensureRunning()
+}
+
+// The panel calls this when the camera comes back, so the live numbers resume without an answer
+export function keepObserving() {
+  if (debug.on) void ensureRunning()
+}
+
 // Tests start clean
 export function resetVision() {
+  debug = DEBUG_OFF
   sinks = []
   answerFrames = null
   answerStream = null

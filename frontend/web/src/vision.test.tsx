@@ -165,6 +165,21 @@ test('the real-mode report shows gaze and posture over the five answers', async 
   expect(screen.getByText('어깨 기울기 최대 1.2°')).toBeTruthy()
 })
 
+test('five taps on the face-guide camera open the hidden check panel; four do not', async () => {
+  location.hash = '#/prepare/face'
+  render(<App />)
+  const user = userEvent.setup()
+  await waitFor(() => expect(screen.getByLabelText('정면 안내 카메라 미리보기')).toBeInstanceOf(HTMLVideoElement))
+  const camera = screen.getByLabelText('정면 안내 카메라 미리보기')
+  for (let i = 0; i < 4; i++) await user.click(camera)
+  expect(screen.queryByLabelText('영상 관찰 확인 패널')).toBeNull()
+  await user.click(camera)
+  const panel = await screen.findByLabelText('영상 관찰 확인 패널')
+  expect(panel.textContent).toContain('마지막 답변 요약')
+  await user.click(screen.getByRole('button', { name: '닫기' }))
+  expect(screen.queryByLabelText('영상 관찰 확인 패널')).toBeNull()
+})
+
 test('without a camera the answer is uploaded with no vision', async () => {
   vi.mocked(endAnswer).mockReturnValue(null)
   const user = await startInterview(/실전용/)

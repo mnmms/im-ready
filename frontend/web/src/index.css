@@ -532,6 +532,35 @@ legend {
   aspect-ratio: 16 / 9;
 }
 
+/* hidden gaze/posture check panel (F10-3): small, fixed in the corner over every screen until closed */
+.vision-debug {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1000;
+  width: 320px;
+  max-height: 80vh;
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 0.82);
+  color: #fff;
+  font-size: 12px;
+  display: grid;
+  gap: 8px;
+}
+.vision-debug dl {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 2px 8px;
+  margin: 0;
+}
+.vision-debug dt { color: #bbb; }
+.vision-debug dd { margin: 0; font-variant-numeric: tabular-nums; }
+.vision-debug dd.away { color: #ff8a8a; font-weight: 700; }
+.vision-debug pre { margin: 0; white-space: pre-wrap; font-size: 11px; }
+.vision-debug .btn { padding: 2px 10px; min-height: 0; font-size: 12px; }
+
 /* camera refused or lost: the message with its "다시 켜기" button, stacked in the dark slot */
 .cam-off {
   flex-direction: column;
