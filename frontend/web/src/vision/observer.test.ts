@@ -6,7 +6,7 @@ import { beginAnswer, endAnswer, getVision, resetVision } from './observer'
 // MediaPipe is replaced: the models "load" at once and see no face. What is checked is when an answer gets a summary.
 vi.mock('@mediapipe/tasks-vision', () => {
   const make = () => ({ createFromOptions: vi.fn().mockResolvedValue({ detectForVideo: () => ({}) }) })
-  return { FilesetResolver: { isSimdSupported: vi.fn().mockResolvedValue(true) }, FaceLandmarker: make(), PoseLandmarker: make() }
+  return { FilesetResolver: { forVisionTasks: vi.fn().mockResolvedValue({}) }, FaceLandmarker: make(), PoseLandmarker: make() }
 })
 
 // A camera stream whose video track can end, like an unplugged webcam
