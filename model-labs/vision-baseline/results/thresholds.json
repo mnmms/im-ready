@@ -1,4 +1,296 @@
 {
+  "posture_v2": {
+    "thresholds": {
+      "shoulder": 4.5,
+      "head_frame": 11,
+      "shoulder_deg": 3.0,
+      "head_deg": 4.5,
+      "tilted_share": 0.6
+    },
+    "accuracy": {
+      "balanced": 0.973,
+      "upright_kept": 0.97,
+      "tilt_caught": 0.975
+    },
+    "leave_one_out": [
+      {
+        "recording": "calib-20261029-075352.json",
+        "t_shoulder": 3.5,
+        "t_head_frame": 12,
+        "balanced": 0.963,
+        "upright_kept": 0.942,
+        "tilt_caught": 0.983
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "t_shoulder": 4.0,
+        "t_head_frame": 12,
+        "balanced": 0.942,
+        "upright_kept": 0.943,
+        "tilt_caught": 0.941
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "t_shoulder": 4.5,
+        "t_head_frame": 11,
+        "balanced": 0.986,
+        "upright_kept": 0.984,
+        "tilt_caught": 0.988
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "t_shoulder": 4.5,
+        "t_head_frame": 11,
+        "balanced": 0.992,
+        "upright_kept": 0.985,
+        "tilt_caught": 1.0
+      }
+    ],
+    "cuts": {
+      "head_deg": {
+        "cut": 4.5,
+        "balanced": 0.979,
+        "tied_from": 4.0,
+        "tied_to": 4.5,
+        "upright_max": 6.72,
+        "tilt_min": 4.86
+      },
+      "tilted_share": {
+        "cut": 0.6,
+        "balanced": 1.0,
+        "tied_from": 0.3,
+        "tied_to": 0.9,
+        "upright_max": 0.282,
+        "tilt_min": 0.937
+      }
+    },
+    "segments": [
+      {
+        "recording": "calib-20261029-075352.json",
+        "segment": "front_still",
+        "upright": true,
+        "shoulder_tilt_deg": 1.93,
+        "head_tilt_deg": 0.17,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-075352.json",
+        "segment": "front_talk",
+        "upright": true,
+        "shoulder_tilt_deg": 1.23,
+        "head_tilt_deg": 1.72,
+        "tilted_ratio": 0.01
+      },
+      {
+        "recording": "calib-20261029-075352.json",
+        "segment": "look_down",
+        "upright": true,
+        "shoulder_tilt_deg": 0.96,
+        "head_tilt_deg": 1.8,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-075352.json",
+        "segment": "look_side",
+        "upright": true,
+        "shoulder_tilt_deg": 1.33,
+        "head_tilt_deg": 6.72,
+        "tilted_ratio": 0.282
+      },
+      {
+        "recording": "calib-20261029-075352.json",
+        "segment": "look_up",
+        "upright": true,
+        "shoulder_tilt_deg": 1.15,
+        "head_tilt_deg": 2.77,
+        "tilted_ratio": 0.054
+      },
+      {
+        "recording": "calib-20261029-075352.json",
+        "segment": "eyes_only",
+        "upright": true,
+        "shoulder_tilt_deg": 0.58,
+        "head_tilt_deg": 1.47,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-075352.json",
+        "segment": "tilt",
+        "upright": false,
+        "shoulder_tilt_deg": 8.89,
+        "head_tilt_deg": 4.86,
+        "tilted_ratio": 0.988
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "segment": "front_still",
+        "upright": true,
+        "shoulder_tilt_deg": 0.65,
+        "head_tilt_deg": 0.1,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "segment": "front_talk",
+        "upright": true,
+        "shoulder_tilt_deg": 1.64,
+        "head_tilt_deg": 1.87,
+        "tilted_ratio": 0.131
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "segment": "look_down",
+        "upright": true,
+        "shoulder_tilt_deg": 0.53,
+        "head_tilt_deg": 2.44,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "segment": "look_side",
+        "upright": true,
+        "shoulder_tilt_deg": 0.3,
+        "head_tilt_deg": 3.31,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "segment": "look_up",
+        "upright": true,
+        "shoulder_tilt_deg": 0.26,
+        "head_tilt_deg": 3.76,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "segment": "eyes_only",
+        "upright": true,
+        "shoulder_tilt_deg": 0.27,
+        "head_tilt_deg": 2.12,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080040.json",
+        "segment": "tilt",
+        "upright": false,
+        "shoulder_tilt_deg": 8.08,
+        "head_tilt_deg": 4.86,
+        "tilted_ratio": 0.937
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "segment": "front_still",
+        "upright": true,
+        "shoulder_tilt_deg": 0.83,
+        "head_tilt_deg": 0.64,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "segment": "front_talk",
+        "upright": true,
+        "shoulder_tilt_deg": 1.23,
+        "head_tilt_deg": 0.79,
+        "tilted_ratio": 0.052
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "segment": "look_down",
+        "upright": true,
+        "shoulder_tilt_deg": 0.69,
+        "head_tilt_deg": 1.6,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "segment": "look_side",
+        "upright": true,
+        "shoulder_tilt_deg": 2.05,
+        "head_tilt_deg": 1.88,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "segment": "look_up",
+        "upright": true,
+        "shoulder_tilt_deg": 2.04,
+        "head_tilt_deg": 0.28,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "segment": "eyes_only",
+        "upright": true,
+        "shoulder_tilt_deg": 1.94,
+        "head_tilt_deg": 1.5,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080314.json",
+        "segment": "tilt",
+        "upright": false,
+        "shoulder_tilt_deg": 5.64,
+        "head_tilt_deg": 8.97,
+        "tilted_ratio": 0.988
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "segment": "front_still",
+        "upright": true,
+        "shoulder_tilt_deg": 0.27,
+        "head_tilt_deg": 0.24,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "segment": "front_talk",
+        "upright": true,
+        "shoulder_tilt_deg": 0.71,
+        "head_tilt_deg": 0.69,
+        "tilted_ratio": 0.01
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "segment": "look_down",
+        "upright": true,
+        "shoulder_tilt_deg": 0.34,
+        "head_tilt_deg": 0.79,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "segment": "look_side",
+        "upright": true,
+        "shoulder_tilt_deg": 0.55,
+        "head_tilt_deg": 3.12,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "segment": "look_up",
+        "upright": true,
+        "shoulder_tilt_deg": 0.29,
+        "head_tilt_deg": 1.98,
+        "tilted_ratio": 0.103
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "segment": "eyes_only",
+        "upright": true,
+        "shoulder_tilt_deg": 0.32,
+        "head_tilt_deg": 1.81,
+        "tilted_ratio": 0.0
+      },
+      {
+        "recording": "calib-20261029-080642.json",
+        "segment": "tilt",
+        "upright": false,
+        "shoulder_tilt_deg": 5.77,
+        "head_tilt_deg": 10.6,
+        "tilted_ratio": 1.0
+      }
+    ]
+  },
   "recordings": [
     "calib-20261029-075352.json",
     "calib-20261029-080040.json",

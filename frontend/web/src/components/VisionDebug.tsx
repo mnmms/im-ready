@@ -88,7 +88,7 @@ export default function VisionDebug() {
         <h4>1. 정면 기준 (정면 맞추기에서 잰 내 평소 값)</h4>
         {vision.base ? (
           <div className="vd-sub">
-            프레임 {vision.baseFrames}개의 중앙값 · 고개 좌우 {n(vision.base.yaw)}° · 위아래 {n(vision.base.pitch)}° · 두부 측방 경사{' '}
+            프레임 {vision.baseFrames}개의 중앙값 · 고개 좌우 {n(vision.base.yaw)}° · 위아래 {n(vision.base.pitch)}° · 머리 기울기{' '}
             {n(vision.base.roll)}° · 눈 L{n(vision.base.eyeL, 2)} R{n(vision.base.eyeR, 2)} U{n(vision.base.eyeU, 2)} D{n(vision.base.eyeD, 2)}
           </div>
         ) : (
@@ -128,8 +128,8 @@ export default function VisionDebug() {
         <h4>4. 자세: 지금 프레임, 둘 중 하나라도 넘으면 기울어짐</h4>
         <div className={`vd-verdict ${d.tilted ? 'away' : ''}`}>{!d.posture ? '어깨가 안 보임' : d.tilted ? '기울어짐' : '바른 자세'}</div>
         <Check name="어깨 수평" value={d.posture ? d.posture.shoulder : null} limit={POSTURE.shoulder} unit="°" />
-        <Check name="두부 측방 경사" value={d.posture ? d.posture.head : null} limit={POSTURE.headFrame} unit="°" note={d.posture ? '기준 없음' : '-'} />
-        <div className="vd-sub">어깨 수평은 양 어깨 관절을 잇는 선의 기울기, 두부 측방 경사는 머리가 한쪽 어깨 쪽으로 기운 각도(정면 기준 대비)예요</div>
+        <Check name="머리 기울기" value={d.posture ? d.posture.head : null} limit={POSTURE.headFrame} unit="°" note={d.posture ? '기준 없음' : '-'} />
+        <div className="vd-sub">어깨 수평은 양 어깨 관절을 잇는 선의 기울기, 머리 기울기는 머리가 한쪽 어깨 쪽으로 기운 각도(정면 기준 대비)예요</div>
       </section>
 
       <section>
@@ -140,7 +140,7 @@ export default function VisionDebug() {
             {d.tally.gaze.away_count}회 · {d.tally.seconds}초
             <br />
             {d.tally.posture
-              ? `어깨 수평 ${d.tally.posture.shoulder_tilt_deg}° · 두부 측방 경사 ${d.tally.posture.head_tilt_deg ?? '-'}° · 기운 시간 ${Math.round(d.tally.posture.tilted_ratio * 100)}%`
+              ? `어깨 수평 ${d.tally.posture.shoulder_tilt_deg}° · 머리 기울기 ${d.tally.posture.head_tilt_deg ?? '-'}° · 기운 시간 ${Math.round(d.tally.posture.tilted_ratio * 100)}%`
               : '어깨가 안 보여 자세 없음'}
           </div>
         ) : (

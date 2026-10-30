@@ -24,7 +24,7 @@ const METRICS = [
 // Canvas sample for gaze and posture when the report is opened without a session
 const SAMPLE_VISION = [
   ['시선', '정면 응시 평균 84% · 시선 이탈 3회', '답을 떠올릴 때 시선이 위로 갔어요.'],
-  ['자세', '어깨 수평 기울기 최대 1.8° · 두부 측방 경사 최대 1.1° · 기운 시간 최대 9%', ''],
+  ['자세', '어깨 수평 기울기 최대 1.8° · 머리 기울기 최대 1.1° · 기운 시간 최대 9%', ''],
 ]
 
 const HABITS = [

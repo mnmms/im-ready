@@ -7,9 +7,10 @@ export const VISION_MODULE = 'v2'
 // [proposed] F10-1: from the person's facing baseline, pitch 10° or an eye score +0.2 is looking away (yaw 40° is the
 // search range end, so head turns are caught by the eyes first), and only runs of 1.5 s count as one away
 export const THRESHOLDS = { yaw: 40, pitch: 10, eye: 0.2, blink: 0.5, awayMinMs: 1500 } as const
-// [proposed] v2 (vision-baseline README 6번 "v2 자세 항목"): a frame's posture is tilted when the shoulder line is past
-// 3° or the head leans to a shoulder (두부 측방 경사, head roll from the baseline) past 8°
-export const POSTURE = { shoulder: 3, headFrame: 8 } as const
+// [proposed] v2 (vision-baseline README 6번 "v2 자세 항목", analyze.py on the 4 recordings): a frame's posture is
+// tilted when the shoulder line is past 4.5° or the head leans to a shoulder (머리 기울기, head roll from the
+// baseline) past 11°
+export const POSTURE = { shoulder: 4.5, headFrame: 11 } as const
 
 const DEG = 180 / Math.PI
 const EYES = ['eyeL', 'eyeR', 'eyeU', 'eyeD'] as const
@@ -20,7 +21,7 @@ export interface Frame {
   pose: boolean
   yaw?: number
   pitch?: number
-  roll?: number // head leaning to a shoulder (두부 측방 경사 against the baseline, v2)
+  roll?: number // head leaning to a shoulder (머리 기울기 against the baseline, v2)
   eyeL?: number
   eyeR?: number
   eyeU?: number

@@ -145,7 +145,7 @@ test('practice feedback shows this attempt\'s gaze and posture with a guide', as
   await user.click(await screen.findByRole('button', { name: '답변 완료' }))
   await screen.findByRole('dialog', { name: '답변 피드백' })
   expect(screen.getByText('정면 응시 90% · 시선 이탈 0회')).toBeTruthy()
-  expect(screen.getByText('어깨 수평 기울기 1.2° · 두부 측방 경사 1° · 기운 시간 10%')).toBeTruthy()
+  expect(screen.getByText('어깨 수평 기울기 1.2° · 머리 기울기 1° · 기운 시간 10%')).toBeTruthy()
   expect(screen.getByText('화면 속 면접관을 잘 보며 말했어요.')).toBeTruthy()
 })
 
@@ -162,7 +162,7 @@ test('the real-mode report shows gaze and posture over the five answers', async 
     location.hash = '#/report'
   })
   expect(await screen.findByText('정면 응시 평균 90% · 시선 이탈 0회')).toBeTruthy()
-  expect(screen.getByText('어깨 수평 기울기 최대 1.2° · 두부 측방 경사 최대 1° · 기운 시간 최대 10%')).toBeTruthy()
+  expect(screen.getByText('어깨 수평 기울기 최대 1.2° · 머리 기울기 최대 1° · 기운 시간 최대 10%')).toBeTruthy()
 })
 
 test('five taps on the face-guide camera open the hidden check panel; four do not', async () => {

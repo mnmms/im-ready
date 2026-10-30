@@ -9,14 +9,15 @@ export const GAZE_LOW = 0.6
 const FACE_MIN = 0.6 // below this the camera mostly missed the face, so gaze numbers say little
 // F10-1: shoulder tilt over this separated "sitting tilted" from sitting straight (accuracy 0.95)
 export const TILT_DEG = 3
-// [proposed] v2 (vision-baseline README 6번): head leaning to a shoulder, median over the answer (talking 0.7-1.9°,
-// sitting tilted 4.9-10.6°), and the share of tilted frames (talking 0.02-0.31, sitting tilted 0.97-1.00)
-export const HEAD_DEG = 5
-export const TILTED_SHARE = 0.4
+// [proposed] v2 (vision-baseline README 6번, analyze.py on the 4 recordings): over the answer, the head tilt median
+// (sitting straight up to 6.7° when looking aside, sitting tilted from 4.9°) and the share of tilted frames
+// (sitting straight up to 0.28, sitting tilted from 0.94); a tip when either is past its cut
+export const HEAD_DEG = 4.5
+export const TILTED_SHARE = 0.6
 
 export interface VisionView {
   gaze: string // e.g. "정면 응시 82% · 시선 이탈 1회"
-  posture: string // e.g. "어깨 수평 기울기 2.1° · 두부 측방 경사 1.4° · 기운 시간 12%"
+  posture: string // e.g. "어깨 수평 기울기 2.1° · 머리 기울기 1.4° · 기운 시간 12%"
   tip: string
 }
 
@@ -24,7 +25,7 @@ type Posture = NonNullable<VisionSummary['posture']>
 
 function postureLine(p: Posture, prefix = '') {
   const parts = [`어깨 수평 기울기 ${prefix}${p.shoulder_tilt_deg}°`]
-  if (p.head_tilt_deg !== null && p.head_tilt_deg !== undefined) parts.push(`두부 측방 경사 ${prefix}${p.head_tilt_deg}°`)
+  if (p.head_tilt_deg !== null && p.head_tilt_deg !== undefined) parts.push(`머리 기울기 ${prefix}${p.head_tilt_deg}°`)
   if (p.tilted_ratio !== undefined) parts.push(`기운 시간 ${prefix}${pct(p.tilted_ratio)}`)
   return parts.join(' · ')
 }
@@ -32,8 +33,8 @@ function postureLine(p: Posture, prefix = '') {
 // one posture tip, the plainest cause first
 function postureTip(p: Posture): string | null {
   if (p.shoulder_tilt_deg > TILT_DEG) return '어깨선이 한쪽으로 기울었어요. 등을 펴고 양쪽 어깨 높이를 맞춰 앉아 보세요.'
-  if ((p.head_tilt_deg ?? 0) > HEAD_DEG) return '머리가 한쪽 어깨 쪽으로 기운 자세(두부 측방 경사)가 이어졌어요. 머리를 바로 세우고 답해 보세요.'
-  if ((p.tilted_ratio ?? 0) >= TILTED_SHARE) return `답변 시간의 ${pct(p.tilted_ratio)} 동안 자세가 기울어 있었어요. 끝까지 바른 자세를 유지해 보세요.`
+  if ((p.head_tilt_deg ?? 0) > HEAD_DEG) return '머리가 한쪽 어깨 쪽으로 기울어 있었어요. 머리를 바로 세우고 답해 보세요.'
+  if ((p.tilted_ratio ?? 0) > TILTED_SHARE) return `답변 시간의 ${pct(p.tilted_ratio)} 동안 자세가 기울어 있었어요. 끝까지 바른 자세를 유지해 보세요.`
   return null
 }
 

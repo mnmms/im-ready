@@ -79,7 +79,7 @@ export function isAway(f, t, b) {
 
 /**
  * v2: whether a frame's posture is off: shoulder line past t.shoulder degrees, or the head tilted to a shoulder
- * (head roll, 두부 측방 경사) past t.head_frame degrees from the baseline. Only frames where the shoulders are seen.
+ * (head roll, 머리 기울기) past t.head_frame degrees from the baseline. Only frames where the shoulders are seen.
  */
 export function isTilted(f, t, b) {
   if (Math.abs(f.tilt) > t.shoulder) return true;

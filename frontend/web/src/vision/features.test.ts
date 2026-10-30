@@ -60,7 +60,7 @@ test('v2: a lean held for part of an answer shows in the tilted share though the
   expect(s.posture).toMatchObject({ shoulder_tilt_deg: 1, tilted_ratio: 0.4 })
 })
 
-test('v2: the head leaning to a shoulder (두부 측방 경사) is measured from the baseline roll', () => {
+test('v2: the head leaning to a shoulder (머리 기울기) is measured from the baseline roll', () => {
   expect(isTilted(frame(0), base)).toBe(false)
   expect(isTilted(frame(0, { roll: 2 + POSTURE.headFrame + 1 }), base)).toBe(true)
   expect(isTilted(frame(0, { tilt: POSTURE.shoulder + 1 }), base)).toBe(true)
