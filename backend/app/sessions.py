@@ -72,9 +72,13 @@ class SessionEnded(BaseModel):
 
 @cache
 def ensure_competencies(job: Job) -> None:
-    """questions.competency_id references competencies, so copy the rubric (the source of truth) into the table once per process."""
-    rows = [{"id": c["id"], "job": job, "name": c["name"], "definition": c["definition"]} for c in rubric.load(job)["competencies"]]
+    """questions.competency_id references competencies, so copy the rubric (the source of truth) into the table once per process.
+    Weakness tags go along, so attempts.weakness_tags ids can be read back with their labels."""
+    competencies = rubric.load(job)["competencies"]
+    rows = [{"id": c["id"], "job": job, "name": c["name"], "definition": c["definition"]} for c in competencies]
     get_db().table("competencies").upsert(rows).execute()
+    tags = [{"id": w["id"], "competency_id": c["id"], "label": w["label"]} for c in competencies for w in c["weaknesses"]]
+    get_db().table("weakness_tags").upsert(tags).execute()
 
 
 def _one(table: str, **filters: str) -> dict[str, Any] | None:
@@ -216,6 +220,7 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
             "rubric_version": session["rubric_version"],
             "transcript_text": transcript["text"], "transcript_words": transcript["words"], "metrics": metrics,
             "evaluation": result, "score": evaluation["competency"]["score"],
+            "weakness_tags": evaluation["weakness_tags"],
             "llm_model": evaluation["llm_model"], "stt_model": STT_MODEL, "metrics_module": METRICS_VERSION,
             "prompt_version": evaluation["prompt_version"],
         }).execute().data[0]

@@ -1,6 +1,7 @@
 import asyncio
 import inspect
 import json
+from types import SimpleNamespace
 
 import httpx
 import openai
@@ -8,9 +9,26 @@ import pytest
 
 from app import rubric, run_log
 from app.errors import ApiError
-from app.evaluation import SCHEMA, SYSTEM_PROMPT, evaluate_answer
+from app.evaluation import SCHEMA, SYSTEM_PROMPT, WEAKNESS_MODEL, evaluate_answer
 from app.llm_config import PROMPT_VERSION, llm_model
-from test_question_generation import FakeLLM
+from test_question_generation import FakeLLM as ChatLLM
+
+class FakeLLM(ChatLLM):
+    """Adds the Decisions API: `tags` maps weakness ids to probabilities, the rest of the competency's list gets 0."""
+
+    def __init__(self, *results, error=None, tags=None, tag_error=None):
+        super().__init__(*results, error=error)
+        self.tag_calls, self.tags, self.tag_error = [], tags or {}, tag_error
+        self.decisions = SimpleNamespace(create=self._decide)
+
+    async def _decide(self, **kwargs):
+        self.tag_calls.append(kwargs)
+        if self.tag_error:
+            raise self.tag_error
+        answers = [{"type": "predicate", "name": q["name"], "probability": self.tags.get(q["name"], 0.0)}
+                   for q in kwargs["questions"]]
+        return SimpleNamespace(model_dump=lambda: {"answers": answers, "usage": {"input_tokens": 1000}})
+
 
 QUESTION = "가상 추천 프로젝트에서 모델 성능이 떨어졌을 때 원인을 어떻게 찾으셨나요?"
 TRANSCRIPT = ("음, 추천 모델의 클릭률이 갑자기 떨어졌습니다. 제가 맡은 일은 원인을 찾는 거였고요. "
@@ -74,6 +92,51 @@ def test_llm_gets_the_competencys_criteria_question_and_answer_with_a_strict_sch
 def test_schema_puts_reading_before_the_score():
     assert list(SCHEMA["properties"]) == ["star", "evidence", "comment", "score"]
     assert SCHEMA["properties"]["score"]["enum"] == [1, 2, 3, 4, 5]
+
+
+def test_scoring_call_never_sees_the_weakness_list():
+    # asked in the same call the tags lowered scores (model-labs/weakness-tags)
+    llm = FakeLLM(result())
+    run(llm)
+    sent = llm.calls[0]
+    assert rubric.competency("ai_engineer", "problem_solving")["weaknesses"][0]["id"] not in sent["messages"][1]["content"]
+    assert sent["response_format"]["json_schema"]["schema"] == SCHEMA
+
+
+def test_weakness_tags_over_the_threshold_are_kept():
+    tags = {"problem_solving.no_recurrence_prevention": 0.97, "problem_solving.no_root_cause": 0.5,
+            "problem_solving.no_before_after": 0.49}
+    llm = FakeLLM(result(), tags=tags)
+    assert run(llm)["weakness_tags"] == ["problem_solving.no_root_cause", "problem_solving.no_recurrence_prevention"]
+    sent = llm.tag_calls[0]
+    assert sent["model"] == WEAKNESS_MODEL
+    c = rubric.competency("ai_engineer", "problem_solving")
+    assert [q["name"] for q in sent["questions"]] == [w["id"] for w in c["weaknesses"]]
+    assert all(q["type"] == "predicate" for q in sent["questions"])
+    assert c["weaknesses"][0]["label"] in sent["questions"][0]["instructions"]
+    assert QUESTION in sent["input"] and TRANSCRIPT in sent["input"] and "3점" in sent["input"]
+
+
+def test_refused_question_is_not_a_tag():
+    llm = FakeLLM(result(), tags={"problem_solving.no_root_cause": None})
+    assert run(llm)["weakness_tags"] == []
+
+
+def test_failed_tagging_keeps_the_evaluation_and_is_logged(logs):
+    error = openai.APIConnectionError(request=httpx.Request("POST", "https://x"))
+    out = run(FakeLLM(result(), tag_error=error))
+    assert out["weakness_tags"] == [] and out["competency"]["score"] == 3
+    assert (logs["r2"]["node"], logs["r2"]["status"]) == ("weakness_tagging", "failed")
+
+
+def test_tagging_is_logged_as_its_own_node(logs):
+    run(FakeLLM(result(), tags={"problem_solving.no_root_cause": 0.9}), user_id="u-1", session_id="s-1")
+    row = logs["r2"]
+    assert (row["node"], row["status"], row["model"], row["prompt_version"]) == (
+        "weakness_tagging", "success", WEAKNESS_MODEL, PROMPT_VERSION)
+    assert (row["user_id"], row["session_id"]) == ("u-1", "s-1")
+    assert row["output_summary"] == {"weakness_tags": ["problem_solving.no_root_cause"]}
+    assert row["tokens"] == {"input_tokens": 1000} and TRANSCRIPT not in json.dumps(row, ensure_ascii=False)
 
 
 def test_quotes_not_in_the_answer_are_dropped():
