@@ -3,10 +3,10 @@ import { useCamera } from '../vision/camera'
 import { getVision, watchLive, type LiveFrame, type Point } from '../vision/observer'
 
 // The face outline and shoulder line drawn over the face-guide camera (F10-3), so the person sees that the face is
-// found and what the baseline step is doing: blue while the baseline is taken, then green when facing the screen and
-// orange when looking away. Drawn straight onto a canvas each frame; React only hears when facing/away changes.
+// found and what the baseline step is doing: blue while the baseline is taken, then green when facing the screen
+// with the posture of the baseline, orange when looking away or sitting tilted from it. Drawn straight onto a canvas each frame; React only hears when facing/away changes.
 
-export type FaceState = 'front' | 'away' | 'none'
+export type FaceState = 'front' | 'away' | 'tilted' | 'both' | 'none' // both: looking away and tilted
 
 const COLORS = { capture: '#2f6fed', front: '#16a34a', away: '#f59e0b', idle: '#ffffff' }
 
@@ -38,8 +38,13 @@ export default function FaceOverlay({ onState }: { onState?: (s: FaceState) => v
       const scale = Math.max(w / live.width, h / live.height)
       const ox = (w - live.width * scale) / 2, oy = (h - live.height * scale) / 2
       const at = (p: Point) => [ox + p.x * live.width * scale, oy + p.y * live.height * scale] as const
-      const state: FaceState = !live.oval ? 'none' : live.away ? 'away' : 'front'
-      const color = getVision().capture ? COLORS.capture : live.away === null ? COLORS.idle : state === 'away' ? COLORS.away : COLORS.front
+      // facing the screen is not enough: a posture tilted from the baseline is flagged too
+      const state: FaceState = !live.oval ? 'none'
+        : live.away && live.tilted ? 'both'
+        : live.away ? 'away'
+        : live.tilted ? 'tilted'
+        : 'front'
+      const color = getVision().capture ? COLORS.capture : live.away === null ? COLORS.idle : state === 'front' ? COLORS.front : COLORS.away
       ctx.strokeStyle = color
       ctx.lineWidth = 3
       ctx.lineJoin = 'round'

@@ -8,13 +8,14 @@ import { to } from '../router'
 import { CAMERA_DENIED_GUIDE, CAMERA_LOST_GUIDE, useCamera } from '../vision/camera'
 import { captureBaseline, useVision } from '../vision/observer'
 
-type Step = 'wait' | 'capturing' | 'ok' | 'no-face' | 'unavailable'
+type Step = 'wait' | 'capturing' | 'ok' | 'no-face' | 'tilted' | 'unavailable'
 
 const MESSAGES: Record<Step, string> = {
   wait: '카메라를 켜는 중이에요.',
   capturing: '화면을 바라봐 주세요. 3초 동안 정면 기준을 잡아요.',
   ok: '정면 기준을 잡았어요. 고개를 돌리거나 눈을 옆으로 돌려 보면 얼굴 외곽선이 주황색으로 바뀌어요.',
   'no-face': '얼굴이 잘 보이지 않아요. 얼굴을 화면 가운데에 맞추고 다시 맞춰 주세요.',
+  tilted: '자세가 기울어 있어 정면 기준으로 잡지 않았어요. 어깨와 머리를 바로 하고 다시 맞춰 주세요.',
   unavailable: '지금은 시선·자세를 볼 수 없어요. 면접은 그대로 진행돼요. 인터넷 연결을 확인하고 다시 맞춰 볼 수 있어요.',
 }
 
@@ -49,19 +50,27 @@ export default function PrepareFace() {
           ? '얼굴 인식을 준비하고 있어요. 잠시만 기다려 주세요.'
           : MESSAGES[step]
   // "다시 맞추기" takes the baseline again (after moving the seat or the camera, or when the face was not seen)
-  const refit = camera.status === 'on' && (step === 'ok' || step === 'no-face' || step === 'unavailable')
+  const refit = camera.status === 'on' && (step === 'ok' || step === 'no-face' || step === 'tilted' || step === 'unavailable')
   // shown over the video: the baseline being taken, then whether the person is facing the screen right now
   const cap = vision.capture
   const badge = camera.status !== 'on'
     ? null
     : cap
-      ? { kind: 'capture', text: `정면 기준 재는 중 · ${(cap.progress * 3).toFixed(1)} / 3초 · 얼굴 인식 ${Math.round(cap.faceRatio * 100)}%` }
+      ? {
+          kind: 'capture',
+          text: `정면 기준 재는 중 · ${(cap.progress * 3).toFixed(1)} / 3초 · 얼굴 인식 ${Math.round(cap.faceRatio * 100)}%` +
+            (cap.tilted ? ' · 자세를 바로 해 주세요' : ''),
+        }
       : vision.base
         ? face === 'none'
           ? { kind: 'none', text: '얼굴을 찾고 있어요' }
           : face === 'front'
             ? { kind: 'front', text: '지금 정면을 보고 있어요' }
-            : { kind: 'away', text: '시선이 벗어났어요' }
+            : face === 'tilted'
+              ? { kind: 'away', text: '자세가 기울었어요 · 어깨와 머리를 바로 해 주세요' }
+              : face === 'both'
+                ? { kind: 'away', text: '시선과 자세를 맞춰 주세요' }
+                : { kind: 'away', text: '시선이 벗어났어요' }
         : null
   return (
     <div className="screen">

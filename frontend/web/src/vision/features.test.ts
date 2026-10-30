@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { baseline, features, isAway, isTilted, POSTURE, summarize, THRESHOLDS, type Frame } from './features'
+import { baseline, baselineTilted, features, isAway, isTilted, POSTURE, summarize, THRESHOLDS, type Frame } from './features'
 
 // A frame as features() returns it; eye scores and angles relative to a person who sits a bit low (pitch -5°)
 // with eyes leaning left (0.3), like the F10-1 recordings
@@ -66,6 +66,14 @@ test('v2: the head leaning to a shoulder (머리 기울기) is measured from the
   expect(isTilted(frame(0, { tilt: POSTURE.shoulder + 1 }), base)).toBe(true)
   const s = summarize(Array.from({ length: 30 }, (_, i) => frame(i * 100, { roll: 9 })), base)!
   expect(s.posture?.head_tilt_deg).toBe(7)
+})
+
+test('a baseline taken with the head or the shoulders tilted is refused; a moment of movement is not', () => {
+  expect(baselineTilted(facing(0, 3000))).toBe(false)
+  expect(baselineTilted(facing(0, 3000).map((f) => ({ ...f, roll: 30 })))).toBe(true) // head on one side (the 10.30 check)
+  expect(baselineTilted(facing(0, 3000).map((f) => ({ ...f, tilt: POSTURE.shoulder + 2 })))).toBe(true)
+  const glance = facing(0, 3000).map((f, i) => (i < 5 ? { ...f, roll: 30 } : f)) // 0.5 s of 3 s
+  expect(baselineTilted(glance)).toBe(false)
 })
 
 test('summary without a baseline uses the answer itself; without frames there is no summary', () => {

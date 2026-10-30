@@ -5,7 +5,7 @@ import App from './App'
 import { submitAnswer } from './api/client'
 import { mockAnswer } from './api/mock'
 import { resetSession } from './session'
-import { beginAnswer, endAnswer } from './vision/observer'
+import { beginAnswer, captureBaseline, endAnswer } from './vision/observer'
 
 // F10-2 on the real screens: the camera on the preparation and interview screens, and the vision summary riding on the
 // answer upload. The MediaPipe observer and the upload are replaced; the rest runs in mock mode like App.test.tsx.
@@ -13,12 +13,16 @@ vi.mock('./api/client', async (original) => ({
   ...(await original<typeof import('./api/client')>()),
   submitAnswer: vi.fn(),
 }))
-vi.mock('./vision/observer', async (original) => ({
-  ...(await original<typeof import('./vision/observer')>()),
-  beginAnswer: vi.fn(),
-  endAnswer: vi.fn(),
-  cancelAnswer: vi.fn(),
-}))
+vi.mock('./vision/observer', async (original) => {
+  const real = await original<typeof import('./vision/observer')>()
+  return {
+    ...real,
+    captureBaseline: vi.fn(real.captureBaseline), // the real one unless a test says how the capture ends
+    beginAnswer: vi.fn(),
+    endAnswer: vi.fn(),
+    cancelAnswer: vi.fn(),
+  }
+})
 
 class FakeRecorder {
   mimeType = 'audio/webm'
@@ -205,6 +209,14 @@ test('taps on "카메라 다시 켜기" never open the hidden panel; only the li
   for (let i = 0; i < 6; i++) await user.click(await screen.findByRole('button', { name: '카메라 다시 켜기' }))
   await user.click(await screen.findByText('카메라가 차단돼 있어요'))
   expect(screen.queryByLabelText('영상 관찰 확인 패널')).toBeNull()
+})
+
+test('a baseline taken while sitting tilted is not kept: the face guide asks to sit straight and fit again', async () => {
+  vi.mocked(captureBaseline).mockResolvedValueOnce('tilted')
+  location.hash = '#/prepare/face'
+  render(<App />)
+  expect(await screen.findByText(/자세가 기울어 있어 정면 기준으로 잡지 않았어요/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: '다시 맞추기' })).toBeTruthy()
 })
 
 test('without a camera the answer is uploaded with no vision', async () => {
