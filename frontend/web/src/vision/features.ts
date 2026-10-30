@@ -104,13 +104,23 @@ export function baseline(frames: Frame[]): Baseline | null {
   return { yaw: med('yaw'), pitch: med('pitch'), eyeL: med('eyeL'), eyeR: med('eyeR'), eyeU: med('eyeU'), eyeD: med('eyeD') }
 }
 
-// Away when the face is missing or any one of head yaw, head pitch or an eye score moved past its threshold.
-// A closing eyelid also raises the down score, so blink frames skip the eye check.
+// How far a frame is from the baseline on each of the three checks; `eye` is null on a blink frame (skipped), and the
+// whole result is null without a face. isAway() and the hidden check panel both read this, so they cannot disagree.
+export function deviations(f: Frame, b: Baseline): { yaw: number; pitch: number; eye: number | null } | null {
+  if (!f.face) return null
+  return {
+    yaw: Math.abs((f.yaw ?? 0) - b.yaw),
+    pitch: Math.abs((f.pitch ?? 0) - b.pitch),
+    // a closing eyelid also raises the down score, so blink frames skip the eye check
+    eye: (f.blink ?? 0) > THRESHOLDS.blink ? null : Math.max(...EYES.map((k) => (f[k] ?? 0) - b[k])),
+  }
+}
+
+// Away when the face is missing or any one of head yaw, head pitch or an eye score moved past its threshold
 export function isAway(f: Frame, b: Baseline): boolean {
-  if (!f.face) return true
-  if (Math.abs((f.yaw ?? 0) - b.yaw) > THRESHOLDS.yaw || Math.abs((f.pitch ?? 0) - b.pitch) > THRESHOLDS.pitch) return true
-  if ((f.blink ?? 0) > THRESHOLDS.blink) return false
-  return Math.max(...EYES.map((k) => (f[k] ?? 0) - b[k])) > THRESHOLDS.eye
+  const d = deviations(f, b)
+  if (!d) return true
+  return d.yaw > THRESHOLDS.yaw || d.pitch > THRESHOLDS.pitch || (d.eye !== null && d.eye > THRESHOLDS.eye)
 }
 
 // One answer's summary (API.md 3번). Without a baseline from the face-guide step the answer's own frames stand in.

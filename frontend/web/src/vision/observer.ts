@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
 import { getCamera, hasVideo } from './camera'
-import { baseline, features, isAway, summarize, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
+import { baseline, deviations, features, isAway, summarize, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
 // frames into the `vision` summary for the upload (F10-2). The engine (about 9 MB) is ours; the model files (about
@@ -19,15 +19,21 @@ const MODELS = 'https://storage.googleapis.com/mediapipe-models'
 const POSE_EVERY = 3
 const BASELINE_MS = 3000
 const MIN_FACE_RATIO = 0.6 // a baseline needs the face in most of its frames
+// Face Landmarker points around the face, in order (MediaPipe's FACE_OVAL connections), for the outline on screen
+const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149,
+  150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
 
 export type VisionStatus = 'idle' | 'loading' | 'ready' | 'unavailable'
 
 interface State {
   status: VisionStatus
   base: Baseline | null
+  baseFrames: number // frames the baseline was taken from
+  capture: { progress: number; faceRatio: number } | null // while the face guide takes the baseline (0-1)
 }
 
-let state: State = { status: 'idle', base: null }
+const IDLE: State = { status: 'idle', base: null, baseFrames: 0, capture: null }
+let state: State = IDLE
 const listeners = new Set<() => void>()
 function set(patch: Partial<State>) {
   state = { ...state, ...patch }
@@ -86,10 +92,33 @@ export function preloadModels() {
   window.requestIdleCallback(() => void loadModels(), { timeout: 5000 })
 }
 
-// The frame loop: one hidden <video> on the shared camera stream
+// Live frames for drawing on screen (the face outline on the face guide): points are 0-1 of the video frame
+export interface Point {
+  x: number
+  y: number
+}
+export interface LiveFrame {
+  frame: Frame
+  oval: Point[] | null
+  shoulders: [Point, Point] | null
+  away: boolean | null // null until there is a baseline
+  width: number // video size, to map the points onto the shown video
+  height: number
+}
+const liveListeners = new Set<(f: LiveFrame) => void>()
+
+// Draws get every analysed frame (no React re-render); returns the unsubscribe
+export function watchLive(cb: (f: LiveFrame) => void): () => void {
+  liveListeners.add(cb)
+  void ensureRunning()
+  return () => liveListeners.delete(cb)
+}
+
+// The frame loop: one hidden <video> on the shared camera stream. It analyses frames only while someone needs them:
+// an answer or a baseline (sinks), the face-guide outline (liveListeners) or the hidden check panel.
 let video: HTMLVideoElement | null = null
 let running = false
-let sinks: Frame[][] = [] // frame lists currently being filled (an answer, a baseline capture)
+let sinks: Frame[][] = []
 
 async function ensureRunning(): Promise<boolean> {
   const stream = getCamera().stream
@@ -117,12 +146,12 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
   let n = 0
   let pose: PoseResult | null = null
   const tick = () => {
-    // the camera closed or changed: stop; the next answer starts a new loop
+    // the camera closed or changed: stop; the next user of the loop starts a new one
     if (getCamera().stream !== stream || !hasVideo(stream)) {
       running = false
       return
     }
-    if (v.currentTime !== lastTime && (sinks.length || debug.on)) {
+    if (v.currentTime !== lastTime && (sinks.length || liveListeners.size || debug.on)) {
       lastTime = v.currentTime
       const t = performance.now()
       try {
@@ -130,7 +159,19 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
         if (n++ % POSE_EVERY === 0) pose = m.pose.detectForVideo(v, t)
         const f = features(face, pose, v.videoWidth, v.videoHeight, t)
         sinks.forEach((s) => s.push(f))
-        if (debug.on) showDebugFrame(f, t)
+        const away = state.base ? isAway(f, state.base) : null
+        if (capture) showCapture(t)
+        if (liveListeners.size) {
+          const lm = face.faceLandmarks?.[0]
+          const pl = pose?.landmarks?.[0]
+          const live: LiveFrame = {
+            frame: f, away, width: v.videoWidth, height: v.videoHeight,
+            oval: lm ? FACE_OVAL.map((i) => ({ x: lm[i].x, y: lm[i].y })) : null,
+            shoulders: f.pose && pl ? [{ x: pl[11].x, y: pl[11].y }, { x: pl[12].x, y: pl[12].y }] : null,
+          }
+          liveListeners.forEach((l) => l(live))
+        }
+        if (debug.on) showDebugFrame(f, t, away)
       } catch {
         // a dropped frame is fine; the summary uses the frames it has
       }
@@ -161,7 +202,7 @@ export function endAnswer(): VisionSummary | null {
   const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream)
   cancelAnswer()
   const summary = frames && whole ? summarize(frames, state.base) : null
-  setDebug({ last: summary, lastAt: Date.now() })
+  setDebug({ last: summary, lastAt: Date.now(), tally: null })
   return summary
 }
 
@@ -171,32 +212,54 @@ export function cancelAnswer() {
   answerStream = null
 }
 
-// The face-guide step: about 3 s of looking at the screen becomes this person's baseline
+// The face-guide step: about 3 s of looking at the screen becomes this person's baseline. Its progress is in
+// state.capture so the screen can draw it.
+let capture: { start: number; frames: Frame[]; shownAt: number } | null = null
+
+function showCapture(t: number) {
+  if (!capture || t - capture.shownAt < 100) return
+  capture.shownAt = t
+  const faced = capture.frames.filter((f) => f.face).length
+  set({ capture: { progress: Math.min(1, (t - capture.start) / BASELINE_MS), faceRatio: capture.frames.length ? faced / capture.frames.length : 0 } })
+}
+
 export async function captureBaseline(): Promise<'ok' | 'no-face' | 'unavailable'> {
   if (!(await ensureRunning())) return 'unavailable'
   const frames: Frame[] = []
+  capture = { start: performance.now(), frames, shownAt: 0 }
+  set({ capture: { progress: 0, faceRatio: 0 } })
   sinks.push(frames)
   await new Promise((r) => window.setTimeout(r, BASELINE_MS))
   sinks = sinks.filter((s) => s !== frames)
+  capture = null
+  set({ capture: null })
   const faced = frames.filter((f) => f.face).length
   if (!frames.length || faced / frames.length < MIN_FACE_RATIO) return 'no-face'
-  set({ base: baseline(frames) })
+  set({ base: baseline(frames), baseFrames: faced })
   return 'ok'
 }
 
 // Hidden check view for trying the numbers with a real face (5 taps on the face-guide camera, components/VisionDebug).
 // While it is on the loop analyses every frame, not only during answers; the view updates 5 times a second.
+export type Mark = 'front' | 'away' | 'none' // none: no face
 export interface VisionDebug {
   on: boolean
   fps: number
   frame: Frame | null // the latest frame
   away: boolean | null // its judgement; null before the face guide sets a baseline
+  dev: ReturnType<typeof deviations> // how far it is from the baseline on each check
+  awayFor: number // ms the current away run has lasted (counts as one away once it reaches THRESHOLDS.awayMinMs)
+  history: { t: number; mark: Mark }[] // the last 10 s, for the strip
   answerFrames: number // frames gathered for the answer being recorded
+  tally: VisionSummary | null // the summary so far while an answer is recorded
   last: VisionSummary | null // what the last answer uploaded (null: none, e.g. no camera or it went away)
   lastAt: number | null
 }
 
-const DEBUG_OFF: VisionDebug = { on: false, fps: 0, frame: null, away: null, answerFrames: 0, last: null, lastAt: null }
+const HISTORY_MS = 10_000
+const DEBUG_OFF: VisionDebug = {
+  on: false, fps: 0, frame: null, away: null, dev: null, awayFor: 0, history: [], answerFrames: 0, tally: null, last: null, lastAt: null,
+}
 let debug = DEBUG_OFF
 const debugListeners = new Set<() => void>()
 function setDebug(patch: Partial<VisionDebug>) {
@@ -215,16 +278,27 @@ export const useVisionDebug = () =>
 let fpsFrames = 0
 let fpsFrom = 0
 let shownAt = 0
-function showDebugFrame(f: Frame, t: number) {
+let awayFrom: number | null = null
+let history: { t: number; mark: Mark }[] = []
+function showDebugFrame(f: Frame, t: number, away: boolean | null) {
   fpsFrames++
   if (t - fpsFrom >= 1000) {
     setDebug({ fps: Math.round((fpsFrames * 1000) / (t - fpsFrom)) })
     fpsFrames = 0
     fpsFrom = t
   }
+  const mark: Mark = !f.face ? 'none' : away ? 'away' : 'front'
+  history.push({ t, mark })
+  while (history.length && t - history[0].t > HISTORY_MS) history.shift()
+  if (away || !f.face) awayFrom ??= t
+  else awayFrom = null
   if (t - shownAt < 200) return
   shownAt = t
-  setDebug({ frame: f, away: state.base ? isAway(f, state.base) : null, answerFrames: answerFrames?.length ?? 0 })
+  setDebug({
+    frame: f, away, dev: state.base ? deviations(f, state.base) : null, awayFor: awayFrom === null ? 0 : t - awayFrom,
+    history: [...history], answerFrames: answerFrames?.length ?? 0,
+    tally: answerFrames?.length ? summarize(answerFrames, state.base) : null,
+  })
 }
 
 export function toggleVisionDebug() {
@@ -240,12 +314,16 @@ export function keepObserving() {
 // Tests start clean
 export function resetVision() {
   debug = DEBUG_OFF
+  history = []
+  awayFrom = null
+  capture = null
   sinks = []
+  liveListeners.clear()
   answerFrames = null
   answerStream = null
   running = false
   video = null
   models = null
-  state = { status: 'idle', base: null }
+  state = IDLE
   listeners.forEach((l) => l())
 }

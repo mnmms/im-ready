@@ -1,17 +1,32 @@
 import { useEffect } from 'react'
 import { useCamera } from '../vision/camera'
-import { THRESHOLDS, type Frame, type Baseline } from '../vision/features'
+import { THRESHOLDS } from '../vision/features'
 import { keepObserving, toggleVisionDebug, useVision, useVisionDebug } from '../vision/observer'
 
 // Hidden check panel for trying the gaze/posture numbers with a real face (F10-3). Opened by 5 taps within 3 s on the
-// face-guide camera (vision/secretTaps.ts); it stays over the following screens until closed. Shows only numbers
-// computed in this browser; nothing extra is sent anywhere.
+// face-guide camera (vision/secretTaps.ts); it stays over the following screens until closed. It shows how a frame
+// is judged (each check against its threshold), how away frames become an away count (the 1.5 s rule), and how the
+// answer's summary builds up. Only numbers computed in this browser; nothing extra is sent anywhere.
 
-const n = (v: number | undefined, digits = 1) => (v === undefined ? '-' : v.toFixed(digits))
+const n = (v: number | undefined | null, digits = 1) => (v === undefined || v === null ? '-' : v.toFixed(digits))
 
-function deviations(f: Frame, b: Baseline) {
-  const eyes = (['eyeL', 'eyeR', 'eyeU', 'eyeD'] as const).map((k) => (f[k] ?? 0) - b[k])
-  return { yaw: Math.abs((f.yaw ?? 0) - b.yaw), pitch: Math.abs((f.pitch ?? 0) - b.pitch), eye: Math.max(...eyes) }
+// One check: the bar fills to the value, the line marks the threshold; past it the bar turns orange
+function Check({ name, value, limit, unit, note }: { name: string; value: number | null; limit: number; unit: string; note?: string }) {
+  const over = value !== null && value > limit
+  const max = limit * 2
+  return (
+    <div className={`vd-check${over ? ' over' : ''}`}>
+      <span>{name}</span>
+      <span className="vd-bar" aria-hidden="true">
+        <i style={{ width: `${Math.min(100, ((value ?? 0) / max) * 100)}%` }} />
+        <b style={{ left: '50%' }} />
+      </span>
+      <span>
+        {value === null ? note ?? '-' : `${n(value, unit === '' ? 2 : 1)}${unit}`} / {limit}
+        {unit}
+      </span>
+    </div>
+  )
 }
 
 export default function VisionDebug() {
@@ -23,7 +38,9 @@ export default function VisionDebug() {
   }, [d.on, camera.status, camera.stream])
   if (!d.on) return null
   const f = d.frame
-  const dev = f?.face && vision.base ? deviations(f, vision.base) : null
+  const dev = d.dev
+  const verdict = !f ? '-' : !f.face ? '이탈 (얼굴 없음)' : d.away === null ? '기준을 잡은 뒤 판정' : d.away ? '이탈' : '정면'
+  const minS = THRESHOLDS.awayMinMs / 1000
   return (
     <aside className="vision-debug" aria-label="영상 관찰 확인 패널">
       <div className="row-between">
@@ -32,34 +49,62 @@ export default function VisionDebug() {
           닫기
         </button>
       </div>
-      <dl>
-        <dt>상태</dt>
-        <dd>
-          카메라 {camera.status} · 모델 {vision.status} · {d.fps} fps
-        </dd>
-        <dt>정면 기준</dt>
-        <dd>{vision.base ? `잡음 (yaw ${n(vision.base.yaw)}°, pitch ${n(vision.base.pitch)}°)` : '없음 (정면 맞추기 전)'}</dd>
-        <dt>지금</dt>
-        <dd className={d.away ? 'away' : ''}>
-          {!f ? '-' : !f.face ? '얼굴 없음 → 이탈' : d.away === null ? '판정은 기준을 잡은 뒤' : d.away ? '이탈' : '정면'}
-        </dd>
-        <dt>고개 좌우</dt>
-        <dd>{dev ? `${n(dev.yaw)}° (기준 ${THRESHOLDS.yaw}°)` : `${n(f?.yaw)}°`}</dd>
-        <dt>고개 위아래</dt>
-        <dd>{dev ? `${n(dev.pitch)}° (기준 ${THRESHOLDS.pitch}°)` : `${n(f?.pitch)}°`}</dd>
-        <dt>눈 점수 상승</dt>
-        <dd>{dev ? `+${n(dev.eye, 2)} (기준 +${THRESHOLDS.eye})` : '-'}</dd>
-        <dt>깜빡임</dt>
-        <dd>
-          {n(f?.blink, 2)} (넘으면 눈 판정 제외 {THRESHOLDS.blink})
-        </dd>
-        <dt>어깨 기울기</dt>
-        <dd>{f?.pose ? `${n(f.tilt === undefined ? undefined : Math.abs(f.tilt))}° (안내 3°)` : '어깨 안 보임'}</dd>
-        <dt>답변 중 프레임</dt>
-        <dd>{d.answerFrames}</dd>
-      </dl>
-      <strong>마지막 답변 요약 (업로드한 값)</strong>
-      <pre>{d.lastAt === null ? '아직 없음' : d.last ? JSON.stringify(d.last, null, 1) : '보내지 않음 (카메라 없음 또는 도중에 끊김)'}</pre>
+      <div className="vd-sub">
+        카메라 {camera.status} · 모델 {vision.status} · {d.fps} fps
+      </div>
+
+      <section>
+        <h4>1. 정면 기준 (정면 맞추기에서 잰 내 평소 값)</h4>
+        {vision.base ? (
+          <div className="vd-sub">
+            프레임 {vision.baseFrames}개의 중앙값 · 고개 좌우 {n(vision.base.yaw)}° · 위아래 {n(vision.base.pitch)}° · 눈 L{n(vision.base.eyeL, 2)} R
+            {n(vision.base.eyeR, 2)} U{n(vision.base.eyeU, 2)} D{n(vision.base.eyeD, 2)}
+          </div>
+        ) : (
+          <div className="vd-sub">아직 없음. 기준 없이 답하면 그 답변 자체를 기준으로 삼아요</div>
+        )}
+      </section>
+
+      <section>
+        <h4>2. 지금 프레임 판정: 셋 중 하나라도 넘으면 이탈</h4>
+        <div className={`vd-verdict ${d.away || (f && !f.face) ? 'away' : ''}`}>{verdict}</div>
+        <Check name="고개 좌우" value={dev ? dev.yaw : null} limit={THRESHOLDS.yaw} unit="°" />
+        <Check name="고개 위아래" value={dev ? dev.pitch : null} limit={THRESHOLDS.pitch} unit="°" />
+        <Check name="눈 점수 상승" value={dev ? dev.eye : null} limit={THRESHOLDS.eye} unit="" note={dev ? '깜빡임 → 제외' : '-'} />
+        <div className="vd-sub">
+          깜빡임 {n(f?.blink, 2)} (0.5 넘으면 눈 판정 제외) · 어깨 기울기 {f?.pose ? `${n(Math.abs(f.tilt ?? 0))}°` : '안 보임'} (3° 넘으면 안내)
+        </div>
+      </section>
+
+      <section>
+        <h4>3. 이탈 횟수: {minS}초 이상 이어져야 1회</h4>
+        <div className="vd-sub">
+          {d.awayFor > 0 ? `이탈 ${(d.awayFor / 1000).toFixed(1)}초째 · ${d.awayFor >= THRESHOLDS.awayMinMs ? '답변 중이면 1회로 셈' : `${minS}초가 안 돼 아직 안 셈`}` : '정면 유지 중'}
+        </div>
+        <div className="vd-strip" aria-label="최근 10초 정면·이탈">
+          {d.history.map((h, i) => (
+            <i key={i} className={h.mark} />
+          ))}
+        </div>
+        <div className="vd-sub">최근 10초 · 초록 정면 · 주황 이탈 · 회색 얼굴 없음</div>
+      </section>
+
+      <section>
+        <h4>4. 답변 중 누적 (녹음하는 동안)</h4>
+        {d.tally ? (
+          <div className="vd-sub">
+            프레임 {d.answerFrames} · 얼굴 {Math.round(d.tally.face_ratio * 100)}% · 정면 {Math.round(d.tally.gaze.front_ratio * 100)}% · 이탈{' '}
+            {d.tally.gaze.away_count}회 · 어깨 {d.tally.posture ? `${d.tally.posture.shoulder_tilt_deg}°` : '-'} · {d.tally.seconds}초
+          </div>
+        ) : (
+          <div className="vd-sub">녹음 중이 아님</div>
+        )}
+      </section>
+
+      <section>
+        <h4>5. 마지막 답변 요약 (업로드한 값)</h4>
+        <pre>{d.lastAt === null ? '아직 없음' : d.last ? JSON.stringify(d.last, null, 1) : '보내지 않음 (카메라 없음 또는 도중에 끊김)'}</pre>
+      </section>
     </aside>
   )
 }

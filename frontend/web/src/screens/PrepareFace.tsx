@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CameraView } from '../components/Camera'
+import FaceOverlay, { type FaceState } from '../components/FaceOverlay'
 import { useSecretTaps } from '../vision/secretTaps'
 import { PageTitle } from '../components/Layout'
 import { PrepHeader } from '../components/Prep'
@@ -12,7 +13,7 @@ type Step = 'wait' | 'capturing' | 'ok' | 'no-face' | 'unavailable'
 const MESSAGES: Record<Step, string> = {
   wait: '카메라를 켜는 중이에요.',
   capturing: '화면을 바라봐 주세요. 3초 동안 정면 기준을 잡아요.',
-  ok: '정면 기준을 잡았어요. 답변 중 시선은 이 기준으로 봐요.',
+  ok: '정면 기준을 잡았어요. 고개를 돌리거나 눈을 옆으로 돌려 보면 얼굴 외곽선이 주황색으로 바뀌어요.',
   'no-face': '얼굴이 잘 보이지 않아요. 얼굴을 화면 가운데에 맞추고 다시 맞춰 주세요.',
   unavailable: '지금은 시선·자세를 볼 수 없어요. 면접은 그대로 진행돼요. 인터넷 연결을 확인하고 다시 맞춰 볼 수 있어요.',
 }
@@ -27,6 +28,7 @@ export default function PrepareFace() {
   // an earlier baseline (coming back to this step) is kept unless the user asks to take it again
   const hadBase = useRef(!!vision.base)
   const secretTap = useSecretTaps()
+  const [face, setFace] = useState<FaceState>('none')
 
   useEffect(() => {
     if (camera.status !== 'on' || (hadBase.current && tries === 0)) return
@@ -48,6 +50,19 @@ export default function PrepareFace() {
           : MESSAGES[step]
   // "다시 맞추기" takes the baseline again (after moving the seat or the camera, or when the face was not seen)
   const refit = camera.status === 'on' && (step === 'ok' || step === 'no-face' || step === 'unavailable')
+  // shown over the video: the baseline being taken, then whether the person is facing the screen right now
+  const cap = vision.capture
+  const badge = camera.status !== 'on'
+    ? null
+    : cap
+      ? { kind: 'capture', text: `정면 기준 재는 중 · ${(cap.progress * 3).toFixed(1)} / 3초 · 얼굴 인식 ${Math.round(cap.faceRatio * 100)}%` }
+      : vision.base
+        ? face === 'none'
+          ? { kind: 'none', text: '얼굴을 찾고 있어요' }
+          : face === 'front'
+            ? { kind: 'front', text: '지금 정면을 보고 있어요' }
+            : { kind: 'away', text: '시선이 벗어났어요' }
+        : null
   return (
     <div className="screen">
       <PrepHeader />
@@ -57,6 +72,14 @@ export default function PrepareFace() {
           {/* 5 taps on the camera open the hidden gaze/posture check panel (components/VisionDebug) */}
           <div className="frame" onClick={secretTap}>
             <CameraView label="정면 안내 카메라 미리보기" className="video" />
+            {camera.status === 'on' && <FaceOverlay onState={setFace} />}
+            {/* the live facing/away line changes many times a second, so it is not announced; the status line below is */}
+            {badge && (
+              <span className={`face-badge ${badge.kind}`} aria-hidden="true">
+                {badge.text}
+              </span>
+            )}
+            {cap && <progress className="face-progress" max={1} value={cap.progress} aria-label="정면 기준 재는 중" />}
             <b className="tl" aria-hidden="true" />
             <b className="tr" aria-hidden="true" />
             <b className="bl" aria-hidden="true" />
