@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import { SCREENS } from './screens'
-import { resetSession } from './session'
+import { getSession, resetSession } from './session'
 import { SCREEN_TASKS } from './tasks'
 
 // jsdom has no MediaRecorder; stop() fires onstop like a real recorder
@@ -138,6 +138,15 @@ test('setup cannot start the preparation without documents', async () => {
   location.hash = '#/setup'
   render(<App />)
   expect(button('준비 시작').disabled).toBe(true)
+})
+
+test('the persona picked on setup goes into session creation', async () => {
+  render(<App />)
+  const user = await fillDocuments()
+  await user.click(button('면접 설정으로'))
+  await user.click(await screen.findByLabelText(/엄격한 관리자/))
+  await user.click(button('준비 시작'))
+  await waitFor(() => expect(getSession().session?.persona).toBe('strict'))
 })
 
 test('practice: answer, then the feedback dialog opens; next question moves on', async () => {
