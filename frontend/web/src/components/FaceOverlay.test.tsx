@@ -34,7 +34,7 @@ test.each([
   ['facing, sitting straight', false, false, ['#16a34a', '#16a34a'], 'front'],
   ['looking away', true, false, ['#f59e0b', '#16a34a'], 'away'],
   ['facing but tilted: the outline turns purple like the line above the video', false, true, ['#a855f7', '#a855f7'], 'tilted'],
-  ['looking away and tilted: looking away wins the outline', true, true, ['#f59e0b', '#a855f7'], 'away'],
+  ['looking away and tilted: the posture wins, as a tilted head also skews the gaze', true, true, ['#a855f7', '#a855f7'], 'tilted'],
 ])('%s', (_, away, tilted, colours, state) => {
   const onState = vi.fn()
   render(<FaceOverlay onState={onState} />)
