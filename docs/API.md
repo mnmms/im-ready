@@ -121,9 +121,9 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 | gaze.front_ratio | number (0~1) | 답변 중 정면으로 판정된 프레임 비율 |
 | gaze.away_count | number | 1.5초 이상 이어진 시선 이탈 횟수 |
 | posture | object \| null | 어깨가 안 보이면 null |
-| posture.shoulder_tilt_deg | number | 어깨선 기울기 절댓값의 중앙값(도). 3° 넘으면 기울었다고 본다 |
-| posture.head_tilt_deg | number \| null | v2. 머리 기울기: 머리가 한쪽 어깨 쪽으로 기운 각도의 개인 기준 대비 차이, 중앙값(도). 4.5° 넘으면 안내한다. 얼굴이 안 보였으면 null |
-| posture.tilted_ratio | number (0~1) | v2. 어깨가 보인 프레임 중 자세가 기운 프레임 비율(어깨선 4.5° 초과 또는 머리 기울기 11° 초과). 0.6 넘으면 안내한다 |
+| posture.shoulder_tilt_deg | number | 어깨선 기울기 절댓값의 중앙값(도). 2.5° 넘으면 기울었다고 본다 (v1은 3°) |
+| posture.head_tilt_deg | number \| null | v2. 머리 기울기: 머리가 한쪽 어깨 쪽으로 기운 각도의 개인 기준 대비 차이, 중앙값(도). 기록용이고 안내에는 쓰지 않는다(옆을 볼 때도 커짐). 얼굴이 안 보였으면 null |
+| posture.tilted_ratio | number (0~1) | v2. 어깨가 보인 프레임 중 자세가 기운 프레임 비율(어깨선 3° 초과 또는 머리 기울기 8° 초과). 0.55 넘으면 안내한다 |
 | face_ratio | number (0~1) | 얼굴이 감지된 프레임 비율. 낮으면 위 값을 믿기 어렵다 |
 | seconds | number | 관찰한 답변 길이(초) |
 | module | string | 계산 방식 버전. 기준값이 바뀌면 올린다. 현재 `v2` [제안: 10.30]. 버전별 차이는 [vision-baseline](../model-labs/vision-baseline/README.md) 7번 |

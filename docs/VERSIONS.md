@@ -68,7 +68,7 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
-| 26.10.30 | 영상 관찰 계산 방식 (`vision.module`) | `v2` [제안]: 자세에 머리 기울기(머리가 한쪽 어깨 쪽으로 기운 각도, 개인 기준 대비)와 기운 프레임 비율을 더함. 시선 판정은 v1과 같음 (`frontend/web/src/vision/features.ts`) | 몸을 크게 기울여도 답변 전체 중앙값에 안 잡히고, 고개를 기울여도 잡히지 않음. 같은 녹화 4개로 v1과 같은 방법(격자 탐색, 하나씩 빼고 시험)으로 기준을 정함 ([model-labs/vision-baseline](../model-labs/vision-baseline/README.md) 6·7번) | 이소정 |
+| 26.10.30 | 영상 관찰 계산 방식 (`vision.module`) | `v2` [제안]: 자세에 머리 기울기(머리가 한쪽 어깨 쪽으로 기운 각도, 개인 기준 대비)와 기운 프레임 비율을 더함. 시선 판정은 v1과 같음 (`frontend/web/src/vision/features.ts`) | 몸을 크게 기울여도 답변 전체 중앙값에 안 잡히고, 고개를 기울여도 잡히지 않음. v1 녹화 4개와 고개만 기울이는 구간이 있는 posture.html 녹화 4개, 모두 8개로 v1과 같은 방법(격자 탐색, 하나씩 빼고 시험)으로 기준을 정함. 기운 프레임은 어깨선 3° 또는 머리 8° 초과, 안내는 어깨선 중앙값 2.5° 또는 기운 시간 55% 초과 ([model-labs/vision-baseline](../model-labs/vision-baseline/README.md) 6·7번) | 이소정 |
 | 26.10.29 | 영상 관찰 계산 방식 (`vision.module`) | `v1` [제안]: 개인 기준 대비 고개 위아래 10°, 눈 점수 +0.2로 시선 이탈, 1.5초 이상 이어지면 1회, 어깨선 기울기 중앙값 3° | 녹화 4개로 정함 ([model-labs/vision-baseline](../model-labs/vision-baseline/README.md) 6번) | 이소정 |
 | 26.10.28 | 답변 평가 prompt (`run_logs` `answer_evaluation` 노드의 `prompt_version`) | `v1`: 답변 하나를 질문의 역량 하나로 채점하는 시스템 프롬프트와 STAR → 근거 → comment → score 순서의 strict JSON 스키마, 코드 검사(인용 대조, 본인 행동, 3점 이상 조건) (`backend/app/evaluation.py`) | 점수대별 가상 답변 12개 × 3회로 고쳐 가며 정함 ([model-labs/rubric/llm-scoring](../model-labs/rubric/llm-scoring/README.md)) | 이소정 |
 | 26.10.27 | 면접관 페르소나 (`run_logs` `question_persona` 노드의 `prompt_version`) | `v1`: `friendly`(실무 팀장, 부드럽게 열고 강점 먼저), `strict`(임원·인사 평가자, 본인 역할 중심, 부족한 근거 먼저). 말투만 바꾸고 내용·점수는 바꾸지 않는다 (`backend/app/persona.py`) | 질문에 바로 넣으면 내용이 일반화되고 근거가 바뀌어, 중립 생성 뒤 말투만 바꾸는 두 단계로 정함 ([model-labs/persona](../model-labs/persona/README.md)) | 이소정 |
