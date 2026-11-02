@@ -8,13 +8,8 @@ compared as the same (PRD 9번 저장 키).
 Quotes are checked against the transcript in code: a STAR element or an evidence sentence the model did not copy
 from the answer is dropped, so every quote shown to the user is something they actually said (PRD "근거 있는 평가").
 The interviewer persona (F6) is never passed here: switching the persona must not change the score.
-
-Weakness tags are picked by a separate Decisions API call after scoring. Asked for in the scoring call, they took
-every 5 away (model-labs/weakness-tags), so the scoring prompt and schema never see the tag list.
 """
-import asyncio
 import json
-import logging
 import os
 import re
 from typing import Any
@@ -23,18 +18,14 @@ from openai import AsyncOpenAI, OpenAIError
 
 from app import rubric
 from app.errors import ApiError
-from app.llm_config import PROMPT_VERSION, llm_model
+from app.llm_config import llm_model
 from app.run_log import log_node, text_summary
 
-log = logging.getLogger(__name__)
-
+EVAL_PROMPT_VERSION = "v1"   # bump with SYSTEM_PROMPT/SCHEMA and add a row to docs/VERSIONS.md 7번
 MAX_EVIDENCE = 3
 MAX_SCORE_WITHOUT_ACTION_RESULT = 2   # rubric scoring_rules: 3 points and up need the applicant's own action and result
 CAPPED_NOTE = " 다만 본인이 한 행동과 그 결과가 답변에 함께 나오지 않아 2점으로 조정했습니다."
 STAR_KEYS = ("s", "t", "a", "r")
-WEAKNESS_MODEL = "gpt-6-luna"   # the only model the Decisions API supports
-WEAKNESS_TIMEOUT_SEC = 10   # the score is already done, so a stuck tag call must not hold the answer (slowest measured: 2s)
-WEAKNESS_THRESHOLD = 0.5   # [제안] precision 0.96~0.98, recall 0.87~0.89 on 30 fake answers (model-labs/weakness-tags)
 
 SYSTEM_PROMPT = """너는 구조화 면접 평가자다. 지원자의 답변 하나를 주어진 역량 하나의 BARS 기준으로 채점한다.
 
@@ -112,43 +103,6 @@ def _user_message(job: str, competency_id: str, question: str, transcript: str) 
             f"[질문]\n{question}\n\n[답변 전사]\n{transcript}")
 
 
-async def _weakness_tags(
-    job: str,
-    competency_id: str,
-    question: str,
-    transcript: str,
-    competency: dict[str, Any],
-    llm: AsyncOpenAI,
-    user_id: str | None,
-    session_id: str | None,
-) -> list[str]:
-    """The competency's weakness ids the answer shows. Tags are secondary to the score, so a failed call is logged
-    and the answer is saved without them instead of failing."""
-    c = rubric.competency(job, competency_id)
-    message = (f"[역량] {c['name']}: {c['definition']}\n\n[질문]\n{question}\n\n[답변 전사]\n{transcript}\n\n"
-               f"[평가자 판단] {competency['score']}점. {competency['comment']}")
-    questions = [{"type": "predicate", "name": w["id"],
-                  "instructions": (f"지원자의 답변 전사에 다음 약점이 있다: {w['label']}. "
-                                   "답변이 이 내용을 말했으면 거짓이다. 질문과 평가자 판단은 맥락일 뿐 근거가 아니다.")}
-                 for w in c["weaknesses"]]
-    try:
-        async with log_node(
-            "weakness_tagging", user_id=user_id, session_id=session_id, model=WEAKNESS_MODEL, prompt_version=PROMPT_VERSION,
-            input_summary={"job": job, "competency_id": competency_id, "rubric_version": rubric.version(job),
-                           **text_summary(transcript)},
-        ) as run:
-            async with asyncio.timeout(WEAKNESS_TIMEOUT_SEC):
-                body = (await llm.decisions.create(model=WEAKNESS_MODEL, input=message, questions=questions)).model_dump()
-            # a refused question has no probability and counts as not picked
-            tags = [a["name"] for a in body["answers"] if (a.get("probability") or 0) >= WEAKNESS_THRESHOLD]
-            run.tokens = body.get("usage")
-            run.output_summary = {"weakness_tags": tags}
-    except (OpenAIError, TimeoutError, TypeError, ValueError, KeyError):
-        log.warning("weakness tagging failed for %s", competency_id, exc_info=True)
-        return []
-    return tags
-
-
 async def evaluate_answer(
     job: str,
     competency_id: str,
@@ -160,7 +114,7 @@ async def evaluate_answer(
     session_id: str | None = None,
 ) -> dict[str, Any]:
     """{"star": {s,t,a,r: bool}, "competency": {competency_id, score, evidence[], comment},
-    "weakness_tags", "rubric_version", "prompt_version", "llm_model"} — the shape of API.md 3번 `evaluation` plus what attempts stores.
+    "rubric_version", "prompt_version", "llm_model"} — the shape of API.md 3번 `evaluation` plus what attempts stores.
 
     question: the question text as asked (persona wording is fine, it does not change the criteria).
     Raises ApiError 422 EMPTY_SPEECH for a blank transcript, 502 LLM_FAILED when the call or its output fails.
@@ -171,7 +125,7 @@ async def evaluate_answer(
     model = llm_model()
     llm = llm or AsyncOpenAI(api_key=os.getenv("LLM_API_KEY"))
     async with log_node(
-        "answer_evaluation", user_id=user_id, session_id=session_id, model=model, prompt_version=PROMPT_VERSION,
+        "answer_evaluation", user_id=user_id, session_id=session_id, model=model, prompt_version=EVAL_PROMPT_VERSION,
         input_summary={"job": job, "competency_id": competency_id, "rubric_version": rubric.version(job),
                        **text_summary(transcript)},
     ) as run:
@@ -203,13 +157,11 @@ async def evaluate_answer(
             "dropped_quotes": sum(not _quoted(q, transcript) for q in result["evidence"])
             + sum(result["star"][k]["present"] and not star[k] for k in STAR_KEYS),
         }
-    competency = {"competency_id": competency_id, "score": score, "evidence": evidence,
-                  "comment": result["comment"] + (CAPPED_NOTE if score != result["score"] else "")}
     return {
         "star": star,
-        "competency": competency,
-        "weakness_tags": await _weakness_tags(job, competency_id, question, transcript, competency, llm, user_id, session_id),
+        "competency": {"competency_id": competency_id, "score": score, "evidence": evidence,
+                       "comment": result["comment"] + (CAPPED_NOTE if score != result["score"] else "")},
         "rubric_version": rubric.version(job),
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": EVAL_PROMPT_VERSION,
         "llm_model": model,
     }

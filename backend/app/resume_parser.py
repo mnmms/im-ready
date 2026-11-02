@@ -21,9 +21,10 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 from app.errors import ApiError
-from app.llm_config import PROMPT_VERSION, llm_model
+from app.llm_config import llm_model
 from app.run_log import log_node, text_summary
 
+PROMPT_VERSION = "v1"       # bump when SYSTEM_PROMPT or RESUME_SCHEMA changes (docs/VERSIONS.md)
 MIN_TEXT_CHARS = 20         # less than this is treated as "no text layer"
 MAX_TEXT_CHARS = 20000      # longer resumes are cut before the LLM call
 

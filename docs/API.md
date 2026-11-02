@@ -160,7 +160,7 @@ F2-1 구현 [제안: 10.27]:
 - [제안: 10.28, 이소정] 응답에 이 질문에 남은 시도 수 `attempts_left`를 넣으면 화면이 모드별 한도를 몰라도 된다. 409를 받았을 때의 안내 문구와 함께 연습 모드 화면(F4-2) 때 정한다
 - 종료된 세션에 답하면 409 `SESSION_ENDED`. 다른 세션의 질문 ID면 404 `NOT_FOUND`. 빈 녹음 파일이면 400 `INVALID_AUDIO`
 - 질문 순서는 서버가 강제하지 않는다. 연습 모드는 질문을 골라 답하고, 실전 모드는 화면이 `questions` 순서대로 진행한다
-- STT(F2-4)·음성 지표(F3-3)·BARS 평가(F3-4)는 F2-5에서 이 API에 연결했다 [제안: 10.29]. 순서는 시도 한도 검사 → STT → 음성 지표 → 평가 → 시도 저장이고, 어느 단계가 실패하면 시도를 저장하지 않아 시도 횟수를 쓰지 않는다. 한도 검사가 STT·LLM 호출보다 먼저라 한도를 넘긴 요청은 비용이 들지 않는다. `transcript`, `metrics`, `evaluation`은 응답에 채워지고 `attempts`에 저장된다(`transcript_text`, `transcript_words`, `metrics`, `evaluation`, `score`, `weakness_tags`, `stt_model`, `metrics_module`, `llm_model`, `prompt_version`). `feedback`은 F4-1, `vision`은 F10-3 전까지 `null`이다 (10.28, 박은영 제안·이소정 동의)
+- STT(F2-4)·음성 지표(F3-3)·BARS 평가(F3-4)는 F2-5에서 이 API에 연결했다 [제안: 10.29]. 순서는 시도 한도 검사 → STT → 음성 지표 → 평가 → 시도 저장이고, 어느 단계가 실패하면 시도를 저장하지 않아 시도 횟수를 쓰지 않는다. 한도 검사가 STT·LLM 호출보다 먼저라 한도를 넘긴 요청은 비용이 들지 않는다. `transcript`, `metrics`, `evaluation`은 응답에 채워지고 `attempts`에 저장된다(`transcript_text`, `transcript_words`, `metrics`, `evaluation`, `score`, `stt_model`, `metrics_module`, `llm_model`, `prompt_version`). `feedback`은 F4-1, `vision`은 F10-3 전까지 `null`이다 (10.28, 박은영 제안·이소정 동의)
 - [제안: 10.28, 박은영] 실전 모드에서 409 `ATTEMPT_LIMIT_EXCEEDED`를 받으면 화면은 안내 없이 다음 질문으로 넘어간다. 다음 질문 음성(2번)은 앞 답변 중에 미리 받아 둔다 (F2-3, 지연 근거는 F2-2 `model-labs/tts-latency`)
 
 ## 3-1. 세션 종료 [제안: 10.27]

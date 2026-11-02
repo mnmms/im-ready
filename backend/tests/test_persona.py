@@ -4,7 +4,6 @@ import json
 import pytest
 
 from app import persona, run_log
-from app.llm_config import PROMPT_VERSION
 from app.question_generation import REWORD_PROMPT, SYSTEM_PROMPT, generate_questions
 from test_question_generation import IDS, POSTING, RESUME, FakeLLM, answer
 
@@ -98,7 +97,7 @@ def test_run_log_records_the_rewording_with_the_persona_version(logs):
     run("friendly", answer(), reworded())
     assert logs["r1"]["node"] == "question_generation"
     row = logs["r2"]
-    assert (row["node"], row["prompt_version"]) == ("question_persona", PROMPT_VERSION)
+    assert (row["node"], row["prompt_version"]) == ("question_persona", persona.PERSONA_VERSION)
     assert row["input_summary"] == {"persona": "friendly", "questions": 5}
     assert row["output_summary"] == {"questions": 5, "kept_neutral": 0}
     assert "질문" not in json.dumps(row, ensure_ascii=False)

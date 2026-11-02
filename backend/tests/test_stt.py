@@ -7,8 +7,7 @@ import pytest
 
 from app import run_log
 from app.errors import ApiError
-from app.llm_config import PROMPT_VERSION
-from app.stt import FILLER_PROMPT, STT_MODEL, transcribe
+from app.stt import FILLER_PROMPT, STT_MODEL, STT_PROMPT_VERSION, transcribe
 
 
 @pytest.fixture(autouse=True)
@@ -126,7 +125,7 @@ def test_logs_an_stt_run_with_counts_but_no_audio_or_transcript(logs):
     res = result([("저는", 0.0, 0.4), ("음", 0.5, 0.8)], text="저는 음", segments=[(" 저는 음", 0.0, 0.8, 0.02, -0.2)])
     asyncio.run(transcribe(b"audio-bytes", FakeClient(res), session_id="s1", attempt_id="a1"))
     (row,) = logs.values()
-    assert (row["node"], row["status"], row["model"], row["prompt_version"]) == ("stt", "success", STT_MODEL, PROMPT_VERSION)
+    assert (row["node"], row["status"], row["model"], row["prompt_version"]) == ("stt", "success", STT_MODEL, STT_PROMPT_VERSION)
     assert (row["session_id"], row["attempt_id"]) == ("s1", "a1")
     assert row["input_summary"] == {"bytes": 11}
     assert row["output_summary"] == {"words": 2, "segments": 1, "dropped_segments": 0, "chars": 4}

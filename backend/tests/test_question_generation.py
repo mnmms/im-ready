@@ -8,9 +8,9 @@ import pytest
 
 from app import rubric, run_log
 from app.errors import ApiError
-from app.llm_config import PROMPT_VERSION, llm_model
+from app.llm_config import llm_model
 from app.question_generation import (
-    SYSTEM_PROMPT, banned_terms, generate_questions, schema,
+    QUESTION_PROMPT_VERSION, SYSTEM_PROMPT, banned_terms, generate_questions, schema,
 )
 
 # Fake structured resume (resume_parser.RESUME_SCHEMA) and posting (job_posting.structure_posting) with private markers
@@ -193,7 +193,7 @@ def test_string_null_basis_is_treated_as_no_basis(logs):
 def test_run_log_keeps_counts_not_the_resume_or_questions(logs):
     run(FakeLLM(), session_id="s-1")
     row = logs["r1"]
-    assert (row["node"], row["model"], row["prompt_version"]) == ("question_generation", llm_model(), PROMPT_VERSION)
+    assert (row["node"], row["model"], row["prompt_version"]) == ("question_generation", llm_model(), QUESTION_PROMPT_VERSION)
     assert row["session_id"] == "s-1" and row["input_summary"]["job"] == "ai_engineer"
     assert row["output_summary"]["questions"] == 5 and row["output_summary"]["with_resume_basis"] == 5
     assert row["tokens"]["total_tokens"] == 150
