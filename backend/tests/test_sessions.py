@@ -164,6 +164,7 @@ def answer_pipeline(monkeypatch):
             raise state["eval_error"]
         return {"star": {"s": True, "t": False, "a": True, "r": False},
                 "competency": {"competency_id": competency_id, "score": 3, "evidence": ["저는 리더를"], "comment": "가상 코멘트"},
+                "weakness_tags": [f"{competency_id}.no_root_cause"],
                 "rubric_version": "v1", "prompt_version": "v-test", "llm_model": "m-test"}
 
     monkeypatch.setattr(sessions, "transcribe", fake_transcribe)
@@ -203,6 +204,8 @@ def test_create_session_saves_session_questions_and_competencies(db):
     assert [q["id"] for q in saved] == [q["id"] for q in body["questions"]]
     # every question points at a competency row copied from the rubric (FK questions.competency_id)
     assert {q["competency_id"] for q in saved} == {c["id"] for c in db.tables["competencies"]}
+    tags = db.tables["weakness_tags"]   # weakness_tags.competency_id references competencies
+    assert tags and {t["competency_id"] for t in tags} == {c["id"] for c in db.tables["competencies"]}
 
 
 @pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer "}, {"Authorization": "Basic abc"}])
@@ -337,6 +340,7 @@ def test_answer_runs_stt_metrics_and_evaluation_and_stores_them(db, answer_pipel
     (row,) = db.tables["attempts"]
     assert (row["transcript_text"], row["transcript_words"], row["metrics"]) == ("저는 리더를", res["transcript"]["words"], res["metrics"])
     assert (row["evaluation"], row["score"]) == (res["evaluation"], 3)
+    assert row["weakness_tags"] == [f"{q['competency_id']}.no_root_cause"] and "weakness_tags" not in res["evaluation"]
     assert (row["stt_model"], row["metrics_module"], row["llm_model"], row["prompt_version"]) == ("whisper-1", "v1", "m-test", "v-test")
 
 

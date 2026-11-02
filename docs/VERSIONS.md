@@ -19,7 +19,8 @@
 |---|---|---|
 | 모델 | `<제공처>/<모델 ID>` | `openai/gpt-4o-mini`, `vllm/Qwen2.5-7B-Instruct`, `openai/whisper-1`, `openai/tts-1` |
 | TTS 음색 | 모델과 별도로 | `alloy` |
-| 프롬프트·루브릭 | `v<번호>` (어떤 프롬프트인지는 열과 `run_logs.node`가 구분한다) | `v1` |
+| 프롬프트 | `v<번호>`. 모든 프롬프트(평가, 공고·이력서 구조화, 질문 생성, 페르소나, STT)가 버전 하나를 함께 쓰고, 어느 하나라도 바뀌면 올린다. 원본은 `backend/app/llm_config.py`의 `PROMPT_VERSION`. 어떤 프롬프트의 호출인지는 `run_logs.node`가 구분한다 | `v2` |
+| 루브릭 | `v<번호>` (직무별 TOML의 `version`) | `v1` |
 | 음성 지표 모듈 | `v<번호>` (열 이름 `metrics_module`이 대상을 구분한다) | `v1` |
 | 영상 분석 모델 | MediaPipe 라이브러리 버전과 모델 파일 버전 | 라이브러리 `@mediapipe/tasks-vision 0.10.14`, Face 모델 `face_landmarker float16 v1`, Pose 모델 `pose_landmarker_lite float16 v1` (PoC 값) |
 | 영상 관찰 계산 방식 | `v<번호>`. 우리가 정한 판정·요약 규칙과 기준값의 버전으로, 모델 버전과 별개다. 답변 요약의 `vision.module`에 담긴다 | `v1` |
@@ -39,12 +40,12 @@
 
 | 대상 | 시작 값 | 비고 |
 |---|---|---|
-| LLM | `gpt-4o-mini` | 연습 vLLM, 실전 API 같은 분리는 [미정] |
+| LLM | `gpt-4o-mini` | 연습 vLLM, 실전 API 같은 분리는 [미정]. 약점 태그만 `gpt-6-luna` [제안: 10.30] (7번) |
 | STT | `whisper-1` | 로컬 Whisper 비교는 F8-3 [미정] |
 | TTS | `tts-1`, 음색 `alloy` | 버전 기록 위치는 정할 것 5 |
 | 음성 지표 모듈 | 아직 없음 (F3-3) | |
 | 영상 분석 | MediaPipe Face Landmarker (PoC) | 모델·계산 위치·저장 여부 [미정] |
-| 프롬프트 | STT `v1`, 공고 구조화 `v1` (7번) | |
+| 프롬프트 | 전체 `v1` (7번) | 26.10.30부터 프롬프트 전체가 버전 하나를 쓴다 |
 | 루브릭 | 초안 (F3-1, `model-labs/rubric/`) | |
 
 ## 6. 정할 것 (회의 안건)
@@ -68,6 +69,8 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.30 | 전체 prompt (`PROMPT_VERSION`, 모든 노드의 `prompt_version`) | `v2`: 프롬프트별로 따로 두던 버전 상수를 하나로 합쳤다. 새로 생긴 프롬프트는 약점 태그 질문(`run_logs` `weakness_tagging` 노드, `backend/app/evaluation.py`)뿐이고 평가 프롬프트와 스키마는 v1과 같다 | 평가 호출에 태그를 넣으면 5점이 사라져 호출을 분리했다 ([model-labs/weakness-tags](../model-labs/weakness-tags/README.md)) | 박은영 (F3-1 후속) |
+| 26.10.30 | 약점 태그 모델 | `gpt-6-luna` (Decisions API, 태그마다 `predicate`, 확률 0.5 이상 저장) [제안] | 가상 답변 30개에서 `gpt-4o-mini` 분리보다 정밀도가 높고 지연이 짧다. 사람 라벨 전이라 기준값은 이후 실험으로 조정한다 ([model-labs/weakness-tags](../model-labs/weakness-tags/README.md)) | 박은영 (F3-1 후속) |
 | 26.10.28 | 답변 평가 prompt (`run_logs` `answer_evaluation` 노드의 `prompt_version`) | `v1`: 답변 하나를 질문의 역량 하나로 채점하는 시스템 프롬프트와 STAR → 근거 → comment → score 순서의 strict JSON 스키마, 코드 검사(인용 대조, 본인 행동, 3점 이상 조건) (`backend/app/evaluation.py`) | 점수대별 가상 답변 12개 × 3회로 고쳐 가며 정함 ([model-labs/rubric/llm-scoring](../model-labs/rubric/llm-scoring/README.md)) | 이소정 |
 | 26.10.27 | 면접관 페르소나 (`run_logs` `question_persona` 노드의 `prompt_version`) | `v1`: `friendly`(실무 팀장, 부드럽게 열고 강점 먼저), `strict`(임원·인사 평가자, 본인 역할 중심, 부족한 근거 먼저). 말투만 바꾸고 내용·점수는 바꾸지 않는다 (`backend/app/persona.py`) | 질문에 바로 넣으면 내용이 일반화되고 근거가 바뀌어, 중립 생성 뒤 말투만 바꾸는 두 단계로 정함 ([model-labs/persona](../model-labs/persona/README.md)) | 이소정 |
 | 26.10.27 | 이력서 구조화 prompt (`PROMPT_VERSION`) | `v1`: 이력서 텍스트를 `RESUME_SCHEMA`(학력, 경력, 프로젝트, 기술, 자격, 경력 개월 수, 요약)로 구조화하는 시스템 프롬프트와 strict JSON 스키마 (`backend/app/resume_parser.py`) | 가상 이력서로 7번 고쳐 가며 정함 ([model-labs/resume-parsing](../model-labs/resume-parsing/README.md) "실패와 수정") | 이소정 |
