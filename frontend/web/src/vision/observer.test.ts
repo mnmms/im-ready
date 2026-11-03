@@ -73,3 +73,4 @@ test('a failed model download is tried again on the next answer', async () => {
   beginAnswer()
   await vi.waitFor(() => expect(getVision().status).toBe('ready'))
 })
+

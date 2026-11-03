@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import { submitAnswer } from './api/client'
 import { resetSession } from './session'
-import { beginAnswer, endAnswer } from './vision/observer'
+import { beginAnswer, clearBaseline, endAnswer } from './vision/observer'
 
 // F10-2 on the real screens: the camera on the preparation and interview screens, and the vision summary riding on the
 // answer upload. The MediaPipe observer and the upload are replaced; the rest runs in mock mode like App.test.tsx.
@@ -17,6 +17,7 @@ vi.mock('./vision/observer', async (original) => ({
   beginAnswer: vi.fn(),
   endAnswer: vi.fn(),
   cancelAnswer: vi.fn(),
+  clearBaseline: vi.fn(),
 }))
 
 class FakeRecorder {
@@ -171,4 +172,9 @@ test('leaving the interview screen from the header turns the camera off', async 
   expect(track.stop).not.toHaveBeenCalled()
   await user.click(screen.getByRole('link', { name: '나가기' }))
   await waitFor(() => expect(track.stop).toHaveBeenCalled())
+})
+
+test('starting a new interview drops the earlier facing baseline', async () => {
+  await startInterview(/실전용/)
+  expect(clearBaseline).toHaveBeenCalledTimes(1)
 })

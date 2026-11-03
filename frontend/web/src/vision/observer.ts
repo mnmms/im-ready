@@ -26,6 +26,7 @@ const MAX_GAP_MS = 250 // never fewer than 4 analysed frames a second, or a 1.5 
 const WARMUP_FRAMES = 3
 const BASELINE_MS = 3000
 const MIN_FACE_RATIO = 0.6 // a baseline needs the face in most of its frames
+const MIN_BASELINE_FRAMES = 12 // 3 s at the 4 fps floor above; fewer (GPU still starting) is too thin to be this person's baseline
 
 export type VisionStatus = 'idle' | 'loading' | 'ready' | 'unavailable'
 
@@ -168,6 +169,12 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
 // One answer: start collecting when the recording starts, summarize when it stops
 let answerFrames: Frame[] | null = null
 let answerStream: MediaStream | null = null
+let answerHidden = false // the tab was hidden during the answer
+
+// A hidden tab stops the camera frames being analysed, so the answer would miss looking away in that stretch
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && answerFrames) answerHidden = true
+})
 
 export function beginAnswer() {
   cancelAnswer()
@@ -179,8 +186,8 @@ export function beginAnswer() {
   })
 }
 
-// [proposed] A camera that went away (or came back) during the answer saw only part of it; that answer gets no vision
-// rather than numbers that look whole (PRD 6번)
+// [proposed] A camera that went away (or came back) during the answer saw only part of it; that
+// answer gets no vision rather than numbers that look whole (PRD 6번)
 export function endAnswer(): VisionSummary | null {
   const frames = answerFrames
   const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream)
@@ -192,6 +199,7 @@ export function cancelAnswer() {
   if (answerFrames) sinks = sinks.filter((s) => s !== answerFrames)
   answerFrames = null
   answerStream = null
+  answerHidden = false
 }
 
 // The face-guide step: about 3 s of looking at the screen becomes this person's baseline
@@ -206,6 +214,9 @@ export async function captureBaseline(): Promise<'ok' | 'no-face' | 'unavailable
   set({ base: baseline(frames) })
   return 'ok'
 }
+
+// A new interview starts without the earlier one's baseline
+export const clearBaseline = () => set({ base: null })
 
 // Tests start clean
 export function resetVision() {

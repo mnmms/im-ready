@@ -2,6 +2,7 @@ import type { Mode, Persona } from '../api/types'
 import { FlowHeader, PageTitle } from '../components/Layout'
 import { to } from '../router'
 import { draftReady, startSession, updateDraft, useSession } from '../session'
+import { clearBaseline } from '../vision/observer'
 
 const MODES: { id: Mode; name: string; desc: string; points: string[] }[] = [
   {
@@ -29,6 +30,7 @@ export default function Setup() {
   const ready = draftReady(draft)
   // The session is created here so question generation runs behind the preparation steps
   function begin() {
+    clearBaseline() // a new interview takes its own facing baseline
     startSession()
     location.hash = to('prepare')
   }
