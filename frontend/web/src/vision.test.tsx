@@ -2,8 +2,9 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
-import { submitAnswer } from './api/client'
-import { resetSession } from './session'
+import { endSession, submitAnswer } from './api/client'
+import { finishSession, resetSession } from './session'
+import { getCamera } from './vision/camera'
 import { beginAnswer, clearBaseline, endAnswer } from './vision/observer'
 
 // F10-2 on the real screens: the camera on the preparation and interview screens, and the vision summary riding on the
@@ -11,6 +12,7 @@ import { beginAnswer, clearBaseline, endAnswer } from './vision/observer'
 vi.mock('./api/client', async (original) => ({
   ...(await original<typeof import('./api/client')>()),
   submitAnswer: vi.fn(),
+  endSession: vi.fn(),
 }))
 vi.mock('./vision/observer', async (original) => ({
   ...(await original<typeof import('./vision/observer')>()),
@@ -107,6 +109,7 @@ test('a retry the browser refuses at once says so, by reason, instead of looking
   expect(screen.queryByText(/다시 켜지 못했어요/)).toBeNull() // nothing was retried yet
   await userEvent.click(screen.getByRole('button', { name: '카메라 다시 켜기' }))
   expect(await screen.findByText(/다시 켜지 못했어요\. 카메라를 쓰는 프로그램/)).toBeTruthy()
+  expect(screen.queryByText(/주소창/)).toBeNull() // the address bar cannot help when another app holds the camera
   ask.mockImplementation((c) => (c.video ? Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : Promise.resolve({ getTracks: () => [] })))
   await userEvent.click(screen.getByRole('button', { name: '카메라 다시 켜기' }))
   expect(await screen.findByText(/다시 켜지 못했어요\. 브라우저가 카메라를 막고 있어요/)).toBeTruthy()
@@ -177,4 +180,12 @@ test('leaving the interview screen from the header turns the camera off', async 
 test('starting a new interview drops the earlier facing baseline', async () => {
   await startInterview(/실전용/)
   expect(clearBaseline).toHaveBeenCalledTimes(1)
+})
+
+test('a failed session end leaves the camera on, not stuck on "turning on"', async () => {
+  vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  await startInterview(/실전용/)
+  vi.mocked(endSession).mockRejectedValueOnce(new Error('server down'))
+  await expect(finishSession()).rejects.toThrow()
+  expect(getCamera().status).toBe('on')
 })
