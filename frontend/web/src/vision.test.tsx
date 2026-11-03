@@ -160,3 +160,15 @@ test('without a camera the answer is uploaded with no vision', async () => {
   await waitFor(() => expect(submitAnswer).toHaveBeenCalledTimes(1))
   expect(vi.mocked(submitAnswer).mock.calls[0][3]).toBeNull()
 })
+
+test('leaving the interview screen from the header turns the camera off', async () => {
+  const track = { readyState: 'live', stop: vi.fn(), addEventListener: () => {} }
+  const stream = { getTracks: () => [track], getVideoTracks: () => [track] }
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn((c: MediaStreamConstraints) => Promise.resolve(c.video ? stream : { getTracks: () => [] })) } })
+  vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  const user = await startInterview(/실전용/)
+  await waitFor(() => expect(screen.getByLabelText('내 얼굴 미리보기')).toBeInstanceOf(HTMLVideoElement))
+  expect(track.stop).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('link', { name: '나가기' }))
+  await waitFor(() => expect(track.stop).toHaveBeenCalled())
+})
