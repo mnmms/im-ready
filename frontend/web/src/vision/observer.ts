@@ -210,7 +210,7 @@ export async function captureBaseline(): Promise<'ok' | 'no-face' | 'unavailable
   await new Promise((r) => window.setTimeout(r, BASELINE_MS))
   sinks = sinks.filter((s) => s !== frames)
   const faced = frames.filter((f) => f.face).length
-  if (!frames.length || faced / frames.length < MIN_FACE_RATIO) return 'no-face'
+  if (frames.length < MIN_BASELINE_FRAMES || faced / frames.length < MIN_FACE_RATIO) return 'no-face'
   set({ base: baseline(frames) })
   return 'ok'
 }
