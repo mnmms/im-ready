@@ -58,7 +58,10 @@ export const getCamera = () => state
 // A stream with a live video track (test doubles and audio-only streams have none)
 export const hasVideo = (s: MediaStream | null): s is MediaStream => !!s?.getVideoTracks?.().some((t) => t.readyState === 'live')
 
-export const CAMERA_DENIED_GUIDE = '카메라를 쓸 수 없어요. 카메라 없이도 면접은 진행돼요 (시선·자세 관찰만 빠져요). 쓰려면 주소창 왼쪽 자물쇠 아이콘 → 카메라 → 허용을 눌러 주세요.'
+// the address-bar hint only helps when the browser blocked the camera, not when another app holds it or none is there
+export const cameraDeniedGuide = (reason: CameraReason) =>
+  '카메라를 쓸 수 없어요. 카메라 없이도 면접은 진행돼요 (시선·자세 관찰만 빠져요).' +
+  (reason === 'blocked' ? ' 쓰려면 주소창 왼쪽 자물쇠 아이콘 → 카메라 → 허용을 눌러 주세요.' : '')
 export const CAMERA_LOST_GUIDE = '카메라가 꺼졌어요. 면접은 그대로 진행돼요. 다시 켜면 다음 답변부터 시선·자세를 다시 봐요.'
 
 async function request(retry = false) {
