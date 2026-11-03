@@ -190,7 +190,7 @@ export function beginAnswer() {
 // answer gets no vision rather than numbers that look whole (PRD 6번)
 export function endAnswer(): VisionSummary | null {
   const frames = answerFrames
-  const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream)
+  const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream) && !answerHidden
   cancelAnswer()
   return frames && whole ? summarize(frames, state.base) : null
 }

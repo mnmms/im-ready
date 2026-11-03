@@ -73,4 +73,12 @@ test('a failed model download is tried again on the next answer', async () => {
   beginAnswer()
   await vi.waitFor(() => expect(getVision().status).toBe('ready'))
 })
-
+
+test('an answer during which the tab was hidden gets no summary (analysis stops in a hidden tab)', async () => {
+  await recordWhileOn()
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  document.dispatchEvent(new Event('visibilitychange'))
+  hidden.mockReturnValue(false)
+  document.dispatchEvent(new Event('visibilitychange'))
+  expect(endAnswer()).toBeNull()
+})
