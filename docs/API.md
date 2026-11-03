@@ -106,7 +106,7 @@ F1-4 모듈 `backend/app/question_generation.py`의 `generate_questions(job, res
 |---|---|---|---|
 | question_id | string | 필수 | 답하는 질문 ID |
 | audio | file | 필수 | 녹음 파일 `audio/webm` [제안: 10.26]. 크롬 MediaRecorder 기본 포맷이라 변환 없이 올리고, STT `whisper-1`이 webm을 받는다 (PoC `model-labs/practice-latency-poc`에서 같은 경로로 동작) |
-| vision | string (JSON) | 선택 | 브라우저에서 계산한 답변 하나의 영상 관찰 요약 [제안: 10.28] (PRD 6번). 형식은 아래 "vision 형식". 웹캠을 끄거나 거부하면 보내지 않는다. 답변 도중 카메라가 끊긴 답변도 보내지 않는다 [제안: 10.29] (PRD 6번). 서버는 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 |
+| vision | string (JSON) | 선택 | 브라우저에서 계산한 답변 하나의 영상 관찰 요약 [제안: 10.28] (PRD 6번). 형식은 아래 "vision 형식". 웹캠을 끄거나 거부하면 보내지 않는다. 답변 도중 카메라가 끊기거나 탭이 숨겨진 답변도 보내지 않는다 [제안: 10.29] (PRD 6번). 서버는 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 |
 
 vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vision-baseline/README.md) 3·6번):
 
