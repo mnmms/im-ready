@@ -11,7 +11,7 @@ export function Stage() {
       <div className="placeholder dark video" role="img" aria-label="면접관 영상 자리">
         면접관 영상
       </div>
-      <CameraView label="내 얼굴 미리보기" className="pip" />
+      <CameraView label="내 얼굴 미리보기" className="pip" toast />
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
@@ -221,6 +221,20 @@ test('a baseline taken while sitting tilted is not kept: the face guide asks to 
   render(<App />)
   expect(await screen.findByText(/자세가 기울어 있어 정면 기준으로 잡지 않았어요/)).toBeTruthy()
   expect(screen.getByRole('button', { name: '다시 맞추기' })).toBeTruthy()
+})
+
+test('in the interview a failed retry shows its hint as a toast, not squeezed into the small corner view', async () => {
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: media(true) } })
+  const user = await startInterview(/실전용/)
+  const pip = await screen.findByRole('group', { name: '내 얼굴 미리보기' })
+  await user.click(within(pip).getByRole('button', { name: '카메라 다시 켜기' }))
+  const hint = await screen.findByText(/다시 켜지 못했어요/)
+  expect(hint.closest('.toast')).toBeTruthy()
+  expect(pip.contains(hint)).toBe(false)
+  await user.click(screen.getByRole('button', { name: '안내 닫기' }))
+  expect(screen.queryByText(/다시 켜지 못했어요/)).toBeNull()
+  await user.click(within(pip).getByRole('button', { name: '카메라 다시 켜기' }))
+  expect(await screen.findByText(/다시 켜지 못했어요/)).toBeTruthy() // the next failed retry shows it again
 })
 
 test('without a camera the answer is uploaded with no vision', async () => {

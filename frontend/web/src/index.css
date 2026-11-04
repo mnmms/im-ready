@@ -623,6 +623,37 @@ legend {
   padding: var(--space-3);
 }
 .cam-hint { font-size: 13px; max-width: 32em; opacity: 0.85; }
+/* a short notice at the top centre of the page (the camera hint from the interview's small corner view) */
+.toast {
+  position: fixed;
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: max-content;
+  max-width: min(480px, calc(100vw - 32px));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.toast-close {
+  flex: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.toast-close:hover { opacity: 1; }
 
 /* my webcam (F10-2): fills the slot of the placeholder it replaces, mirrored like a selfie view */
 video.cam {
