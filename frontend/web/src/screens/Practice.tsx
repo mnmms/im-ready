@@ -42,7 +42,7 @@ export function PracticeBody({ backdrop = false }: { backdrop?: boolean }) {
   return (
     <div className="cols fit-row fit">
       <div className="col-main">
-        <Stage task="F10" />
+        <Stage />
         <QuestionCard
           question={question}
           recording={recording}
