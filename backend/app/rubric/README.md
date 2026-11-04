@@ -23,6 +23,9 @@ name = "..."
 definition = "..."
 indicators = ["..."]           # 행동지표
 counter_indicators = ["..."]   # 반증지표
+weaknesses = [                 # 약점 태그. 평가 뒤 Decisions API가 이 목록에서만 골라 attempts.weakness_tags에 저장한다
+  { id = "problem_solving.no_root_cause", label = "..." },   # id는 "<역량 id>.<키>", 저장 키라 바꾸지 않는다
+]
 
 [competencies.anchors]         # 최소 1·3·5점. 2·4점은 scoring_rules로 판단한다
 1 = "..."
@@ -50,6 +53,7 @@ counter_indicators = ["..."]   # 반증지표
 - 그래서 세 가지로 나눴다: 평가 기준은 `backend/app/rubric/`(TOML), 근거 조사는 `docs/research/`, 검증 실험은 `model-labs/rubric/`
 
 ## 개정 이력
+- 26.10.30 (박은영): 역량마다 약점 태그(`weaknesses`) 4개를 추가했다 [제안]. 행동지표·반증지표·앵커에서 빠지기 쉬운 항목을 골랐다. 채점 문장은 바꾸지 않아 `version`은 v1 그대로다. 회차 간 비교 키는 태그 id다
 - 26.10.27 (이소정): 역량 목록(ID, 이름, 정의)을 확인해 [확정]으로 바꿨다 (PRD 10번). 행동지표·반증지표·앵커는 사람 채점 검증 전이라 [제안]으로 둔다
 - 26.10.27 (v1, 이소정): `model-labs/rubric/README.md`의 표를 이 폴더의 TOML로 옮겼다. 문장은 바꾸지 않았고, 행동지표·반증지표를 문장 단위 목록으로 나눴다. 옮긴 내용이 원문 표와 같은지 문장 단위로 대조했다
 - 26.10.26 (박은영): 행동지표 문장을 NCS 능력단위의 수행준거 표현(정량 측정, 원인 파악, 검증, 평가 지표 정의, 운영 성능 평가)에 맞춰 다듬었다. 근거는 [직무수행능력 조사](../../../docs/research/ncs-job-units.md)

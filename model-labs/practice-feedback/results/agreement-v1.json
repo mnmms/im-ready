@@ -1,0 +1,278 @@
+{
+ "raters": {
+  "agent-claude": {
+   "rated": 50,
+   "mean": {
+    "specificity": 2.64,
+    "faithfulness": 3.34,
+    "actionability": 2.92,
+    "relevance": 3.18,
+    "comparison": 3.35
+   },
+   "intent_hit": "33/50"
+  },
+  "gemini-3.1-pro-preview": {
+   "rated": 50,
+   "mean": {
+    "specificity": 4.12,
+    "faithfulness": 3.76,
+    "actionability": 2.74,
+    "relevance": 3.84,
+    "comparison": 2.4
+   },
+   "intent_hit": "31/50"
+  },
+  "gpt-gpt-4o-mini": {
+   "rated": 50,
+   "mean": {
+    "specificity": 3.92,
+    "faithfulness": 5,
+    "actionability": 3.88,
+    "relevance": 4.52,
+    "comparison": 4.8
+   },
+   "intent_hit": "48/50"
+  },
+  "human-a": {
+   "rated": 25,
+   "mean": {
+    "specificity": 5,
+    "faithfulness": 4.56,
+    "actionability": 5,
+    "relevance": 5,
+    "comparison": 4.9
+   },
+   "intent_hit": "24/25"
+  }
+ },
+ "pairs": {
+  "agent-claude vs gemini-3.1-pro-preview": {
+   "specificity": {
+    "n": 50,
+    "exact": 3,
+    "within1": 26,
+    "mean_diff": -1.48,
+    "qwk": 0.203
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 22,
+    "within1": 42,
+    "mean_diff": -0.42,
+    "qwk": 0.685
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 18,
+    "within1": 48,
+    "mean_diff": 0.18,
+    "qwk": 0.565
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 22,
+    "within1": 43,
+    "mean_diff": -0.66,
+    "qwk": 0.69
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 4,
+    "within1": 15,
+    "mean_diff": 0.95,
+    "qwk": 0.362
+   },
+   "intent_hit_same": "48/50"
+  },
+  "agent-claude vs gpt-gpt-4o-mini": {
+   "specificity": {
+    "n": 50,
+    "exact": 13,
+    "within1": 31,
+    "mean_diff": -1.28,
+    "qwk": 0.079
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 13,
+    "within1": 31,
+    "mean_diff": -1.66,
+    "qwk": 0.0
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 12,
+    "within1": 40,
+    "mean_diff": -0.96,
+    "qwk": 0.148
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 13,
+    "within1": 29,
+    "mean_diff": -1.34,
+    "qwk": -0.043
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 3,
+    "within1": 11,
+    "mean_diff": -1.45,
+    "qwk": 0.103
+   },
+   "intent_hit_same": "33/50"
+  },
+  "agent-claude vs human-a": {
+   "specificity": {
+    "n": 25,
+    "exact": 0,
+    "within1": 3,
+    "mean_diff": -2.4,
+    "qwk": 0.0
+   },
+   "faithfulness": {
+    "n": 25,
+    "exact": 7,
+    "within1": 16,
+    "mean_diff": -1.04,
+    "qwk": -0.154
+   },
+   "actionability": {
+    "n": 25,
+    "exact": 0,
+    "within1": 7,
+    "mean_diff": -2.08,
+    "qwk": 0.0
+   },
+   "relevance": {
+    "n": 25,
+    "exact": 5,
+    "within1": 14,
+    "mean_diff": -1.72,
+    "qwk": 0.0
+   },
+   "comparison": {
+    "n": 10,
+    "exact": 1,
+    "within1": 6,
+    "mean_diff": -1.4,
+    "qwk": 0.037
+   },
+   "intent_hit_same": "17/25"
+  },
+  "gemini-3.1-pro-preview vs gpt-gpt-4o-mini": {
+   "specificity": {
+    "n": 50,
+    "exact": 25,
+    "within1": 29,
+    "mean_diff": 0.2,
+    "qwk": 0.376
+   },
+   "faithfulness": {
+    "n": 50,
+    "exact": 34,
+    "within1": 34,
+    "mean_diff": -1.24,
+    "qwk": 0.0
+   },
+   "actionability": {
+    "n": 50,
+    "exact": 18,
+    "within1": 29,
+    "mean_diff": -1.14,
+    "qwk": 0.16
+   },
+   "relevance": {
+    "n": 50,
+    "exact": 19,
+    "within1": 32,
+    "mean_diff": -0.68,
+    "qwk": -0.087
+   },
+   "comparison": {
+    "n": 20,
+    "exact": 3,
+    "within1": 3,
+    "mean_diff": -2.4,
+    "qwk": 0.021
+   },
+   "intent_hit_same": "31/50"
+  },
+  "gemini-3.1-pro-preview vs human-a": {
+   "specificity": {
+    "n": 25,
+    "exact": 13,
+    "within1": 13,
+    "mean_diff": -1.12,
+    "qwk": 0.0
+   },
+   "faithfulness": {
+    "n": 25,
+    "exact": 12,
+    "within1": 15,
+    "mean_diff": -0.52,
+    "qwk": -0.225
+   },
+   "actionability": {
+    "n": 25,
+    "exact": 3,
+    "within1": 4,
+    "mean_diff": -2.36,
+    "qwk": 0.0
+   },
+   "relevance": {
+    "n": 25,
+    "exact": 17,
+    "within1": 17,
+    "mean_diff": -1.04,
+    "qwk": 0.0
+   },
+   "comparison": {
+    "n": 10,
+    "exact": 2,
+    "within1": 2,
+    "mean_diff": -2.1,
+    "qwk": 0.056
+   },
+   "intent_hit_same": "15/25"
+  },
+  "gpt-gpt-4o-mini vs human-a": {
+   "specificity": {
+    "n": 25,
+    "exact": 10,
+    "within1": 11,
+    "mean_diff": -1.28,
+    "qwk": 0.0
+   },
+   "faithfulness": {
+    "n": 25,
+    "exact": 18,
+    "within1": 21,
+    "mean_diff": 0.44,
+    "qwk": 0.0
+   },
+   "actionability": {
+    "n": 25,
+    "exact": 7,
+    "within1": 12,
+    "mean_diff": -1.24,
+    "qwk": 0.0
+   },
+   "relevance": {
+    "n": 25,
+    "exact": 17,
+    "within1": 23,
+    "mean_diff": -0.4,
+    "qwk": 0.0
+   },
+   "comparison": {
+    "n": 10,
+    "exact": 8,
+    "within1": 9,
+    "mean_diff": -0.1,
+    "qwk": -0.087
+   },
+   "intent_hit_same": "23/25"
+  }
+ }
+}

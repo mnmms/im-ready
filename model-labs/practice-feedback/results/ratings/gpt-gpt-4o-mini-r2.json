@@ -1,0 +1,508 @@
+{
+ "rater": "gpt-gpt-4o-mini-r2",
+ "kind": "model (사람 채점 아님)",
+ "criteria_version": "v1.1",
+ "note": "gpt-4o-mini, temperature 0, 2회차. items.json의 자료만 받음 (rate.py)",
+ "scores": {
+  "F01": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하며, 성공 지표와 검증 방법의 부족함을 언급하고 있어 구체성을 갖추고 있다. 또한, 가이드에서 요구하는 행동이 명확하게 제시되어 있어 실행 가능성도 높다."
+  },
+  "F02": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 성공 지표와 검증 방법의 부족을 지적하며, 구체적인 행동을 제안하고 있어 관련성이 높다. 보완점이 답변의 특정 부분을 지적하고 있어 구체성 점수는 4로 평가했다."
+  },
+  "F03": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백에서 언급한 '새 기법 검증 과정이 다소 간략하게 설명되어'는 맞지만, 구체적인 부분을 지적하지 않아 3점을 주었다. 보완점으로 제시된 '구체적인 기여나 판단'은 답변에 이미 포함된 내용이므로 충실성에서 5점을 주었다."
+  },
+  "F04": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하며, 모델 성능 변화에 대한 구체적인 수치 제시를 요구하고 있어 구체성이 높다."
+  },
+  "F05": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 전환율 개선을 추정으로만 언급한 점을 지적했으나, 구체적인 수치나 비교가 없다는 점은 다소 일반적인 지적이다. 그러나 전반적으로 피드백은 답변의 내용과 잘 연결되어 있다."
+  },
+  "F06": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 구체적인 측정이나 결과를 요구하고 있으나, 특정 문장이나 수치를 지적하지 않아 구체성이 부족하다. 그러나 평가 결과와 피드백의 내용은 충실하게 반영되었다."
+  },
+  "F07": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 청자별 메시지 차별화 부족을 지적했으나, 구체적인 예시나 수치를 제시하지 않아 4점으로 평가했다. 의사결정에 반영된 결과는 언급되었으나, 메시지 차별화에 대한 구체적인 행동 제안이 부족했다."
+  },
+  "F08": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 갈등 지점과 설득 방법에 대한 구체성을 요구하고 있으나, 답변에서 이 부분이 명확히 드러나지 않아 3점 기준을 충족하지 못한다고 지적한 점은 맞지만, 보완점이 구체적인 문장이나 수치를 지적하지 않아 3점으로 평가했다."
+  },
+  "F09": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 모델의 기여분을 구분하라는 점을 언급했지만, 구체적인 분석 방법이나 수치를 제시하지 않아 실행 가능성이 낮다."
+  },
+  "F10": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 누수 방지와 운영 중 성능 변화 확인 계획이 부족하다고 지적했으나, 답변에서 이미 누수 방지 방법과 모니터링 기준을 언급하고 있어 충실성에서 5점을 주어야 했다."
+  },
+  "F11": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 이해관계자와의 합의 과정과 데이터 제약에 대한 대안을 구체적으로 설명하라고 요구하고 있으며, 이는 답변에서 다루어졌지만 더 상세히 설명할 필요가 있다고 지적하고 있다."
+  },
+  "F12": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 한계 언급 부족을 지적했지만, 구체적인 문장이나 수치를 지적하지 않아 3점을 주었다. 보완점으로 제시된 배경과 목표 설명은 답변에 포함되지 않았다."
+  },
+  "F13": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 갈등 지점과 설득 방법을 구체적으로 설명하지 않았다는 점을 지적하며, 이는 답변의 특정 부분을 가리키고 있어 4점을 주었다. 나머지 평가는 충실하게 반영되었다."
+  },
+  "F14": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백의 보완점이 가설 검증 과정에서 수집한 데이터나 로그를 언급하라고 했으나, 답변에서 이미 충분히 언급되었고, 성과 수치도 제시되어 있어 평가가 적절하다."
+  },
+  "F15": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 원인 가설 검증을 위한 데이터나 로그 분석 부족을 지적하며, 구체적인 수치와 재발 방지 조치의 필요성을 언급하고 있어 답변의 특정 부분을 잘 짚었다."
+  },
+  "F16": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 모델 선택 이유와 지표를 잘 짚었으나, baseline 비교와 개선 수치에 대한 지적이 답변의 특정 부분을 가리키지 않아 3점을 주었다."
+  },
+  "F17": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 전후 수치와 개선 사례 부족을 지적했지만, 답변에는 클릭률 회복 수치가 포함되어 있어 충실성이 높음. 그러나 지연이나 비용 관련 문제에 대한 구체적인 설명이 부족하다는 점은 맞는 지적."
+  },
+  "F18": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 전후 수치와 구체적인 개선 사례 부족을 지적했으나, 답변에는 이미 클릭률 개선 전후 수치가 포함되어 있어 평가가 과도하게 느껴짐."
+  },
+  "F19": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 데이터 분석 방법과 비교한 대안의 구체적인 수치를 요구하지만, 답변에서 이미 충분한 수치와 분석이 제시되어 있어 보완점이 필요하지 않음."
+  },
+  "F20": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 전처리 과정의 구체적인 방법이나 결과를 요구하고 있으나, 답변에서 품질 문제를 구체적으로 설명하지 않았다는 점은 맞지만, 피드백이 지적한 보완점이 답변의 특정 부분을 가리키지 않음."
+  },
+  "F21": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백에서 언급한 '새 기법 검증 과정'과 '구체적인 설명 부족'은 답변의 특정 부분을 지적하지 않고 일반적인 지적에 그쳤다."
+  },
+  "F22": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 갈등 지점과 설득 방법을 구체적으로 설명하라는 점을 지적하고 있으며, 이는 답변의 특정 부분을 가리키고 있다. 보완점이 적절하게 지적되었고, 실행 가능성도 높다."
+  },
+  "F23": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하며, 의사결정과의 연결 부족을 언급하고 있어 구체성을 갖추고 있다. 또한, 가이드가 명확하여 실행 가능성이 높다."
+  },
+  "F24": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 청자별 메시지 차별화와 의사결정 반영 결과의 구체성을 요구하고 있으며, 이는 답변의 특정 부분을 지적하고 있어 구체성 점수는 4점이다."
+  },
+  "F25": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 모델 선택 이유와 평가 지표 부족을 지적했으나, 구체적인 문장까지는 언급하지 않아 3점을 주었다. 보완점은 적절하나, '본인의 역할'에 대한 지적이 다소 일반적이다."
+  },
+  "F26": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백의 보완점이 갈등 지점에서의 어려움이나 설득 과정에 대한 구체적인 설명이 부족하다고 지적했으나, 답변에서 이미 충분한 구체성을 가지고 있다."
+  },
+  "F27": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하며, 신뢰 수준과 대안 제시의 부족함을 언급하고 있어 구체적이다. 또한, 이전 시도와의 비교도 정확하게 이루어졌다."
+  },
+  "F28": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 한계 언급 부족과 신뢰 수준 수치 제시 부족을 지적하며, 구체적인 행동 지침을 제공하고 있어 적절하다."
+  },
+  "F29": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 오류 분석과 누수 점검의 부족을 지적하며, 모델의 한계와 운영 중 성능 변화를 확인하는 계획을 요구하고 있다. 이는 답변의 특정 부분을 지적하고 있어 구체성이 높다."
+  },
+  "F30": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 baseline 비교와 개선 수치 부족을 지적했으나, 구체적인 수치 제시가 필요하다는 점에서 3점을 주었다. 이전 시도와 비교하여 STAR 요소가 개선된 점을 잘 짚었다."
+  },
+  "F31": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 구체적인 수치와 처리 방법을 잘 짚었고, 다음 답변에서의 행동 방향도 명확하게 제시하고 있어 평가와 일치합니다."
+  },
+  "F32": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하며, 의사결정과의 연결 부족을 언급하고 있어 구체적이다. 보완점으로 제시된 행동이 명확하나, '어떤 행동을 취했는지'에 대한 구체적인 예시가 부족하다."
+  },
+  "F33": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하고 있으며, 신뢰 수준을 정량적으로 제시하지 않은 점을 잘 짚었습니다. 그러나 보완점에서 '더 구체적인 수치나 예시'를 요구하는 것은 답변에 이미 포함된 내용을 반복하는 것으로 보입니다."
+  },
+  "F34": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 구체적인 품질 문제를 잘 언급하고 있으며, 모델 성능에 대한 언급이 부족하다는 점을 지적하고 있습니다. 처리 전후의 성능 변화를 수치로 제시하라는 가이드는 실행 가능성이 높습니다."
+  },
+  "F35": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 배포 이후의 운영 경험 부족을 지적하고 있으나, 구체적인 부분을 명시하지 않아 3점을 주었다. 보완점은 맞지만, 구체적인 행동이나 역할을 요구하는 부분이 부족하다."
+  },
+  "F36": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 목표 지표 정의와 정량적 측정 부족을 잘 지적하고 있으며, 구체적인 수치 제시를 요구하여 실행 가능성이 높다."
+  },
+  "F37": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 강점을 잘 짚었고, 보완점도 구체적으로 언급하여 실행 가능한 가이드를 제공했다. 다만, 원인 가설 검증에 대한 지적이 답변의 특정 부분을 가리키지 않고 일반적인 내용으로 느껴져 4점을 주었다."
+  },
+  "F38": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 문제 정의와 가설 수립의 부재를 지적하고 있으며, 이는 답변의 핵심 약점과 일치한다."
+  },
+  "F39": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 원인 분석 부족과 결과 지표의 부재를 지적했으나, 구체적인 문장이나 수치를 지적하지 않아 3점을 부여했다. 보완점은 의도에 맞게 원인 분석과 결과 지표의 필요성을 강조하고 있다."
+  },
+  "F40": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 구체적인 문장을 언급하며 오류 분석과 누수 점검의 부족함을 지적하고 있어 적절하다. 또한, 다음 답변에서 추가해야 할 내용을 명확히 제시하고 있어 실행 가능성이 높다."
+  },
+  "F41": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 누수 방지와 운영 중 성능 변화 확인 계획에 대한 구체적인 설명이 부족하다고 지적했으나, 답변에서 이미 누수 방지 방법과 운영 모니터링 계획이 언급되어 있어 의도에 부족한 점이 있다."
+  },
+  "F42": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 이해관계자와의 합의 과정에 대한 구체적인 설명이 부족하다고 지적하고 있으나, 답변에서 이 부분이 명확히 드러나지 않아 5점으로 평가받지 못한 점을 잘 짚고 있다."
+  },
+  "F43": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백에서 언급한 과제 설명 부족은 맞지만, 답변에 과제가 포함되어 있어 의도에 부족한 점이 있다고 판단했다. 처리 전후 성능 차이를 강조하라는 가이드는 구체적인 수치 제시로 개선 가능성이 있다."
+  },
+  "F44": {
+   "specificity": 3,
+   "faithfulness": 3,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하고 있으나, 구체적인 문장이나 수치를 언급하지 않아 구체성이 부족하다. 또한, 보완점에서 언급된 한계와 대안에 대한 설명이 부족하다는 지적은 맞지만, 답변에 이미 포함된 내용이므로 충실성이 떨어진다."
+  },
+  "F45": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 구체적인 지표를 근거로 개선한 사례가 부족하다고 지적했지만, 답변에는 개선 사례가 없으므로 보완점이 의도에 부족한 점을 짚지 못했다."
+  },
+  "F46": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 구체적인 수치와 기여도 설명을 요구했으나, 답변에서 이미 충분히 제시되었고, 가격 인하 이벤트의 영향 분석도 포함되어 있어 보완점이 적절하지 않음."
+  },
+  "F47": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백은 답변의 특정 부분을 지적하며, 개선 사례와 관련된 구체적인 지표를 요구하고 있어 적절하다."
+  },
+  "F48": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 갈등 지점을 구체적으로 설명하라는 요청을 하고 있으나, 답변에서 갈등 지점이 명확히 언급되지 않았다는 점을 지적하고 있다."
+  },
+  "F49": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백에서 언급한 보완점이 답변의 특정 부분을 지적하지 않지만, 전반적으로 평가 결과와 일치하며, 행동에 대한 구체적인 방법이 부족하다는 점을 지적하고 있다."
+  },
+  "F50": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "피드백은 청자의 수준에 맞춘 요약과 결론 및 권고의 부족함을 지적하며, 구체적인 행동 지침을 제공하고 있어 관련성이 높다."
+  }
+ }
+}

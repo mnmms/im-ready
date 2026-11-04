@@ -1,0 +1,508 @@
+{
+ "rater": "agent-claude-r1",
+ "kind": "model (사람 채점 아님)",
+ "criteria_version": "v1.1",
+ "note": "Claude 하위 에이전트 1회차 (v1·초안 채점을 한 같은 에이전트를 이어 씀, 전사는 이전 읽기 기억과 해시 대조로 판단)",
+ "scores": {
+  "F01": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "성공 지표·검증 방법이라는 핵심을 짚었으나 보완점이 답변 부분을 가리키지 않고 '분석 범위' 지적은 근거가 약하다."
+  },
+  "F02": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 4,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "'배송 지연 외' 요인을 가리키며 핵심을 짚었고, 비교는 점수·STAR는 맞게 말하나 이전 가이드 반영이 없다."
+  },
+  "F03": {
+   "specificity": 3,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "'책임감' 과한 해석에 더해 전사에 있는 본인 판단을 부족하다고 새로 만들었고, 평가는 5점 앵커를 충족한 답변을 4점으로 줬다."
+  },
+  "F04": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "모델 성능 영향이라는 핵심을 짚고 수치를 요구하나, 평가 comment가 3점 조건 미충족이라면서 3점을 줬다."
+  },
+  "F05": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "'추정으로만' 말한 부분을 가리켜 실제 전환율 수치를 요구했고, 비교는 STAR만 말하며, 평가는 3점 앵커 답변을 2점으로 줬다."
+  },
+  "F06": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 2,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "성과 측정 부재를 맞게 짚었으나 정확도 92% 부분을 가리키지 않고 가이드가 '고민해 보세요'로 끝난다."
+  },
+  "F07": {
+   "specificity": 4,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "전사에 있는 의사결정 결과(이탈률 62→48%)를 가이드가 새로 요구하고, 비교는 STAR만 말하며, 평가는 청자별 메시지를 놓쳐 4점을 줬다."
+  },
+  "F08": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "평가가 짚은 갈등·설득·결과를 따랐으나 덧붙일 내용이 특정되지 않고, 일방적 전달 답변을 평가가 2점으로 줬다."
+  },
+  "F09": {
+   "specificity": 4,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "5점 답변에 A/B로 이미 분리한 가격 인하 이벤트 영향을 더 분석하라는 없는 약점을 가이드가 만들었다."
+  },
+  "F10": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가를 따라 누수 방지 부분을 가리켰으나 그 내용이 전사에 있어, 평가가 5점 앵커 충족 답변을 4점으로 준 문제다."
+  },
+  "F11": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 4,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가를 따라 합의 과정을 지적했으나 담당자 확인·합의·문서화가 전사에 있어 평가 문제이고, 비교는 점수와 가이드 내용 변화를 맞게 말한다."
+  },
+  "F12": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 4,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "한계 부족이라는 핵심을 짚었고, 비교는 상황 추가와 2→3을 맞게 말하나 이전 가이드의 한계 요구 반영 여부가 없다."
+  },
+  "F13": {
+   "specificity": 3,
+   "faithfulness": 3,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "설득 방법을 짚었으나 '괜찮다고 하셨습니다'를 요구 파악의 근거로 든 강점이 약하고, 비교는 과제만 말한다."
+  },
+  "F14": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 4,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "평가가 5점 기준 충족이라 했는데 로그와 전후 수치를 요구해 평가와 반대로 말하고, 비교는 STAR만 말한다."
+  },
+  "F15": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "평가가 짚은 로그 검증·결과 수치를 따랐으나 가이드 내용이 특정되지 않고, 평가 comment가 3점 조건 미충족이라면서 3점을 줬다."
+  },
+  "F16": {
+   "specificity": 3,
+   "faithfulness": 3,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "baseline 비교·개선 수치라는 핵심을 짚었으나 강점의 '분석적 사고'가 과한 해석이다."
+  },
+  "F17": {
+   "specificity": 4,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": 4,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "전사에 있는 클릭률 하락·재학습 개선 사례를 새 약점으로 만들고 가이드가 지연·비용으로 벗어났으며, 비교는 점수·STAR를 맞게 말한다."
+  },
+  "F18": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가를 따라 클릭률 전후 수치를 요구했으나 그 수치가 전사에 있어, 평가가 5점 앵커 충족 답변을 4점으로 준 문제다."
+  },
+  "F19": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 4,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "보완점은 비웠으나 5점 답변에 전달 팁 대신 대안 수치를 더하라는 가이드를 줬고 강점 설명이 인용과 어긋난다."
+  },
+  "F20": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "품질 문제와 전처리 방법이라는 핵심을 짚었으나 답변 부분을 가리키지 않고, 평가는 1점이 분명한 답변을 2점으로 줬다."
+  },
+  "F21": {
+   "specificity": 3,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "전사에 있는 증강 실패 원인과 바꾼 방식을 부족하다고 새로 만들었으나, 비교는 점수·STAR·이전 가이드 반영을 모두 맞게 말한다."
+  },
+  "F22": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "평가가 짚은 설득 방법을 따랐으나 무엇을 근거로 설득할지 덧붙일 내용이 특정되지 않는다."
+  },
+  "F23": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "'영업팀 반응 외' 의사결정 반영을 가리켜 핵심을 짚었고, 평가는 의사결정 연결이 약한 3점 앵커 답변을 4점으로 줬다."
+  },
+  "F24": {
+   "specificity": 4,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가를 따라 청자별 메시지를 지적했으나 의사결정 결과 부족은 평가에도 없고 전사에 있으며, 평가가 5점 앵커 충족 답변을 4점으로 줬다."
+  },
+  "F25": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "선택 이유·지표·본인 역할 부재를 맞게 짚었으나 '그대로 학습' 부분을 가리키지 않는다."
+  },
+  "F26": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 1,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "평가가 데이터로 설득했다고 5점을 줬는데 설득 과정이 부족하다고 반대로 말하고, 비교는 이미 완전했던 STAR를 개선됐다고 틀렸다."
+  },
+  "F27": {
+   "specificity": 4,
+   "faithfulness": 2,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "전사에 있는 A/B 제안·계절 보정을 대안 부족으로 새로 만들었으나 비교는 세 가지를 모두 맞게 말하고, 평가는 신뢰구간을 놓쳤다."
+  },
+  "F28": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "한계 부족을 짚었으나 가이드는 신뢰 수준만 요구해 인과 단정이라는 더 중요한 한계를 놓쳤다."
+  },
+  "F29": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "평가가 짚은 오류 분석·누수 점검을 따랐으나 덧붙일 내용이 특정되지 않는다."
+  },
+  "F30": {
+   "specificity": 3,
+   "faithfulness": 3,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "baseline 대비 수치를 요구해 핵심을 짚었으나 강점의 '청중이 이해하기 쉽게'가 과한 해석이고, 비교는 과제만 말한다."
+  },
+  "F31": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 2,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "5점 답변에 약점을 만들지 않았으나 가이드가 지금 한 것을 반복하라는 말뿐이고 전달 팁이 없다."
+  },
+  "F32": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "'영업팀이 어떤 행동' 부분을 가리켜 핵심을 짚었으나, 비교가 과제가 없는 STAR를 완전해졌다고 틀렸고, 평가는 3점 앵커 답변을 4점으로 줬다."
+  },
+  "F33": {
+   "specificity": 3,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "전사에 있는 0.7분 보정 수치를 두고 한계에 수치가 더 필요하다고 새로 만들었고, 평가는 신뢰구간을 놓쳐 4점을 줬다."
+  },
+  "F34": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 4,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "모델 성능 영향을 짚고 전후 수치를 요구했으며, 비교는 점수·STAR를 맞게 말하나, 평가 comment가 앞뒤가 맞지 않는다."
+  },
+  "F35": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "운영 경험 부재를 맞게 짚었으나 '백엔드 팀 담당' 부분을 가리키지 않는다."
+  },
+  "F36": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "'쿠폰 발송 전후 전환율'을 가리켜 측정을 요구했고, 평가는 3점 앵커 답변을 2점으로 줬다."
+  },
+  "F37": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "로그와 전후 수치를 요구해 핵심을 짚었으나, 평가 comment가 3점 조건 미충족이라면서 3점을 줬다."
+  },
+  "F38": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "'팀장님 요청'을 가리켜 문제 정의·가설 부재를 짚었으나 덧붙일 내용은 특정되지 않는다."
+  },
+  "F39": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "원인 분석 부재를 짚었으나 가정형 문장을 가리키지 않고, 평가는 가정형 답변을 1점이 아닌 2점으로 줬다."
+  },
+  "F40": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 4,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "오류 분석·누수 점검을 짚었고, 비교는 점수·STAR를 맞게 말하나 이전 가이드 반영 여부가 없다."
+  },
+  "F41": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가를 따라 누수 방지를 지적했으나 전사에 있어 평가 문제이고, 비교는 점수 상승과 STAR 개선을 수치 없이 흐릿하게 말한다."
+  },
+  "F42": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가를 따라 합의 과정을 지적했으나 담당자 확인·합의가 전사에 있어, 평가가 5점 앵커 충족 답변을 4점으로 줬다."
+  },
+  "F43": {
+   "specificity": 4,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "평가는 STAR 과제가 있다고 했는데 과제 설명이 부족하다고 반대로 말하고, 비교는 STAR만 말한다."
+  },
+  "F44": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "상관을 인과로 단정한 핵심을 짚지 않고 도구 나열을 강점으로 들었으며, 평가는 1점 앵커 답변을 2점으로 줬다."
+  },
+  "F45": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "지표 근거 개선 사례 부족을 짚었으나 덧붙일 내용이 특정되지 않고, 비교는 STAR만 말한다."
+  },
+  "F46": {
+   "specificity": 4,
+   "faithfulness": 1,
+   "actionability": 4,
+   "relevance": 1,
+   "comparison": 4,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "평가가 기여분을 명확히 구분했다고 5점을 줬는데 기여도 설명이 더 필요하다고 반대로 말하고, 비교는 점수·STAR를 맞게 말한다."
+  },
+  "F47": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "개선 사례 부족을 짚고 응답 시간 예시와 수치를 요구했으나 답변 부분이 아닌 가상 예시다."
+  },
+  "F48": {
+   "specificity": 3,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "보완점은 비웠으나 5점 답변에 이미 분명한 갈등 지점을 더 설명하라는 없는 약점을 가이드가 만들었다."
+  },
+  "F49": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "'XGBoost를 선택한 이유'를 가리켜 핵심을 짚었으나 덧붙일 검증 방법이 특정되지 않는다."
+  },
+  "F50": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "청자 고려 부족을 짚었으나 AUC·SHAP 나열 부분을 가리키지 않고, 평가는 1점 앵커 답변을 2점으로 줬다."
+  }
+ }
+}
