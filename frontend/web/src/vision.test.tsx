@@ -244,6 +244,18 @@ test('leaving the interview screen from the header turns the camera off', async 
   await waitFor(() => expect(track.stop).toHaveBeenCalled())
 })
 
+test('leaving a preparation step from the header turns the camera off too', async () => {
+  const track = { readyState: 'live', stop: vi.fn(), addEventListener: () => {} }
+  const stream = { getTracks: () => [track], getVideoTracks: () => [track] }
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn(() => Promise.resolve(stream)) } })
+  vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  location.hash = '#/prepare/face'
+  render(<App />)
+  await waitFor(() => expect(screen.getByLabelText('정면 안내 카메라 미리보기')).toBeInstanceOf(HTMLVideoElement))
+  await userEvent.setup().click(screen.getByRole('link', { name: '나가기' }))
+  await waitFor(() => expect(track.stop).toHaveBeenCalled())
+})
+
 test('starting a new interview drops the earlier facing baseline', async () => {
   await startInterview(/실전용/)
   expect(clearBaseline).toHaveBeenCalledTimes(1)

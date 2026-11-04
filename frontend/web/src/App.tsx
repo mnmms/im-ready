@@ -3,6 +3,7 @@ import VisionDebug from './components/VisionDebug'
 import { useRoute } from './router'
 import { SCREENS, SCREEN_NAMES } from './screens'
 import Upload from './screens/Upload'
+import { closeCamera } from './vision/camera'
 
 // Screens are designed at 1440x900 (canvas "I'm Ready 화면"). On desktop the whole page is zoomed to fit the window,
 // like the canvas "Fit" view, so wider or taller windows keep the same proportions instead of stretching the cards.
@@ -11,6 +12,9 @@ const DESIGN_W = 1440
 const DESIGN_H = 900
 const FIT_MIN_WIDTH = 1024
 const LONG_ROUTES = new Set(['report'])
+// Screens that show or keep the camera (preparation through the interview). Any other screen turns its light off,
+// whatever way the person left: the header exit, skipping the last question, the browser's back button
+const CAMERA_ROUTES = new Set(['prepare', 'prepare/speak', 'prepare/retry', 'prepare/face', 'prepare/routine', 'practice', 'real'])
 
 function useFitZoom(route: string) {
   useLayoutEffect(() => {
@@ -34,6 +38,9 @@ export default function App() {
   const Screen = known ? SCREENS[route] : Upload
   const shown = useRef(route)
   useFitZoom(known ? route : 'upload')
+  useEffect(() => {
+    if (!CAMERA_ROUTES.has(route)) closeCamera()
+  }, [route])
   useEffect(() => {
     document.title = `${SCREEN_NAMES[known ? route : 'upload']} · I'm Ready`
     if (shown.current === route) return // first load keeps the browser's default focus
