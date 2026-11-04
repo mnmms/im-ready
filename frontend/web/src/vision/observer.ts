@@ -190,7 +190,7 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
           const lm = face.faceLandmarks?.[0]
           const pl = pose?.landmarks?.[0]
           const live: LiveFrame = {
-            frame: f, away, tilted: state.base ? isTilted(f, state.base) : null, width: v.videoWidth, height: v.videoHeight,
+            frame: f, away, tilted: state.base ? isTilted(f) : null, width: v.videoWidth, height: v.videoHeight,
             oval: lm ? FACE_OVAL.map((i) => ({ x: lm[i].x, y: lm[i].y })) : null,
             shoulders: f.pose && pl ? [{ x: pl[11].x, y: pl[11].y }, { x: pl[12].x, y: pl[12].y }] : null,
           }
@@ -351,9 +351,9 @@ function showDebugFrame(f: Frame, t: number, away: boolean | null, ms: number) {
   }
   if (t - shownAt < 200) return
   shownAt = t
-  const posture = postureOf(f, state.base)
+  const posture = postureOf(f)
   setDebug({
-    frame: f, away, dev: state.base ? deviations(f, state.base) : null, ms: Math.round(ms), awayCount, posture, tilted: isTilted(f, state.base),
+    frame: f, away, dev: state.base ? deviations(f, state.base) : null, ms: Math.round(ms), awayCount, posture, tilted: isTilted(f),
     history: [...history], answerFrames: answerFrames?.length ?? 0,
     tally: answerFrames?.length ? summarize(answerFrames, state.base) : null,
   })

@@ -8,8 +8,10 @@ export const VISION_MODULE = 'v2'
 // search range end, so head turns are caught by the eyes first), and only runs of 1.5 s count as one away
 export const THRESHOLDS = { yaw: 40, pitch: 10, eye: 0.2, blink: 0.5, awayMinMs: 1500 } as const
 // [proposed] v2 (vision-baseline README 6번 "v2 자세 항목", 8 recordings with posture.html's head-only tilt): a frame's
-// posture is tilted when the shoulder line is past 3° or the head leans to a shoulder (머리 기울기, head roll from
-// the baseline) past 8°
+// posture is tilted when the shoulder line is past 3° or the head leans to a shoulder (머리 기울기, head roll) past 8°.
+// The head is measured from level (0°), not from the baseline, so a baseline taken with the head slightly on one
+// side no longer makes sitting straight read as facing (11.04); the same recordings give
+// the same thresholds. Changed inside v2 since v2 was not merged yet (docs/VERSIONS.md 4번 1)
 export const POSTURE = { shoulder: 3, headFrame: 8 } as const
 
 const DEG = 180 / Math.PI
@@ -21,7 +23,7 @@ export interface Frame {
   pose: boolean
   yaw?: number
   pitch?: number
-  roll?: number // head leaning to a shoulder (머리 기울기 against the baseline, v2)
+  roll?: number // head leaning to a shoulder (머리 기울기 from level, v2)
   eyeL?: number
   eyeR?: number
   eyeU?: number
@@ -130,28 +132,26 @@ export function isAway(f: Frame, b: Baseline): boolean {
   return d.yaw > THRESHOLDS.yaw || d.pitch > THRESHOLDS.pitch || (d.eye !== null && d.eye > THRESHOLDS.eye)
 }
 
-// Posture of one frame against the baseline (v2): shoulder line angle and the head's lean to a shoulder; null when
-// the shoulders are not seen (head is null without a face). isTilted() and the check panel both read this.
-export function postureOf(f: Frame, b: Baseline | null): { shoulder: number; head: number | null } | null {
+// Posture of one frame (v2): shoulder line angle and the head's lean to a shoulder, both from level; null when the
+// shoulders are not seen (head is null without a face). isTilted() and the check panel both read this.
+export function postureOf(f: Frame): { shoulder: number; head: number | null } | null {
   if (!f.pose) return null
-  return { shoulder: Math.abs(f.tilt ?? 0), head: f.face && b ? Math.abs((f.roll ?? 0) - b.roll) : null }
+  return { shoulder: Math.abs(f.tilt ?? 0), head: f.face ? Math.abs(f.roll ?? 0) : null }
 }
 
-export function isTilted(f: Frame, b: Baseline | null): boolean {
-  const p = postureOf(f, b)
+export function isTilted(f: Frame): boolean {
+  const p = postureOf(f)
   return !!p && (p.shoulder > POSTURE.shoulder || (p.head !== null && p.head > POSTURE.headFrame))
 }
 
-// [proposed] The face guide must not take a tilted posture as the person's "facing" baseline: every later head tilt is
-// measured from it, so a baseline taken with the head on one side makes sitting straight look tilted. Absolute values
-// here (no baseline yet), medians over the capture so a moment's movement does not fail it. The head limit is tighter
-// than the per-frame 8°: a baseline taken at 7° let sitting straight pass as facing (only 7° from it, 11.04). In the
-// 8 F10-1 recordings people sitting still and straight held the head at 0.5~1.3° and the shoulders at 0.3~1.9°.
-export const BASELINE_HEAD = 3
+// [proposed] The face guide must not take a tilted posture as the person's "facing" baseline: the gaze is measured
+// from it (head turn, eye scores), and a head on one side skews those. Same per-frame limits, medians over the
+// capture so a moment's movement does not fail it. In the 8 F10-1 recordings people sitting still and straight held
+// the head at 0.5~1.3° and the shoulders at 0.3~1.9°.
 export function baselineTilted(frames: Frame[]): boolean {
   const shoulders = frames.filter((f) => f.pose).map((f) => Math.abs(f.tilt ?? 0))
   const heads = frames.filter((f) => f.face).map((f) => Math.abs(f.roll ?? 0))
-  return (shoulders.length > 0 && median(shoulders) > POSTURE.shoulder) || (heads.length > 0 && median(heads) > BASELINE_HEAD)
+  return (shoulders.length > 0 && median(shoulders) > POSTURE.shoulder) || (heads.length > 0 && median(heads) > POSTURE.headFrame)
 }
 
 // One answer's summary (API.md 3번). Without a baseline from the face-guide step the answer's own frames stand in.
@@ -174,14 +174,14 @@ export function summarize(frames: Frame[], base: Baseline | null): VisionSummary
   if (runStart !== null && last.t - runStart >= THRESHOLDS.awayMinMs) count++
   // v2: a lean held for part of an answer did not move the medians, so the share of tilted frames is added
   const posed = frames.filter((f) => f.pose)
-  const heads = b ? posed.filter((f) => f.face).map((f) => Math.abs((f.roll ?? 0) - b.roll)) : []
+  const heads = posed.filter((f) => f.face).map((f) => Math.abs(f.roll ?? 0))
   return {
     gaze: { front_ratio: round(frames.filter((f) => !away(f)).length / frames.length, 2), away_count: count },
     posture: posed.length
       ? {
           shoulder_tilt_deg: round(median(posed.map((f) => Math.abs(f.tilt ?? 0))), 1),
           head_tilt_deg: heads.length ? round(median(heads), 1) : null,
-          tilted_ratio: round(posed.filter((f) => isTilted(f, b)).length / posed.length, 2),
+          tilted_ratio: round(posed.filter((f) => isTilted(f)).length / posed.length, 2),
         }
       : null,
     face_ratio: round(frames.filter((f) => f.face).length / frames.length, 2),

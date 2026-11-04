@@ -128,8 +128,8 @@ export default function VisionDebug() {
         <h4>4. 자세: 지금 프레임, 둘 중 하나라도 넘으면 기울어짐</h4>
         <div className={`vd-verdict ${d.tilted ? 'away' : ''}`}>{!d.posture ? '어깨가 안 보임' : d.tilted ? '기울어짐' : '바른 자세'}</div>
         <Check name="어깨 수평" value={d.posture ? d.posture.shoulder : null} limit={POSTURE.shoulder} unit="°" />
-        <Check name="머리 기울기" value={d.posture ? d.posture.head : null} limit={POSTURE.headFrame} unit="°" note={d.posture ? '기준 없음' : '-'} />
-        <div className="vd-sub">어깨 수평은 양 어깨 관절을 잇는 선의 기울기, 머리 기울기는 머리가 한쪽 어깨 쪽으로 기운 각도(정면 기준 대비)예요</div>
+        <Check name="머리 기울기" value={d.posture ? d.posture.head : null} limit={POSTURE.headFrame} unit="°" note={d.posture ? '얼굴 없음' : '-'} />
+        <div className="vd-sub">어깨 수평은 양 어깨 관절을 잇는 선의 기울기, 머리 기울기는 머리가 한쪽 어깨 쪽으로 기운 각도(화면 수평 기준)예요</div>
       </section>
 
       <section>
