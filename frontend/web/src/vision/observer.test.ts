@@ -1,6 +1,6 @@
 import { FaceLandmarker } from '@mediapipe/tasks-vision'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { getCamera, openCamera, resetCamera } from './camera'
+import { closeCamera, getCamera, openCamera, resetCamera } from './camera'
 import { beginAnswer, captureBaseline, endAnswer, getVision, resetVision, toggleVisionDebug, watchLive } from './observer'
 
 // MediaPipe is replaced: the models "load" at once and see no face. What is checked is when an answer gets a summary.
@@ -41,6 +41,21 @@ async function recordWhileOn() {
 test('an answer recorded with the camera on gets a summary', async () => {
   await recordWhileOn()
   expect(endAnswer()).toMatchObject({ module: 'v2', face_ratio: 0 })
+})
+
+test('a camera answered after leaving the screen is stopped, not left on (StrictMode mounts twice)', async () => {
+  const first = fakeCamera()
+  let answerFirst: (s: MediaStream) => void = () => {}
+  vi.mocked(navigator.mediaDevices.getUserMedia)
+    .mockReturnValueOnce(new Promise<MediaStream>((r) => (answerFirst = r)))
+  const stop = vi.spyOn(first.stream.getTracks()[0], 'stop')
+  const asking = openCamera()
+  closeCamera() // the screen unmounts while the browser is still asking
+  const second = await openCamera()
+  answerFirst(first.stream as unknown as MediaStream)
+  await asking
+  expect(stop).toHaveBeenCalled()
+  expect(getCamera()).toMatchObject({ status: 'on', stream: second })
 })
 
 test('an answer during which the camera went away gets no summary (it saw only part of it)', async () => {
