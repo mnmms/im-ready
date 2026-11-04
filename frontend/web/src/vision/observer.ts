@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
 import { getCamera, hasVideo } from './camera'
-import { baseline, baselineTilted, deviations, features, isAway, isTilted, postureOf, summarize, THRESHOLDS, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
+import { baseline, baselineTilted, deviations, features, guideTilted, isAway, isTilted, postureOf, summarize, THRESHOLDS, type Baseline, type Frame, type PoseResult, type VisionSummary } from './features'
 
 // Runs MediaPipe Face and Pose Landmarker on the webcam in the browser while an answer is recorded, and turns the
 // frames into the `vision` summary for the upload (F10-2). The engine (about 9 MB) is ours; the model files (about
@@ -110,7 +110,7 @@ export interface LiveFrame {
   oval: Point[] | null
   shoulders: [Point, Point] | null
   away: boolean | null // null until there is a baseline
-  tilted: boolean | null // posture against the baseline (v2), null until there is one
+  tilted: boolean | null // posture for the face guide (guideTilted), null until there is a baseline
   width: number // video size, to map the points onto the shown video
   height: number
 }
@@ -190,7 +190,7 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
           const lm = face.faceLandmarks?.[0]
           const pl = pose?.landmarks?.[0]
           const live: LiveFrame = {
-            frame: f, away, tilted: state.base ? isTilted(f) : null, width: v.videoWidth, height: v.videoHeight,
+            frame: f, away, tilted: away === null ? null : guideTilted(f, away), width: v.videoWidth, height: v.videoHeight,
             oval: lm ? FACE_OVAL.map((i) => ({ x: lm[i].x, y: lm[i].y })) : null,
             shoulders: f.pose && pl ? [{ x: pl[11].x, y: pl[11].y }, { x: pl[12].x, y: pl[12].y }] : null,
           }

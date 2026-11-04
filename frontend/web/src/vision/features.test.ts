@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { baseline, baselineTilted, features, isAway, isTilted, POSTURE, summarize, THRESHOLDS, type Frame } from './features'
+import { baseline, baselineTilted, features, GUIDE_HEAD, guideTilted, isAway, isTilted, POSTURE, summarize, THRESHOLDS, type Frame } from './features'
 
 // A frame as features() returns it; eye scores and angles relative to a person who sits a bit low (pitch -5°)
 // with eyes leaning left (0.3), like the F10-1 recordings
@@ -69,6 +69,15 @@ test('v2: the head leaning to a shoulder (머리 기울기) is measured from lev
   // the 11.04 check: a baseline taken with the head 7° on one side, then sitting straight, is straight
   const leaning = summarize(Array.from({ length: 30 }, (_, i) => frame(i * 100, { roll: 0 })), { ...base, roll: 7 })!
   expect(leaning.posture).toMatchObject({ head_tilt_deg: 0, tilted_ratio: 0 })
+})
+
+test('the face guide flags a head lean past 4° while facing; looking away keeps the 8° of answers', () => {
+  const lean = frame(0, { roll: GUIDE_HEAD + 1 })
+  expect(isTilted(lean)).toBe(false) // answers: under 8°
+  expect(guideTilted(lean, false)).toBe(true)
+  expect(guideTilted(lean, true)).toBe(false) // a side glance leans the head too
+  expect(guideTilted(frame(0, { roll: POSTURE.headFrame + 1 }), true)).toBe(true)
+  expect(guideTilted(frame(0), false)).toBe(false)
 })
 
 test('a baseline taken with the head or the shoulders tilted is refused; a moment of movement is not', () => {

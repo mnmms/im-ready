@@ -144,6 +144,15 @@ export function isTilted(f: Frame): boolean {
   return !!p && (p.shoulder > POSTURE.shoulder || (p.head !== null && p.head > POSTURE.headFrame))
 }
 
+// [proposed: 11.04] The face guide's live line is stricter on the head while the person faces the screen: 8° let a
+// clear lean pass there. Sitting still and straight held the head within 1.7° in 90% of the recordings' frames. Looking
+// away keeps 8°, as a turned head leans with it (look-side median 4.2°). Answers keep isTilted() (8°).
+export const GUIDE_HEAD = 4
+export function guideTilted(f: Frame, away: boolean): boolean {
+  const head = postureOf(f)?.head ?? null
+  return isTilted(f) || (!away && head !== null && head > GUIDE_HEAD)
+}
+
 // [proposed] The face guide must not take a tilted posture as the person's "facing" baseline: the gaze is measured
 // from it (head turn, eye scores), and a head on one side skews those. Same per-frame limits, medians over the
 // capture so a moment's movement does not fail it. In the 8 F10-1 recordings people sitting still and straight held
