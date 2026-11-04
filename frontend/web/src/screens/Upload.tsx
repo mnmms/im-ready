@@ -121,7 +121,8 @@ export default function Upload() {
                       <ul className="dots sub" aria-label="지운 개인정보">
                         {r.removed.map((x, i) => (
                           <li key={i}>
-                            {x.type}: {x.value}
+                            {/* the value is not kept over a reload (session.ts) */}
+                            {x.value ? `${x.type}: ${x.value}` : x.type}
                           </li>
                         ))}
                       </ul>
