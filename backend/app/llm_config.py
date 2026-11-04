@@ -3,9 +3,9 @@ and the one version shared by every prompt."""
 import os
 
 DEFAULT_LLM_MODEL = "gpt-4o-mini"   # [확정: 10.26] (PRD 7번)
-# One version for all prompts (evaluation, posting, resume, questions, persona, STT): bump it when any of them
+# One version for all prompts (evaluation, posting, resume, questions, persona, STT, feedback, report): bump it when any of them
 # changes and add a row to docs/VERSIONS.md 7번.
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 
 
 def llm_model() -> str:

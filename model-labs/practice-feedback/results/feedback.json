@@ -1,0 +1,4937 @@
+[
+ {
+  "id": "ai-ps-1",
+  "answer_id": "ai-ps-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "problem_solving",
+    "score": 2,
+    "evidence": [
+     "그때 응답이 좀 느려져서요.",
+     "서버를 더 좋은 걸로 바꿨더니 해결됐던 것 같습니다."
+    ],
+    "comment": "지원자는 문제 상황을 언급했지만, 원인 분석이나 구체적인 가설 검증 없이 해결책만 제시했습니다. 따라서 1점과 3점 사이의 조건을 충족하여 2점을 부여합니다."
+   }
+  },
+  "ms": {
+   "evaluation": 2748,
+   "feedback": 1738,
+   "persona_friendly": 2306,
+   "persona_strict": 1694
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1138,
+    "completion_tokens": 165,
+    "total_tokens": 1303
+   },
+   "feedback": {
+    "prompt_tokens": 965,
+    "completion_tokens": 88,
+    "total_tokens": 1053
+   },
+   "persona_friendly": {
+    "prompt_tokens": 684,
+    "completion_tokens": 96,
+    "total_tokens": 780
+   },
+   "persona_strict": {
+    "prompt_tokens": 645,
+    "completion_tokens": 87,
+    "total_tokens": 732
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "원인 분석이 부족하여 문제 해결 과정이 불명확합니다.",
+    "구체적인 결과나 지표 변화가 없어 해결의 효과를 입증하지 못했습니다."
+   ],
+   "guide": "다음 답변에서는 문제의 증상과 원인을 명확히 구분하고, 이를 바탕으로 세운 가설을 검증한 과정을 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "원인 분석이 부족하여 문제 해결 과정이 불명확한 점이 있었습니다.",
+     "구체적인 결과나 지표 변화가 없어 해결의 효과를 입증하지 못한 부분이 있었습니다."
+    ],
+    "guide": "다음 답변에서는 문제의 증상과 원인을 명확히 구분하고, 이를 바탕으로 세운 가설을 검증한 과정을 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "원인 분석이 부족하여 문제 해결 과정이 불명확합니다.",
+     "구체적인 결과나 지표 변화가 없어 해결의 효과를 입증하지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 문제의 증상과 원인을 명확히 구분하고, 이를 바탕으로 세운 가설을 검증한 과정을 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F39",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-ps-3",
+  "answer_id": "ai-ps-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_solving",
+    "score": 3,
+    "evidence": [
+     "추천 API 응답이 평소보다 두 배 정도 느려졌습니다.",
+     "제가 먼저 트래픽 문제인지 모델 문제인지 나눠 봤는데, 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고, 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
+     "그 뒤로는 느려지는 문제가 없어졌습니다."
+    ],
+    "comment": "지원자는 문제의 증상을 명확히 구분하고 원인을 파악하여 해결책을 제시했지만, 가설 검증을 위한 데이터나 로그 분석이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과는 언급했으나 구체적인 수치나 재발 방지 조치가 없어 3점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 4018,
+   "feedback": 1971,
+   "persona_friendly": 2160,
+   "persona_strict": 1861
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1181,
+    "completion_tokens": 310,
+    "total_tokens": 1491
+   },
+   "feedback": {
+    "prompt_tokens": 1098,
+    "completion_tokens": 135,
+    "total_tokens": 1233
+   },
+   "persona_friendly": {
+    "prompt_tokens": 726,
+    "completion_tokens": 134,
+    "total_tokens": 860
+   },
+   "persona_strict": {
+    "prompt_tokens": 687,
+    "completion_tokens": 128,
+    "total_tokens": 815
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "추천 API 응답이 평소보다 두 배 정도 느려졌습니다.",
+     "point": "문제의 증상을 명확히 구분하여 설명한 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "원인 가설을 검증하기 위한 데이터나 로그 분석이 부족했습니다.",
+    "해결 전후의 구체적인 수치나 재발 방지 조치가 언급되지 않았습니다."
+   ],
+   "guide": "다음 답변에서는 문제 해결 과정에서 수집한 데이터나 로그를 구체적으로 언급하고, 해결 전후의 성과를 수치로 제시해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"추천 API 응답이 평소보다 두 배 정도 느려졌습니다.\" 문제의 증상을 명확히 구분하여 설명한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "원인 가설을 검증하기 위한 데이터나 로그 분석이 부족했습니다.",
+     "해결 전후의 구체적인 수치나 재발 방지 조치가 언급되지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 문제 해결 과정에서 수집한 데이터나 로그를 구체적으로 언급하고, 해결 전후의 성과를 수치로 제시해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"추천 API 응답이 평소보다 두 배 정도 느려졌습니다.\" 문제의 증상을 명확히 구분하여 설명한 점이 확인됩니다."
+    ],
+    "improvements": [
+     "원인 가설을 검증하기 위한 데이터나 로그 분석이 부족했습니다.",
+     "해결 전후의 구체적인 수치나 재발 방지 조치가 언급되지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 문제 해결 과정에서 수집한 데이터나 로그를 구체적으로 언급하고, 해결 전후의 성과를 수치로 제시해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F37",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-ps-5",
+  "answer_id": "ai-ps-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_solving",
+    "score": 5,
+    "evidence": [
+     "추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.",
+     "저는 증상이 피크 시간에만 나온다는 걸 대시보드로 확인하고, 트래픽 증가, 모델 크기, 피처 조회 세 가지 가설을 세웠습니다.",
+     "적용 후 p95가 110ms로 돌아왔고, 이후 p95가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다."
+    ],
+    "comment": "지원자는 문제의 증상과 원인을 명확히 구분하고, 가설을 세워 검증한 후 해결책을 제시했습니다. 결과적으로 성능이 개선되었고, 재발 방지를 위한 모니터링 기준도 설정하여 5점 기준을 충족했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 3949,
+   "feedback": 1586,
+   "persona_friendly": 1558,
+   "persona_strict": 1223
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1253,
+    "completion_tokens": 334,
+    "total_tokens": 1587
+   },
+   "feedback": {
+    "prompt_tokens": 1162,
+    "completion_tokens": 92,
+    "total_tokens": 1254
+   },
+   "persona_friendly": {
+    "prompt_tokens": 681,
+    "completion_tokens": 86,
+    "total_tokens": 767
+   },
+   "persona_strict": {
+    "prompt_tokens": 642,
+    "completion_tokens": 85,
+    "total_tokens": 727
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.",
+     "point": "문제의 증상과 원인을 명확히 구분하여 설명한 점이 좋습니다."
+    }
+   ],
+   "improvements": [],
+   "guide": "다음 답변에서는 문제 해결 과정에서의 데이터 분석 방법이나 비교한 대안의 구체적인 수치를 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.\" 문제의 증상과 원인을 명확히 구분하여 설명한 점이 좋았습니다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서는 문제 해결 과정에서의 데이터 분석 방법이나 비교한 대안의 구체적인 수치를 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.\" 문제의 증상과 원인을 명확히 구분하여 설명한 점이 확인됩니다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서는 문제 해결 과정에서의 데이터 분석 방법이나 비교한 대안의 구체적인 수치를 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F19",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-md-1",
+  "answer_id": "ai-md-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": false,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "model_development",
+    "score": 1,
+    "evidence": [
+     "허깅페이스에 있는 한국어 BERT 모델을 가져와서 그대로 학습시켰습니다.",
+     "팀에서 쓰던 코드를 받아서 돌렸고 성능도 꽤 잘 나왔습니다."
+    ],
+    "comment": "지원자는 기성 모델을 사용한 경험만을 언급하고 있으며, 모델 선택 이유나 평가 지표, 본인의 행동이 명확하지 않아 1점 앵커의 조건을 충족한다."
+   }
+  },
+  "ms": {
+   "evaluation": 2160,
+   "feedback": 1501,
+   "persona_friendly": 1896,
+   "persona_strict": 1461
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1211,
+    "completion_tokens": 155,
+    "total_tokens": 1366
+   },
+   "feedback": {
+    "prompt_tokens": 1018,
+    "completion_tokens": 77,
+    "total_tokens": 1095
+   },
+   "persona_friendly": {
+    "prompt_tokens": 673,
+    "completion_tokens": 97,
+    "total_tokens": 770
+   },
+   "persona_strict": {
+    "prompt_tokens": 634,
+    "completion_tokens": 75,
+    "total_tokens": 709
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "모델 선택 이유와 평가 지표가 부족하다.",
+    "본인의 역할과 행동이 명확하지 않다."
+   ],
+   "guide": "다음 답변에서는 모델을 선택한 이유와 평가 지표를 구체적으로 설명하고, 본인이 어떤 역할을 했는지 명확히 언급해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "모델을 선택한 이유와 평가 지표에 대한 설명이 부족했어요.",
+     "지원자님이 맡으신 역할과 행동이 좀 더 명확하게 드러나지 않았어요."
+    ],
+    "guide": "다음 답변에서는 모델을 선택한 이유와 평가 지표를 구체적으로 설명하고, 지원자님이 어떤 역할을 하셨는지 명확히 언급해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "모델 선택 이유와 평가 지표가 부족합니다.",
+     "본인의 역할과 행동이 명확하지 않습니다."
+    ],
+    "guide": "다음 답변에서는 모델을 선택한 이유와 평가 지표를 구체적으로 설명하고, 본인이 어떤 역할을 했는지 명확히 언급해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F25",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-md-3",
+  "answer_id": "ai-md-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "model_development",
+    "score": 3,
+    "evidence": [
+     "문장이 짧고 신조어가 많아서 단어 빈도만 보는 방식보다 문맥을 보는 KoBERT가 낫다고 보고 골랐습니다.",
+     "유형별 건수 차이가 커서 정확도 대신 macro F1을 지표로 정했습니다.",
+     "제가 학습률과 최대 길이를 바꿔 가며 다섯 번 정도 실험했고, 그중 가장 좋은 설정을 서비스에 썼습니다."
+    ],
+    "comment": "지원자는 모델 선택 이유와 평가 지표를 명확히 제시하였고, 본인이 직접 실험을 수행한 경험을 설명하였다. 그러나 baseline 비교나 개선 수치가 부족하여 5점에는 미치지 못한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3930,
+   "feedback": 2057,
+   "persona_friendly": 2187,
+   "persona_strict": 1762
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1263,
+    "completion_tokens": 281,
+    "total_tokens": 1544
+   },
+   "feedback": {
+    "prompt_tokens": 1125,
+    "completion_tokens": 133,
+    "total_tokens": 1258
+   },
+   "persona_friendly": {
+    "prompt_tokens": 724,
+    "completion_tokens": 147,
+    "total_tokens": 871
+   },
+   "persona_strict": {
+    "prompt_tokens": 685,
+    "completion_tokens": 126,
+    "total_tokens": 811
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "문장이 짧고 신조어가 많아서 단어 빈도만 보는 방식보다 문맥을 보는 KoBERT가 낫다고 보고 골랐습니다.",
+     "point": "모델 선택 이유를 명확히 제시하여, 지원자의 분석적 사고를 보여주었다."
+    }
+   ],
+   "improvements": [
+    "baseline 비교가 부족하다.",
+    "개선 수치가 제시되지 않았다."
+   ],
+   "guide": "다음 답변에서는 실험 결과를 구체적인 수치로 제시하고, baseline과의 비교를 통해 성능 개선을 명확히 보여주는 것이 좋습니다.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"문장이 짧고 신조어가 많아서 단어 빈도만 보는 방식보다 문맥을 보는 KoBERT가 낫다고 보고 골랐습니다.\"라고 말씀하신 부분에서 모델 선택 이유를 명확히 제시하여, 분석적 사고를 잘 보여주셨습니다."
+    ],
+    "improvements": [
+     "baseline 비교가 부족했던 점이 아쉬웠습니다.",
+     "개선 수치가 제시되지 않은 부분이 있었습니다."
+    ],
+    "guide": "다음 답변에서는 실험 결과를 구체적인 수치로 제시하고, baseline과의 비교를 통해 성능 개선을 명확히 보여주는 것이 좋습니다.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"문장이 짧고 신조어가 많아서 단어 빈도만 보는 방식보다 문맥을 보는 KoBERT가 낫다고 보고 골랐습니다.\" 모델 선택 이유를 명확히 제시하여, 분석적 사고를 보여주었습니다."
+    ],
+    "improvements": [
+     "baseline 비교가 부족합니다.",
+     "개선 수치가 제시되지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 실험 결과를 구체적인 수치로 제시하고, baseline과의 비교를 통해 성능 개선을 명확히 보여주는 것이 좋습니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F16",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-md-5",
+  "answer_id": "ai-md-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "model_development",
+    "score": 4,
+    "evidence": [
+     "고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.",
+     "유형별 건수 차이가 커서 지표는 macro F1로 정했고, 데이터를 학습 8, 검증 1, 시험 1로 나눴습니다.",
+     "시험 데이터 기준 0.78까지 올랐습니다."
+    ],
+    "comment": "지원자는 모델 설계와 실험 과정에서 본인의 역할을 명확히 설명하였고, 평가 지표와 baseline 비교를 통해 성능 개선을 구체적으로 제시하였다. 그러나 실패 실험의 교훈을 언급했지만, 새 기법 검증 과정이 다소 간략하게 설명되어 5점에는 미치지 못했다."
+   }
+  },
+  "ms": {
+   "evaluation": 5110,
+   "feedback": 2125,
+   "persona_friendly": 2493,
+   "persona_strict": 1932
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1385,
+    "completion_tokens": 397,
+    "total_tokens": 1782
+   },
+   "feedback": {
+    "prompt_tokens": 1249,
+    "completion_tokens": 142,
+    "total_tokens": 1391
+   },
+   "persona_friendly": {
+    "prompt_tokens": 734,
+    "completion_tokens": 163,
+    "total_tokens": 897
+   },
+   "persona_strict": {
+    "prompt_tokens": 695,
+    "completion_tokens": 137,
+    "total_tokens": 832
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.",
+     "point": "지원자가 본인의 역할을 명확히 설명하여 책임감을 드러냈습니다."
+    }
+   ],
+   "improvements": [
+    "새 기법 검증 과정이 다소 간략하게 설명되어 5점에는 미치지 못했다.",
+    "실험 과정에서의 구체적인 기여나 판단을 더 상세히 설명할 필요가 있다."
+   ],
+   "guide": "다음 답변에서는 새 기법 검증 과정에서 어떤 판단을 했는지, 그리고 그 과정에서 본인이 어떤 역할을 했는지를 구체적으로 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.\" 지원자님이 본인의 역할을 명확히 설명하여 책임감을 드러낸 점이 좋았습니다."
+    ],
+    "improvements": [
+     "새 기법 검증 과정을 설명할 때 다소 간략하게 말씀하셔서 5점에는 미치지 못한 것 같습니다.",
+     "실험 과정에서 본인이 어떤 구체적인 기여를 했는지, 그리고 판단을 어떻게 내렸는지를 더 상세히 설명할 필요가 있습니다."
+    ],
+    "guide": "다음 답변에서는 새 기법 검증 과정에서 어떤 판단을 하셨는지, 그리고 그 과정에서 본인이 어떤 역할을 하셨는지를 구체적으로 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.\" 본인이 맡은 역할을 명확히 설명하여 책임감을 드러냈습니다."
+    ],
+    "improvements": [
+     "새 기법 검증 과정이 다소 간략하게 설명되어 5점에는 미치지 못했습니다.",
+     "실험 과정에서의 구체적인 기여나 판단을 더 상세히 설명할 필요가 있습니다."
+    ],
+    "guide": "다음 답변에서는 새 기법 검증 과정에서 어떤 판단을 했는지, 그리고 그 과정에서 본인이 어떤 역할을 했는지를 구체적으로 설명해 보십시오.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F03",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-dh-1",
+  "answer_id": "ai-dh-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "data_handling",
+    "score": 2,
+    "evidence": [
+     "데이터는 회사에서 이미 정리해 둔 걸 받아서 썼습니다.",
+     "전처리해서 깔끔하게 정제한 다음 학습에 넣었습니다."
+    ],
+    "comment": "지원자는 데이터 출처를 언급했지만, 품질 문제를 구체적으로 설명하지 않았고, 정제 과정에 대한 세부 사항이 부족하여 1점과 3점 사이에 위치합니다. 전처리의 구체적인 방법이나 결과에 대한 설명이 없어 2점으로 평가합니다."
+   }
+  },
+  "ms": {
+   "evaluation": 2620,
+   "feedback": 1961,
+   "persona_friendly": 1716,
+   "persona_strict": 1546
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1136,
+    "completion_tokens": 175,
+    "total_tokens": 1311
+   },
+   "feedback": {
+    "prompt_tokens": 970,
+    "completion_tokens": 100,
+    "total_tokens": 1070
+   },
+   "persona_friendly": {
+    "prompt_tokens": 696,
+    "completion_tokens": 109,
+    "total_tokens": 805
+   },
+   "persona_strict": {
+    "prompt_tokens": 657,
+    "completion_tokens": 99,
+    "total_tokens": 756
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "상황과 과제를 구체적으로 설명하지 않아 답변의 맥락이 부족하다.",
+    "전처리 과정의 구체적인 방법이나 결과를 제시하지 않아 평가 기준을 충족하지 못했다."
+   ],
+   "guide": "다음 답변에서는 데이터의 품질 문제를 구체적으로 언급하고, 이를 해결하기 위해 어떤 전처리 방법을 사용했는지 상세히 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "상황과 과제를 좀 더 구체적으로 설명하면 답변의 맥락이 풍부해질 것 같습니다.",
+     "전처리 과정에서 어떤 구체적인 방법이나 결과를 제시하면 평가 기준을 더 잘 충족할 수 있을 것 같습니다."
+    ],
+    "guide": "다음 답변에서는 데이터의 품질 문제를 구체적으로 언급하고, 이를 해결하기 위해 어떤 전처리 방법을 사용했는지 상세히 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "상황과 과제를 구체적으로 설명하지 않아 답변의 맥락이 부족합니다.",
+     "전처리 과정의 구체적인 방법이나 결과를 제시하지 않아 평가 기준을 충족하지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 데이터의 품질 문제를 구체적으로 언급하고, 이를 해결하기 위해 어떤 전처리 방법을 사용했는지 상세히 설명해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F20",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-dh-3",
+  "answer_id": "ai-dh-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_handling",
+    "score": 3,
+    "evidence": [
+     "상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.",
+     "제가 중복은 리뷰 문장 기준으로 지웠고, 별점이 1점이나 2점인데 긍정으로 라벨된 건은 다시 확인해서 고쳤습니다.",
+     "그렇게 정리한 데이터로 모델을 학습시켰습니다."
+    ],
+    "comment": "지원자는 데이터의 품질 문제를 발견하고 이를 처리한 경험을 설명했으나, 처리 방법에 대한 정량적 검증이나 모델 성능에 대한 언급이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과적으로 3점과 5점 사이의 경험으로 판단하여 3점을 부여했다."
+   }
+  },
+  "ms": {
+   "evaluation": 4664,
+   "feedback": 2136,
+   "persona_friendly": 1913,
+   "persona_strict": 2271
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1193,
+    "completion_tokens": 324,
+    "total_tokens": 1517
+   },
+   "feedback": {
+    "prompt_tokens": 1099,
+    "completion_tokens": 150,
+    "total_tokens": 1249
+   },
+   "persona_friendly": {
+    "prompt_tokens": 741,
+    "completion_tokens": 148,
+    "total_tokens": 889
+   },
+   "persona_strict": {
+    "prompt_tokens": 702,
+    "completion_tokens": 143,
+    "total_tokens": 845
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.",
+     "point": "데이터의 품질 문제를 구체적으로 발견한 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "모델 성능에 대한 언급이 부족하여 정량적 검증이 이루어지지 않았습니다.",
+    "처리 전후의 모델 성능 변화에 대한 설명이 필요합니다."
+   ],
+   "guide": "다음 답변에서는 처리한 데이터로 모델 성능이 어떻게 개선되었는지 구체적인 수치를 제시해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.\" 데이터의 품질 문제를 구체적으로 발견한 점이 좋습니다."
+    ],
+    "improvements": [
+     "모델 성능에 대한 언급이 부족하여 정량적 검증이 이루어지지 않았습니다.",
+     "처리 전후의 모델 성능 변화에 대한 설명이 필요합니다."
+    ],
+    "guide": "다음 답변에서는 처리한 데이터로 모델 성능이 어떻게 개선되었는지 구체적인 수치를 제시해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.\" 데이터의 품질 문제를 구체적으로 발견한 점이 확인됩니다."
+    ],
+    "improvements": [
+     "모델 성능에 대한 언급이 부족하여 정량적 검증이 이루어지지 않았습니다.",
+     "처리 전후의 모델 성능 변화에 대한 설명이 필요합니다."
+    ],
+    "guide": "다음 답변에서는 처리한 데이터로 모델 성능이 어떻게 개선되었는지 구체적인 수치를 제시해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F04",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-dh-5",
+  "answer_id": "ai-dh-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_handling",
+    "score": 5,
+    "evidence": [
+     "중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.",
+     "문장을 정규화한 뒤 같은 리뷰는 한 번만 남기고 상품 단위로 학습과 시험을 나눴습니다.",
+     "정제 전에는 시험 F1이 0.91로 높게 나왔지만 누수를 막고 다시 재니 0.84였고, 라벨을 고친 뒤 0.87로 올랐습니다."
+    ],
+    "comment": "지원자는 데이터 품질 문제를 수치적으로 확인하고, 이를 해결하기 위한 구체적인 행동을 설명했습니다. 결과적으로 모델 성능에 미친 영향을 명확히 제시하여 5점 기준을 충족했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4181,
+   "feedback": 1698,
+   "persona_friendly": 1570,
+   "persona_strict": 3573
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1331,
+    "completion_tokens": 343,
+    "total_tokens": 1674
+   },
+   "feedback": {
+    "prompt_tokens": 1221,
+    "completion_tokens": 98,
+    "total_tokens": 1319
+   },
+   "persona_friendly": {
+    "prompt_tokens": 688,
+    "completion_tokens": 107,
+    "total_tokens": 795
+   },
+   "persona_strict": {
+    "prompt_tokens": 649,
+    "completion_tokens": 92,
+    "total_tokens": 741
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.",
+     "point": "정량적인 데이터 품질 문제를 제시하여 신뢰성을 높였습니다."
+    }
+   ],
+   "improvements": [],
+   "guide": "다음 답변에서도 데이터 품질 문제를 정량적으로 확인하고, 처리 방법과 결과를 명확히 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.\"라고 말씀하신 부분에서 정량적인 데이터 품질 문제를 제시하여 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서도 데이터 품질 문제를 정량적으로 확인하고, 처리 방법과 결과를 명확히 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.\" 정량적인 데이터 품질 문제를 제시하여 신뢰성을 높였습니다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서도 데이터 품질 문제를 정량적으로 확인하고, 처리 방법과 결과를 명확히 설명해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F31",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-do-1",
+  "answer_id": "ai-do-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": false,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "deployment_operation",
+    "score": 1,
+    "evidence": [],
+    "comment": "지원자는 모델의 학습과 검증 단계에 대해서만 설명하고, 배포 이후의 운영에 대한 경험이 없음을 명확히 밝혔습니다. 따라서 1점 앵커의 조건을 충족합니다."
+   }
+  },
+  "ms": {
+   "evaluation": 1905,
+   "feedback": 1560,
+   "persona_friendly": 1630,
+   "persona_strict": 1601
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1161,
+    "completion_tokens": 121,
+    "total_tokens": 1282
+   },
+   "feedback": {
+    "prompt_tokens": 931,
+    "completion_tokens": 97,
+    "total_tokens": 1028
+   },
+   "persona_friendly": {
+    "prompt_tokens": 693,
+    "completion_tokens": 102,
+    "total_tokens": 795
+   },
+   "persona_strict": {
+    "prompt_tokens": 654,
+    "completion_tokens": 97,
+    "total_tokens": 751
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "배포 이후의 운영 경험을 구체적으로 설명하지 못했습니다.",
+    "모델의 서비스 적용과 관련된 본인의 역할이나 행동이 전혀 언급되지 않았습니다."
+   ],
+   "guide": "다음 답변에서는 모델 배포 후의 운영 과정에서 본인이 어떤 역할을 했는지, 예를 들어 모니터링이나 개선 작업에 참여한 경험을 구체적으로 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "배포 이후의 운영 경험을 구체적으로 설명하지 못하셨습니다.",
+     "모델의 서비스 적용과 관련된 본인 역할이나 행동이 전혀 언급되지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 모델 배포 후의 운영 과정에서 본인이 어떻게 역할을 하셨는지, 예를 들어 모니터링이나 개선 작업에 참여한 경험을 구체적으로 추가해 보시면 좋겠습니다.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "배포 이후의 운영 경험을 구체적으로 설명하지 못했습니다.",
+     "모델의 서비스 적용과 관련된 본인의 역할이나 행동이 전혀 언급되지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 모델 배포 후의 운영 과정에서 본인이 어떻게 역할을 했는지, 예를 들어 모니터링이나 개선 작업에 참여한 경험을 구체적으로 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F35",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-do-3",
+  "answer_id": "ai-do-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "deployment_operation",
+    "score": 3,
+    "evidence": [
+     "제가 학습한 추천 모델을 FastAPI로 감싸서 도커 이미지로 만들고, 쿠버네티스에 직접 배포했습니다.",
+     "배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.",
+     "큰 문제 없이 석 달 정도 운영했습니다."
+    ],
+    "comment": "지원자는 모델을 배포하고 운영한 경험을 설명했으며, 모니터링 항목을 언급했지만 구체적인 지표를 근거로 개선한 사례가 부족하다. 따라서 3점 앵커의 조건을 충족하지만, 개선 사례가 없어 3점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3304,
+   "feedback": 2075,
+   "persona_friendly": 2270,
+   "persona_strict": 2037
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1192,
+    "completion_tokens": 266,
+    "total_tokens": 1458
+   },
+   "feedback": {
+    "prompt_tokens": 1053,
+    "completion_tokens": 169,
+    "total_tokens": 1222
+   },
+   "persona_friendly": {
+    "prompt_tokens": 761,
+    "completion_tokens": 191,
+    "total_tokens": 952
+   },
+   "persona_strict": {
+    "prompt_tokens": 722,
+    "completion_tokens": 163,
+    "total_tokens": 885
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.",
+     "point": "모니터링 항목을 구체적으로 언급하여 운영 경험을 잘 설명했습니다."
+    }
+   ],
+   "improvements": [
+    "구체적인 지표를 근거로 개선한 사례가 부족합니다.",
+    "개선 과정에서의 전후 수치나 재발 방지 절차에 대한 설명이 필요합니다."
+   ],
+   "guide": "다음 답변에서는 운영 중 발견한 문제와 그에 대한 개선 조치를 구체적으로 설명해 보세요. 예를 들어, 응답 시간이 느려진 경우 어떤 조치를 취했는지와 그 결과를 수치로 제시하면 좋습니다.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.\"라고 말씀하신 부분에서 모니터링 항목을 구체적으로 언급하셔서 운영 경험을 잘 설명해 주셨습니다."
+    ],
+    "improvements": [
+     "구체적인 지표를 근거로 개선한 사례가 부족하다는 점이 아쉽습니다.",
+     "개선 과정에서의 전후 수치나 재발 방지 절차에 대한 설명이 필요하다고 느꼈습니다."
+    ],
+    "guide": "다음 답변에서는 운영 중 발견한 문제와 그에 대한 개선 조치를 구체적으로 설명해 보시면 좋겠습니다. 예를 들어, 응답 시간이 느려진 경우 어떤 조치를 취했는지와 그 결과를 수치로 제시하면 더욱 좋을 것 같습니다.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.\" 모니터링 항목을 구체적으로 언급하여 운영 경험을 잘 설명했습니다."
+    ],
+    "improvements": [
+     "구체적인 지표를 근거로 개선한 사례가 부족합니다.",
+     "개선 과정에서의 전후 수치나 재발 방지 절차에 대한 설명이 필요합니다."
+    ],
+    "guide": "다음 답변에서는 운영 중 발견한 문제와 그에 대한 개선 조치를 구체적으로 설명해 보십시오. 예를 들어, 응답 시간이 느려진 경우 어떤 조치를 취했는지와 그 결과를 수치로 제시해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F47",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-do-5",
+  "answer_id": "ai-do-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "deployment_operation",
+    "score": 4,
+    "evidence": [
+     "제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.",
+     "배포 전에 기준을 먼저 정했는데, 지연은 p95 200ms 이하, 비용은 요청 천 건당 금액, 품질은 매일 클릭률로 봤습니다.",
+     "클릭률이 5.0%로 회복된 걸 확인한 뒤 교체했습니다."
+    ],
+    "comment": "지원자는 모델을 직접 배포하고 운영 성능 목표 지표를 설정하여 모니터링한 경험을 구체적으로 설명했습니다. 그러나 재발 방지 절차에 대한 문서화는 언급했지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4248,
+   "feedback": 2435,
+   "persona_friendly": 2266,
+   "persona_strict": 2107
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1338,
+    "completion_tokens": 326,
+    "total_tokens": 1664
+   },
+   "feedback": {
+    "prompt_tokens": 1210,
+    "completion_tokens": 161,
+    "total_tokens": 1371
+   },
+   "persona_friendly": {
+    "prompt_tokens": 752,
+    "completion_tokens": 170,
+    "total_tokens": 922
+   },
+   "persona_strict": {
+    "prompt_tokens": 713,
+    "completion_tokens": 154,
+    "total_tokens": 867
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.",
+     "point": "모델을 직접 배포한 경험을 구체적으로 설명하여 신뢰성을 높였습니다."
+    }
+   ],
+   "improvements": [
+    "구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다.",
+    "재발 방지 절차에 대한 문서화는 언급했지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다."
+   ],
+   "guide": "다음 답변에서는 클릭률 개선 전후의 수치를 더 명확히 제시하고, 재발 방지 절차의 문서화에 대한 구체적인 내용을 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.\"라고 말씀하신 부분에서 모델을 직접 배포한 경험을 구체적으로 설명하여 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다.",
+     "재발 방지 절차에 대한 문서화는 언급하셨지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 클릭률 개선 전후의 수치를 더 명확히 제시하고, 재발 방지 절차의 문서화에 대한 구체적인 내용을 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.\" 모델을 직접 배포한 경험을 구체적으로 설명하여 신뢰성을 높였습니다."
+    ],
+    "improvements": [
+     "구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다.",
+     "재발 방지 절차에 대한 문서화는 언급했지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 클릭률 개선 전후의 수치를 더 명확히 제시하고, 재발 방지 절차의 문서화에 대한 구체적인 내용을 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F18",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-co-1",
+  "answer_id": "ai-co-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "collaboration",
+    "score": 2,
+    "evidence": [
+     "기획자분이 요구하신 기능이 있었는데, 기술적으로 어렵다고 말씀드렸습니다.",
+     "그래서 그 기능은 빼고 진행했습니다."
+    ],
+    "comment": "지원자는 기획자의 요구를 파악하고 기술적 제약을 전달했으나, 갈등 지점이나 설득 방법, 결과에 대한 구체성이 부족하여 3점 앵커의 조건을 충족하지 못했다."
+   }
+  },
+  "ms": {
+   "evaluation": 3101,
+   "feedback": 1506,
+   "persona_friendly": 2024,
+   "persona_strict": 1570
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1124,
+    "completion_tokens": 170,
+    "total_tokens": 1294
+   },
+   "feedback": {
+    "prompt_tokens": 944,
+    "completion_tokens": 96,
+    "total_tokens": 1040
+   },
+   "persona_friendly": {
+    "prompt_tokens": 692,
+    "completion_tokens": 105,
+    "total_tokens": 797
+   },
+   "persona_strict": {
+    "prompt_tokens": 653,
+    "completion_tokens": 96,
+    "total_tokens": 749
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "갈등 지점이나 설득 방법에 대한 구체적인 설명이 부족하다.",
+    "결과에 대한 명확한 언급이 없어 협업의 성과가 모호하다."
+   ],
+   "guide": "다음 답변에서는 기획자의 요구와 기술적 제약 사이의 갈등 지점을 구체적으로 설명하고, 이를 어떻게 설득했는지에 대한 방법을 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "갈등 지점이나 설득 방법에 대해 좀 더 구체적으로 설명하면 좋겠어요.",
+     "결과에 대한 명확한 언급이 있으면 협업의 성과가 더 분명해질 것 같아요."
+    ],
+    "guide": "다음 답변에서는 기획자의 요구와 기술적 제약 사이의 갈등 지점을 구체적으로 설명하고, 이를 어떻게 설득했는지에 대한 방법을 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "갈등 지점이나 설득 방법에 대해 구체적으로 설명하지 않았습니다.",
+     "결과에 대한 명확한 언급이 없어 협업의 성과가 불분명합니다."
+    ],
+    "guide": "다음 답변에서는 기획자의 요구와 기술적 제약 사이의 갈등 지점을 구체적으로 설명하고, 이를 어떻게 설득했는지에 대해 방법을 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F08",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-co-3",
+  "answer_id": "ai-co-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "collaboration",
+    "score": 3,
+    "evidence": [
+     "기획자분이 추천 결과를 실시간으로 바꿔 달라고 하셨는데, 당시 구조로는 하루 한 번 배치만 가능했습니다.",
+     "제가 어떤 화면에서 실시간이 꼭 필요한지 여쭤봤고, ... 그래서 메인 화면만 한 시간 단위로 갱신하는 걸로 맞췄습니다.",
+     "기획자분도 그 정도면 괜찮다고 하셨습니다."
+    ],
+    "comment": "상대의 요구와 제약을 파악하고 조율한 경험이 잘 드러나지만, 갈등 지점이나 설득 방법이 구체적으로 설명되지 않아 3점에 해당한다. 결과는 명확하지만, 협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못한다."
+   }
+  },
+  "ms": {
+   "evaluation": 4046,
+   "feedback": 2155,
+   "persona_friendly": 2301,
+   "persona_strict": 2535
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1195,
+    "completion_tokens": 314,
+    "total_tokens": 1509
+   },
+   "feedback": {
+    "prompt_tokens": 1091,
+    "completion_tokens": 146,
+    "total_tokens": 1237
+   },
+   "persona_friendly": {
+    "prompt_tokens": 737,
+    "completion_tokens": 157,
+    "total_tokens": 894
+   },
+   "persona_strict": {
+    "prompt_tokens": 698,
+    "completion_tokens": 140,
+    "total_tokens": 838
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "기획자분이 추천 결과를 실시간으로 바꿔 달라고 하셨는데, 당시 구조로는 하루 한 번 배치만 가능했습니다.",
+     "point": "상대의 요구와 제약을 파악하고 조율한 경험이 잘 드러난다."
+    }
+   ],
+   "improvements": [
+    "갈등 지점이나 설득 방법이 구체적으로 설명되지 않았다.",
+    "협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못한다."
+   ],
+   "guide": "다음 답변에서는 갈등 지점에서 어떤 어려움이 있었는지, 이를 어떻게 설득했는지를 구체적으로 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"기획자분이 추천 결과를 실시간으로 바꿔 달라고 하셨는데, 당시 구조로는 하루 한 번 배치만 가능했습니다.\"라고 말씀하신 부분에서 상대의 요구와 제약을 잘 파악하고 조율한 경험이 잘 드러났어요."
+    ],
+    "improvements": [
+     "갈등 지점이나 설득 방법에 대해 구체적으로 설명하지 않으셨습니다.",
+     "협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못하는 것 같습니다."
+    ],
+    "guide": "다음 답변에서는 갈등 지점에서 어떤 어려움이 있었는지, 이를 어떻게 설득했는지를 구체적으로 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"기획자분이 추천 결과를 실시간으로 바꿔 달라고 하셨는데, 당시 구조로는 하루 한 번 배치만 가능했습니다.\" 상대의 요구와 제약을 파악하고 조율한 경험이 잘 드러납니다."
+    ],
+    "improvements": [
+     "갈등 지점이나 설득 방법이 구체적으로 설명되지 않았습니다.",
+     "협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못합니다."
+    ],
+    "guide": "다음 답변에서는 갈등 지점에서 어떤 어려움이 있었는지, 이를 어떻게 설득했는지를 구체적으로 설명해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F22",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-co-5",
+  "answer_id": "ai-co-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "collaboration",
+    "score": 5,
+    "evidence": [
+     "저는 지난 한 달 로그를 뽑아서 화면별 클릭 중 메인 화면이 80%라는 걸 보여 드리고, 메인만 한 시간 단위로 갱신하면 비용은 월 30만 원 늘지만 클릭의 대부분을 커버한다는 안을 냈습니다.",
+     "기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.",
+     "이후에는 요구사항을 받을 때 비용 추정표를 같이 쓰는 방식으로 바꿨습니다."
+    ],
+    "comment": "지원자는 기획팀의 요구와 기술 제약을 명확히 파악하고, 데이터를 기반으로 설득하여 합의에 이른 점에서 5점 앵커의 조건을 충족했다. 결과적으로 클릭률이 상승하고 이후 협업 방식 개선을 제시한 점도 긍정적이다."
+   }
+  },
+  "ms": {
+   "evaluation": 5242,
+   "feedback": 1464,
+   "persona_friendly": 1819,
+   "persona_strict": 1573
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1240,
+    "completion_tokens": 418,
+    "total_tokens": 1658
+   },
+   "feedback": {
+    "prompt_tokens": 1159,
+    "completion_tokens": 100,
+    "total_tokens": 1259
+   },
+   "persona_friendly": {
+    "prompt_tokens": 690,
+    "completion_tokens": 96,
+    "total_tokens": 786
+   },
+   "persona_strict": {
+    "prompt_tokens": 651,
+    "completion_tokens": 94,
+    "total_tokens": 745
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.",
+     "point": "구체적인 결과를 제시하여 협업의 성과를 명확히 보여주었다."
+    }
+   ],
+   "improvements": [],
+   "guide": "다음 답변에서는 기획팀과의 조율 과정에서 발생한 갈등 지점을 좀 더 구체적으로 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.\" 구체적인 결과를 제시하여 협업의 성과를 명확히 보여주셨습니다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서는 기획팀과의 조율 과정에서 발생한 갈등 지점을 좀 더 구체적으로 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.\" 구체적인 결과를 제시하여 협업의 성과를 명확히 보여주었다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서는 기획팀과의 조율 과정에서 발생한 갈등 지점을 좀 더 구체적으로 설명해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F48",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-pd-1",
+  "answer_id": "ds-pd-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "problem_definition",
+    "score": 1,
+    "evidence": [
+     "팀장님이 매출이 떨어진 원인을 분석해 달라고 하셔서",
+     "요청하신 대로 월별 매출 데이터를 뽑아 그래프로 정리해 드렸습니다."
+    ],
+    "comment": "지원자는 팀장님의 요청을 받아 월별 매출 데이터를 정리한 경험을 언급했으나, 문제를 정의하거나 가설을 수립하는 과정이 없어서 1점에 해당한다."
+   }
+  },
+  "ms": {
+   "evaluation": 2722,
+   "feedback": 1562,
+   "persona_friendly": 2159,
+   "persona_strict": 1401
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1151,
+    "completion_tokens": 183,
+    "total_tokens": 1334
+   },
+   "feedback": {
+    "prompt_tokens": 972,
+    "completion_tokens": 79,
+    "total_tokens": 1051
+   },
+   "persona_friendly": {
+    "prompt_tokens": 675,
+    "completion_tokens": 99,
+    "total_tokens": 774
+   },
+   "persona_strict": {
+    "prompt_tokens": 636,
+    "completion_tokens": 79,
+    "total_tokens": 715
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "문제를 정의하는 과정이 없었습니다.",
+    "가설 수립이 없었습니다."
+   ],
+   "guide": "다음 답변에서는 팀장님의 요청을 바탕으로 매출 감소의 원인을 분석하기 위해 어떤 문제를 정의하고, 이를 해결하기 위한 가설을 세웠는지 구체적으로 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "문제를 어떻게 정의했는지 설명해 주시면 좋을 것 같습니다.",
+     "가설을 어떻게 수립했는지에 대한 부분도 추가해 주시면 좋겠어요."
+    ],
+    "guide": "다음 답변에서는 팀장님의 요청을 바탕으로 매출 감소의 원인을 분석하기 위해 어떤 문제를 정의하고, 이를 해결하기 위한 가설을 세웠는지 구체적으로 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "문제를 정의하는 과정이 없었습니다.",
+     "가설 수립이 없었습니다."
+    ],
+    "guide": "다음 답변에서는 팀장님의 요청을 바탕으로 매출 감소의 원인을 분석하기 위해 본인이 어떻게 문제를 정의하고, 이를 해결하기 위한 가설을 세웠는지 구체적으로 설명하십시오.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F38",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-pd-3",
+  "answer_id": "ds-pd-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_definition",
+    "score": 3,
+    "evidence": [
+     "마케팅팀에서 고객이 왜 떠나는지 알고 싶다는 요청이 왔습니다.",
+     "제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고",
+     "배송 지연을 겪은 고객이 더 많이 이탈했을 거라는 가설을 세웠습니다."
+    ],
+    "comment": "지원자는 비즈니스 질문을 분석 가능한 문제로 바꾸고 가설을 세운 경험을 설명했으나, 성공 지표와 검증 방법이 명확하지 않아 3점에 해당한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3216,
+   "feedback": 1825,
+   "persona_friendly": 2690,
+   "persona_strict": 1965
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1197,
+    "completion_tokens": 265,
+    "total_tokens": 1462
+   },
+   "feedback": {
+    "prompt_tokens": 1047,
+    "completion_tokens": 140,
+    "total_tokens": 1187
+   },
+   "persona_friendly": {
+    "prompt_tokens": 732,
+    "completion_tokens": 140,
+    "total_tokens": 872
+   },
+   "persona_strict": {
+    "prompt_tokens": 693,
+    "completion_tokens": 134,
+    "total_tokens": 827
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고",
+     "point": "문제를 명확하게 정의하고 분석 목표로 바꾼 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "성공 지표와 검증 방법이 명확하지 않아 점수가 낮았습니다.",
+    "가설을 검증하기 위한 구체적인 방법이나 데이터 분석의 범위에 대한 설명이 부족했습니다."
+   ],
+   "guide": "다음 답변에서는 성공 지표를 명확히 설정하고, 가설 검증을 위한 구체적인 방법을 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고\" 문제를 명확하게 정의하고 분석 목표로 바꾼 점이 좋았습니다."
+    ],
+    "improvements": [
+     "성공 지표와 검증 방법이 명확하지 않아 점수가 낮았습니다.",
+     "가설을 검증하기 위한 구체적인 방법이나 데이터 분석의 범위에 대한 설명이 부족했습니다."
+    ],
+    "guide": "다음 답변에서는 성공 지표를 명확히 설정하고, 가설 검증을 위한 구체적인 방법을 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고\" 문제를 명확하게 정의하고 분석 목표로 바꾼 점이 좋습니다."
+    ],
+    "improvements": [
+     "성공 지표와 검증 방법이 명확하지 않아 점수가 낮았습니다.",
+     "가설을 검증하기 위한 구체적인 방법이나 데이터 분석의 범위에 대한 설명이 부족했습니다."
+    ],
+    "guide": "다음 답변에서는 성공 지표를 명확히 설정하고, 가설 검증을 위한 구체적인 방법을 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F01",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-pd-5",
+  "answer_id": "ds-pd-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_definition",
+    "score": 4,
+    "evidence": [
+     "마케팅팀에서 고객이 왜 떠나는지 알고 싶다는 요청이 왔는데 범위가 너무 넓었습니다.",
+     "문제를 90일 안에 재구매하지 않을 고객을 예측하고 그 요인을 찾는 것으로 정의했습니다.",
+     "성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다."
+    ],
+    "comment": "지원자는 모호한 비즈니스 요청을 명확한 분석 문제로 잘 정의하고, 성공 지표와 검증할 가설을 세웠습니다. 그러나 데이터 가용성 제약을 고려한 대안 제시가 있었으나, 이해관계자와의 합의 과정이 더 구체적으로 설명되었다면 5점으로 평가될 수 있었을 것입니다."
+   }
+  },
+  "ms": {
+   "evaluation": 5264,
+   "feedback": 2337,
+   "persona_friendly": 2642,
+   "persona_strict": 3142
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1289,
+    "completion_tokens": 419,
+    "total_tokens": 1708
+   },
+   "feedback": {
+    "prompt_tokens": 1224,
+    "completion_tokens": 200,
+    "total_tokens": 1424
+   },
+   "persona_friendly": {
+    "prompt_tokens": 792,
+    "completion_tokens": 201,
+    "total_tokens": 993
+   },
+   "persona_strict": {
+    "prompt_tokens": 753,
+    "completion_tokens": 195,
+    "total_tokens": 948
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다.",
+     "point": "구체적인 성공 지표와 검증 방법을 제시하여 분석의 명확성을 높였습니다."
+    }
+   ],
+   "improvements": [
+    "이해관계자와의 합의 과정이 더 구체적으로 설명되지 않아 5점으로 평가받지 못했습니다.",
+    "데이터 제약을 고려한 대안 제시가 있었으나, 그 과정이 더 상세하게 설명되면 좋았을 것입니다."
+   ],
+   "guide": "이해관계자와의 합의 과정을 구체적으로 설명하며, 어떤 방식으로 의견을 조율했는지 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다.\" 구체적인 성공 지표와 검증 방법을 제시하여 분석의 명확성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "이해관계자와의 합의 과정을 어떻게 진행했는지 좀 더 구체적으로 설명하면 좋을 것 같습니다.",
+     "데이터 제약을 고려한 대안 제시가 있었으나, 그 과정에 대해 좀 더 상세하게 설명하면 더욱 좋을 것 같습니다."
+    ],
+    "guide": "이해관계자와의 합의 과정을 구체적으로 설명하며, 어떤 방식으로 의견을 조율했는지 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다.\" 구체적인 성공 지표와 검증 방법을 제시하여 분석의 명확성을 높였습니다."
+    ],
+    "improvements": [
+     "이해관계자와의 합의 과정이 더 구체적으로 설명되지 않아 5점으로 평가받지 못했습니다.",
+     "데이터 제약을 고려한 대안 제시가 있었으나, 그 과정이 더 상세하게 설명되면 좋았을 것입니다."
+    ],
+    "guide": "이해관계자와의 합의 과정을 구체적으로 설명하며, 어떤 방식으로 의견을 조율했는지 추가해 보세요.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F42",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-da-1",
+  "answer_id": "ds-da-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_analysis",
+    "score": 2,
+    "evidence": [
+     "판다스와 SQL로 데이터를 뽑아서 분석했고, 시각화는 태블로로 했습니다.",
+     "푸시가 구매를 늘린다는 결론을 냈습니다."
+    ],
+    "comment": "지원자는 데이터 분석 도구를 사용한 경험을 언급했으나, 방법 선택 이유와 결론의 근거 및 한계에 대한 설명이 부족하여 3점 기준에는 미치지 못했다. 결론을 도출했지만 한계나 대안에 대한 언급이 없었다."
+   }
+  },
+  "ms": {
+   "evaluation": 3150,
+   "feedback": 2002,
+   "persona_friendly": 2014,
+   "persona_strict": 2120
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1184,
+    "completion_tokens": 198,
+    "total_tokens": 1382
+   },
+   "feedback": {
+    "prompt_tokens": 1011,
+    "completion_tokens": 149,
+    "total_tokens": 1160
+   },
+   "persona_friendly": {
+    "prompt_tokens": 740,
+    "completion_tokens": 160,
+    "total_tokens": 900
+   },
+   "persona_strict": {
+    "prompt_tokens": 701,
+    "completion_tokens": 142,
+    "total_tokens": 843
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "판다스와 SQL로 데이터를 뽑아서 분석했고, 시각화는 태블로로 했습니다.",
+     "point": "데이터 분석 도구를 명확히 언급하여 사용 경험을 보여주었습니다."
+    }
+   ],
+   "improvements": [
+    "상황과 과제에 대한 설명이 부족하여 전체적인 맥락이 부족합니다.",
+    "결론의 근거와 한계에 대한 언급이 없어 분석의 깊이가 떨어집니다."
+   ],
+   "guide": "다음 답변에서는 분석을 진행한 배경과 목표를 명확히 설명하고, 결론을 도출한 과정에서의 한계와 대안도 함께 언급해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"판다스와 SQL로 데이터를 뽑아서 분석했고, 시각화는 태블로로 했습니다.\"라고 말씀하신 부분에서 데이터 분석 도구를 명확히 언급하여 사용 경험을 잘 보여주셨습니다."
+    ],
+    "improvements": [
+     "상황과 과제에 대한 설명이 조금 부족하여 전체적인 맥락이 아쉬웠습니다.",
+     "결론의 근거와 한계에 대한 언급이 없어 분석의 깊이가 떨어지는 느낌이었습니다."
+    ],
+    "guide": "다음 답변에서는 분석을 진행한 배경과 목표를 명확히 설명하고, 결론을 도출한 과정에서의 한계와 대안도 함께 언급해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"판다스와 SQL로 데이터를 뽑아서 분석했고, 시각화는 태블로로 했습니다.\" 데이터 분석 도구를 명확히 언급하여 사용 경험을 보여주었습니다."
+    ],
+    "improvements": [
+     "상황과 과제에 대한 설명이 부족하여 전체적인 맥락이 부족합니다.",
+     "결론의 근거와 한계에 대한 언급이 없어 분석의 깊이가 떨어집니다."
+    ],
+    "guide": "다음 답변에서는 분석을 진행한 배경과 목표를 명확히 설명하고, 결론을 도출한 과정에서의 한계와 대안도 함께 언급해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F44",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-da-3",
+  "answer_id": "ds-da-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_analysis",
+    "score": 3,
+    "evidence": [
+     "앱 리뉴얼 전후로 평균 체류 시간이 달라졌는지 분석했습니다.",
+     "제가 먼저 체류 시간 분포를 그려 보니 오른쪽으로 꼬리가 길어서 평균 대신 중앙값을 봤고, 두 기간을 맨-휘트니 검정으로 비교했습니다.",
+     "리뉴얼 후 중앙값이 4분에서 5분으로 늘었고 차이가 유의해서, 리뉴얼이 체류 시간을 늘렸다고 보고했습니다."
+    ],
+    "comment": "지원자는 적절한 기법을 사용하고 결론을 설명했지만, 한계에 대한 언급이 부족하여 5점에는 미치지 못했다. 그러나 행동과 결과가 명확하게 드러나 3점 기준은 충족했다."
+   }
+  },
+  "ms": {
+   "evaluation": 4571,
+   "feedback": 1834,
+   "persona_friendly": 2534,
+   "persona_strict": 2003
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1226,
+    "completion_tokens": 309,
+    "total_tokens": 1535
+   },
+   "feedback": {
+    "prompt_tokens": 1103,
+    "completion_tokens": 142,
+    "total_tokens": 1245
+   },
+   "persona_friendly": {
+    "prompt_tokens": 733,
+    "completion_tokens": 162,
+    "total_tokens": 895
+   },
+   "persona_strict": {
+    "prompt_tokens": 694,
+    "completion_tokens": 135,
+    "total_tokens": 829
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "앱 리뉴얼 전후로 평균 체류 시간이 달라졌는지 분석했습니다.",
+     "point": "상황을 명확히 제시하여 분석의 배경을 잘 설명했습니다."
+    }
+   ],
+   "improvements": [
+    "한계에 대한 언급이 부족하여 결론의 신뢰성을 높이지 못했습니다.",
+    "결과 해석에서 신뢰 수준을 정량적으로 제시하지 않아 5점 기준에 미치지 못했습니다."
+   ],
+   "guide": "다음 답변에서는 분석 결과의 신뢰성을 높이기 위해, 리뉴얼의 효과에 대한 신뢰 수준을 수치로 제시해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"앱 리뉴얼 전후로 평균 체류 시간이 달라졌는지 분석했습니다.\"라고 말씀하신 부분에서 상황을 명확히 제시하여 분석의 배경을 잘 설명하신 점이 좋았습니다."
+    ],
+    "improvements": [
+     "한계에 대한 언급이 부족하여 결론의 신뢰성을 높이지 못한 점이 아쉬웠습니다.",
+     "결과 해석에서 신뢰 수준을 정량적으로 제시하지 않아 5점 기준에 미치지 못한 부분이 있었습니다."
+    ],
+    "guide": "다음 답변에서는 분석 결과의 신뢰성을 높이기 위해, 리뉴얼의 효과에 대한 신뢰 수준을 수치로 제시해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"앱 리뉴얼 전후로 평균 체류 시간이 달라졌는지 분석했습니다.\" 상황을 명확히 제시하여 분석의 배경을 잘 설명했습니다."
+    ],
+    "improvements": [
+     "한계에 대한 언급이 부족하여 결론의 신뢰성을 높이지 못했습니다.",
+     "결과 해석에서 신뢰 수준을 정량적으로 제시하지 않아 5점 기준에 미치지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 분석 결과의 신뢰성을 높이기 위해, 리뉴얼의 효과에 대한 신뢰 수준을 수치로 제시해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F28",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-da-5",
+  "answer_id": "ds-da-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_analysis",
+    "score": 4,
+    "evidence": [
+     "세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.",
+     "중앙값이 4분에서 5분으로 늘었고 부트스트랩 95% 신뢰구간은 0.6분에서 1.4분이었습니다.",
+     "리뉴얼 효과가 약 0.7분이고 계절 효과를 완전히 분리하지는 못했다고 한계를 적고, 다음 개편부터는 A/B 테스트로 확인하자고 제안했습니다."
+    ],
+    "comment": "지원자는 적절한 기법을 사용하고 결과를 설명했으며, 한계도 언급했지만, 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했다. 그러나 행동과 결과가 명확하게 드러나 4점을 부여했다."
+   }
+  },
+  "ms": {
+   "evaluation": 5368,
+   "feedback": 4213,
+   "persona_friendly": 2555,
+   "persona_strict": 2505
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1355,
+    "completion_tokens": 362,
+    "total_tokens": 1717
+   },
+   "feedback": {
+    "prompt_tokens": 1260,
+    "completion_tokens": 313,
+    "total_tokens": 1573
+   },
+   "persona_friendly": {
+    "prompt_tokens": 766,
+    "completion_tokens": 169,
+    "total_tokens": 935
+   },
+   "persona_strict": {
+    "prompt_tokens": 727,
+    "completion_tokens": 168,
+    "total_tokens": 895
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.",
+     "point": "데이터 품질 점검을 통해 분석의 신뢰성을 높인 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "결론의 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했습니다.",
+    "한계 언급이 있었지만, 더 구체적인 수치나 예시가 추가되면 좋았을 것입니다."
+   ],
+   "guide": "다음 답변에서는 신뢰 수준을 정량적으로 제시하는 방법을 고민해 보세요. 예를 들어, 신뢰구간의 해석이나 추가적인 통계적 검증 방법을 언급할 수 있습니다.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.\" 데이터 품질 점검을 통해 분석의 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "결론의 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했습니다.",
+     "한계 언급이 있었지만, 더 구체적인 수치나 예시가 추가되면 좋았을 것입니다."
+    ],
+    "guide": "다음 답변에서는 신뢰 수준을 정량적으로 제시하는 방법을 고민해 보세요. 예를 들어, 신뢰구간의 해석이나 추가적인 통계적 검증 방법을 언급할 수 있습니다.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.\" 데이터 품질 점검을 통해 분석의 신뢰성을 높인 점이 확인됩니다."
+    ],
+    "improvements": [
+     "결론의 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했습니다.",
+     "한계 언급이 있었지만, 더 구체적인 수치나 예시가 추가되면 좋았을 것입니다."
+    ],
+    "guide": "다음 답변에서는 신뢰 수준을 정량적으로 제시하는 방법을 고민해야 합니다. 예를 들어, 신뢰구간의 해석이나 추가적인 통계적 검증 방법을 언급할 수 있습니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F33",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-mv-1",
+  "answer_id": "ds-mv-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "modeling_validation",
+    "score": 1,
+    "evidence": [
+     "XGBoost를 많이 쓰니까 저도 XGBoost를 썼습니다.",
+     "성능은 괜찮게 나왔던 것 같습니다."
+    ],
+    "comment": "지원자는 XGBoost를 선택한 이유를 설명하지 않았고, 검증 방법이나 성능 평가 지표에 대한 언급이 없어 1점 앵커의 조건을 충족했다. 결과에 대한 구체적인 설명도 부족하다."
+   }
+  },
+  "ms": {
+   "evaluation": 2241,
+   "feedback": 1481,
+   "persona_friendly": 1419,
+   "persona_strict": 1507
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1135,
+    "completion_tokens": 147,
+    "total_tokens": 1282
+   },
+   "feedback": {
+    "prompt_tokens": 949,
+    "completion_tokens": 81,
+    "total_tokens": 1030
+   },
+   "persona_friendly": {
+    "prompt_tokens": 677,
+    "completion_tokens": 83,
+    "total_tokens": 760
+   },
+   "persona_strict": {
+    "prompt_tokens": 638,
+    "completion_tokens": 80,
+    "total_tokens": 718
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "모델 선택 이유를 구체적으로 설명하지 않았습니다.",
+    "검증 방법이나 성능 평가 지표에 대한 언급이 없었습니다."
+   ],
+   "guide": "다음 답변에서는 XGBoost를 선택한 이유와 함께, 모델의 성능을 어떻게 검증했는지 구체적인 방법을 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "모델 선택 이유를 구체적으로 설명하지 않으셨습니다.",
+     "검증 방법이나 성능 평가 지표에 대한 언급이 없었습니다."
+    ],
+    "guide": "다음 답변에서는 XGBoost를 선택한 이유와 함께, 모델의 성능을 어떻게 검증했는지 구체적인 방법을 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "모델 선택 이유를 구체적으로 설명하지 않았습니다.",
+     "검증 방법이나 성능 평가 지표에 대한 언급이 없었습니다."
+    ],
+    "guide": "다음 답변에서는 XGBoost를 선택한 이유와 함께, 모델의 성능을 어떻게 검증했는지 구체적인 방법을 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F49",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-mv-3",
+  "answer_id": "ds-mv-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "modeling_validation",
+    "score": 3,
+    "evidence": [
+     "저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.",
+     "XGBoost가 15%로 더 나았습니다."
+    ],
+    "comment": "지원자는 MAPE 지표를 선택하고 교차검증을 실시한 점에서 3점 앵커의 조건을 충족하지만, 오류 분석이나 누수 점검에 대한 언급이 없어 3점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 2965,
+   "feedback": 2293,
+   "persona_friendly": 2551,
+   "persona_strict": 2218
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1196,
+    "completion_tokens": 219,
+    "total_tokens": 1415
+   },
+   "feedback": {
+    "prompt_tokens": 1034,
+    "completion_tokens": 152,
+    "total_tokens": 1186
+   },
+   "persona_friendly": {
+    "prompt_tokens": 744,
+    "completion_tokens": 162,
+    "total_tokens": 906
+   },
+   "persona_strict": {
+    "prompt_tokens": 705,
+    "completion_tokens": 143,
+    "total_tokens": 848
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.",
+     "point": "지표 선택과 교차검증을 통해 모델의 신뢰성을 높이려는 노력이 잘 드러납니다."
+    }
+   ],
+   "improvements": [
+    "오류 분석이나 누수 점검에 대한 언급이 부족합니다.",
+    "모델의 한계나 운영 중 성능 변화를 확인하는 계획이 필요합니다."
+   ],
+   "guide": "다음 답변에서는 모델의 한계나 오류 분석 결과를 구체적으로 언급해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.\"라고 말씀하신 부분에서 지표 선택과 교차검증을 통해 모델의 신뢰성을 높이려는 노력이 잘 드러났습니다."
+    ],
+    "improvements": [
+     "오류 분석이나 누수 점검에 대한 언급이 부족하셨습니다.",
+     "모델의 한계나 운영 중 성능 변화를 확인하는 계획이 필요하다고 생각합니다."
+    ],
+    "guide": "다음 답변에서는 모델의 한계나 오류 분석 결과를 구체적으로 언급해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.\" 지표 선택과 교차검증을 통해 모델의 신뢰성을 높이려는 노력이 확인됩니다."
+    ],
+    "improvements": [
+     "오류 분석이나 누수 점검에 대한 언급이 부족합니다.",
+     "모델의 한계나 운영 중 성능 변화를 확인하는 계획이 필요합니다."
+    ],
+    "guide": "다음 답변에서는 모델의 한계나 오류 분석 결과를 구체적으로 언급해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F29",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-mv-5",
+  "answer_id": "ds-mv-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "modeling_validation",
+    "score": 4,
+    "evidence": [
+     "MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.",
+     "오차를 제품별로 보니 신제품은 이력이 없어 오차가 커서, 신제품은 유사 제품 평균으로 따로 예측하도록 나눴고 이 한계를 보고서에 적었습니다.",
+     "운영에서는 주간 MAPE가 20%를 넘으면 재학습하도록 모니터링 기준을 정했습니다."
+    ],
+    "comment": "지원자는 모델 선택 이유와 성능 평가 지표를 적절히 설명했으며, 교차검증과 오류 분석을 통해 모델의 한계를 인지하고 개선 방안을 제시했습니다. 그러나 누수 방지와 운영 중 성능 변화 확인 계획이 다소 부족하여 5점에는 미치지 못했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4785,
+   "feedback": 2562,
+   "persona_friendly": 3055,
+   "persona_strict": 2287
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1337,
+    "completion_tokens": 362,
+    "total_tokens": 1699
+   },
+   "feedback": {
+    "prompt_tokens": 1266,
+    "completion_tokens": 177,
+    "total_tokens": 1443
+   },
+   "persona_friendly": {
+    "prompt_tokens": 768,
+    "completion_tokens": 191,
+    "total_tokens": 959
+   },
+   "persona_strict": {
+    "prompt_tokens": 729,
+    "completion_tokens": 170,
+    "total_tokens": 899
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.",
+     "point": "모델 선택 이유와 성능 평가 지표를 적절히 설명하여 신뢰성을 높였습니다."
+    }
+   ],
+   "improvements": [
+    "누수 방지에 대한 구체적인 설명이 부족했습니다.",
+    "운영 중 성능 변화 확인 계획이 다소 부족하여 5점에는 미치지 못했습니다."
+   ],
+   "guide": "다음 답변에서는 누수 방지 방법을 더 구체적으로 설명하고, 운영 중 성능 변화를 어떻게 모니터링할 것인지에 대한 계획을 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.\"라고 말씀하신 부분에서 모델 선택 이유와 성능 평가 지표를 적절히 설명하여 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "누수 방지에 대한 구체적인 설명이 조금 부족했던 것 같습니다.",
+     "운영 중 성능 변화 확인 계획이 다소 부족하여 5점에는 미치지 못한 것 같아요."
+    ],
+    "guide": "다음 답변에서는 누수 방지 방법을 더 구체적으로 설명하고, 운영 중 성능 변화를 어떻게 모니터링할 것인지에 대한 계획을 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.\" 모델 선택 이유와 성능 평가 지표를 적절히 설명하여 신뢰성을 높였습니다."
+    ],
+    "improvements": [
+     "누수 방지에 대한 구체적인 설명이 부족했습니다.",
+     "운영 중 성능 변화 확인 계획이 다소 부족하여 5점에는 미치지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 누수 방지 방법을 더 구체적으로 설명하고, 운영 중 성능 변화를 어떻게 모니터링할 것인지에 대한 계획을 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F10",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-cm-1",
+  "answer_id": "ds-cm-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "communication",
+    "score": 2,
+    "evidence": [
+     "이탈 예측 모델 결과를 영업팀에 공유했습니다.",
+     "AUC 0.82, 정밀도 0.7, 재현율 0.65와 주요 변수의 SHAP 값 표를 정리해서 메일로 보냈습니다."
+    ],
+    "comment": "지원자는 분석 결과를 전달했으나, 청자의 수준에 맞춘 요약이나 시각화, 결론 및 권고가 부족하여 의사결정과의 연결이 약하다. 따라서 3점 앵커의 조건을 일부 충족하지만, 결과가 의사결정에 반영된 사례가 없어 2점을 부여한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3298,
+   "feedback": 1659,
+   "persona_friendly": 1656,
+   "persona_strict": 1759
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1148,
+    "completion_tokens": 239,
+    "total_tokens": 1387
+   },
+   "feedback": {
+    "prompt_tokens": 1010,
+    "completion_tokens": 92,
+    "total_tokens": 1102
+   },
+   "persona_friendly": {
+    "prompt_tokens": 688,
+    "completion_tokens": 94,
+    "total_tokens": 782
+   },
+   "persona_strict": {
+    "prompt_tokens": 649,
+    "completion_tokens": 91,
+    "total_tokens": 740
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "청자의 수준에 맞춘 요약이나 시각화가 부족하다.",
+    "결론 및 권고가 없어 의사결정과의 연결이 약하다."
+   ],
+   "guide": "다음 답변에서는 분석 결과를 비전문가가 이해할 수 있도록 요약하고, 그 결과가 어떻게 의사결정에 영향을 미쳤는지를 구체적으로 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "청자의 수준에 맞춘 요약이나 시각화가 부족했어요.",
+     "결론 및 권고가 없어 의사결정과의 연결이 약했어요."
+    ],
+    "guide": "다음 답변에서는 분석 결과를 비전문가가 이해할 수 있도록 요약하고, 그 결과가 어떻게 의사결정에 영향을 미쳤는지를 구체적으로 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "청자의 수준에 맞춘 요약이나 시각화가 부족합니다.",
+     "결론 및 권고가 없어 의사결정과의 연결이 약합니다."
+    ],
+    "guide": "다음 답변에서는 분석 결과를 비전문가가 이해할 수 있도록 요약하고, 그 결과가 어떻게 의사결정에 영향을 미쳤는지를 구체적으로 설명해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F50",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-cm-3",
+  "answer_id": "ds-cm-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "communication",
+    "score": 4,
+    "evidence": [
+     "이탈 예측 결과를 영업팀에 발표했습니다.",
+     "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.",
+     "발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
+    ],
+    "comment": "지원자는 청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달했으며, 결과적으로 영업팀의 긍정적인 반응을 이끌어냈다. 그러나 의사결정에 직접적으로 연결된 결과는 부족하여 5점에는 미치지 못한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3390,
+   "feedback": 2402,
+   "persona_friendly": 2653,
+   "persona_strict": 4033
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1183,
+    "completion_tokens": 258,
+    "total_tokens": 1441
+   },
+   "feedback": {
+    "prompt_tokens": 1050,
+    "completion_tokens": 169,
+    "total_tokens": 1219
+   },
+   "persona_friendly": {
+    "prompt_tokens": 761,
+    "completion_tokens": 174,
+    "total_tokens": 935
+   },
+   "persona_strict": {
+    "prompt_tokens": 722,
+    "completion_tokens": 163,
+    "total_tokens": 885
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.",
+     "point": "청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달한 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "의사결정에 직접적으로 연결된 결과가 부족했습니다.",
+    "발표 후 영업팀의 반응 외에, 이 결과가 실제로 어떤 의사결정에 반영되었는지 구체적인 사례가 필요했습니다."
+   ],
+   "guide": "다음 답변에서는 이탈 예측 결과가 영업팀의 특정 전략이나 행동에 어떻게 영향을 미쳤는지를 구체적으로 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.\"라고 말씀하신 부분에서 청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "의사결정에 직접적으로 연결된 결과가 부족했습니다.",
+     "발표 후 영업팀의 반응 외에, 이 결과가 실제로 어떤 의사결정에 반영되었는지 구체적인 사례가 필요했습니다."
+    ],
+    "guide": "다음 답변에서는 이탈 예측 결과가 영업팀의 특정 전략이나 행동에 어떻게 영향을 미쳤는지를 구체적으로 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.\" 청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달한 점이 확인됩니다."
+    ],
+    "improvements": [
+     "의사결정에 직접적으로 연결된 결과가 부족합니다.",
+     "발표 후 영업팀의 반응 외에, 이 결과가 실제로 어떤 의사결정에 반영되었는지 구체적인 사례가 필요합니다."
+    ],
+    "guide": "다음 답변에서는 이탈 예측 결과가 영업팀의 특정 전략이나 행동에 어떻게 영향을 미쳤는지를 구체적으로 설명해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F23",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-cm-5",
+  "answer_id": "ds-cm-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "communication",
+    "score": 4,
+    "evidence": [
+     "영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.",
+     "발표 중에 모델이 틀리면 어떻게 하냐는 질문이 나와서, 지난 분기 데이터로 상위 200명 중 실제 이탈이 62%였다는 검증 결과로 답했습니다.",
+     "그 결과 다음 달부터 영업팀이 상위 고객 전담 관리를 시작했고, 해당 고객의 이탈률이 석 달 뒤 62%에서 48%로 줄었습니다."
+    ],
+    "comment": "지원자는 청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 제시했으며, 질문에 대한 근거도 제공했습니다. 그러나 의사결정에 반영된 결과가 구체적으로 언급되었으나, 청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 5915,
+   "feedback": 2762,
+   "persona_friendly": 2329,
+   "persona_strict": 3538
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1272,
+    "completion_tokens": 470,
+    "total_tokens": 1742
+   },
+   "feedback": {
+    "prompt_tokens": 1242,
+    "completion_tokens": 199,
+    "total_tokens": 1441
+   },
+   "persona_friendly": {
+    "prompt_tokens": 791,
+    "completion_tokens": 203,
+    "total_tokens": 994
+   },
+   "persona_strict": {
+    "prompt_tokens": 752,
+    "completion_tokens": 191,
+    "total_tokens": 943
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.",
+     "point": "청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 제시한 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다.",
+    "의사결정에 반영된 결과를 더 구체적으로 언급할 필요가 있습니다."
+   ],
+   "guide": "다음 답변에서는 영업팀과 임원진에게 각각 어떤 방식으로 메시지를 달리했는지 구체적인 예를 추가해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.\" 청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 제시한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "청자님이 청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다.",
+     "의사결정에 반영된 결과를 더 구체적으로 언급할 필요가 있습니다."
+    ],
+    "guide": "다음 답변에서는 영업팀과 임원진에게 각각 어떤 방식으로 메시지를 달리했는지 구체적인 예를 추가해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.\" 청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 제시한 점이 확인됩니다."
+    ],
+    "improvements": [
+     "청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다.",
+     "의사결정에 반영된 결과를 더 구체적으로 언급할 필요가 있습니다."
+    ],
+    "guide": "다음 답변에서는 영업팀과 임원진에게 각각 어떻게 메시지를 달리했는지 구체적인 예를 추가해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F24",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-bi-1",
+  "answer_id": "ds-bi-1",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "business_impact",
+    "score": 1,
+    "evidence": [
+     "정확도가 92%까지 나왔습니다.",
+     "성능이 좋아서 회사에도 도움이 많이 됐을 거라고 생각합니다."
+    ],
+    "comment": "지원자는 모델의 정확도에 대해서만 언급하고, 이를 통해 실제 성과로 이어졌다는 구체적인 측정이나 결과를 제시하지 못했다. 따라서 1점 앵커의 조건을 충족한다."
+   }
+  },
+  "ms": {
+   "evaluation": 2584,
+   "feedback": 1522,
+   "persona_friendly": 1883,
+   "persona_strict": 1722
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1107,
+    "completion_tokens": 148,
+    "total_tokens": 1255
+   },
+   "feedback": {
+    "prompt_tokens": 927,
+    "completion_tokens": 92,
+    "total_tokens": 1019
+   },
+   "persona_friendly": {
+    "prompt_tokens": 688,
+    "completion_tokens": 113,
+    "total_tokens": 801
+   },
+   "persona_strict": {
+    "prompt_tokens": 649,
+    "completion_tokens": 106,
+    "total_tokens": 755
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [],
+   "improvements": [
+    "상황과 과제를 구체적으로 설명하지 않아 전체 맥락이 부족하다.",
+    "모델의 성과를 정량적으로 측정한 결과나 구체적인 기여를 제시하지 못했다."
+   ],
+   "guide": "다음 답변에서는 모델을 통해 달성한 구체적인 성과 지표와 그 측정 방법을 명확히 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [],
+    "improvements": [
+     "상황과 과제를 어떻게 구체적으로 설명했는지에 대한 부분이 부족해 전체 맥락이 조금 아쉬웠습니다.",
+     "모델의 성과를 어떻게 정량적으로 측정했는지, 그리고 본인이 어떤 구체적인 기여를 했는지에 대한 설명이 필요했습니다."
+    ],
+    "guide": "다음 답변에서는 모델을 통해 달성한 구체적인 성과 지표와 그 측정 방법을 명확히 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [],
+    "improvements": [
+     "상황과 과제를 어떻게 설명했는지 구체적으로 제시하지 않아 전체 맥락이 부족합니다.",
+     "모델의 성과를 어떻게 정량적으로 측정했는지, 구체적인 기여를 제시하지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 모델을 통해 달성한 구체적인 성과 지표와 그 측정 방법을 어떻게 명확히 설명할 수 있는지 고민해 보세요.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F06",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-bi-3",
+  "answer_id": "ds-bi-3",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "business_impact",
+    "score": 2,
+    "evidence": [
+     "목표는 결제 전환율을 올리는 거였고",
+     "제가 모델이 고른 고객에게 쿠폰이 나가도록 마케팅팀과 연결했습니다.",
+     "쿠폰을 보낸 뒤 매출이 꽤 늘었던 걸로 알고 있고, 전환율이 대략 2%p 정도 오른 것 같다고 추정했습니다."
+    ],
+    "comment": "지원자는 목표 지표를 정의하고 쿠폰을 통해 매출 증가를 언급했으나, 전환율 개선을 추정으로만 말해 측정이 부족했다. 따라서 3점 앵커의 조건을 일부 충족했지만, 정량적 측정이 결여되어 2점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3831,
+   "feedback": 1972,
+   "persona_friendly": 2136,
+   "persona_strict": 2122
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1172,
+    "completion_tokens": 257,
+    "total_tokens": 1429
+   },
+   "feedback": {
+    "prompt_tokens": 1058,
+    "completion_tokens": 142,
+    "total_tokens": 1200
+   },
+   "persona_friendly": {
+    "prompt_tokens": 733,
+    "completion_tokens": 140,
+    "total_tokens": 873
+   },
+   "persona_strict": {
+    "prompt_tokens": 694,
+    "completion_tokens": 135,
+    "total_tokens": 829
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "목표는 결제 전환율을 올리는 거였고",
+     "point": "목표 지표를 명확히 정의하여 성과를 연결하려는 노력이 좋았습니다."
+    }
+   ],
+   "improvements": [
+    "전환율 개선을 추정으로만 언급하여 정량적 측정이 부족했습니다.",
+    "결과에 대한 구체적인 수치나 비교가 없어 성과의 명확성이 떨어졌습니다."
+   ],
+   "guide": "다음 답변에서는 쿠폰 발송 전후의 전환율을 구체적인 수치로 제시하고, 매출 증가의 기여도를 명확히 설명해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"목표는 결제 전환율을 올리는 거였고\" 목표 지표를 명확히 정의하여 성과를 연결하려는 노력이 좋았습니다."
+    ],
+    "improvements": [
+     "전환율 개선을 추정으로만 언급하여 정량적 측정이 부족했습니다.",
+     "결과에 대한 구체적인 수치나 비교가 없어 성과의 명확성이 떨어졌습니다."
+    ],
+    "guide": "다음 답변에서는 쿠폰 발송 전후의 전환율을 구체적인 수치로 제시하고, 매출 증가의 기여도를 명확히 설명해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"목표는 결제 전환율을 올리는 거였고\" 목표 지표를 명확히 정의하여 성과를 연결하려는 노력이 확인됩니다."
+    ],
+    "improvements": [
+     "전환율 개선을 추정으로만 언급하여 정량적 측정이 부족합니다.",
+     "결과에 대한 구체적인 수치나 비교가 없어 성과의 명확성이 떨어집니다."
+    ],
+    "guide": "다음 답변에서는 쿠폰 발송 전후의 전환율을 구체적인 수치로 제시하고, 매출 증가의 기여도를 명확히 설명해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F36",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-bi-5",
+  "answer_id": "ds-bi-5",
+  "kind": "single",
+  "previous_answer_id": null,
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "business_impact",
+    "score": 5,
+    "evidence": [
+     "목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.",
+     "효과를 재려고 대상 고객을 무작위로 반씩 나눠 4주 동안 A/B 테스트를 했고",
+     "모델이 고른 그룹의 전환율이 8.1%로 무작위 발송 그룹 6.4%보다 1.7%p 높았고 차이는 유의했습니다."
+    ],
+    "comment": "지원자는 목표 지표를 명확히 정의하고 A/B 테스트를 통해 개선 효과를 정량적으로 측정했습니다. 그러나 모델의 기여분을 명확히 구분했지만, 가격 인하 이벤트의 영향을 언급하며 한계도 설명했으므로 5점 기준을 충족했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4550,
+   "feedback": 1631,
+   "persona_friendly": 1658,
+   "persona_strict": 1731
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1277,
+    "completion_tokens": 333,
+    "total_tokens": 1610
+   },
+   "feedback": {
+    "prompt_tokens": 1183,
+    "completion_tokens": 102,
+    "total_tokens": 1285
+   },
+   "persona_friendly": {
+    "prompt_tokens": 691,
+    "completion_tokens": 96,
+    "total_tokens": 787
+   },
+   "persona_strict": {
+    "prompt_tokens": 652,
+    "completion_tokens": 95,
+    "total_tokens": 747
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.",
+     "point": "목표 지표를 명확히 정의한 점이 좋습니다."
+    }
+   ],
+   "improvements": [],
+   "guide": "다음 답변에서는 모델의 기여분을 더욱 명확히 구분하기 위해, 가격 인하 이벤트의 영향을 최소화한 추가 분석 결과를 제시해 보세요.",
+   "comparison": null
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.\" 목표 지표를 명확히 정의한 점이 좋습니다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서는 모델의 기여분을 더욱 명확히 구분하기 위해, 가격 인하 이벤트의 영향을 최소화한 추가 분석 결과를 제시해 보세요.",
+    "comparison": null
+   },
+   "strict": {
+    "strengths": [
+     "\"목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.\" 목표 지표를 명확히 정의한 점이 확인됩니다."
+    ],
+    "improvements": [],
+    "guide": "다음 답변에서는 모델의 기여분을 더욱 명확히 구분하기 위해, 가격 인하 이벤트의 영향을 최소화한 추가 분석 결과를 제시해야 합니다.",
+    "comparison": null
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": null,
+  "label": "F09",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-ps-1>3",
+  "answer_id": "ai-ps-3",
+  "kind": "retry",
+  "previous_answer_id": "ai-ps-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_solving",
+    "score": 3,
+    "evidence": [
+     "추천 API 응답이 평소보다 두 배 정도 느려졌습니다.",
+     "제가 먼저 트래픽 문제인지 모델 문제인지 나눠 봤는데, 트래픽은 평소와 같았습니다. 그래서 모델 로딩 쪽을 의심했고, 요청마다 모델을 다시 불러오는 코드를 찾아서 한 번만 불러오도록 고쳤습니다.",
+     "그 뒤로는 느려지는 문제가 없어졌습니다."
+    ],
+    "comment": "지원자는 문제의 증상을 명확히 구분하고 원인을 파악하여 해결책을 제시했지만, 가설 검증을 위한 데이터나 로그 분석이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과는 언급했으나 구체적인 수치나 재발 방지 조치가 없어 3점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 4018,
+   "feedback": 2716,
+   "persona_friendly": 2549,
+   "persona_strict": 2151
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1181,
+    "completion_tokens": 310,
+    "total_tokens": 1491
+   },
+   "feedback": {
+    "prompt_tokens": 1192,
+    "completion_tokens": 159,
+    "total_tokens": 1351
+   },
+   "persona_friendly": {
+    "prompt_tokens": 751,
+    "completion_tokens": 165,
+    "total_tokens": 916
+   },
+   "persona_strict": {
+    "prompt_tokens": 712,
+    "completion_tokens": 152,
+    "total_tokens": 864
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "추천 API 응답이 평소보다 두 배 정도 느려졌습니다.",
+     "point": "문제의 증상을 명확히 구분하여 설명한 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "원인 가설을 검증하기 위한 데이터나 로그 분석이 부족했습니다.",
+    "해결 전후의 구체적인 수치나 재발 방지 조치가 언급되지 않았습니다."
+   ],
+   "guide": "다음 답변에서는 문제의 원인을 파악한 후, 이를 바탕으로 세운 가설을 검증하기 위해 어떤 데이터를 분석했는지 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도에서 결과를 언급하지 않았던 점이 개선되어 결과를 포함하게 되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"추천 API 응답이 평소보다 두 배 정도 느려졌습니다.\" 문제의 증상을 명확히 구분하여 설명한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "원인 가설을 검증하기 위한 데이터나 로그 분석이 부족했던 것 같습니다.",
+     "해결 전후의 구체적인 수치나 재발 방지 조치가 언급되지 않았던 점이 아쉬웠습니다."
+    ],
+    "guide": "다음 답변에서는 문제의 원인을 파악한 후, 이를 바탕으로 세운 가설을 검증하기 위해 어떤 데이터를 분석했는지 구체적으로 설명해 보세요.",
+    "comparison": "이전 시도에서 결과를 언급하지 않았던 점이 개선되어 결과를 포함하게 되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"추천 API 응답이 평소보다 두 배 정도 느려졌습니다.\" 문제의 증상을 명확히 구분하여 설명한 점이 확인됩니다."
+    ],
+    "improvements": [
+     "원인 가설을 검증하기 위한 데이터나 로그 분석이 부족했습니다.",
+     "해결 전후의 구체적인 수치나 재발 방지 조치가 언급되지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 문제의 원인을 파악한 후, 이를 바탕으로 세운 가설을 검증하기 위해 어떤 데이터를 분석했는지 구체적으로 설명해야 합니다.",
+    "comparison": "이전 시도에서 결과를 언급하지 않았던 점이 개선되어 결과를 포함하게 되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 2,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F15",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-ps-3>5",
+  "answer_id": "ai-ps-5",
+  "kind": "retry",
+  "previous_answer_id": "ai-ps-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_solving",
+    "score": 5,
+    "evidence": [
+     "추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.",
+     "저는 증상이 피크 시간에만 나온다는 걸 대시보드로 확인하고, 트래픽 증가, 모델 크기, 피처 조회 세 가지 가설을 세웠습니다.",
+     "적용 후 p95가 110ms로 돌아왔고, 이후 p95가 200ms를 넘으면 알림이 가도록 모니터링 기준을 추가했습니다."
+    ],
+    "comment": "지원자는 문제의 증상과 원인을 명확히 구분하고, 가설을 세워 검증한 후 해결책을 제시했습니다. 결과적으로 성능이 개선되었고, 재발 방지를 위한 모니터링 기준도 설정하여 5점 기준을 충족했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 3949,
+   "feedback": 2400,
+   "persona_friendly": 3159,
+   "persona_strict": 2192
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1253,
+    "completion_tokens": 334,
+    "total_tokens": 1587
+   },
+   "feedback": {
+    "prompt_tokens": 1257,
+    "completion_tokens": 187,
+    "total_tokens": 1444
+   },
+   "persona_friendly": {
+    "prompt_tokens": 779,
+    "completion_tokens": 193,
+    "total_tokens": 972
+   },
+   "persona_strict": {
+    "prompt_tokens": 740,
+    "completion_tokens": 159,
+    "total_tokens": 899
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.",
+     "point": "문제의 증상과 원인을 명확히 구분하여 설명했습니다."
+    }
+   ],
+   "improvements": [
+    "가설을 세운 후 검증 과정에서 수집한 데이터나 로그를 구체적으로 언급하면 더욱 설득력 있는 답변이 될 것입니다.",
+    "해결 전후의 성과를 수치로 제시하는 부분에서 좀 더 구체적인 수치를 추가하면 좋겠습니다."
+   ],
+   "guide": "다음 답변에서는 문제 해결 과정에서 수집한 데이터나 로그를 구체적으로 언급하고, 해결 전후의 성과를 수치로 제시해 보세요.",
+   "comparison": "이전 시도에서는 과제가 부족했으나, 이번에는 과제를 명확히 언급하여 STAR 요소가 개선되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.\"라고 말씀하시며 문제의 증상과 원인을 명확히 구분하여 설명한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "가설을 세운 후 검증 과정에서 수집한 데이터나 로그를 구체적으로 언급하면 더욱 설득력 있는 답변이 될 것입니다.",
+     "해결 전후의 성과를 수치로 제시하는 부분에서 좀 더 구체적인 수치를 추가하면 좋겠습니다."
+    ],
+    "guide": "다음 답변에서는 문제 해결 과정에서 수집한 데이터나 로그를 구체적으로 언급하고, 해결 전후의 성과를 수치로 제시해 보세요.",
+    "comparison": "이전 시도에서는 과제가 부족했으나, 이번에는 과제를 명확히 언급하여 STAR 요소가 개선되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"추천 API의 p95 지연이 120ms에서 300ms로 올라갔습니다.\" 문제의 증상과 원인을 명확히 구분하여 설명했습니다."
+    ],
+    "improvements": [
+     "가설을 세운 후 검증 과정에서 수집한 데이터나 로그를 구체적으로 언급해야 합니다.",
+     "해결 전후의 성과를 수치로 제시해야 합니다."
+    ],
+    "guide": "다음 답변에서는 문제 해결 과정에서 수집한 데이터나 로그를 구체적으로 언급하고, 해결 전후의 성과를 수치로 제시해야 합니다.",
+    "comparison": "이전 시도에서는 과제가 부족했으나, 이번에는 과제를 명확히 언급하여 STAR 요소가 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F14",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-md-1>3",
+  "answer_id": "ai-md-3",
+  "kind": "retry",
+  "previous_answer_id": "ai-md-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "model_development",
+    "score": 3,
+    "evidence": [
+     "문장이 짧고 신조어가 많아서 단어 빈도만 보는 방식보다 문맥을 보는 KoBERT가 낫다고 보고 골랐습니다.",
+     "유형별 건수 차이가 커서 정확도 대신 macro F1을 지표로 정했습니다.",
+     "제가 학습률과 최대 길이를 바꿔 가며 다섯 번 정도 실험했고, 그중 가장 좋은 설정을 서비스에 썼습니다."
+    ],
+    "comment": "지원자는 모델 선택 이유와 평가 지표를 명확히 제시하였고, 본인이 직접 실험을 수행한 경험을 설명하였다. 그러나 baseline 비교나 개선 수치가 부족하여 5점에는 미치지 못한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3930,
+   "feedback": 1832,
+   "persona_friendly": 2487,
+   "persona_strict": 1781
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1263,
+    "completion_tokens": 281,
+    "total_tokens": 1544
+   },
+   "feedback": {
+    "prompt_tokens": 1219,
+    "completion_tokens": 140,
+    "total_tokens": 1359
+   },
+   "persona_friendly": {
+    "prompt_tokens": 732,
+    "completion_tokens": 149,
+    "total_tokens": 881
+   },
+   "persona_strict": {
+    "prompt_tokens": 693,
+    "completion_tokens": 133,
+    "total_tokens": 826
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "고객 문의를 열두 개 유형으로 나누는 모델을 맡았습니다.",
+     "point": "상황을 명확히 설명하여 청중이 이해하기 쉽게 하였습니다."
+    }
+   ],
+   "improvements": [
+    "baseline 비교가 부족하여 개선 수치가 제시되지 않았습니다.",
+    "실험 결과에 대한 구체적인 수치나 성과가 부족합니다."
+   ],
+   "guide": "다음 답변에서는 baseline과 비교하여 성능이 얼마나 개선되었는지 구체적인 수치를 제시해 보세요.",
+   "comparison": "이전 시도에서 과제가 없었던 것에서 과제가 명확히 제시되어 STAR 요소가 개선되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"고객 문의를 열두 개 유형으로 나누는 모델을 맡았습니다.\"라고 말씀하신 부분에서 상황을 명확히 설명하여 청중이 이해하기 쉽게 하신 점이 좋았습니다."
+    ],
+    "improvements": [
+     "baseline 비교가 부족하여 개선 수치가 제시되지 않았습니다.",
+     "실험 결과에 대한 구체적인 수치나 성과가 부족합니다."
+    ],
+    "guide": "다음 답변에서는 baseline과 비교하여 성능이 얼마나 개선되었는지 구체적인 수치를 제시해 보세요.",
+    "comparison": "이전 시도에서 과제가 없었던 것에서 과제가 명확히 제시되어 STAR 요소가 개선되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"고객 문의를 열두 개 유형으로 나누는 모델을 맡았습니다.\" 상황을 명확히 설명하여 청중이 이해하기 쉽게 하였습니다."
+    ],
+    "improvements": [
+     "baseline 비교가 부족하여 개선 수치가 제시되지 않았습니다.",
+     "실험 결과에 대한 구체적인 수치나 성과가 부족합니다."
+    ],
+    "guide": "다음 답변에서는 baseline과 비교하여 성능이 얼마나 개선되었는지 구체적인 수치를 제시해야 합니다.",
+    "comparison": "이전 시도에서 과제가 없었던 것에서 과제가 명확히 제시되어 STAR 요소가 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 1,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": false,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F30",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-md-3>5",
+  "answer_id": "ai-md-5",
+  "kind": "retry",
+  "previous_answer_id": "ai-md-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "model_development",
+    "score": 4,
+    "evidence": [
+     "고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.",
+     "유형별 건수 차이가 커서 지표는 macro F1로 정했고, 데이터를 학습 8, 검증 1, 시험 1로 나눴습니다.",
+     "시험 데이터 기준 0.78까지 올랐습니다."
+    ],
+    "comment": "지원자는 모델 설계와 실험 과정에서 본인의 역할을 명확히 설명하였고, 평가 지표와 baseline 비교를 통해 성능 개선을 구체적으로 제시하였다. 그러나 실패 실험의 교훈을 언급했지만, 새 기법 검증 과정이 다소 간략하게 설명되어 5점에는 미치지 못했다."
+   }
+  },
+  "ms": {
+   "evaluation": 5110,
+   "feedback": 2656,
+   "persona_friendly": 2925,
+   "persona_strict": 2357
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1385,
+    "completion_tokens": 397,
+    "total_tokens": 1782
+   },
+   "feedback": {
+    "prompt_tokens": 1343,
+    "completion_tokens": 190,
+    "total_tokens": 1533
+   },
+   "persona_friendly": {
+    "prompt_tokens": 783,
+    "completion_tokens": 200,
+    "total_tokens": 983
+   },
+   "persona_strict": {
+    "prompt_tokens": 744,
+    "completion_tokens": 185,
+    "total_tokens": 929
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.",
+     "point": "지원자는 모델 설계와 실험 과정에서 본인의 역할을 명확히 설명하였다."
+    }
+   ],
+   "improvements": [
+    "새 기법 검증 과정이 다소 간략하게 설명되어 5점에는 미치지 못했다.",
+    "실패 실험의 교훈을 언급했지만, 그에 대한 구체적인 설명이 부족했다."
+   ],
+   "guide": "다음 답변에서는 새 기법 검증 과정을 좀 더 구체적으로 설명하고, 그 과정에서 본인이 어떤 판단을 했는지 추가해 보세요.",
+   "comparison": "이전 시도에서 3점에서 4점으로 점수가 상승했으며, STAR 요소는 유지되었고, 이전 가이드를 반영하여 실험 결과를 구체적인 수치로 제시하였다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.\" 지원자님께서는 모델 설계와 실험 과정에서 본인의 역할을 명확히 설명하신 점이 좋았습니다."
+    ],
+    "improvements": [
+     "새 기법 검증 과정이 다소 간략하게 설명되어 5점에는 미치지 못했습니다.",
+     "실패 실험의 교훈을 언급하셨지만, 그에 대한 구체적인 설명이 부족했습니다."
+    ],
+    "guide": "다음 답변에서는 새 기법 검증 과정을 좀 더 구체적으로 설명하고, 그 과정에서 본인이 어떤 판단을 하셨는지 추가해 보시면 좋겠습니다.",
+    "comparison": "이전 시도에서 3점에서 4점으로 점수가 상승하였으며, STAR 요소는 유지되었고, 이전 가이드를 반영하여 실험 결과를 구체적인 수치로 제시하셨습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"고객 문의를 열두 개 유형으로 나누는 모델을 제가 맡았습니다.\" 지원자는 모델 설계와 실험 과정에서 본인의 역할을 명확히 설명하였다."
+    ],
+    "improvements": [
+     "새 기법 검증 과정이 다소 간략하게 설명되어 5점에는 미치지 못했습니다.",
+     "실패 실험의 교훈을 언급했지만, 그에 대한 구체적인 설명이 부족했습니다."
+    ],
+    "guide": "다음 답변에서는 새 기법 검증 과정을 좀 더 구체적으로 설명하고, 그 과정에서 본인이 어떻게 판단했는지 추가해 보십시오.",
+    "comparison": "이전 시도에서 3점에서 4점으로 점수가 상승했으며, STAR 요소는 유지되었고, 이전 가이드를 반영하여 실험 결과를 구체적인 수치로 제시하였습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F21",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-dh-1>3",
+  "answer_id": "ai-dh-3",
+  "kind": "retry",
+  "previous_answer_id": "ai-dh-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_handling",
+    "score": 3,
+    "evidence": [
+     "상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.",
+     "제가 중복은 리뷰 문장 기준으로 지웠고, 별점이 1점이나 2점인데 긍정으로 라벨된 건은 다시 확인해서 고쳤습니다.",
+     "그렇게 정리한 데이터로 모델을 학습시켰습니다."
+    ],
+    "comment": "지원자는 데이터의 품질 문제를 발견하고 이를 처리한 경험을 설명했으나, 처리 방법에 대한 정량적 검증이나 모델 성능에 대한 언급이 부족하여 3점 앵커의 조건을 충족하지 못했다. 결과적으로 3점과 5점 사이의 경험으로 판단하여 3점을 부여했다."
+   }
+  },
+  "ms": {
+   "evaluation": 4664,
+   "feedback": 2458,
+   "persona_friendly": 2850,
+   "persona_strict": 2240
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1193,
+    "completion_tokens": 324,
+    "total_tokens": 1517
+   },
+   "feedback": {
+    "prompt_tokens": 1194,
+    "completion_tokens": 180,
+    "total_tokens": 1374
+   },
+   "persona_friendly": {
+    "prompt_tokens": 773,
+    "completion_tokens": 185,
+    "total_tokens": 958
+   },
+   "persona_strict": {
+    "prompt_tokens": 734,
+    "completion_tokens": 173,
+    "total_tokens": 907
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.",
+     "point": "구체적인 품질 문제를 명확히 언급하여 상황을 잘 설명했다."
+    }
+   ],
+   "improvements": [
+    "모델 성능에 대한 언급이 부족하다.",
+    "정량적 검증 절차나 자동화 방법에 대한 설명이 없다."
+   ],
+   "guide": "다음 답변에서는 처리 전후의 모델 성능 변화를 수치로 제시하고, 데이터 정제 과정에서 사용한 구체적인 방법이나 절차를 설명해 보세요.",
+   "comparison": "이전 시도에서 상황 설명이 추가되어 점수가 2에서 3으로 상승했으며, STAR 요소가 개선되었다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.\" 구체적인 품질 문제를 명확히 언급하여 상황을 잘 설명하신 점이 좋았습니다."
+    ],
+    "improvements": [
+     "모델 성능에 대한 언급이 부족하셨습니다.",
+     "정량적 검증 절차나 자동화 방법에 대한 설명이 없었습니다."
+    ],
+    "guide": "다음 답변에서는 처리 전후의 모델 성능 변화를 수치로 제시하고, 데이터 정제 과정에서 사용한 구체적인 방법이나 절차를 설명해 보시면 좋겠습니다.",
+    "comparison": "이전 시도에서 상황 설명이 추가되어 점수가 2에서 3으로 상승하였고, STAR 요소가 개선되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"상품 리뷰 감성 분류 데이터 오만 건을 받았는데, 살펴보니 같은 리뷰가 중복으로 들어가 있었고 별점과 라벨이 반대인 것도 보였습니다.\" 구체적인 품질 문제를 명확히 언급하여 상황을 잘 설명했습니다."
+    ],
+    "improvements": [
+     "모델 성능에 대한 언급이 부족합니다.",
+     "정량적 검증 절차나 자동화 방법에 대한 설명이 없습니다."
+    ],
+    "guide": "다음 답변에서는 처리 전후의 모델 성능 변화를 수치로 제시하고, 데이터 정제 과정에서 사용한 구체적인 방법이나 절차를 설명해야 합니다.",
+    "comparison": "이전 시도에서 상황 설명이 추가되어 점수가 2에서 3으로 상승했으며, STAR 요소가 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 2,
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F34",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-dh-3>5",
+  "answer_id": "ai-dh-5",
+  "kind": "retry",
+  "previous_answer_id": "ai-dh-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_handling",
+    "score": 5,
+    "evidence": [
+     "중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.",
+     "문장을 정규화한 뒤 같은 리뷰는 한 번만 남기고 상품 단위로 학습과 시험을 나눴습니다.",
+     "정제 전에는 시험 F1이 0.91로 높게 나왔지만 누수를 막고 다시 재니 0.84였고, 라벨을 고친 뒤 0.87로 올랐습니다."
+    ],
+    "comment": "지원자는 데이터 품질 문제를 수치적으로 확인하고, 이를 해결하기 위한 구체적인 행동을 설명했습니다. 결과적으로 모델 성능에 미친 영향을 명확히 제시하여 5점 기준을 충족했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4181,
+   "feedback": 2241,
+   "persona_friendly": 2981,
+   "persona_strict": 2204
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1331,
+    "completion_tokens": 343,
+    "total_tokens": 1674
+   },
+   "feedback": {
+    "prompt_tokens": 1307,
+    "completion_tokens": 187,
+    "total_tokens": 1494
+   },
+   "persona_friendly": {
+    "prompt_tokens": 780,
+    "completion_tokens": 203,
+    "total_tokens": 983
+   },
+   "persona_strict": {
+    "prompt_tokens": 741,
+    "completion_tokens": 181,
+    "total_tokens": 922
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.",
+     "point": "정량적인 데이터 품질 문제를 제시하여 신뢰성을 높였습니다."
+    }
+   ],
+   "improvements": [
+    "과제에 대한 설명이 부족하여, 데이터 품질 문제를 해결하기 위한 목표나 의도를 더 명확히 할 필요가 있습니다.",
+    "모델 성능 개선에 대한 수치를 제시했지만, 처리 전후의 성능 차이를 더 강조하면 좋겠습니다."
+   ],
+   "guide": "다음 답변에서는 데이터 품질 문제를 해결하기 위한 목표를 명확히 하고, 처리 전후 모델 성능의 차이를 강조해 보세요.",
+   "comparison": "이전 시도에서 과제가 없었던 점이 보완되어, 현재는 과제가 포함되어 STAR 요소가 개선되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.\"라고 말씀하신 부분에서 정량적인 데이터 품질 문제를 제시하여 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "과제에 대한 설명이 조금 부족한 것 같아요. 데이터 품질 문제를 해결하기 위한 목표나 의도를 더 명확히 하면 좋겠습니다.",
+     "모델 성능 개선에 대한 수치를 제시하셨는데, 처리 전후의 성능 차이를 더 강조하면 더욱 좋을 것 같습니다."
+    ],
+    "guide": "다음 답변에서는 데이터 품질 문제를 해결하기 위한 목표를 명확히 하고, 처리 전후 모델 성능의 차이를 강조해 보세요.",
+    "comparison": "이전 시도에서 과제가 없었던 점이 보완되어, 현재는 과제가 포함되어 STAR 요소가 개선되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"중복이 8%, 별점과 라벨이 어긋난 건이 무작위 천 건 표본 중 6%였습니다.\" 정량적인 데이터 품질 문제를 제시하여 신뢰성을 높였습니다."
+    ],
+    "improvements": [
+     "과제에 대한 설명이 부족합니다. 데이터 품질 문제를 해결하기 위한 목표나 의도를 더 명확히 할 필요가 있습니다.",
+     "모델 성능 개선에 대한 수치를 제시했지만, 처리 전후의 성능 차이를 더 강조해야 합니다."
+    ],
+    "guide": "다음 답변에서는 데이터 품질 문제를 해결하기 위한 목표를 명확히 하고, 처리 전후 모델 성능의 차이를 강조해 보십시오.",
+    "comparison": "이전 시도에서 과제가 없었던 점이 보완되어, 현재는 과제가 포함되어 STAR 요소가 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F43",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-do-1>3",
+  "answer_id": "ai-do-3",
+  "kind": "retry",
+  "previous_answer_id": "ai-do-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "deployment_operation",
+    "score": 3,
+    "evidence": [
+     "제가 학습한 추천 모델을 FastAPI로 감싸서 도커 이미지로 만들고, 쿠버네티스에 직접 배포했습니다.",
+     "배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.",
+     "큰 문제 없이 석 달 정도 운영했습니다."
+    ],
+    "comment": "지원자는 모델을 배포하고 운영한 경험을 설명했으며, 모니터링 항목을 언급했지만 구체적인 지표를 근거로 개선한 사례가 부족하다. 따라서 3점 앵커의 조건을 충족하지만, 개선 사례가 없어 3점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3304,
+   "feedback": 2293,
+   "persona_friendly": 2719,
+   "persona_strict": 1962
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1192,
+    "completion_tokens": 266,
+    "total_tokens": 1458
+   },
+   "feedback": {
+    "prompt_tokens": 1154,
+    "completion_tokens": 156,
+    "total_tokens": 1310
+   },
+   "persona_friendly": {
+    "prompt_tokens": 749,
+    "completion_tokens": 183,
+    "total_tokens": 932
+   },
+   "persona_strict": {
+    "prompt_tokens": 710,
+    "completion_tokens": 149,
+    "total_tokens": 859
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.",
+     "point": "모니터링 항목을 구체적으로 언급하여 운영 경험을 잘 설명했습니다."
+    }
+   ],
+   "improvements": [
+    "구체적인 지표를 근거로 개선한 사례가 부족합니다.",
+    "모델 운영 중 발견한 문제와 그에 대한 개선 조치를 추가해야 합니다."
+   ],
+   "guide": "다음 답변에서는 운영 중 발견한 문제와 그 문제를 해결하기 위해 어떤 조치를 취했는지 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도에서 본인 행동이 추가되어 STAR 요소가 개선되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.\"라고 말씀하신 부분에서 모니터링 항목을 구체적으로 언급하여 운영 경험을 잘 설명하신 점이 좋았습니다."
+    ],
+    "improvements": [
+     "구체적인 지표를 근거로 개선한 사례가 부족하다는 점이 아쉽습니다.",
+     "모델 운영 중 발견한 문제와 그에 대한 개선 조치를 추가하면 좋을 것 같습니다."
+    ],
+    "guide": "다음 답변에서는 운영 중 발견한 문제와 그 문제를 해결하기 위해 어떤 조치를 취했는지 구체적으로 설명해 보세요.",
+    "comparison": "이전 시도에서 지원자님의 행동이 추가되어 STAR 요소가 개선된 점이 인상적이었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"배포 후에는 그라파나 대시보드에 응답 시간, 에러율, 하루 요청 수를 띄워 매일 확인했습니다.\" 모니터링 항목을 구체적으로 언급하여 운영 경험을 잘 설명했습니다."
+    ],
+    "improvements": [
+     "구체적인 지표를 근거로 개선한 사례가 부족합니다.",
+     "모델 운영 중 발견한 문제와 그에 대한 개선 조치를 추가해야 합니다."
+    ],
+    "guide": "다음 답변에서는 운영 중 발견한 문제와 그 문제를 해결하기 위해 어떤 조치를 취했는지 구체적으로 설명하십시오.",
+    "comparison": "이전 시도에서 본인 행동이 추가되어 STAR 요소가 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 1,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": false,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F45",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-do-3>5",
+  "answer_id": "ai-do-5",
+  "kind": "retry",
+  "previous_answer_id": "ai-do-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "deployment_operation",
+    "score": 4,
+    "evidence": [
+     "제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.",
+     "배포 전에 기준을 먼저 정했는데, 지연은 p95 200ms 이하, 비용은 요청 천 건당 금액, 품질은 매일 클릭률로 봤습니다.",
+     "클릭률이 5.0%로 회복된 걸 확인한 뒤 교체했습니다."
+    ],
+    "comment": "지원자는 모델을 직접 배포하고 운영 성능 목표 지표를 설정하여 모니터링한 경험을 구체적으로 설명했습니다. 그러나 재발 방지 절차에 대한 문서화는 언급했지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4248,
+   "feedback": 2564,
+   "persona_friendly": 3159,
+   "persona_strict": 2548
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1338,
+    "completion_tokens": 326,
+    "total_tokens": 1664
+   },
+   "feedback": {
+    "prompt_tokens": 1322,
+    "completion_tokens": 183,
+    "total_tokens": 1505
+   },
+   "persona_friendly": {
+    "prompt_tokens": 775,
+    "completion_tokens": 233,
+    "total_tokens": 1008
+   },
+   "persona_strict": {
+    "prompt_tokens": 736,
+    "completion_tokens": 176,
+    "total_tokens": 912
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.",
+     "point": "모델 배포 경험을 구체적으로 설명하여 신뢰성을 높였습니다."
+    }
+   ],
+   "improvements": [
+    "재발 방지 절차에 대한 문서화는 언급했지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다.",
+    "운영 중 발견한 문제와 그에 대한 개선 조치를 구체적으로 설명할 필요가 있습니다."
+   ],
+   "guide": "다음 답변에서는 클릭률 개선 외에도 지연이나 비용 관련 문제를 발견했을 때 어떤 조치를 취했는지 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었고, 점수가 3에서 4로 상승했습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.\"라고 말씀하신 부분이 인상적이었습니다. 모델 배포 경험을 구체적으로 설명하여 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "재발 방지 절차에 대한 문서화는 언급하셨지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다. 다음에는 이러한 구체적인 사례를 덧붙이면 더 설득력이 생길 것 같습니다.",
+     "운영 중 발견한 문제와 그에 대한 개선 조치를 구체적으로 설명할 필요가 있습니다. 이를 통해 더 명확한 이해를 도울 수 있을 것입니다."
+    ],
+    "guide": "다음 답변에서는 클릭률 개선 외에도 지연이나 비용 관련 문제를 발견했을 때 어떤 조치를 취했는지 구체적으로 설명해 보세요.",
+    "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었고, 점수가 3에서 4로 상승했습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"제가 추천 모델을 FastAPI 서버로 만들어 쿠버네티스에 배포했습니다.\" 모델 배포 경험을 구체적으로 설명하여 신뢰성을 높였습니다."
+    ],
+    "improvements": [
+     "재발 방지 절차에 대한 문서화는 언급했지만, 전후 수치와 같은 구체적인 개선 사례가 부족하여 5점에는 미치지 못했습니다.",
+     "운영 중 발견한 문제와 그에 대한 개선 조치를 구체적으로 설명할 필요가 있습니다."
+    ],
+    "guide": "다음 답변에서는 클릭률 개선 외에도 지연이나 비용 관련 문제를 발견했을 때 어떤 조치를 취했는지 구체적으로 설명해야 합니다.",
+    "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었고, 점수가 3에서 4로 상승했습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F17",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ai-co-1>3",
+  "answer_id": "ai-co-3",
+  "kind": "retry",
+  "previous_answer_id": "ai-co-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "collaboration",
+    "score": 3,
+    "evidence": [
+     "기획자분이 추천 결과를 실시간으로 바꿔 달라고 하셨는데, 당시 구조로는 하루 한 번 배치만 가능했습니다.",
+     "제가 어떤 화면에서 실시간이 꼭 필요한지 여쭤봤고, ... 그래서 메인 화면만 한 시간 단위로 갱신하는 걸로 맞췄습니다.",
+     "기획자분도 그 정도면 괜찮다고 하셨습니다."
+    ],
+    "comment": "상대의 요구와 제약을 파악하고 조율한 경험이 잘 드러나지만, 갈등 지점이나 설득 방법이 구체적으로 설명되지 않아 3점에 해당한다. 결과는 명확하지만, 협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못한다."
+   }
+  },
+  "ms": {
+   "evaluation": 4046,
+   "feedback": 2338,
+   "persona_friendly": 2392,
+   "persona_strict": 2149
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1195,
+    "completion_tokens": 314,
+    "total_tokens": 1509
+   },
+   "feedback": {
+    "prompt_tokens": 1189,
+    "completion_tokens": 167,
+    "total_tokens": 1356
+   },
+   "persona_friendly": {
+    "prompt_tokens": 759,
+    "completion_tokens": 161,
+    "total_tokens": 920
+   },
+   "persona_strict": {
+    "prompt_tokens": 720,
+    "completion_tokens": 160,
+    "total_tokens": 880
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "기획자분도 그 정도면 괜찮다고 하셨습니다.",
+     "point": "상대의 요구와 제약을 파악하고 조율한 경험이 잘 드러난 부분입니다."
+    }
+   ],
+   "improvements": [
+    "갈등 지점이나 설득 방법이 구체적으로 설명되지 않았습니다.",
+    "협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못했습니다."
+   ],
+   "guide": "다음 답변에서는 기획자의 요구와 기술적 제약 사이의 갈등 지점을 구체적으로 설명하고, 이를 어떻게 설득했는지에 대한 방법을 추가해 보세요.",
+   "comparison": "이전 시도에서 과제가 없던 점이 보완되어 상황, 과제, 본인 행동, 결과가 모두 포함되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"기획자분도 그 정도면 괜찮다고 하셨습니다.\" 상대의 요구와 제약을 파악하고 조율한 경험이 잘 드러난 부분입니다."
+    ],
+    "improvements": [
+     "갈등 지점이나 설득 방법이 구체적으로 설명되지 않았습니다.",
+     "협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 기획자의 요구와 기술적 제약 사이의 갈등 지점을 구체적으로 설명하고, 이를 어떻게 설득했는지에 대한 방법을 추가해 보세요.",
+    "comparison": "이전 시도에서 과제가 없던 점이 보완되어 상황, 과제, 본인 행동, 결과가 모두 포함되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"기획자분도 그 정도면 괜찮다고 하셨습니다.\" 상대의 요구와 제약을 파악하고 조율한 경험이 잘 드러난 부분입니다."
+    ],
+    "improvements": [
+     "갈등 지점이나 설득 방법이 구체적으로 설명되지 않았습니다.",
+     "협업 방식 개선에 대한 언급이 없어 5점에는 미치지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 기획자의 요구와 기술적 제약 사이의 갈등 지점을 구체적으로 설명하고, 이를 어떻게 설득했는지에 대한 방법을 추가해야 합니다.",
+    "comparison": "이전 시도에서 과제가 없던 점이 보완되어 상황, 과제, 본인 행동, 결과가 모두 포함되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 2,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F13",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ai-co-3>5",
+  "answer_id": "ai-co-5",
+  "kind": "retry",
+  "previous_answer_id": "ai-co-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "collaboration",
+    "score": 5,
+    "evidence": [
+     "저는 지난 한 달 로그를 뽑아서 화면별 클릭 중 메인 화면이 80%라는 걸 보여 드리고, 메인만 한 시간 단위로 갱신하면 비용은 월 30만 원 늘지만 클릭의 대부분을 커버한다는 안을 냈습니다.",
+     "기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.",
+     "이후에는 요구사항을 받을 때 비용 추정표를 같이 쓰는 방식으로 바꿨습니다."
+    ],
+    "comment": "지원자는 기획팀의 요구와 기술 제약을 명확히 파악하고, 데이터를 기반으로 설득하여 합의에 이른 점에서 5점 앵커의 조건을 충족했다. 결과적으로 클릭률이 상승하고 이후 협업 방식 개선을 제시한 점도 긍정적이다."
+   }
+  },
+  "ms": {
+   "evaluation": 5242,
+   "feedback": 2011,
+   "persona_friendly": 2512,
+   "persona_strict": 2401
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1240,
+    "completion_tokens": 418,
+    "total_tokens": 1658
+   },
+   "feedback": {
+    "prompt_tokens": 1248,
+    "completion_tokens": 162,
+    "total_tokens": 1410
+   },
+   "persona_friendly": {
+    "prompt_tokens": 754,
+    "completion_tokens": 170,
+    "total_tokens": 924
+   },
+   "persona_strict": {
+    "prompt_tokens": 715,
+    "completion_tokens": 155,
+    "total_tokens": 870
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.",
+     "point": "구체적인 결과를 제시하여 협업의 성과를 명확히 보여주었다."
+    }
+   ],
+   "improvements": [
+    "갈등 지점에서의 어려움이나 설득 과정에 대한 구체적인 설명이 부족하다."
+   ],
+   "guide": "다음 답변에서는 기획팀과의 갈등 지점에서 어떤 어려움이 있었는지, 이를 어떻게 극복했는지를 좀 더 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도에서 3점에서 5점으로 점수가 상승했으며, STAR 요소가 모두 포함된 점이 개선되었다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.\" 구체적인 결과를 제시하여 협업의 성과를 명확히 보여주셨습니다."
+    ],
+    "improvements": [
+     "갈등 지점에서의 어려움이나 설득 과정을 어떻게 진행했는지에 대한 구체적인 설명이 조금 부족하셨습니다."
+    ],
+    "guide": "다음 답변에서는 기획팀과의 갈등 지점에서 어떤 어려움이 있었는지, 이를 어떻게 극복했는지를 좀 더 구체적으로 설명해 보시면 좋겠습니다.",
+    "comparison": "이전 시도에서 3점에서 5점으로 점수가 상승했으며, STAR 요소가 모두 포함된 점이 개선된 부분입니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"기획팀과 합의해 2주 만에 적용했고, 메인 클릭률이 4% 올랐습니다.\" 구체적인 결과를 제시하여 협업의 성과를 명확히 보여주었다."
+    ],
+    "improvements": [
+     "갈등 지점에서의 어려움이나 설득 과정에 대한 구체적인 설명이 부족하다."
+    ],
+    "guide": "다음 답변에서는 기획팀과의 갈등 지점에서 어떤 어려움이 있었는지, 이를 어떻게 극복했는지를 좀 더 구체적으로 설명해야 합니다.",
+    "comparison": "이전 시도에서 3점에서 5점으로 점수가 상승했으며, STAR 요소가 모두 포함된 점이 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F26",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-pd-1>3",
+  "answer_id": "ds-pd-3",
+  "kind": "retry",
+  "previous_answer_id": "ds-pd-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_definition",
+    "score": 3,
+    "evidence": [
+     "마케팅팀에서 고객이 왜 떠나는지 알고 싶다는 요청이 왔습니다.",
+     "제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고",
+     "배송 지연을 겪은 고객이 더 많이 이탈했을 거라는 가설을 세웠습니다."
+    ],
+    "comment": "지원자는 비즈니스 질문을 분석 가능한 문제로 바꾸고 가설을 세운 경험을 설명했으나, 성공 지표와 검증 방법이 명확하지 않아 3점에 해당한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3216,
+   "feedback": 2297,
+   "persona_friendly": 2848,
+   "persona_strict": 2456
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1197,
+    "completion_tokens": 265,
+    "total_tokens": 1462
+   },
+   "feedback": {
+    "prompt_tokens": 1150,
+    "completion_tokens": 180,
+    "total_tokens": 1330
+   },
+   "persona_friendly": {
+    "prompt_tokens": 773,
+    "completion_tokens": 183,
+    "total_tokens": 956
+   },
+   "persona_strict": {
+    "prompt_tokens": 734,
+    "completion_tokens": 175,
+    "total_tokens": 909
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고",
+     "point": "문제를 구체적인 분석 목표로 바꾼 과정이 잘 드러나 있다."
+    }
+   ],
+   "improvements": [
+    "성공 지표와 검증 방법이 명확하지 않아 3점에 해당한다.",
+    "가설을 세운 후 이를 검증하기 위한 구체적인 방법이나 성공 지표를 제시하지 않았다."
+   ],
+   "guide": "다음 답변에서는 배송 지연 외에도 고객 이탈의 다른 요인들을 고려하고, 이를 검증하기 위한 구체적인 성공 지표와 방법을 추가해 보세요.",
+   "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었고, 점수가 1에서 3으로 상승했다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고\" 문제를 구체적인 분석 목표로 바꾼 과정이 잘 드러나 있었습니다."
+    ],
+    "improvements": [
+     "성공 지표와 검증 방법이 명확하지 않아 3점에 해당합니다.",
+     "가설을 세운 후 이를 검증하기 위한 구체적인 방법이나 성공 지표를 제시하지 않으셨습니다."
+    ],
+    "guide": "다음 답변에서는 배송 지연 외에도 고객 이탈의 다른 요인들을 고려하고, 이를 검증하기 위한 구체적인 성공 지표와 방법을 추가해 보세요.",
+    "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었고, 점수가 1에서 3으로 상승했습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"제가 이걸 최근 석 달 안에 구매가 끊긴 고객의 특징이 무엇인가로 좁혔고\" 문제를 구체적인 분석 목표로 바꾼 과정이 잘 드러나 있다."
+    ],
+    "improvements": [
+     "성공 지표와 검증 방법이 명확하지 않아 3점에 해당합니다.",
+     "가설을 세운 후 이를 검증하기 위한 구체적인 방법이나 성공 지표를 제시하지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 배송 지연 외에도 고객 이탈의 다른 요인들을 고려하고, 이를 검증하기 위한 구체적인 성공 지표와 방법을 추가해야 합니다.",
+    "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었고, 점수가 1에서 3으로 상승했습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 1,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F02",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-pd-3>5",
+  "answer_id": "ds-pd-5",
+  "kind": "retry",
+  "previous_answer_id": "ds-pd-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "problem_definition",
+    "score": 4,
+    "evidence": [
+     "마케팅팀에서 고객이 왜 떠나는지 알고 싶다는 요청이 왔는데 범위가 너무 넓었습니다.",
+     "문제를 90일 안에 재구매하지 않을 고객을 예측하고 그 요인을 찾는 것으로 정의했습니다.",
+     "성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다."
+    ],
+    "comment": "지원자는 모호한 비즈니스 요청을 명확한 분석 문제로 잘 정의하고, 성공 지표와 검증할 가설을 세웠습니다. 그러나 데이터 가용성 제약을 고려한 대안 제시가 있었으나, 이해관계자와의 합의 과정이 더 구체적으로 설명되었다면 5점으로 평가될 수 있었을 것입니다."
+   }
+  },
+  "ms": {
+   "evaluation": 5264,
+   "feedback": 3158,
+   "persona_friendly": 3490,
+   "persona_strict": 2647
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1289,
+    "completion_tokens": 419,
+    "total_tokens": 1708
+   },
+   "feedback": {
+    "prompt_tokens": 1311,
+    "completion_tokens": 245,
+    "total_tokens": 1556
+   },
+   "persona_friendly": {
+    "prompt_tokens": 837,
+    "completion_tokens": 249,
+    "total_tokens": 1086
+   },
+   "persona_strict": {
+    "prompt_tokens": 798,
+    "completion_tokens": 228,
+    "total_tokens": 1026
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다.",
+     "point": "성공 지표와 가설을 명확히 설정하여 분석의 방향성을 잘 제시했습니다."
+    }
+   ],
+   "improvements": [
+    "이해관계자와의 합의 과정이 더 구체적으로 설명되지 않아 5점으로 평가받지 못했습니다.",
+    "데이터 가용성 제약을 고려한 대안 제시가 있었으나, 그 과정이 더 상세하게 설명되면 좋았을 것입니다."
+   ],
+   "guide": "다음 답변에서는 이해관계자와의 합의 과정을 구체적으로 설명하고, 데이터 제약에 대한 대안을 더 명확히 제시해 보세요.",
+   "comparison": "이전 시도에서 성공 지표와 가설 검증 방법을 명확히 설정한 점이 개선되어 점수가 3에서 4로 올랐습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다.\"라고 말씀하신 부분에서 성공 지표와 가설을 명확히 설정하여 분석의 방향성을 잘 제시한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "이해관계자와의 합의 과정을 좀 더 구체적으로 설명하면 좋을 것 같습니다.",
+     "데이터 가용성 제약을 고려한 대안 제시가 있었으나, 그 과정이 더 상세하게 설명되면 좋았을 것입니다."
+    ],
+    "guide": "다음 답변에서는 이해관계자와의 합의 과정을 구체적으로 설명하고, 데이터 제약에 대한 대안을 더 명확히 제시해 보세요.",
+    "comparison": "이전 시도에서 성공 지표와 가설 검증 방법을 명확히 설정한 점이 개선되어 점수가 3에서 4로 올랐습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"성공 지표는 쿠폰 대상 고객의 90일 재구매율로 정하고, 배송 지연, 첫 구매 할인 의존, 문의 미해결 세 가지 가설을 세워 각각 카이제곱 검정으로 유의수준 5%에서 검증하기로 합의했습니다.\" 성공 지표와 가설을 명확히 설정하여 분석의 방향성을 잘 제시했습니다."
+    ],
+    "improvements": [
+     "이해관계자와의 합의 과정을 더 구체적으로 설명해야 합니다.",
+     "데이터 가용성 제약을 고려한 대안 제시가 있었으나, 그 과정이 더 상세하게 설명되어야 합니다."
+    ],
+    "guide": "다음 답변에서는 이해관계자와의 합의 과정을 구체적으로 설명하고, 데이터 제약에 대한 대안을 더 명확히 제시해 보십시오.",
+    "comparison": "이전 시도에서 성공 지표와 가설 검증 방법을 명확히 설정한 점이 개선되어 점수가 3에서 4로 올랐습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F11",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-da-1>3",
+  "answer_id": "ds-da-3",
+  "kind": "retry",
+  "previous_answer_id": "ds-da-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_analysis",
+    "score": 3,
+    "evidence": [
+     "앱 리뉴얼 전후로 평균 체류 시간이 달라졌는지 분석했습니다.",
+     "제가 먼저 체류 시간 분포를 그려 보니 오른쪽으로 꼬리가 길어서 평균 대신 중앙값을 봤고, 두 기간을 맨-휘트니 검정으로 비교했습니다.",
+     "리뉴얼 후 중앙값이 4분에서 5분으로 늘었고 차이가 유의해서, 리뉴얼이 체류 시간을 늘렸다고 보고했습니다."
+    ],
+    "comment": "지원자는 적절한 기법을 사용하고 결론을 설명했지만, 한계에 대한 언급이 부족하여 5점에는 미치지 못했다. 그러나 행동과 결과가 명확하게 드러나 3점 기준은 충족했다."
+   }
+  },
+  "ms": {
+   "evaluation": 4571,
+   "feedback": 2612,
+   "persona_friendly": 2632,
+   "persona_strict": 2483
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1226,
+    "completion_tokens": 309,
+    "total_tokens": 1535
+   },
+   "feedback": {
+    "prompt_tokens": 1201,
+    "completion_tokens": 170,
+    "total_tokens": 1371
+   },
+   "persona_friendly": {
+    "prompt_tokens": 762,
+    "completion_tokens": 179,
+    "total_tokens": 941
+   },
+   "persona_strict": {
+    "prompt_tokens": 723,
+    "completion_tokens": 163,
+    "total_tokens": 886
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "리뉴얼 후 중앙값이 4분에서 5분으로 늘었고 차이가 유의해서, 리뉴얼이 체류 시간을 늘렸다고 보고했습니다.",
+     "point": "결과를 명확하게 제시하여 분석의 신뢰성을 높였습니다."
+    }
+   ],
+   "improvements": [
+    "한계에 대한 언급이 부족하여 5점 기준에 미치지 못했습니다.",
+    "분석을 진행한 배경과 목표를 명확히 설명하지 않았습니다."
+   ],
+   "guide": "다음 답변에서는 분석의 배경과 목표를 구체적으로 설명하고, 결론 도출 과정에서의 한계와 대안도 함께 언급해 보세요.",
+   "comparison": "이전 시도에서 상황이 추가되어 점수가 2에서 3으로 상승했습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"리뉴얼 후 중앙값이 4분에서 5분으로 늘었고 차이가 유의해서, 리뉴얼이 체류 시간을 늘렸다고 보고했습니다.\"라고 말씀하신 점이 좋았어요. 결과를 명확하게 제시하여 분석의 신뢰성을 높였습니다."
+    ],
+    "improvements": [
+     "한계에 대한 언급이 부족하여 5점 기준에 미치지 못했습니다.",
+     "분석을 진행한 배경과 목표를 명확히 설명하지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 분석의 배경과 목표를 구체적으로 설명하고, 결론 도출 과정에서의 한계와 대안도 함께 언급해 보세요.",
+    "comparison": "이전 시도에서 상황이 추가되어 점수가 2에서 3으로 상승했습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"리뉴얼 후 중앙값이 4분에서 5분으로 늘었고 차이가 유의해서, 리뉴얼이 체류 시간을 늘렸다고 보고했습니다.\" 결과를 명확하게 제시하여 분석의 신뢰성을 높였습니다."
+    ],
+    "improvements": [
+     "한계에 대한 언급이 부족하여 5점 기준에 미치지 못했습니다.",
+     "분석을 진행한 배경과 목표를 명확히 설명하지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 분석의 배경과 목표를 구체적으로 설명하고, 결론 도출 과정에서의 한계와 대안도 함께 언급해야 합니다.",
+    "comparison": "이전 시도에서 상황이 추가되어 점수가 2에서 3으로 상승했습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 2,
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F12",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-da-3>5",
+  "answer_id": "ds-da-5",
+  "kind": "retry",
+  "previous_answer_id": "ds-da-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "data_analysis",
+    "score": 4,
+    "evidence": [
+     "세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.",
+     "중앙값이 4분에서 5분으로 늘었고 부트스트랩 95% 신뢰구간은 0.6분에서 1.4분이었습니다.",
+     "리뉴얼 효과가 약 0.7분이고 계절 효과를 완전히 분리하지는 못했다고 한계를 적고, 다음 개편부터는 A/B 테스트로 확인하자고 제안했습니다."
+    ],
+    "comment": "지원자는 적절한 기법을 사용하고 결과를 설명했으며, 한계도 언급했지만, 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했다. 그러나 행동과 결과가 명확하게 드러나 4점을 부여했다."
+   }
+  },
+  "ms": {
+   "evaluation": 5368,
+   "feedback": 2896,
+   "persona_friendly": 2819,
+   "persona_strict": 2425
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1355,
+    "completion_tokens": 362,
+    "total_tokens": 1717
+   },
+   "feedback": {
+    "prompt_tokens": 1352,
+    "completion_tokens": 195,
+    "total_tokens": 1547
+   },
+   "persona_friendly": {
+    "prompt_tokens": 787,
+    "completion_tokens": 190,
+    "total_tokens": 977
+   },
+   "persona_strict": {
+    "prompt_tokens": 748,
+    "completion_tokens": 188,
+    "total_tokens": 936
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.",
+     "point": "데이터 품질 점검을 통해 분석의 신뢰성을 높인 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "결과의 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했습니다.",
+    "한계 언급은 있었으나, 더 구체적인 대안이나 추가 분석 방법이 부족했습니다."
+   ],
+   "guide": "다음 답변에서는 리뉴얼 효과에 대한 신뢰 수준을 수치로 제시하고, 추가적인 분석 방법이나 대안을 구체적으로 언급해 보세요.",
+   "comparison": "이전 시도에서 3점에서 4점으로 상승했으며, STAR 요소는 변동이 없지만, 이전 가이드를 잘 반영했습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "\"세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.\" 데이터 품질 점검을 통해 분석의 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "결과의 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했습니다.",
+     "한계 언급은 있었으나, 더 구체적인 대안이나 추가 분석 방법이 부족했습니다."
+    ],
+    "guide": "다음 답변에서는 리뉴얼 효과에 대한 신뢰 수준을 수치로 제시하고, 추가적인 분석 방법이나 대안을 구체적으로 언급해 보세요.",
+    "comparison": "이전 시도에서 3점에서 4점으로 상승했으며, STAR 요소는 변동이 없지만, 이전 가이드를 잘 반영했습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"세션 로그의 3%가 종료 시각이 없어서 제외했고, 24시간이 넘는 세션은 로그 오류로 보고 잘랐습니다.\" 데이터 품질 점검을 통해 분석의 신뢰성을 높인 점이 확인됩니다."
+    ],
+    "improvements": [
+     "결과의 신뢰 수준을 정량적으로 제시하지 않아 5점에는 미치지 못했습니다.",
+     "한계 언급은 있었으나, 더 구체적인 대안이나 추가 분석 방법이 부족했습니다."
+    ],
+    "guide": "다음 답변에서는 리뉴얼 효과에 대한 신뢰 수준을 수치로 제시하고, 추가적인 분석 방법이나 대안을 구체적으로 언급해야 합니다.",
+    "comparison": "이전 시도에서 3점에서 4점으로 상승했으며, STAR 요소는 변동이 없지만, 이전 가이드를 잘 반영했습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F27",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-mv-1>3",
+  "answer_id": "ds-mv-3",
+  "kind": "retry",
+  "previous_answer_id": "ds-mv-1",
+  "evaluation": {
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "modeling_validation",
+    "score": 3,
+    "evidence": [
+     "저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.",
+     "XGBoost가 15%로 더 나았습니다."
+    ],
+    "comment": "지원자는 MAPE 지표를 선택하고 교차검증을 실시한 점에서 3점 앵커의 조건을 충족하지만, 오류 분석이나 누수 점검에 대한 언급이 없어 3점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 2965,
+   "feedback": 2709,
+   "persona_friendly": 2842,
+   "persona_strict": 2825
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1196,
+    "completion_tokens": 219,
+    "total_tokens": 1415
+   },
+   "feedback": {
+    "prompt_tokens": 1126,
+    "completion_tokens": 201,
+    "total_tokens": 1327
+   },
+   "persona_friendly": {
+    "prompt_tokens": 794,
+    "completion_tokens": 223,
+    "total_tokens": 1017
+   },
+   "persona_strict": {
+    "prompt_tokens": 755,
+    "completion_tokens": 195,
+    "total_tokens": 950
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.",
+     "point": "MAPE 지표를 선택하고 교차검증을 실시한 점에서 3점 앵커의 조건을 충족합니다."
+    }
+   ],
+   "improvements": [
+    "오류 분석이나 누수 점검에 대한 언급이 없어 3점으로 평가한다.",
+    "모델의 한계나 운영 중 성능 변화를 확인하는 계획이 부족하다."
+   ],
+   "guide": "다음 답변에서는 오류 분석과 누수 점검 방법을 구체적으로 설명하고, 모델의 한계를 어떻게 보완할 것인지에 대한 계획을 추가해 보세요.",
+   "comparison": "이전 시도에서 1점에서 3점으로 점수가 상승했으며, STAR 요소에서 결과가 추가되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.\"라고 말씀하신 부분에서 MAPE 지표를 선택하고 교차검증을 실시한 점이 매우 인상적이었습니다. 이는 3점 앵커의 조건을 충족합니다."
+    ],
+    "improvements": [
+     "오류 분석이나 누수 점검에 대한 언급이 없어서 3점으로 평가하게 되었습니다.",
+     "모델의 한계나 운영 중 성능 변화를 확인하는 계획이 부족한 점이 아쉬웠습니다."
+    ],
+    "guide": "다음 답변에서는 오류 분석과 누수 점검 방법을 구체적으로 설명하고, 모델의 한계를 어떻게 보완할 것인지에 대한 계획을 추가해 보세요.",
+    "comparison": "이전 시도에서 1점에서 3점으로 점수가 상승했으며, STAR 요소에서 결과가 추가되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"저는 수량 규모가 제품마다 달라서 비율로 보는 MAPE를 지표로 정했고, 마지막 3개월을 시험 기간으로 떼어 시계열 교차검증을 했습니다.\" MAPE 지표를 선택하고 교차검증을 실시한 점에서 3점 앵커의 조건을 충족합니다."
+    ],
+    "improvements": [
+     "오류 분석이나 누수 점검에 대한 언급이 없어 3점으로 평가합니다.",
+     "모델의 한계나 운영 중 성능 변화를 확인하는 계획이 부족합니다."
+    ],
+    "guide": "다음 답변에서는 오류 분석과 누수 점검 방법을 구체적으로 설명하고, 모델의 한계를 어떻게 보완할 것인지에 대한 계획을 추가해야 합니다.",
+    "comparison": "이전 시도에서 1점에서 3점으로 점수가 상승했으며, STAR 요소에서 결과가 추가되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 1,
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F40",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-mv-3>5",
+  "answer_id": "ds-mv-5",
+  "kind": "retry",
+  "previous_answer_id": "ds-mv-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "modeling_validation",
+    "score": 4,
+    "evidence": [
+     "MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.",
+     "오차를 제품별로 보니 신제품은 이력이 없어 오차가 커서, 신제품은 유사 제품 평균으로 따로 예측하도록 나눴고 이 한계를 보고서에 적었습니다.",
+     "운영에서는 주간 MAPE가 20%를 넘으면 재학습하도록 모니터링 기준을 정했습니다."
+    ],
+    "comment": "지원자는 모델 선택 이유와 성능 평가 지표를 적절히 설명했으며, 교차검증과 오류 분석을 통해 모델의 한계를 인지하고 개선 방안을 제시했습니다. 그러나 누수 방지와 운영 중 성능 변화 확인 계획이 다소 부족하여 5점에는 미치지 못했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4785,
+   "feedback": 2145,
+   "persona_friendly": 4352,
+   "persona_strict": 2137
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1337,
+    "completion_tokens": 362,
+    "total_tokens": 1699
+   },
+   "feedback": {
+    "prompt_tokens": 1345,
+    "completion_tokens": 171,
+    "total_tokens": 1516
+   },
+   "persona_friendly": {
+    "prompt_tokens": 764,
+    "completion_tokens": 185,
+    "total_tokens": 949
+   },
+   "persona_strict": {
+    "prompt_tokens": 725,
+    "completion_tokens": 166,
+    "total_tokens": 891
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.",
+     "point": "지표 선택 이유를 명확히 설명하여 신뢰성을 높였습니다."
+    }
+   ],
+   "improvements": [
+    "누수 방지에 대한 구체적인 설명이 부족했습니다.",
+    "운영 중 성능 변화 확인 계획이 더 구체적이면 좋았습니다."
+   ],
+   "guide": "다음 답변에서는 누수 방지 방법과 운영 중 성능 변화를 어떻게 모니터링할 것인지 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도보다 STAR 요소가 개선되어 점수가 상승했습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.\"라고 말씀하신 부분에서 지표 선택 이유를 명확히 설명하여 신뢰성을 높인 점이 좋았습니다."
+    ],
+    "improvements": [
+     "누수 방지에 대한 구체적인 설명이 조금 부족했던 것 같습니다.",
+     "운영 중 성능 변화 확인 계획이 더 구체적이면 좋을 것 같습니다."
+    ],
+    "guide": "다음 답변에서는 누수 방지 방법과 운영 중 성능 변화를 어떻게 모니터링할 것인지 구체적으로 설명해 보세요.",
+    "comparison": "이전 시도보다 STAR 요소가 개선되어 점수가 상승했습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"MAPE를 고른 건 제품마다 수량 규모가 달라 비율로 봐야 해서였고, 미래 판매량이 섞인 이동 통계 피처는 누수가 생겨 예측 시점 이전 값만 쓰도록 바꿨습니다.\" 지표 선택 이유를 명확히 설명하여 신뢰성을 높였습니다."
+    ],
+    "improvements": [
+     "누수 방지에 대한 구체적인 설명이 부족합니다.",
+     "운영 중 성능 변화 확인 계획이 더 구체적이어야 합니다."
+    ],
+    "guide": "다음 답변에서는 누수 방지 방법과 운영 중 성능 변화를 어떻게 모니터링할 것인지 구체적으로 설명해 보십시오.",
+    "comparison": "이전 시도보다 STAR 요소가 개선되어 점수가 상승했습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 3,
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F41",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-cm-1>3",
+  "answer_id": "ds-cm-3",
+  "kind": "retry",
+  "previous_answer_id": "ds-cm-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "communication",
+    "score": 4,
+    "evidence": [
+     "이탈 예측 결과를 영업팀에 발표했습니다.",
+     "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.",
+     "발표 후에 영업팀에서 이해하기 쉬웠다는 반응을 받았습니다."
+    ],
+    "comment": "지원자는 청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달했으며, 결과적으로 영업팀의 긍정적인 반응을 이끌어냈다. 그러나 의사결정에 직접적으로 연결된 결과는 부족하여 5점에는 미치지 못한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3390,
+   "feedback": 2156,
+   "persona_friendly": 2754,
+   "persona_strict": 2395
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1183,
+    "completion_tokens": 258,
+    "total_tokens": 1441
+   },
+   "feedback": {
+    "prompt_tokens": 1149,
+    "completion_tokens": 170,
+    "total_tokens": 1319
+   },
+   "persona_friendly": {
+    "prompt_tokens": 763,
+    "completion_tokens": 197,
+    "total_tokens": 960
+   },
+   "persona_strict": {
+    "prompt_tokens": 724,
+    "completion_tokens": 166,
+    "total_tokens": 890
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.",
+     "point": "청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달했다."
+    }
+   ],
+   "improvements": [
+    "의사결정에 직접적으로 연결된 결과가 부족하다.",
+    "결과 발표 후 영업팀이 어떤 행동을 취했는지 구체적으로 설명하지 않았다."
+   ],
+   "guide": "다음 답변에서는 분석 결과가 영업팀의 의사결정에 어떻게 반영되었는지를 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도에서 결과가 포함되지 않았던 점이 개선되어 STAR 요소가 완전해졌다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.\"라고 말씀하신 부분이 인상적이었어요. 청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "의사결정에 직접적으로 연결된 결과가 부족한 것 같습니다.",
+     "결과 발표 후 영업팀이 어떤 행동을 취했는지 구체적으로 설명하지 않으신 점이 아쉬웠습니다."
+    ],
+    "guide": "다음 답변에서는 분석 결과가 영업팀의 의사결정에 어떻게 반영되었는지를 구체적으로 설명해 보세요.",
+    "comparison": "이전 시도에서 결과가 포함되지 않았던 점이 개선되어 STAR 요소가 완전해졌습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"제가 AUC 같은 용어는 빼고 이탈 위험이 높은 고객 상위 200명과 위험 이유 세 가지를 막대그래프 한 장으로 정리했습니다.\" 청자의 수준에 맞춰 기술 용어를 배제하고 시각화를 통해 정보를 전달했습니다."
+    ],
+    "improvements": [
+     "의사결정에 직접적으로 연결된 결과가 부족합니다.",
+     "결과 발표 후 영업팀이 어떤 행동을 취했는지 구체적으로 설명하지 않았습니다."
+    ],
+    "guide": "다음 답변에서는 분석 결과가 영업팀의 의사결정에 어떻게 반영되었는지를 구체적으로 설명해야 합니다.",
+    "comparison": "이전 시도에서 결과가 포함되지 않았던 점이 개선되어 STAR 요소가 완전해졌습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 2,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F32",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-cm-3>5",
+  "answer_id": "ds-cm-5",
+  "kind": "retry",
+  "previous_answer_id": "ds-cm-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "communication",
+    "score": 4,
+    "evidence": [
+     "영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.",
+     "발표 중에 모델이 틀리면 어떻게 하냐는 질문이 나와서, 지난 분기 데이터로 상위 200명 중 실제 이탈이 62%였다는 검증 결과로 답했습니다.",
+     "그 결과 다음 달부터 영업팀이 상위 고객 전담 관리를 시작했고, 해당 고객의 이탈률이 석 달 뒤 62%에서 48%로 줄었습니다."
+    ],
+    "comment": "지원자는 청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 제시했으며, 질문에 대한 근거도 제공했습니다. 그러나 의사결정에 반영된 결과가 구체적으로 언급되었으나, 청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 5915,
+   "feedback": 3689,
+   "persona_friendly": 3093,
+   "persona_strict": 3137
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1272,
+    "completion_tokens": 470,
+    "total_tokens": 1742
+   },
+   "feedback": {
+    "prompt_tokens": 1332,
+    "completion_tokens": 231,
+    "total_tokens": 1563
+   },
+   "persona_friendly": {
+    "prompt_tokens": 824,
+    "completion_tokens": 245,
+    "total_tokens": 1069
+   },
+   "persona_strict": {
+    "prompt_tokens": 785,
+    "completion_tokens": 226,
+    "total_tokens": 1011
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.",
+     "point": "청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 제시했습니다."
+    }
+   ],
+   "improvements": [
+    "청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다.",
+    "의사결정에 반영된 결과가 구체적으로 언급되었으나, 청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다."
+   ],
+   "guide": "다음 답변에서는 영업팀의 특정 전략이나 행동에 이탈 예측 결과가 어떻게 영향을 미쳤는지를 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.\"라고 말씀하신 부분이 인상적이었습니다. 청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 잘 제시하셨습니다."
+    ],
+    "improvements": [
+     "다음에는 청자별로 메시지를 달리하는 부분을 좀 더 보완하면 좋겠습니다.",
+     "의사결정에 반영된 결과가 구체적으로 언급되었으나, 청자별로 메시지를 달리한 부분이 부족하여 더 나은 평가를 받을 수 있을 것 같습니다."
+    ],
+    "guide": "다음 답변에서는 영업팀의 특정 전략이나 행동에 이탈 예측 결과가 어떻게 영향을 미쳤는지를 구체적으로 설명해 보세요.",
+    "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"영업팀에는 바로 연락할 고객 목록이 필요해서 위험 상위 200명과 고객별 이유를 표로 드렸고, 임원진에게는 상위 200명을 관리하면 월 매출 손실 약 3천만 원을 막을 수 있다는 결론과 권고를 그래프 한 장으로 먼저 보여 드렸습니다.\" 청자의 요구에 맞춰 정보를 시각화하고, 결론과 권고를 제시했습니다."
+    ],
+    "improvements": [
+     "청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다.",
+     "의사결정에 반영된 결과가 구체적으로 언급되었으나, 청자별로 메시지를 달리한 부분이 부족하여 5점에는 미치지 못했습니다."
+    ],
+    "guide": "다음 답변에서는 영업팀의 특정 전략이나 행동에 이탈 예측 결과가 어떻게 영향을 미쳤는지를 구체적으로 설명해 보십시오.",
+    "comparison": "이전 시도에서 과제가 추가되어 STAR 요소가 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 4,
+   "star": {
+    "s": true,
+    "t": false,
+    "a": true,
+    "r": true
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F07",
+  "rated_persona": "strict"
+ },
+ {
+  "id": "ds-bi-1>3",
+  "answer_id": "ds-bi-3",
+  "kind": "retry",
+  "previous_answer_id": "ds-bi-1",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": false
+   },
+   "competency": {
+    "competency_id": "business_impact",
+    "score": 2,
+    "evidence": [
+     "목표는 결제 전환율을 올리는 거였고",
+     "제가 모델이 고른 고객에게 쿠폰이 나가도록 마케팅팀과 연결했습니다.",
+     "쿠폰을 보낸 뒤 매출이 꽤 늘었던 걸로 알고 있고, 전환율이 대략 2%p 정도 오른 것 같다고 추정했습니다."
+    ],
+    "comment": "지원자는 목표 지표를 정의하고 쿠폰을 통해 매출 증가를 언급했으나, 전환율 개선을 추정으로만 말해 측정이 부족했다. 따라서 3점 앵커의 조건을 일부 충족했지만, 정량적 측정이 결여되어 2점으로 평가한다."
+   }
+  },
+  "ms": {
+   "evaluation": 3831,
+   "feedback": 2041,
+   "persona_friendly": 2000,
+   "persona_strict": 1671
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1172,
+    "completion_tokens": 257,
+    "total_tokens": 1429
+   },
+   "feedback": {
+    "prompt_tokens": 1146,
+    "completion_tokens": 132,
+    "total_tokens": 1278
+   },
+   "persona_friendly": {
+    "prompt_tokens": 724,
+    "completion_tokens": 140,
+    "total_tokens": 864
+   },
+   "persona_strict": {
+    "prompt_tokens": 685,
+    "completion_tokens": 125,
+    "total_tokens": 810
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "목표는 결제 전환율을 올리는 거였고",
+     "point": "목표 지표를 명확히 정의한 점이 좋습니다."
+    }
+   ],
+   "improvements": [
+    "전환율 개선을 추정으로만 말해 측정이 부족했다.",
+    "결과에 대한 구체적인 수치나 비교가 없었다."
+   ],
+   "guide": "다음 답변에서는 쿠폰을 통해 실제로 달성한 전환율 수치와 그 측정 방법을 구체적으로 설명해 보세요.",
+   "comparison": "이전 시도에서 상황과 과제가 추가되어 STAR 요소가 개선되었습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"목표는 결제 전환율을 올리는 거였고\" 목표 지표를 명확히 정의한 점이 좋았습니다."
+    ],
+    "improvements": [
+     "전환율 개선을 추정으로만 말씀하셔서 측정이 부족했던 것 같습니다.",
+     "결과에 대한 구체적인 수치나 비교가 없었던 점이 아쉬웠습니다."
+    ],
+    "guide": "다음 답변에서는 쿠폰을 통해 실제로 달성한 전환율 수치와 그 측정 방법을 구체적으로 설명해 보세요.",
+    "comparison": "이전 시도에서 상황과 과제가 추가되어 STAR 요소가 개선되었습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"목표는 결제 전환율을 올리는 거였고\" 목표 지표를 명확히 정의한 점이 좋습니다."
+    ],
+    "improvements": [
+     "전환율 개선을 추정으로만 말해 측정이 부족했습니다.",
+     "결과에 대한 구체적인 수치나 비교가 없었습니다."
+    ],
+    "guide": "다음 답변에서는 쿠폰을 통해 실제로 달성한 전환율 수치와 그 측정 방법을 구체적으로 설명해야 합니다.",
+    "comparison": "이전 시도에서 상황과 과제가 추가되어 STAR 요소가 개선되었습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 1,
+   "star": {
+    "s": false,
+    "t": false,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F05",
+  "rated_persona": "friendly"
+ },
+ {
+  "id": "ds-bi-3>5",
+  "answer_id": "ds-bi-5",
+  "kind": "retry",
+  "previous_answer_id": "ds-bi-3",
+  "evaluation": {
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": true
+   },
+   "competency": {
+    "competency_id": "business_impact",
+    "score": 5,
+    "evidence": [
+     "목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.",
+     "효과를 재려고 대상 고객을 무작위로 반씩 나눠 4주 동안 A/B 테스트를 했고",
+     "모델이 고른 그룹의 전환율이 8.1%로 무작위 발송 그룹 6.4%보다 1.7%p 높았고 차이는 유의했습니다."
+    ],
+    "comment": "지원자는 목표 지표를 명확히 정의하고 A/B 테스트를 통해 개선 효과를 정량적으로 측정했습니다. 그러나 모델의 기여분을 명확히 구분했지만, 가격 인하 이벤트의 영향을 언급하며 한계도 설명했으므로 5점 기준을 충족했습니다."
+   }
+  },
+  "ms": {
+   "evaluation": 4550,
+   "feedback": 2705,
+   "persona_friendly": 5712,
+   "persona_strict": 2321
+  },
+  "tokens": {
+   "evaluation": {
+    "prompt_tokens": 1277,
+    "completion_tokens": 333,
+    "total_tokens": 1610
+   },
+   "feedback": {
+    "prompt_tokens": 1280,
+    "completion_tokens": 199,
+    "total_tokens": 1479
+   },
+   "persona_friendly": {
+    "prompt_tokens": 791,
+    "completion_tokens": 216,
+    "total_tokens": 1007
+   },
+   "persona_strict": {
+    "prompt_tokens": 752,
+    "completion_tokens": 188,
+    "total_tokens": 940
+   }
+  },
+  "errors": [],
+  "neutral": {
+   "strengths": [
+    {
+     "quote": "목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.",
+     "point": "목표 지표를 명확히 정의하여 성과를 측정할 수 있는 기반을 마련했습니다."
+    }
+   ],
+   "improvements": [
+    "결과에 대한 구체적인 수치가 포함되어 있지만, 매출 증가의 기여도를 더 명확히 설명할 수 있었습니다.",
+    "모델의 기여분을 구분했지만, 가격 인하 이벤트의 영향을 더 구체적으로 분석할 수 있었습니다."
+   ],
+   "guide": "다음 답변에서는 쿠폰 발송 전후의 전환율을 구체적인 수치로 제시하고, 매출 증가의 기여도를 명확히 설명해 보세요.",
+   "comparison": "이전 시도에서 결과 요소가 추가되어 STAR가 완전해졌고, 점수가 2에서 5로 상승했습니다."
+  },
+  "dropped_quotes": 0,
+  "worded": {
+   "friendly": {
+    "strengths": [
+     "지원자님, \"목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.\"라고 말씀하신 점이 좋았어요. 목표 지표를 명확히 정의하여 성과를 측정할 수 있는 기반을 마련하셨습니다."
+    ],
+    "improvements": [
+     "결과에 대한 구체적인 수치가 포함되어 있지만, 매출 증가의 기여도를 더 명확히 설명할 수 있었던 것 같아요.",
+     "모델의 기여분을 구분하셨지만, 가격 인하 이벤트의 영향을 더 구체적으로 분석할 수 있었던 부분이 있습니다."
+    ],
+    "guide": "다음 답변에서는 쿠폰 발송 전후의 전환율을 구체적인 수치로 제시하고, 매출 증가의 기여도를 명확히 설명해 보세요.",
+    "comparison": "이전 시도에서 결과 요소가 추가되어 STAR가 완전해졌고, 점수가 2에서 5로 상승했습니다."
+   },
+   "strict": {
+    "strengths": [
+     "\"목표 지표는 결제 전환율, 보조 지표는 쿠폰 비용 대비 추가 매출로 정했습니다.\" 목표 지표를 명확히 정의하여 성과를 측정할 수 있는 기반을 마련했습니다."
+    ],
+    "improvements": [
+     "결과에 대한 구체적인 수치가 포함되어 있지만, 매출 증가의 기여도를 더 명확히 설명해야 합니다.",
+     "모델의 기여분을 구분했지만, 가격 인하 이벤트의 영향을 더 구체적으로 분석해야 합니다."
+    ],
+    "guide": "다음 답변에서는 쿠폰 발송 전후의 전환율을 구체적인 수치로 제시하고, 매출 증가의 기여도를 명확히 설명해야 합니다.",
+    "comparison": "이전 시도에서 결과 요소가 추가되어 STAR가 완전해졌고, 점수가 2에서 5로 상승했습니다."
+   }
+  },
+  "kept_neutral_friendly": false,
+  "kept_neutral_strict": false,
+  "previous_attempt": {
+   "attempt": 1,
+   "score": 2,
+   "star": {
+    "s": true,
+    "t": true,
+    "a": true,
+    "r": false
+   },
+   "speech_rate_wpm": null,
+   "filler_count": null
+  },
+  "label": "F46",
+  "rated_persona": "strict"
+ }
+]

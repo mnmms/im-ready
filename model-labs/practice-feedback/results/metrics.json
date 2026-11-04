@@ -1,0 +1,55 @@
+{
+ "items": 50,
+ "single": 30,
+ "retry": 20,
+ "errors": 0,
+ "prompt_version": "v1",
+ "llm_model": "gpt-4o-mini",
+ "latency_ms": {
+  "evaluation+feedback+persona": {
+   "p50": 8462,
+   "p95": 11549,
+   "max": 12741
+  },
+  "evaluation": {
+   "p50": 4018,
+   "p95": 5614
+  },
+  "feedback": {
+   "p50": 2140,
+   "p95": 3397
+  },
+  "persona_friendly": {
+   "p50": 2490,
+   "p95": 3878
+  },
+  "persona_strict": {
+   "p50": 2143,
+   "p95": 3554
+  }
+ },
+ "tokens_per_item_eval+feedback": {
+  "mean": 2831
+ },
+ "quotes": {
+  "dropped": 0,
+  "kept": 41,
+  "kept_in_transcript": 41
+ },
+ "no_strength": 9,
+ "improvements_per_item": {
+  "0": 4,
+  "1": 1,
+  "2": 45,
+  "3": 0
+ },
+ "comparison_written": {
+  "retry": 20,
+  "single": 0
+ },
+ "kept_neutral_wording": {
+  "friendly": 0,
+  "strict": 0
+ },
+ "note": "text samples, no STT; one call at a time"
+}

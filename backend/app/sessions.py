@@ -18,6 +18,9 @@ from app.errors import ApiError
 from app.evaluation import evaluate_answer
 from app.job_posting import structure_posting
 from app.metrics import METRICS_VERSION, compute_metrics
+from app.llm_config import PROMPT_VERSION, llm_model
+from app.practice_feedback import generate_feedback
+from app.question_report import build_report
 from app.question_generation import generate_questions
 from app.resume_parser import MAX_TEXT_CHARS, MIN_TEXT_CHARS, structure_resume
 from app.run_log import collect_run_ids, link_attempt
@@ -56,11 +59,22 @@ class AnswerSaved(BaseModel):
     attempt: int
     rubric_version: str
     attempted_at: str
-    # transcript, metrics and evaluation are filled here (F2-5); feedback comes with F4-1, vision with F10-3
+    # transcript, metrics and evaluation are filled here (F2-5), feedback in practice mode (F4-1); vision comes with F10-3
     transcript: dict[str, Any] | None = None
     metrics: dict[str, Any] | None = None
     evaluation: dict[str, Any] | None = None
     feedback: dict[str, Any] | None = None
+
+
+class QuestionReport(BaseModel):
+    """Practice mode question report (API.md 4번, F4-1): trend of every attempt plus how to fix what is left."""
+    question_id: str
+    attempts_count: int
+    trend: list[dict[str, Any]]
+    weaknesses: dict[str, list[str]]
+    summary: str
+    practice: list[dict[str, str]]
+    last_feedback: dict[str, Any] | None
 
 
 class SessionEnded(BaseModel):
@@ -186,6 +200,12 @@ def _next_attempt_no(session: dict[str, Any], question: dict[str, Any]) -> int:
     return attempt_no
 
 
+def _previous_attempt(question: dict[str, Any]) -> dict[str, Any] | None:
+    """The latest stored attempt of this question, which the practice feedback compares against."""
+    done = get_db().table("attempts").select("attempt_no, evaluation, metrics, feedback").eq("question_id", question["id"]).execute().data
+    return max(done, key=lambda a: a["attempt_no"], default=None)
+
+
 def _decode_and_measure(data: bytes, words: list[dict[str, Any]]) -> dict[str, Any]:
     samples, rate = decode_audio(data)
     return compute_metrics(words, parselmouth.Sound(samples, sampling_frequency=rate))
@@ -205,12 +225,17 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
     attempt_no = await asyncio.to_thread(_next_attempt_no, session, question)
 
     log_ids = {"user_id": session["user_id"], "session_id": session["id"]}
-    # the attempt does not exist yet, so its stt/answer_evaluation log rows are linked after the insert below
+    # the attempt does not exist yet, so its stt/answer_evaluation/feedback log rows are linked after the insert below
     with collect_run_ids() as run_ids:
         transcript = await transcribe(data, **log_ids)
         metrics = await asyncio.to_thread(_decode_and_measure, data, transcript["words"])
         evaluation = await evaluate_answer(session["job"], question["competency_id"], question["text"], transcript["text"], **log_ids)
-    result = {"star": evaluation["star"], "competency": evaluation["competency"]}
+        result = {"star": evaluation["star"], "competency": evaluation["competency"]}
+        feedback = None
+        if session["mode"] == "practice":   # real mode gets no per-answer feedback, only the session report (PRD 3번)
+            previous = await asyncio.to_thread(_previous_attempt, question)
+            feedback = await generate_feedback(session["job"], question["competency_id"], question["text"],
+                                               transcript["text"], result, metrics, previous, session["persona"], **log_ids)
 
     db = get_db()
     try:
@@ -219,7 +244,7 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
             "question_id": question["id"], "competency_id": question["competency_id"], "attempt_no": attempt_no,
             "rubric_version": session["rubric_version"],
             "transcript_text": transcript["text"], "transcript_words": transcript["words"], "metrics": metrics,
-            "evaluation": result, "score": evaluation["competency"]["score"],
+            "evaluation": result, "score": evaluation["competency"]["score"], "feedback": feedback,
             "weakness_tags": evaluation["weakness_tags"],
             "llm_model": evaluation["llm_model"], "stt_model": STT_MODEL, "metrics_module": METRICS_VERSION,
             "prompt_version": evaluation["prompt_version"],
@@ -233,8 +258,45 @@ async def save_answer(session_id: UUID, question_id: UUID = Form(...), audio: Up
     await link_attempt(run_ids, attempt["id"])
     return AnswerSaved(
         answer_id=attempt["id"], attempt=attempt_no, rubric_version=attempt["rubric_version"],
-        attempted_at=attempt["attempted_at"], transcript=transcript, metrics=metrics, evaluation=result,
+        attempted_at=attempt["attempted_at"], transcript=transcript, metrics=metrics, evaluation=result, feedback=feedback,
     )
+
+
+def _attempts_of(question: dict[str, Any]) -> list[dict[str, Any]]:
+    return get_db().table("attempts").select(
+        "attempt_no, attempted_at, score, evaluation, metrics, transcript_text, feedback").eq("question_id", question["id"]).execute().data
+
+
+def _save_report(session_id: str, question_id: str, stored: dict[str, Any] | None, content: dict[str, Any]) -> None:
+    row = {"content": content, "llm_model": llm_model(), "prompt_version": PROMPT_VERSION}
+    if stored:   # more attempts since the stored report; one row per question (reports_question_uidx)
+        get_db().table("reports").update(row).eq("id", stored["id"]).execute()
+        return
+    try:
+        get_db().table("reports").insert({"session_id": session_id, "type": "question", "question_id": question_id, **row}).execute()
+    except APIError as e:
+        if e.code != "23505":   # unique_violation: a parallel request saved this report first, and its content is as good
+            raise
+
+
+@router.get("/sessions/{session_id}/questions/{question_id}/report", response_model=QuestionReport)
+async def question_report(session_id: UUID, question_id: UUID) -> QuestionReport:
+    session = await asyncio.to_thread(_one, "sessions", id=str(session_id))
+    question = session and await asyncio.to_thread(_one, "questions", id=str(question_id), session_id=session["id"])
+    if not question or session["mode"] != "practice":   # real mode has the session report (4번) instead
+        raise ApiError(404, "NOT_FOUND", "이 세션의 연습 질문을 찾을 수 없습니다.")
+    attempts = await asyncio.to_thread(_attempts_of, question)
+    if not attempts:
+        raise ApiError(409, "NO_ATTEMPTS", "이 질문에 답한 기록이 없습니다.")
+    # Made once and read from the DB afterwards (reports, [확정: 10.26]); a new attempt makes the stored one stale.
+    stored = await asyncio.to_thread(_one, "reports", question_id=question["id"], type="question")
+    if stored and stored["content"].get("attempts_count") == len(attempts):
+        content = stored["content"]
+    else:
+        content = await build_report(session["job"], question["competency_id"], question["text"], attempts,
+                                     user_id=session["user_id"], session_id=session["id"])
+        await asyncio.to_thread(_save_report, session["id"], question["id"], stored, content)
+    return QuestionReport(question_id=question["id"], **content)
 
 
 @router.post("/sessions/{session_id}/end", response_model=SessionEnded)

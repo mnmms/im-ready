@@ -1,0 +1,508 @@
+{
+ "rater": "gemini-3.1-pro-preview",
+ "kind": "model (사람 채점 아님)",
+ "criteria_version": "v1.1",
+ "note": "gemini-3.1-pro-preview, temperature 0, 1회. items.json의 자료만 받음 (rate.py)",
+ "scores": {
+  "F01": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 직접 인용했으나, 보완점과 가이드는 평가 코멘트를 그대로 옮긴 수준이라 구체성이 떨어지며 가이드 역시 어떤 내용을 덧붙여야 할지 명확히 특정하지 못했습니다."
+  },
+  "F02": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점은 평가 코멘트를 그대로 옮겼습니다. 가이드에서 성공 지표와 검증 방법을 추가하라고 했으나 구체적으로 어떤 내용을 덧붙일지 불분명하며, 5점 앵커 도달에 핵심인 이해관계자 합의나 데이터 제약 고려에 대한 언급이 빠졌습니다. 이전 시도 비교에서는 이전 가이드 반영 여부가 누락되었습니다."
+  },
+  "F03": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변은 5점 앵커 기준을 모두 충족하고 있으나, 평가와 피드백이 '새 기법 검증 과정이 간략하다'며 이미 충분한 내용에 대해 없는 약점을 지어내어 충실성과 관련성이 1점입니다. 가이드 또한 구체적으로 어떤 내용을 덧붙일지 명확하지 않습니다."
+  },
+  "F04": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "평가 코멘트에서 '3점 앵커 조건을 충족하지 못했다'고 하면서 '3점과 5점 사이'라고 서술한 논리적 모순이 있어 eval_issue는 true입니다. 피드백의 보완점은 평가 코멘트를 거의 그대로 옮긴 수준이어서 구체성은 3점을 부여했습니다."
+  },
+  "F05": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "피드백은 답변의 구체적인 내용을 인용하여 보완점과 가이드를 명확히 제시했습니다. 하지만 이전 시도와의 비교에서 점수 변화와 이전 가이드 반영 여부가 누락되어 3점을 부여합니다. 평가 결과의 경우, 답변이 3점 앵커(추정에 그침)를 정확히 충족함에도 정량적 측정이 없다는 이유로 2점을 부여한 평가 이상이 존재합니다."
+  },
+  "F06": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 1,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백이 답변의 구체적인 내용(92% 정확도 등)을 인용하지 않고 일반적인 STAR 누락과 평가 코멘트만 나열하여 구체성이 낮으며, 가이드 역시 '고민해 보세요'로 끝나 실행 가능성이 낮습니다."
+  },
+  "F07": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변에 명확히 존재하는 '청자별 맞춤 메시지'와 '영업팀의 후속 행동'이 부족하다고 지적하여 충실성과 관련성이 1점이며, 평가 자체도 답변 내용을 잘못 파악한 오류가 있습니다."
+  },
+  "F08": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "피드백이 평가 코멘트를 그대로 옮겨 구체성이 없으며, 가이드도 '설득 방법을 추가하라'는 수준에 그쳐 실행 가능성이 3점입니다. 답변은 일방적 통보로 끝나 1점 앵커에 정확히 부합하나 평가가 2점을 부여한 오류가 있습니다."
+  },
+  "F09": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "5점 답변임에도 불구하고, A/B 테스트를 통해 이미 외부 요인(가격 인하 이벤트)을 통제하여 기여분을 구한 내용에 대해 추가 분석을 요구하며 없는 약점을 지어냈습니다."
+  },
+  "F10": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변에 누수 방지(예측 시점 이전 값만 사용)와 모니터링 계획(주간 MAPE 20% 초과 시 재학습)이 명확히 제시되어 있으나, 평가와 피드백이 이를 부족하다고 잘못 지적하여 없는 약점을 만들어냈습니다."
+  },
+  "F11": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변에 이미 이해관계자와의 합의 과정과 데이터 제약에 대한 대안이 구체적으로 명시되어 있음에도 이를 부족하다고 지적하여 충실성과 관련성이 1점입니다. 가이드 역시 '구체적으로 설명하라'는 모호한 지시뿐이며, 이전 시도 비교에서 STAR 변화 언급이 누락되었습니다."
+  },
+  "F12": {
+   "specificity": 3,
+   "faithfulness": 3,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트와 이전 가이드를 일반론적으로 옮겨 구체성과 실행 가능성이 떨어집니다. 이전 시도 비교에서는 점수와 STAR 변화는 언급했으나 이전 가이드 반영 여부가 누락되었습니다."
+  },
+  "F13": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 그대로 옮겨 구체성이 떨어집니다. 이전 시도와의 비교에서 점수 변화와 이전 가이드 반영 여부가 누락되었습니다. 답변에 갈등 지점이 명확히 드러나 있음에도 구체적이지 않다고 한 평가에 이상이 있습니다."
+  },
+  "F14": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 1,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "5점 답변에 이미 구체적인 수치(120ms, 300ms, 110ms)와 데이터(프로파일링 결과)가 있음에도 이를 부족하다고 지적하여 없는 약점을 만들어냈으며, 이전 시도 비교에서 점수 변화와 가이드 반영 여부를 모두 누락했습니다."
+  },
+  "F15": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 그대로 옮겼습니다. 이전 시도에도 결과가 있었음에도 없었다고 잘못 비교했으며, 점수 변화와 이전 가이드 반영 여부도 누락했습니다. 평가 코멘트에서 3점 조건을 충족하지 못했다고 하면서 3점을 부여한 모순이 있습니다."
+  },
+  "F16": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 그대로 옮긴 수준이며, 가이드에서 구체적으로 어떤 지표(예: macro F1)의 수치를 어떻게 넣을지 짚어주지 않아 아쉽습니다."
+  },
+  "F17": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가 결과가 답변에 명백히 존재하는 전후 수치(5.2%->4.1%->5.0%)를 없다고 잘못 판단했으며, 피드백도 이를 그대로 수용해 없는 약점을 지적했습니다. 이전 가이드 반영 여부도 비교에 누락되었습니다."
+  },
+  "F18": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변에 이미 클릭률 전후 수치(5.2%→4.1%→5.0%)와 구체적인 재학습·롤백 기준이 명시되어 있음에도 이를 부족하다고 지적하여 충실성과 관련성이 1점입니다. 평가 결과 자체에 심각한 사실 판단 오류가 있습니다."
+  },
+  "F19": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "5점 만점 답변으로 이미 프로파일링과 지연 비율(70%) 등 데이터 분석 방법이 포함되어 있음에도 이를 추가하라고 요구하여, 답변에 있는 내용을 지적하고 없는 약점을 만들었습니다."
+  },
+  "F20": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "피드백이 답변의 특정 단어('이상한 값들' 등)를 짚지 않고 일반적인 조언에 머물러 구체성이 낮으며, 가이드 역시 '상세히 설명하라'는 수준이라 실행 가능성이 3점입니다. 평가는 1점 앵커에 정확히 부합하는 답변에 2점을 부여하여 평가 이상이 있습니다."
+  },
+  "F21": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변에 이미 실패 실험의 원인과 교훈이 구체적으로 명시되어 있음에도 설명이 부족하다고 지적하여 충실성과 관련성이 1점이며, 5점 기준을 모두 충족한 답변을 4점으로 채점한 평가 이상이 있습니다."
+  },
+  "F22": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 그대로 옮겨 구체성이 떨어지며, 가이드 역시 '어떻게 설득했는지 구체적으로 설명하라'는 수준에 그쳐 실행 가능성이 3점입니다."
+  },
+  "F23": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "피드백은 답변의 구체적인 상황(영업팀 반응, 이탈 예측 결과)을 짚으며 의사결정 반영 여부를 보완하도록 명확히 안내했습니다. 다만 답변이 3점 앵커에 정확히 부합함에도 평가 점수가 4점으로 다소 높게 부여되었습니다."
+  },
+  "F24": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변에 이미 청자별 메시지 차별화와 구체적인 결과가 명시되어 있음에도, 평가와 피드백이 이를 부족하다고 잘못 지적함."
+  },
+  "F25": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백이 평가 코멘트를 그대로 옮겨 답변 고유의 맥락을 짚지 못했으며, 가이드 역시 설명할 주제만 정해주고 '구체적으로 설명하라'는 수준에 그쳐 아쉽습니다."
+  },
+  "F26": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "5점 답변으로 데이터 기반의 구체적인 설득 과정이 이미 포함되어 있음에도 불구하고, 피드백은 설득 과정이 부족하다며 없는 약점을 지어내고 모호한 가이드를 제시했습니다."
+  },
+  "F27": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 5,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변에 이미 '95% 신뢰구간'과 'A/B 테스트 제안'이 명시되어 있음에도 평가와 피드백이 이를 누락되었다고 잘못 지적하여 없는 약점을 만들어냈습니다."
+  },
+  "F28": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트와 루브릭을 일반적인 수준에서 옮겨 적어 구체성과 실행 가능성이 3점에 해당합니다. 하지만 다음 앵커(5점)로 가기 위해 필요한 한계점과 신뢰 수준을 정확히 짚었습니다."
+  },
+  "F29": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트와 앵커 내용을 그대로 옮긴 일반론이어서 구체성과 실행 가능성이 3점입니다. 다음 앵커로 가기 위한 핵심(오류 분석, 누수 점검)은 정확히 짚었습니다."
+  },
+  "F30": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 그대로 옮긴 수준입니다. 가이드에서 답변에 언급된 지표(macro F1)를 활용해 어디에 덧붙일지 구체적으로 특정하지 않아 실행 가능성이 3점이며, 이전 시도 비교에서는 점수 변화와 이전 가이드 반영 여부가 누락되었습니다."
+  },
+  "F31": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "5점 답변에 맞게 보완점을 비워 관련성과 충실성이 높으나, 가이드가 평가 기준을 옮긴 일반적인 조언에 그쳐 구체성과 실행 가능성은 3점입니다."
+  },
+  "F32": {
+   "specificity": 5,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 1,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "평가 결과에서 '과제 없음'으로 판정했음에도 피드백은 STAR 요소가 완전해졌다고 잘못 언급하여 충실성과 이전 시도 비교에서 1점입니다. 가이드는 추가할 주제(의사결정 반영)는 주었으나 구체적인 행동 지침이 부족해 실행 가능성이 3점입니다."
+  },
+  "F33": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변 전사에 이미 '95% 신뢰구간'이라는 정량적 신뢰 수준이 명확히 제시되어 있음에도 이를 누락했다고 지적하여 충실성과 관련성이 1점입니다. 가이드 역시 '고민해 보세요'와 같이 모호하게 제시되었습니다."
+  },
+  "F34": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 기준을 옮긴 일반론에 가깝습니다. 가이드 중 '구체적인 방법을 설명하라'는 부분은 무엇을 덧붙일지 특정되지 않아 실행하기 모호합니다. 이전 시도 비교에서 점수와 STAR 변화는 맞게 짚었으나 이전 가이드 반영 여부가 누락되었고, 평가 코멘트에는 3점 조건을 못 채웠다면서 3~5점 사이라고 하는 모순이 있습니다."
+  },
+  "F35": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백이 평가 코멘트를 일반적인 수준에서 옮겨 적었으며, 가이드 역시 설명할 주제(모니터링, 개선 작업)만 제시하고 구체적인 행동을 특정하지 못했다."
+  },
+  "F36": {
+   "specificity": 5,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "피드백의 모든 항목이 답변의 특정 내용(결제 전환율, 추정, 쿠폰 발송 전후)을 구체적으로 짚고 있으며, 다음 앵커로 가기 위한 핵심 행동(전후 수치 비교)을 명확히 제시했습니다. 다만, 답변이 3점 앵커의 '추정에 그친다'는 조건을 정확히 충족함에도 평가가 2점을 부여한 것은 평가 이상입니다."
+  },
+  "F37": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 그대로 옮긴 수준이며, 가이드에서 구체적으로 어떤 수치나 로그를 덧붙일지 특정되지 않았습니다. 평가 코멘트에서 '3점 앵커 조건을 충족하지 못했다'고 하면서 3점을 부여한 모순이 있어 평가 이상입니다."
+  },
+  "F38": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "보완점이 평가 코멘트를 그대로 옮긴 수준이며, 가이드 역시 '어떻게 정의하고 세웠는지 구체적으로 설명하라'는 식으로 덧붙일 내용이 명확히 특정되지 않아 실행 가능성이 3점입니다. 하지만 다음 앵커로 가기 위한 핵심(문제 정의, 가설 수립)은 잘 짚었습니다."
+  },
+  "F39": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "피드백이 답변의 구체적인 내용(서버 교체 등)을 인용하지 않고 일반적인 평가 기준만 나열하여 구체성이 낮습니다. 가이드 역시 어떤 내용을 덧붙일지 구체적으로 특정되지 않았습니다. 평가는 1점 앵커에 정확히 부합하는 답변에 2점을 부여하여 평가 이상으로 판단됩니다."
+  },
+  "F40": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 옮긴 수준이며, 이전 시도 비교에서 이전 가이드 반영 여부가 누락되었습니다."
+  },
+  "F41": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "평가가 답변에 이미 구체적으로 존재하는 누수 방지와 모니터링 계획을 부족하다고 잘못 판단했으며, 피드백도 이를 그대로 따라 답변에 있는 내용을 부족하다고 지적했습니다. 또한 이전 가이드 반영 여부에 대한 언급이 누락되었습니다."
+  },
+  "F42": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "답변은 5점 앵커 기준(범위 합의, 데이터 제약 및 대안 고려)을 모두 충족하는 완벽한 답변이나, 평가가 부당하게 점수를 깎았고 피드백도 이에 따라 불필요한 약점을 지어냈습니다."
+  },
+  "F43": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": 1,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "5점 답변임에도 이미 구체적으로 제시된 처리 전후 성능 차이와 과제 설명을 부족하다고 지어내어 지적했으며, 이전 시도와의 비교에서도 점수 변화와 이전 가이드 반영 여부를 누락했습니다."
+  },
+  "F44": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": true,
+   "memo": "피드백이 평가 코멘트를 일반론적으로 옮겨 구체성과 실행 가능성이 3점에 머물렀으며, 답변의 가장 치명적인 약점(상관을 인과로 단정)을 짚지 못했습니다. 또한 1점 앵커에 정확히 해당하는 답변임에도 평가가 2점을 부여하고 핵심 문제를 놓친 평가 이상이 있습니다."
+  },
+  "F45": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했으나 보완점과 가이드는 평가 코멘트를 그대로 옮긴 수준이며, 가이드의 행동 지침이 다소 포괄적입니다. 이전 시도 비교에서 점수 변화와 가이드 반영 여부가 누락되었습니다."
+  },
+  "F46": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 3,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "5점 만점 답변에 이미 구체적인 수치와 기여도 설명이 포함되어 있음에도 이를 부족하다고 지적하며 없는 약점을 만들어내 충실성과 관련성이 1점입니다. 이전 시도 비교에서 이전 가이드 반영 여부가 누락되었습니다."
+  },
+  "F47": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 5,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "강점은 답변을 인용했고, 가이드에서 지원자가 언급한 '응답 시간' 지표를 활용해 구체적인 추가 내용을 제시하여 실행 가능성이 높습니다. 보완점은 평가 코멘트와 앵커 내용을 충실히 반영해 다음 레벨로 가기 위한 핵심을 잘 짚었습니다."
+  },
+  "F48": {
+   "specificity": 3,
+   "faithfulness": 1,
+   "actionability": 1,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "eval_issue": false,
+   "memo": "5점 답변으로 갈등 지점(실시간 vs 일 1회 배치)이 이미 명확함에도 이를 더 구체적으로 설명하라는 불필요한 가이드를 주어 충실성과 관련성이 1점입니다. 가이드 또한 '더 구체적으로'라는 모호한 표현을 사용해 실행 가능성이 낮습니다."
+  },
+  "F49": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": false,
+   "memo": "피드백이 평가 코멘트를 거의 그대로 옮겨 구체성이 다소 떨어지며, 가이드 역시 어떤 검증 방법이나 지표를 말해야 할지 구체적으로 짚어주지 않아 실행 가능성이 3점입니다. 하지만 답변의 핵심 문제점과 의도를 정확히 짚었습니다."
+  },
+  "F50": {
+   "specificity": 1,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "eval_issue": true,
+   "memo": "피드백이 평가 코멘트를 그대로 옮겨 구체성이 떨어지며, 평가는 1점 기준에 부합하는 답변을 2점으로 잘못 채점했습니다."
+  }
+ }
+}
