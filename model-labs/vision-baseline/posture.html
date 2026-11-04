@@ -47,7 +47,7 @@
 <p class="note">숫자를 바꾸면 실시간 판정과 아래 "지금 기준값으로 본 결과"가 바로 바뀐다. 처음 값은 v2 제안값(녹화 8개, 10.30)이다. 머리 기울기는 프레임 판정에만 쓰고, 답변 안내는 어깨선 중앙값과 기운 시간 비율로 한다 (머리 기울기 중앙값은 옆을 볼 때도 커져 안내에 쓰지 않는다).</p>
 <table class="t">
   <tr><td>프레임: 어깨선 기울기(°)</td><td><input id="t_shoulder" type="number" step="0.5"></td><td class="note">프레임 하나의 어깨선이 이보다 기울면 기운 프레임</td></tr>
-  <tr><td>프레임: 머리 기울기(°)</td><td><input id="t_head_frame" type="number" step="1"></td><td class="note">프레임 하나의 머리가 정면 기준보다 이만큼 넘게 기울면 기운 프레임</td></tr>
+  <tr><td>프레임: 머리 기울기(°)</td><td><input id="t_head_frame" type="number" step="1"></td><td class="note">프레임 하나의 머리가 화면 수평(0°)보다 이만큼 넘게 기울면 기운 프레임</td></tr>
   <tr><td>안내: 어깨선 중앙값(°)</td><td><input id="t_shoulder_deg" type="number" step="0.5"></td><td class="note">답변 전체 어깨선 중앙값이 이보다 크면 어깨 안내</td></tr>
   <tr><td>안내: 기운 시간 비율</td><td><input id="t_tilted_share" type="number" step="0.05"></td><td class="note">답변에서 기운 프레임 비율이 이보다 크면 자세 안내</td></tr>
 </table>
@@ -189,13 +189,13 @@ function loop() {
     draw(fr, pr, tilted);
     if (current) recording.frames.push({ t: Math.round(t0 - recording.t0), label: current, face_ms: +faceMs.toFixed(1), pose_ms: +poseMs.toFixed(1), ...f });
     $("infer").textContent = `Face ${faceAvg.toFixed(1)} + Pose ${poseAvg.toFixed(1)}`;
-    const head = f.face && base ? Math.abs(f.roll - base.roll) : null;
+    const head = f.face ? Math.abs(f.roll) : null;
     $("vlive").innerHTML = !f.pose ? "어깨 안 보임"
       : tilted === null ? "자세 판정은 '바른 자세로 가만히' 구간 뒤부터"
       : tilted ? '<span class="tilted">기운 자세</span>' : '<span class="ok">바른 자세</span>';
     $("live").textContent =
       (f.pose ? `어깨선 기울기 ${Math.abs(f.tilt).toFixed(1)}° (프레임 기준 ${t.shoulder}°)` : "어깨 안 보임") + "\n" +
-      (head !== null ? `머리 기울기 ${head.toFixed(1)}° (정면 기준 대비, 프레임 기준 ${t.head_frame}°)` : f.face ? `머리 기울기 원값 ${f.roll}° (정면 기준은 첫 구간 뒤)` : "얼굴 감지 안 됨");
+      (head !== null ? `머리 기울기 ${head.toFixed(1)}° (화면 수평 기준, 프레임 기준 ${t.head_frame}°)` : "얼굴 감지 안 됨");
   }
   requestAnimationFrame(loop);
 }

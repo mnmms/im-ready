@@ -79,11 +79,13 @@ export function isAway(f, t, b) {
 
 /**
  * v2: whether a frame's posture is off: shoulder line past t.shoulder degrees, or the head tilted to a shoulder
- * (head roll, 머리 기울기) past t.head_frame degrees from the baseline. Only frames where the shoulders are seen.
+ * (head roll, 머리 기울기) past t.head_frame degrees. Only frames where the shoulders are seen.
+ * The head tilt is from level (0°), not from the baseline: a baseline taken with the head on one side made
+ * sitting straight look like facing (11.04). Sitting straight held the head at 0.5~1.3° in the recordings.
  */
 export function isTilted(f, t, b) {
   if (Math.abs(f.tilt) > t.shoulder) return true;
-  return !!(f.face && b && Math.abs(f.roll - (b.roll ?? 0)) > t.head_frame);
+  return !!(f.face && Math.abs(f.roll) > t.head_frame);
 }
 
 /**
@@ -106,7 +108,7 @@ export function summarize(frames, t, b) {
   if (runStart !== null && last.t - runStart >= t.away_min_ms) away++;
   const front = frames.filter(f => !isAway(f, t, b)).length;
   const posed = frames.filter(f => f.pose);
-  const heads = posed.filter(f => f.face).map(f => Math.abs(f.roll - (b.roll ?? 0)));
+  const heads = posed.filter(f => f.face).map(f => Math.abs(f.roll));
   // upper-body sway was measured too (shoulder midpoint spread) but talking and swaying overlapped, so it was dropped
   // v2: the medians alone missed a lean held for part of an answer, so the share of tilted frames is added
   return {

@@ -9,7 +9,7 @@ away when head yaw, head pitch or an eye score moves past its threshold from the
 The thresholds are searched together to best separate the facing segments from the looking-away ones.
 
 v2 posture (README 6번 "v2 자세 항목") is searched the same way: a frame is tilted when the shoulder line or the
-head tilt (roll from the baseline) is past its threshold, searched to separate the tilt segment from the segments
+head tilt (roll from level) is past its threshold, searched to separate the tilt segment from the segments
 where the person sits up straight. The answer-level guide cuts (head tilt median, tilted share) are then picked on
 the segment summaries. posture_eval() scores any thresholds you want to try (analysis.ipynb 7번).
 """
@@ -55,7 +55,7 @@ def baseline(frames):
     """Medians of the facing-the-screen frames (same as features.js baseline())."""
     faced = [f for f in frames if f["face"]]
     b = {k: statistics.median(f[k] for f in faced) for k in ("yaw", "pitch", *EYES)}
-    # roll is only used by the v2 posture, which takes the median the way features.js/features.ts do
+    # roll is kept in the baseline for the record; the posture measures the head from level, not from it
     b["roll"] = upper_median([f["roll"] for f in faced])
     return b
 
@@ -126,8 +126,8 @@ def tilt_cut(recs):
 
 
 def posture_devs(f, b):
-    """v2: |shoulder line tilt| and head tilt from the baseline roll (None without a face). Only frames with a pose."""
-    return abs(f["tilt"]), abs(f["roll"] - b["roll"]) if f["face"] else None
+    """|shoulder line tilt| and head tilt from level (None without a face). Only frames with a pose."""
+    return abs(f["tilt"]), abs(f["roll"]) if f["face"] else None
 
 
 def is_tilted(f, t, b):

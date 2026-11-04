@@ -31,7 +31,7 @@ function rows(recs, skip = -1) {
     if (i === skip) return;
     for (const f of r.frames) {
       if (!f.pose || !LABELS.includes(f.label)) continue;
-      out.push({ tilted: TILTED.includes(f.label), s: Math.abs(f.tilt), h: f.face ? Math.abs(f.roll - r.base.roll) : -Infinity, rec: i });
+      out.push({ tilted: TILTED.includes(f.label), s: Math.abs(f.tilt), h: f.face ? Math.abs(f.roll) : -Infinity, rec: i });
     }
   });
   return out;
@@ -64,7 +64,7 @@ export function segments(recs, t) {
   for (const r of recs) for (const label of LABELS) {
     const posed = r.frames.filter(f => f.label === label && f.pose);
     if (!posed.length) continue;
-    const heads = posed.filter(f => f.face).map(f => Math.abs(f.roll - r.base.roll));
+    const heads = posed.filter(f => f.face).map(f => Math.abs(f.roll));
     out.push({
       recording: r.name, segment: label, upright: UPRIGHT.includes(label), frames: posed.length,
       shoulder_tilt_deg: +median(posed.map(f => Math.abs(f.tilt))).toFixed(2),
