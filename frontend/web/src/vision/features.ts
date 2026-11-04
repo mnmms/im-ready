@@ -144,12 +144,14 @@ export function isTilted(f: Frame, b: Baseline | null): boolean {
 
 // [proposed] The face guide must not take a tilted posture as the person's "facing" baseline: every later head tilt is
 // measured from it, so a baseline taken with the head on one side makes sitting straight look tilted. Absolute values
-// here (no baseline yet), with the same per-frame limits: in the F10-1 recordings people sitting straight held the
-// head within 1° and the shoulders within 2°. Medians over the capture, so a moment's movement does not fail it.
+// here (no baseline yet), medians over the capture so a moment's movement does not fail it. The head limit is tighter
+// than the per-frame 8°: a baseline taken at 7° let sitting straight pass as facing (only 7° from it, 11.04). In the
+// 8 F10-1 recordings people sitting still and straight held the head at 0.5~1.3° and the shoulders at 0.3~1.9°.
+export const BASELINE_HEAD = 3
 export function baselineTilted(frames: Frame[]): boolean {
   const shoulders = frames.filter((f) => f.pose).map((f) => Math.abs(f.tilt ?? 0))
   const heads = frames.filter((f) => f.face).map((f) => Math.abs(f.roll ?? 0))
-  return (shoulders.length > 0 && median(shoulders) > POSTURE.shoulder) || (heads.length > 0 && median(heads) > POSTURE.headFrame)
+  return (shoulders.length > 0 && median(shoulders) > POSTURE.shoulder) || (heads.length > 0 && median(heads) > BASELINE_HEAD)
 }
 
 // One answer's summary (API.md 3번). Without a baseline from the face-guide step the answer's own frames stand in.
