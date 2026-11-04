@@ -19,7 +19,8 @@
 |---|---|---|
 | 모델 | `<제공처>/<모델 ID>` | `openai/gpt-4o-mini`, `vllm/Qwen2.5-7B-Instruct`, `openai/whisper-1`, `openai/tts-1` |
 | TTS 음색 | 모델과 별도로 | `alloy` |
-| 프롬프트·루브릭 | `v<번호>` (어떤 프롬프트인지는 열과 `run_logs.node`가 구분한다) | `v1` |
+| 프롬프트 | `v<번호>`. 모든 프롬프트(평가, 공고·이력서 구조화, 질문 생성, 페르소나, STT)가 버전 하나를 함께 쓰고, 어느 하나라도 바뀌면 올린다. 원본은 `backend/app/llm_config.py`의 `PROMPT_VERSION`. 어떤 프롬프트의 호출인지는 `run_logs.node`가 구분한다 | `v2` |
+| 루브릭 | `v<번호>` (직무별 TOML의 `version`) | `v1` |
 | 음성 지표 모듈 | `v<번호>` (열 이름 `metrics_module`이 대상을 구분한다) | `v1` |
 | 영상 분석 모델 | MediaPipe 라이브러리 버전과 모델 파일 버전 | 라이브러리 `@mediapipe/tasks-vision 0.10.14`, Face 모델 `face_landmarker float16 v1`, Pose 모델 `pose_landmarker_lite float16 v1` (PoC 값) |
 | 영상 관찰 계산 방식 | `v<번호>`. 우리가 정한 판정·요약 규칙과 기준값의 버전으로, 모델 버전과 별개다. 답변 요약의 `vision.module`에 담긴다. 버전별 차이는 [vision-baseline](../model-labs/vision-baseline/README.md) 7번 | `v2` |
@@ -39,12 +40,12 @@
 
 | 대상 | 시작 값 | 비고 |
 |---|---|---|
-| LLM | `gpt-4o-mini` | 연습 vLLM, 실전 API 같은 분리는 [미정] |
+| LLM | `gpt-4o-mini` | 연습 vLLM, 실전 API 같은 분리는 [미정]. 약점 태그만 `gpt-6-luna` [제안: 10.30] (7번) |
 | STT | `whisper-1` | 로컬 Whisper 비교는 F8-3 [미정] |
 | TTS | `tts-1`, 음색 `alloy` | 버전 기록 위치는 정할 것 5 |
 | 음성 지표 모듈 | 아직 없음 (F3-3) | |
 | 영상 분석 | MediaPipe Face Landmarker (PoC) | 모델·계산 위치·저장 여부 [미정] |
-| 프롬프트 | STT `v1`, 공고 구조화 `v1` (7번) | |
+| 프롬프트 | 전체 `v1` (7번) | 26.10.30부터 프롬프트 전체가 버전 하나를 쓴다 |
 | 루브릭 | 초안 (F3-1, `model-labs/rubric/`) | |
 
 ## 6. 정할 것 (회의 안건)
@@ -68,6 +69,10 @@
 
 | 날짜 | 대상 | 바꾼 값 | 이유·근거 | 담당 |
 |---|---|---|---|---|
+| 26.10.30 | 질문 단위 리포트 prompt (`PROMPT_VERSION`, `question_report` 노드) | `v3`: 한 질문의 모든 시도를 받아 변화 요약과 남은 약점별 `keep`(답변 문장)·`add`(빈칸 있는 틀)를 쓰는 프롬프트(`backend/app/prompts/question_report.txt`). 추이와 해결·남은 STAR는 코드로 계산하고, 전사에 없는 `keep`과 빈칸 없는 `add`는 버린다 (`backend/app/question_report.py`). 서비스에 처음 붙는 프롬프트다 | v1 실측에서 예시가 답변에 없는 행동을 지어내서 바꿈. 사람·판정기 평가는 아직 없다 | 박은영 (F4-1) |
+| 26.10.30 | 답변별 피드백 prompt (`PROMPT_VERSION`, `answer_feedback`·`feedback_persona` 노드) | `v3`: 중립 피드백(`backend/app/prompts/answer_feedback.txt`) 뒤 페르소나 말투만 바꾼다(`feedback_reword.txt`). 강점은 결과 > 행동 > 과제 > 상황 순으로 전사에서 인용, 보완점은 `in_answer`로 전사에 이미 있는지 먼저 찾고 있으면 코드에서 버림, 평가 5점이면 보완점 없음(코드로도 강제), 보완점이 하나도 안 남거나 이전 가이드와 유사도 0.8 이상이면 1회 재시도, 가이드는 덧붙일 내용을 특정. 비교 문장의 점수·STAR 변화는 코드가 저장된 값으로 쓰고 LLM은 이전 가이드 반영 여부(`guide_reflection`)만 쓴다 (`backend/app/practice_feedback.py`). 서비스에 처음 붙는 프롬프트다. 실험노트의 피드백 v1~v4, 리포트 v1~v2는 이 통합 버전 전의 실험 표기이고 마지막 안이 여기에 들어갔다 | v1 피드백 50개를 사람·판정기가 채점하고 기준을 합의해 고침. 실측 결과로 고침: v2 비교 문장의 STAR 오류는 코드로 옮겼고(v3), 이미 있는 내용 요구와 가이드 반복은 코드 검사로 바꿨다(v4). v4는 실측 1회뿐이고 사람·판정기 평가는 아직 없다 ([model-labs/practice-feedback](../model-labs/practice-feedback/README.md)) | 박은영 (F4-1) |
+| 26.10.30 | 전체 prompt (`PROMPT_VERSION`, 모든 노드의 `prompt_version`) | `v2`: 프롬프트별로 따로 두던 버전 상수를 하나로 합쳤다. 새로 생긴 프롬프트는 약점 태그 질문(`run_logs` `weakness_tagging` 노드, `backend/app/evaluation.py`)뿐이고 평가 프롬프트와 스키마는 v1과 같다 | 평가 호출에 태그를 넣으면 5점이 사라져 호출을 분리했다 ([model-labs/weakness-tags](../model-labs/weakness-tags/README.md)) | 박은영 (F3-1 후속) |
+| 26.10.30 | 약점 태그 모델 | `gpt-6-luna` (Decisions API, 태그마다 `predicate`, 확률 0.5 이상 저장) [제안] | 가상 답변 30개에서 `gpt-4o-mini` 분리보다 정밀도가 높고 지연이 짧다. 사람 라벨 전이라 기준값은 이후 실험으로 조정한다 ([model-labs/weakness-tags](../model-labs/weakness-tags/README.md)) | 박은영 (F3-1 후속) |
 | 26.10.30 | 영상 관찰 계산 방식 (`vision.module`) | `v2` [제안]: 자세에 머리 기울기(머리가 한쪽 어깨 쪽으로 기운 각도, 개인 기준 대비)와 기운 프레임 비율을 더함. 시선 판정은 v1과 같음 (`frontend/web/src/vision/features.ts`) | 몸을 크게 기울여도 답변 전체 중앙값에 안 잡히고, 고개를 기울여도 잡히지 않음. v1 녹화 4개와 고개만 기울이는 구간이 있는 posture.html 녹화 4개, 모두 8개로 v1과 같은 방법(격자 탐색, 하나씩 빼고 시험)으로 기준을 정함. 기운 프레임은 어깨선 3° 또는 머리 8° 초과, 안내는 어깨선 중앙값 2.5° 또는 기운 시간 55% 초과 ([model-labs/vision-baseline](../model-labs/vision-baseline/README.md) 6·7번) | 이소정 |
 | 26.10.29 | 영상 관찰 계산 방식 (`vision.module`) | `v1` [제안]: 개인 기준 대비 고개 위아래 10°, 눈 점수 +0.2로 시선 이탈, 1.5초 이상 이어지면 1회, 어깨선 기울기 중앙값 3° | 녹화 4개로 정함 ([model-labs/vision-baseline](../model-labs/vision-baseline/README.md) 6번) | 이소정 |
 | 26.10.28 | 답변 평가 prompt (`run_logs` `answer_evaluation` 노드의 `prompt_version`) | `v1`: 답변 하나를 질문의 역량 하나로 채점하는 시스템 프롬프트와 STAR → 근거 → comment → score 순서의 strict JSON 스키마, 코드 검사(인용 대조, 본인 행동, 3점 이상 조건) (`backend/app/evaluation.py`) | 점수대별 가상 답변 12개 × 3회로 고쳐 가며 정함 ([model-labs/rubric/llm-scoring](../model-labs/rubric/llm-scoring/README.md)) | 이소정 |

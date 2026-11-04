@@ -8,8 +8,8 @@ import pytest
 
 from app import run_log
 from app.errors import ApiError
-from app.job_posting import POSTING_PROMPT_VERSION, SCHEMA, structure_posting
-from app.llm_config import llm_model
+from app.job_posting import SCHEMA, structure_posting
+from app.llm_config import PROMPT_VERSION, llm_model
 
 # Fake posting in the shape of a real Wanted v1 detail response (detail.name, not the spec's detail.position)
 WANTED_JOB = {
@@ -170,7 +170,7 @@ def test_llm_error_is_llm_failed_and_logged(logs):
 def test_run_log_keeps_counts_not_the_posting_text(logs):
     run(text="가상 공고 본문", llm=FakeLLM())
     row = logs["r1"]
-    assert (row["node"], row["model"], row["prompt_version"]) == ("posting_structuring", llm_model(), POSTING_PROMPT_VERSION)
+    assert (row["node"], row["model"], row["prompt_version"]) == ("posting_structuring", llm_model(), PROMPT_VERSION)
     assert row["output_summary"] == {"main_tasks": 2, "requirements": 1, "preferred": 1, "keywords": 3}
     assert row["tokens"]["total_tokens"] == 150
     assert "가상 공고 본문" not in json.dumps(row, ensure_ascii=False)

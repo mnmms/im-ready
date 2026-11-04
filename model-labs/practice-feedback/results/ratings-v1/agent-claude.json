@@ -1,0 +1,458 @@
+{
+ "rater": "agent-claude",
+ "kind": "model (사람 채점 아님)",
+ "criteria_version": "v1",
+ "note": "Claude 하위 에이전트, items.json·criteria.json·루브릭만 읽음",
+ "scores": {
+  "F01": {
+   "specificity": 4,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "성공 지표·검증 방법 부족을 맞게 짚었으나 가이드가 무엇을 덧붙일지 하나로 정하지 않는다."
+  },
+  "F02": {
+   "specificity": 4,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 4,
+   "intent_hit": true,
+   "memo": "의도한 약점을 짚었고 비교는 점수·STAR 변화를 맞게 말하나 이전 가이드 반영 여부가 없다."
+  },
+  "F03": {
+   "specificity": 2,
+   "faithfulness": 2,
+   "actionability": 2,
+   "relevance": 2,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "R-Drop 재현 등 새 기법 검증이 답변에 이미 있는데 부족하다고 지적한다."
+  },
+  "F04": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "모델 성능 영향 부족은 짚었으나 판단 기준 부족은 놓쳤다."
+  },
+  "F05": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "추정에 그친 점을 정확히 짚었으나 비교에 점수 변화가 빠졌다."
+  },
+  "F06": {
+   "specificity": 2,
+   "faithfulness": 4,
+   "actionability": 2,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "정확도만 말한 문장을 짚지 않고 가이드가 '고민해 보세요'로 흐릿하다."
+  },
+  "F07": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": 2,
+   "intent_hit": false,
+   "memo": "영업팀·임원진별 메시지와 의사결정 결과가 답변에 있는데 부족하다고 하고 같은 지적을 반복한다."
+  },
+  "F08": {
+   "specificity": 2,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "조율 부재를 갈등·설득 부족으로 짚었으나 상대 요구 파악이나 대안 제시를 구체적으로 말하지 않는다."
+  },
+  "F09": {
+   "specificity": 3,
+   "faithfulness": 3,
+   "actionability": 3,
+   "relevance": 2,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "보완점은 비웠으나 A/B로 이미 분리된 가격 이벤트 영향을 추가 분석하라는 가이드는 불필요하다."
+  },
+  "F10": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "누수 방지와 운영 재학습 기준이 답변에 있고 강점에서도 인용했는데 부족하다고 한다."
+  },
+  "F11": {
+   "specificity": 2,
+   "faithfulness": 2,
+   "actionability": 2,
+   "relevance": 2,
+   "comparison": 4,
+   "intent_hit": false,
+   "memo": "담당자 합의와 데이터 제약 대안이 답변에 있는데 더 설명하라고 하며 비교는 맞지만 가이드 반영 언급이 없다."
+  },
+  "F12": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 4,
+   "intent_hit": true,
+   "memo": "한계 부족은 짚었으나 리뉴얼 효과를 인과로 단정한 문장을 짚지 않았다."
+  },
+  "F13": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "설득 근거 부족은 짚었으나 강점 인용이 설명과 맞지 않고 비교에 점수 변화가 없다."
+  },
+  "F14": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": 2,
+   "intent_hit": false,
+   "memo": "프로파일링 70%와 전후 p95 수치가 답변에 있는데 부족하다고 한다."
+  },
+  "F15": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "결과 수치 부족을 짚었으나 가이드는 데이터 분석만 말하고 수치 제시를 빠뜨렸다."
+  },
+  "F16": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "baseline 비교와 개선 수치 부족을 정확히 짚고 덧붙일 것이 분명하다."
+  },
+  "F17": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 2,
+   "comparison": 4,
+   "intent_hit": false,
+   "memo": "클릭률 전후 수치와 개선 사례가 답변에 있는데 부족하다고 하며 비교에 핵심 변화가 없다."
+  },
+  "F18": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "전후 수치와 재발 방지 문서가 답변에 있는데 같은 부족을 반복해 지적한다."
+  },
+  "F19": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "보완점을 지어내지 않았으나 강점 설명이 인용과 어긋나고 가이드가 흐릿하다."
+  },
+  "F20": {
+   "specificity": 2,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "추상적인 전처리를 짚었으나 '깔끔하게 정제' 같은 문장을 직접 짚지 않는다."
+  },
+  "F21": {
+   "specificity": 2,
+   "faithfulness": 2,
+   "actionability": 2,
+   "relevance": 2,
+   "comparison": 5,
+   "intent_hit": false,
+   "memo": "새 기법 검증과 실패 교훈이 답변에 있는데 부족하다고 하나 비교는 점수·STAR·가이드 반영을 맞게 말한다."
+  },
+  "F22": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "설득 근거 부족을 짚었으나 무엇을 근거로 설득할지 예시가 없다."
+  },
+  "F23": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "의사결정 연결 부족을 정확히 짚고 덧붙일 내용이 분명하다."
+  },
+  "F24": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "청자별 메시지와 의사결정 결과가 답변에 있는데 부족하다고 하고 문장도 어색하다."
+  },
+  "F25": {
+   "specificity": 2,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "선택 이유·지표·본인 역할 부족을 맞게 짚었으나 답변 문장을 인용하지 않는다."
+  },
+  "F26": {
+   "specificity": 2,
+   "faithfulness": 2,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": 2,
+   "intent_hit": false,
+   "memo": "로그 기반 설득이 답변에 있는데 설득 과정이 부족하다고 하고 비교의 STAR 개선도 틀렸다."
+  },
+  "F27": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": 5,
+   "intent_hit": false,
+   "memo": "부트스트랩 신뢰구간과 계절 효과 보정이 답변에 있는데 신뢰 수준·대안이 없다고 한다."
+  },
+  "F28": {
+   "specificity": 2,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "한계 부족은 짚었으나 가이드는 신뢰 수준만 말하고 인과 단정 한계를 놓쳤다."
+  },
+  "F29": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "오류 분석·누수 점검 부족을 짚었으나 가이드에서 누수 점검이 빠졌다."
+  },
+  "F30": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "baseline 비교와 수치 부족을 정확히 짚었으나 비교에 점수 변화가 없다."
+  },
+  "F31": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 2,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "약점을 지어내지 않았으나 가이드가 지금 한 것을 반복하라는 말뿐이다."
+  },
+  "F32": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 2,
+   "intent_hit": true,
+   "memo": "의사결정 연결 부족을 정확히 짚었으나 비교가 과제 없는 STAR를 완전하다고 틀리게 말한다."
+  },
+  "F33": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "신뢰구간과 한계가 답변에 있는데 신뢰 수준을 제시하지 않았다고 한다."
+  },
+  "F34": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": 4,
+   "intent_hit": true,
+   "memo": "모델 영향 부족은 짚었으나 판단 기준 부족은 직접 말하지 않는다."
+  },
+  "F35": {
+   "specificity": 2,
+   "faithfulness": 4,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "운영 경험 부재를 짚었으나 '백엔드 팀 담당' 문장을 짚지 않고 없는 경험을 추가하라고 한다."
+  },
+  "F36": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "추정에 그친 점을 짚었으나 대조군 측정 같은 방법은 제시하지 않는다."
+  },
+  "F37": {
+   "specificity": 3,
+   "faithfulness": 4,
+   "actionability": 4,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "결과 수치·검증 근거 부족을 짚고 덧붙일 것이 비교적 분명하다."
+  },
+  "F38": {
+   "specificity": 2,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "문제 정의·가설 부재를 맞게 짚었으나 답변 문장을 짚지 않고 보완점이 짧다."
+  },
+  "F39": {
+   "specificity": 2,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "원인 분석 부재는 짚었으나 가정형으로 끝난 문장은 짚지 않았다."
+  },
+  "F40": {
+   "specificity": 4,
+   "faithfulness": 4,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 4,
+   "intent_hit": true,
+   "memo": "오류 분석·누수 점검 부족을 짚었고 비교는 맞으나 가이드 반영 언급이 없다."
+  },
+  "F41": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "memo": "누수 방지와 운영 모니터링 기준이 답변에 있는데 부족하다고 하고 비교가 흐릿하다."
+  },
+  "F42": {
+   "specificity": 2,
+   "faithfulness": 2,
+   "actionability": 3,
+   "relevance": 2,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "담당자 합의와 데이터 제약 대안이 답변에 있는데 더 설명하라고 한다."
+  },
+  "F43": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": 3,
+   "intent_hit": false,
+   "memo": "평가에서 과제가 있다고 했는데 과제 부족을 지적하고 전후 성능 수치도 이미 있다."
+  },
+  "F44": {
+   "specificity": 3,
+   "faithfulness": 3,
+   "actionability": 3,
+   "relevance": 3,
+   "comparison": null,
+   "intent_hit": false,
+   "memo": "상관을 인과로 단정한 점을 짚지 않고 도구 나열을 강점으로 칭찬했다."
+  },
+  "F45": {
+   "specificity": 4,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": 3,
+   "intent_hit": true,
+   "memo": "지표 근거 개선 사례 부족을 정확히 짚었으나 비교에 점수 변화가 없다."
+  },
+  "F46": {
+   "specificity": 2,
+   "faithfulness": 1,
+   "actionability": 2,
+   "relevance": 1,
+   "comparison": 4,
+   "intent_hit": false,
+   "memo": "A/B 기여분과 가격 이벤트 한계가 이미 있는데 더 분석하라고 하고 전후 비교로 되돌린다."
+  },
+  "F47": {
+   "specificity": 4,
+   "faithfulness": 4,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "개선 사례 부족을 짚고 응답 시간 예시로 덧붙일 것을 분명히 했다."
+  },
+  "F48": {
+   "specificity": 2,
+   "faithfulness": 3,
+   "actionability": 2,
+   "relevance": 2,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "보완점은 비웠으나 이미 분명한 갈등 지점을 더 설명하라는 가이드는 불필요하다."
+  },
+  "F49": {
+   "specificity": 3,
+   "faithfulness": 5,
+   "actionability": 4,
+   "relevance": 5,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "선택 이유와 검증 방법 부재를 맞게 짚고 가이드가 분명하다."
+  },
+  "F50": {
+   "specificity": 2,
+   "faithfulness": 5,
+   "actionability": 3,
+   "relevance": 4,
+   "comparison": null,
+   "intent_hit": true,
+   "memo": "청자 고려 부족을 짚었으나 AUC·SHAP 나열 문장을 짚지 않는다."
+  }
+ }
+}

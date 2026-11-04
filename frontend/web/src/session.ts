@@ -152,10 +152,11 @@ export function recordResult(questionId: string, result: AnswerSaved) {
   set({ results: { ...state.results, [questionId]: [...(state.results[questionId] ?? []), result] } })
 }
 
-// The interview is over, so the camera light goes off too; the next interview screen opens it again
+// The interview is over, so the camera light goes off too; the next interview screen opens it again. If ending fails
+// the screen stays and is retried, so the camera stays on (closed, its slot would say "turning on" for good).
 export async function finishSession(reason: EndReason = 'user_stop') {
-  closeCamera()
   if (state.session) await endSession(state.session.session_id, reason)
+  closeCamera()
 }
 
 // Tests start from an empty state

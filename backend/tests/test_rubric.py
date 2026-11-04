@@ -16,6 +16,10 @@ def test_each_job_has_a_versioned_rubric_with_5_complete_competencies(job):
         assert re.fullmatch(r"[a-z][a-z_]*", c["id"])
         assert c["name"] and c["definition"] and c["indicators"] and c["counter_indicators"]
         assert set(c["anchors"]) == {"1", "3", "5"} and all(c["anchors"].values())
+        # weakness_tags.id is a stored key: "<competency_id>.<snake_case>", unique, with a label
+        ids = [w["id"] for w in c["weaknesses"]]
+        assert ids and len(ids) == len(set(ids)) and all(w["label"] for w in c["weaknesses"])
+        assert all(re.fullmatch(rf"{c['id']}\.[a-z][a-z_]*", i) for i in ids)
 
 
 def test_competency_ids_are_unique_across_jobs():

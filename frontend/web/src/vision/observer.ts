@@ -29,6 +29,7 @@ const MIN_FACE_RATIO = 0.6 // a baseline needs the face in most of its frames
 // Face Landmarker points around the face, in order (MediaPipe's FACE_OVAL connections), for the outline on screen
 const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149,
   150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
+const MIN_BASELINE_FRAMES = 12 // 3 s at the 4 fps floor above; fewer (GPU still starting) is too thin to be this person's baseline
 
 export type VisionStatus = 'idle' | 'loading' | 'ready' | 'unavailable'
 
@@ -212,6 +213,12 @@ function loop(m: Models, v: HTMLVideoElement, stream: MediaStream) {
 // One answer: start collecting when the recording starts, summarize when it stops
 let answerFrames: Frame[] | null = null
 let answerStream: MediaStream | null = null
+let answerHidden = false // the tab was hidden during the answer
+
+// A hidden tab stops the camera frames being analysed, so the answer would miss looking away in that stretch
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && answerFrames) answerHidden = true
+})
 
 export function beginAnswer() {
   cancelAnswer()
@@ -223,11 +230,11 @@ export function beginAnswer() {
   })
 }
 
-// [proposed] A camera that went away (or came back) during the answer saw only part of it; that answer gets no vision
-// rather than numbers that look whole (PRD 6번)
+// [proposed] A camera that went away (or came back) during the answer saw only part of it; that
+// answer gets no vision rather than numbers that look whole (PRD 6번)
 export function endAnswer(): VisionSummary | null {
   const frames = answerFrames
-  const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream)
+  const whole = !!answerStream && getCamera().stream === answerStream && hasVideo(answerStream) && !answerHidden
   cancelAnswer()
   const summary = frames && whole ? summarize(frames, state.base) : null
   setDebug({ last: summary, lastAt: Date.now(), tally: null })
@@ -238,6 +245,7 @@ export function cancelAnswer() {
   if (answerFrames) sinks = sinks.filter((s) => s !== answerFrames)
   answerFrames = null
   answerStream = null
+  answerHidden = false
 }
 
 // The face-guide step: about 3 s of looking at the screen becomes this person's baseline. Its progress is in
@@ -265,11 +273,14 @@ export async function captureBaseline(): Promise<'ok' | 'no-face' | 'tilted' | '
   capture = null
   set({ capture: null })
   const faced = frames.filter((f) => f.face).length
-  if (!frames.length || faced / frames.length < MIN_FACE_RATIO) return 'no-face'
+  if (frames.length < MIN_BASELINE_FRAMES || faced / frames.length < MIN_FACE_RATIO) return 'no-face'
   if (baselineTilted(frames)) return 'tilted'
   set({ base: baseline(frames), baseFrames: faced })
   return 'ok'
 }
+
+// A new interview starts without the earlier one's baseline
+export const clearBaseline = () => set({ base: null, baseFrames: 0 })
 
 // Hidden check view for trying the numbers with a real face (5 taps on the face-guide camera, components/VisionDebug).
 // While it is on the loop analyses every frame, not only during answers; the view updates 5 times a second.

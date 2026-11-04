@@ -6,11 +6,10 @@ and improvements in feedback and every score stay the same (F6 check: switching 
 So the BARS evaluation (F3-4) never receives a persona.
 
 Question generation (F1-4) first makes neutral questions, then a second call rewords them with `style(persona,
-"question")`. Answer feedback (F4-1) is meant to do the same with "feedback", so the wording rules live here only. Bump PERSONA_VERSION when any text below changes (docs/VERSIONS.md 7번).
+"question")`. Answer feedback (F4-1) is meant to do the same with "feedback", so the wording rules live here only. Bump PROMPT_VERSION (app/llm_config.py) when any text below changes (docs/VERSIONS.md 7번).
 """
 from typing import Literal
 
-PERSONA_VERSION = "v1"
 Persona = Literal["friendly", "strict"]
 Part = Literal["question", "feedback"]
 

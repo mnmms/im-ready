@@ -2,16 +2,18 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
-import { submitAnswer } from './api/client'
+import { endSession, submitAnswer } from './api/client'
 import { mockAnswer } from './api/mock'
-import { resetSession } from './session'
-import { beginAnswer, captureBaseline, endAnswer } from './vision/observer'
+import { finishSession, resetSession } from './session'
+import { getCamera } from './vision/camera'
+import { beginAnswer, captureBaseline, clearBaseline, endAnswer } from './vision/observer'
 
 // F10-2 on the real screens: the camera on the preparation and interview screens, and the vision summary riding on the
 // answer upload. The MediaPipe observer and the upload are replaced; the rest runs in mock mode like App.test.tsx.
 vi.mock('./api/client', async (original) => ({
   ...(await original<typeof import('./api/client')>()),
   submitAnswer: vi.fn(),
+  endSession: vi.fn(),
 }))
 vi.mock('./vision/observer', async (original) => {
   const real = await original<typeof import('./vision/observer')>()
@@ -21,6 +23,7 @@ vi.mock('./vision/observer', async (original) => {
     beginAnswer: vi.fn(),
     endAnswer: vi.fn(),
     cancelAnswer: vi.fn(),
+    clearBaseline: vi.fn(),
   }
 })
 
@@ -111,6 +114,7 @@ test('a retry the browser refuses at once says so, by reason, instead of looking
   expect(screen.queryByText(/다시 켜지 못했어요/)).toBeNull() // nothing was retried yet
   await userEvent.click(screen.getByRole('button', { name: '카메라 다시 켜기' }))
   expect(await screen.findByText(/다시 켜지 못했어요\. 카메라를 쓰는 프로그램/)).toBeTruthy()
+  expect(screen.queryByText(/주소창/)).toBeNull() // the address bar cannot help when another app holds the camera
   ask.mockImplementation((c) => (c.video ? Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : Promise.resolve({ getTracks: () => [] })))
   await userEvent.click(screen.getByRole('button', { name: '카메라 다시 켜기' }))
   expect(await screen.findByText(/다시 켜지 못했어요\. 브라우저가 카메라를 막고 있어요/)).toBeTruthy()
@@ -226,4 +230,29 @@ test('without a camera the answer is uploaded with no vision', async () => {
   await user.click(await screen.findByRole('button', { name: '답변 완료하고 다음 질문' }))
   await waitFor(() => expect(submitAnswer).toHaveBeenCalledTimes(1))
   expect(vi.mocked(submitAnswer).mock.calls[0][3]).toBeNull()
+})
+
+test('leaving the interview screen from the header turns the camera off', async () => {
+  const track = { readyState: 'live', stop: vi.fn(), addEventListener: () => {} }
+  const stream = { getTracks: () => [track], getVideoTracks: () => [track] }
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn((c: MediaStreamConstraints) => Promise.resolve(c.video ? stream : { getTracks: () => [] })) } })
+  vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  const user = await startInterview(/실전용/)
+  await waitFor(() => expect(screen.getByLabelText('내 얼굴 미리보기')).toBeInstanceOf(HTMLVideoElement))
+  expect(track.stop).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('link', { name: '나가기' }))
+  await waitFor(() => expect(track.stop).toHaveBeenCalled())
+})
+
+test('starting a new interview drops the earlier facing baseline', async () => {
+  await startInterview(/실전용/)
+  expect(clearBaseline).toHaveBeenCalledTimes(1)
+})
+
+test('a failed session end leaves the camera on, not stuck on "turning on"', async () => {
+  vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  await startInterview(/실전용/)
+  vi.mocked(endSession).mockRejectedValueOnce(new Error('server down'))
+  await expect(finishSession()).rejects.toThrow()
+  expect(getCamera().status).toBe('on')
 })

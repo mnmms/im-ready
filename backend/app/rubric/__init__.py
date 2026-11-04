@@ -1,7 +1,7 @@
 """Evaluation criteria (BARS rubric) per job, read by the evaluation step (F3-1, F3-4).
 
 The TOML files next to this module are the source of truth: one file per job with its version, scoring rules
-and 5 competencies (id, name, definition, indicators, counter-indicators, anchors for 1, 3 and 5 points).
+and 5 competencies (id, name, definition, indicators, counter-indicators, weaknesses, anchors for 1, 3 and 5 points).
 Record `version` as rubric_version in sessions and attempts, so scores made with different criteria are
 never compared as if they were the same.
 """

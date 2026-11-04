@@ -5,7 +5,7 @@ import { useSecretTaps } from '../vision/secretTaps'
 import { PageTitle } from '../components/Layout'
 import { PrepHeader } from '../components/Prep'
 import { to } from '../router'
-import { CAMERA_DENIED_GUIDE, CAMERA_LOST_GUIDE, useCamera } from '../vision/camera'
+import { cameraDeniedGuide,CAMERA_LOST_GUIDE, useCamera } from '../vision/camera'
 import { captureBaseline, useVision } from '../vision/observer'
 
 type Step = 'wait' | 'capturing' | 'ok' | 'no-face' | 'tilted' | 'unavailable'
@@ -43,7 +43,7 @@ export default function PrepareFace() {
 
   const message =
     camera.status === 'denied'
-      ? CAMERA_DENIED_GUIDE
+      ? cameraDeniedGuide(camera.reason)
       : camera.status === 'lost'
         ? CAMERA_LOST_GUIDE
         : vision.status === 'loading' && step === 'capturing'

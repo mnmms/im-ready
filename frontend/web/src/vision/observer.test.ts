@@ -77,3 +77,26 @@ test('a failed model download is tried again on the next answer', async () => {
   beginAnswer()
   await vi.waitFor(() => expect(getVision().status).toBe('ready'))
 })
+
+test('an answer during which the tab was hidden gets no summary (analysis stops in a hidden tab)', async () => {
+  await recordWhileOn()
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  document.dispatchEvent(new Event('visibilitychange'))
+  hidden.mockReturnValue(false)
+  document.dispatchEvent(new Event('visibilitychange'))
+  expect(endAnswer()).toBeNull()
+})
+
+test('a baseline from too few frames is not taken (the GPU was still starting)', async () => {
+  let calls = 0
+  const faceResult = { facialTransformationMatrixes: [{ data: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }], faceBlendshapes: [{ categories: [] }] }
+  // only the first 3 frames are analysed in time; the rest fail like a model that is still warming up
+  const detectForVideo = () => {
+    if (calls++ >= 3) throw new Error('not ready')
+    return faceResult
+  }
+  vi.mocked(FaceLandmarker.createFromOptions).mockResolvedValueOnce({ detectForVideo } as unknown as FaceLandmarker)
+  await openCamera()
+  expect(await captureBaseline()).toBe('no-face')
+  expect(getVision().base).toBeNull()
+}, 10_000)

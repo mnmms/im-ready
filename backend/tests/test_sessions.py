@@ -165,11 +165,24 @@ def answer_pipeline(monkeypatch):
             raise state["eval_error"]
         return {"star": {"s": True, "t": False, "a": True, "r": False},
                 "competency": {"competency_id": competency_id, "score": 3, "evidence": ["저는 리더를"], "comment": "가상 코멘트"},
+                "weakness_tags": [f"{competency_id}.no_root_cause"],
                 "rubric_version": "v1", "prompt_version": "v-test", "llm_model": "m-test"}
+
+    async def fake_feedback(job, competency_id, question, transcript, evaluation, metrics, previous, persona, **_):
+        state["calls"].append(("feedback", previous and previous["attempt_no"], persona))
+        return {"strengths": [], "improvements": ["가상 보완점"], "guide": "가상 가이드",
+                "previous_attempt": previous and {"attempt": previous["attempt_no"]}}
+
+    async def fake_report(job, competency_id, question, attempts, **_):
+        state["calls"].append(("report", len(attempts)))
+        return {"attempts_count": len(attempts), "trend": [], "weaknesses": {"resolved": [], "remaining": []},
+                "summary": "가상 요약", "practice": [], "last_feedback": attempts[-1]["feedback"]}
 
     monkeypatch.setattr(sessions, "transcribe", fake_transcribe)
     monkeypatch.setattr(sessions, "_decode_and_measure", fake_decode_and_measure)
     monkeypatch.setattr(sessions, "evaluate_answer", fake_evaluate)
+    monkeypatch.setattr(sessions, "generate_feedback", fake_feedback)
+    monkeypatch.setattr(sessions, "build_report", fake_report)
     return state
 
 
@@ -204,6 +217,8 @@ def test_create_session_saves_session_questions_and_competencies(db):
     assert [q["id"] for q in saved] == [q["id"] for q in body["questions"]]
     # every question points at a competency row copied from the rubric (FK questions.competency_id)
     assert {q["competency_id"] for q in saved} == {c["id"] for c in db.tables["competencies"]}
+    tags = db.tables["weakness_tags"]   # weakness_tags.competency_id references competencies
+    assert tags and {t["competency_id"] for t in tags} == {c["id"] for c in db.tables["competencies"]}
 
 
 @pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer "}, {"Authorization": "Basic abc"}])
@@ -330,14 +345,15 @@ def test_answer_runs_stt_metrics_and_evaluation_and_stores_them(db, answer_pipel
     assert res["transcript"]["text"] == "저는 리더를" and len(res["transcript"]["words"]) == 2
     assert res["metrics"] == {"speech_rate_wpm": 120}
     assert res["evaluation"]["competency"]["score"] == 3 and res["evaluation"]["star"]["a"] is True
-    assert res["feedback"] is None and res["vision"] is None   # no camera summary sent
+    assert res["feedback"]["guide"] == "가상 가이드" and res["vision"] is None   # no camera summary sent
     # the metrics read STT's words, the evaluation reads the question text and STT's transcript
-    assert [c[0] for c in answer_pipeline["calls"]] == ["stt", "metrics", "evaluation"]
+    assert [c[0] for c in answer_pipeline["calls"]] == ["stt", "metrics", "evaluation", "feedback"]
     assert answer_pipeline["calls"][1][1] == res["transcript"]["words"]
     assert answer_pipeline["calls"][2][1:] == ("ai_engineer", q["competency_id"], q["text"], "저는 리더를")
     (row,) = db.tables["attempts"]
     assert (row["transcript_text"], row["transcript_words"], row["metrics"]) == ("저는 리더를", res["transcript"]["words"], res["metrics"])
-    assert (row["evaluation"], row["score"]) == (res["evaluation"], 3)
+    assert (row["evaluation"], row["score"], row["feedback"]) == (res["evaluation"], 3, res["feedback"])
+    assert row["weakness_tags"] == [f"{q['competency_id']}.no_root_cause"] and "weakness_tags" not in res["evaluation"]
     assert (row["stt_model"], row["metrics_module"], row["llm_model"], row["prompt_version"]) == ("whisper-1", "v1", "m-test", "v-test")
 
 
@@ -393,7 +409,7 @@ def test_failed_stt_or_evaluation_saves_no_attempt(db, answer_pipeline, step):
 def logged_pipeline(db, answer_pipeline, monkeypatch):
     """The fake STT and evaluation write run_logs rows through the real log_node, into the same fake DB."""
     monkeypatch.setattr(run_log, "get_db", lambda: db)
-    stt, evaluate = sessions.transcribe, sessions.evaluate_answer
+    stt, evaluate, feedback = sessions.transcribe, sessions.evaluate_answer, sessions.generate_feedback
 
     async def logged_transcribe(audio, **kw):
         async with run_log.log_node("stt", session_id=kw.get("session_id")):
@@ -403,19 +419,24 @@ def logged_pipeline(db, answer_pipeline, monkeypatch):
         async with run_log.log_node("answer_evaluation", session_id=kw.get("session_id")):
             return await evaluate(*args, **kw)
 
+    async def logged_feedback(*args, **kw):
+        async with run_log.log_node("answer_feedback", session_id=kw.get("session_id")):
+            return await feedback(*args, **kw)
+
     monkeypatch.setattr(sessions, "transcribe", logged_transcribe)
     monkeypatch.setattr(sessions, "evaluate_answer", logged_evaluate)
+    monkeypatch.setattr(sessions, "generate_feedback", logged_feedback)
     return answer_pipeline
 
 
-def test_answer_links_its_stt_and_evaluation_logs_to_the_attempt(db, logged_pipeline):
+def test_answer_links_its_stt_evaluation_and_feedback_logs_to_the_attempt(db, logged_pipeline):
     body = post_session().json()
     first = post_answer(body["session_id"], body["questions"][0]["id"]).json()
     second = post_answer(body["session_id"], body["questions"][1]["id"]).json()
     logs = db.tables["run_logs"]
     assert [(r["node"], r["attempt_id"]) for r in logs] == [
-        ("stt", first["answer_id"]), ("answer_evaluation", first["answer_id"]),
-        ("stt", second["answer_id"]), ("answer_evaluation", second["answer_id"]),
+        ("stt", first["answer_id"]), ("answer_evaluation", first["answer_id"]), ("answer_feedback", first["answer_id"]),
+        ("stt", second["answer_id"]), ("answer_evaluation", second["answer_id"]), ("answer_feedback", second["answer_id"]),
     ]
 
 
@@ -538,3 +559,77 @@ def test_question_audio_rejects_question_of_another_session(tts):
 def test_question_audio_needs_a_token(tts):
     body = post_session().json()
     assert get_audio(body["session_id"], body["questions"][0]["id"], headers={}).status_code == 401
+
+
+def test_practice_feedback_compares_with_the_previous_attempt_in_the_session_persona(answer_pipeline):
+    body = post_session(form=base_form | {"persona": "strict"}).json()
+    qid = body["questions"][0]["id"]
+    first, second = post_answer(body["session_id"], qid).json(), post_answer(body["session_id"], qid).json()
+    feedback_calls = [c for c in answer_pipeline["calls"] if c[0] == "feedback"]
+    assert feedback_calls == [("feedback", None, "strict"), ("feedback", 1, "strict")]
+    assert first["feedback"]["previous_attempt"] is None and second["feedback"]["previous_attempt"] == {"attempt": 1}
+
+
+def test_real_mode_answer_has_no_feedback(db, answer_pipeline):
+    body = post_session(form=base_form | {"mode": "real"}).json()
+    res = post_answer(body["session_id"], body["questions"][0]["id"]).json()
+    assert res["feedback"] is None and db.tables["attempts"][0]["feedback"] is None
+    assert "feedback" not in [c[0] for c in answer_pipeline["calls"]]
+
+
+def get_report(session_id, question_id, headers=AUTH):
+    return client.get(f"/sessions/{session_id}/questions/{question_id}/report", headers=headers)
+
+
+def test_question_report_is_made_once_and_remade_after_a_new_attempt(db, answer_pipeline):
+    body = post_session().json()
+    qid = body["questions"][0]["id"]
+    post_answer(body["session_id"], qid)
+    first = get_report(body["session_id"], qid)
+    assert first.status_code == 200
+    assert (first.json()["question_id"], first.json()["attempts_count"], first.json()["summary"]) == (qid, 1, "가상 요약")
+    get_report(body["session_id"], qid)   # read from reports, no second LLM call
+    assert [c for c in answer_pipeline["calls"] if c[0] == "report"] == [("report", 1)]
+    (row,) = db.tables["reports"]
+    assert (row["type"], row["question_id"], row["session_id"], row["prompt_version"]) == ("question", qid, body["session_id"], sessions.PROMPT_VERSION)
+
+    post_answer(body["session_id"], qid)
+    assert get_report(body["session_id"], qid).json()["attempts_count"] == 2
+    assert len(db.tables["reports"]) == 1 and db.tables["reports"][0]["content"]["attempts_count"] == 2
+
+
+def test_question_report_after_the_session_ends(answer_pipeline):
+    body = post_session().json()
+    qid = body["questions"][0]["id"]
+    post_answer(body["session_id"], qid)
+    end(body["session_id"])
+    assert get_report(body["session_id"], qid).status_code == 200
+
+
+def test_question_report_needs_an_attempt_a_practice_question_and_a_token():
+    body = post_session().json()
+    res = get_report(body["session_id"], body["questions"][0]["id"])
+    assert (res.status_code, res.json()["error"]["code"]) == (409, "NO_ATTEMPTS")
+    real = post_session(form=base_form | {"mode": "real"}).json()
+    post_answer(real["session_id"], real["questions"][0]["id"])
+    assert get_report(real["session_id"], real["questions"][0]["id"]).status_code == 404
+    assert get_report(body["session_id"], real["questions"][0]["id"]).status_code == 404
+    assert get_report(body["session_id"], body["questions"][0]["id"], headers={}).status_code == 401
+
+
+def test_parallel_report_requests_both_succeed(db, answer_pipeline):
+    body = post_session().json()
+    qid = body["questions"][0]["id"]
+    post_answer(body["session_id"], qid)
+    # what PostgREST raises when the other request already saved this question's report
+    db.insert_error["reports"] = APIError({"code": "23505", "message": "duplicate key value violates unique constraint"})
+    assert get_report(body["session_id"], qid).status_code == 200
+
+
+def test_other_db_error_on_report_stays_a_500(db, answer_pipeline):
+    body = post_session().json()
+    qid = body["questions"][0]["id"]
+    post_answer(body["session_id"], qid)
+    db.insert_error["reports"] = APIError({"code": "08006", "message": "connection failure"})
+    with pytest.raises(APIError):
+        get_report(body["session_id"], qid)
