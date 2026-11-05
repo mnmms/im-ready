@@ -64,10 +64,19 @@ export const cameraDeniedGuide = (reason: CameraReason) =>
   (reason === 'blocked' ? ' 쓰려면 주소창 왼쪽 자물쇠 아이콘 → 카메라 → 허용을 눌러 주세요.' : '')
 export const CAMERA_LOST_GUIDE = '카메라가 꺼졌어요. 면접은 그대로 진행돼요. 다시 켜면 다음 답변부터 시선·자세를 다시 봐요.'
 
+// Bumped by every request and close, so a request answered after a close (or a newer request) stops its own stream
+// instead of leaving a camera on that nothing holds (leaving the screen while asking, StrictMode's double mount)
+let asked = 0
+
 async function request(retry = false) {
+  const id = ++asked
   set({ status: 'asking', stream: null })
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+    if (id !== asked) {
+      stream.getTracks().forEach((t) => t.stop())
+      return state.stream
+    }
     // the track ends when the camera goes away; the answer recorded meanwhile gets no vision (observer.ts)
     stream.getVideoTracks?.().forEach((t) =>
       t.addEventListener?.('ended', () => {
@@ -77,6 +86,7 @@ async function request(retry = false) {
     set({ status: 'on', stream })
     return stream
   } catch (e) {
+    if (id !== asked) return state.stream
     set({ status: 'denied', stream: null, reason: reasonOf(e), retryFailed: retry })
     return null
   }
@@ -97,6 +107,7 @@ export function retryCamera() {
 
 // Turns the camera light off when the interview ends; the next interview screen opens it again
 export function closeCamera() {
+  asked++
   const s = state.stream
   set(state.status === 'denied' ? { ...state } : { status: 'off', stream: null })
   s?.getTracks().forEach((t) => t.stop())
@@ -104,6 +115,7 @@ export function closeCamera() {
 
 // Tests start from a closed camera
 export function resetCamera() {
+  asked++
   const s = state.stream
   set({ status: 'off', stream: null })
   s?.getTracks().forEach((t) => t.stop())

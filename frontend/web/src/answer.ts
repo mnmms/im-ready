@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { submitAnswer } from './api/client'
-import { errorMessage, questionAudio } from './session'
+import { errorMessage, questionAudio, recordResult } from './session'
 import { watchVoice } from './silence'
 import type { VisionSummary } from './vision/features'
 import { beginAnswer, cancelAnswer, endAnswer } from './vision/observer'
@@ -74,7 +74,8 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
     setPhase('uploading')
     setError('')
     try {
-      await submitAnswer(sessionId, questionId, recorded.current, recordedVision.current)
+      const result = await submitAnswer(sessionId, questionId, recorded.current, recordedVision.current)
+      if (result) recordResult(questionId, result)
       setPhase('uploaded')
       uploaded.current()
     } catch (e) {

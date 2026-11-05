@@ -3,6 +3,7 @@ import { Chip } from '../components/Layout'
 import { useQuestions } from '../questions'
 import { to } from '../router'
 import { errorMessage, finishSession, goToQuestion, MAX_ATTEMPTS, useSession } from '../session'
+import { visionView } from '../vision/guide'
 import { PracticeBody, PracticeHeader } from './Practice'
 
 // TODO(F4-2): all values come from POST /sessions/{id}/answers (evaluation, feedback, metrics)
@@ -21,14 +22,17 @@ const OTHERS = [
   ['떨림', '조금 있음'],
   ['음량', '고르게 유지'],
   ['톤', '일정'],
-  ['시선', '정면 응시 81%'],
 ]
+// Canvas sample for the gaze and posture rows when the screen is opened without a session
+const SAMPLE_VISION = { gaze: '정면 응시 81% · 시선 이탈 1회', posture: '어깨 수평 기울기 1.2° · 머리 기울기 0.8° · 기운 시간 6%', tip: '' }
 
 export default function PracticeFeedback() {
   const { questions, index, question: q } = useQuestions()
-  const { attempts } = useSession()
+  const { attempts, session, results } = useSession()
   const [error, setError] = useState('')
   const tries = attempts[q.id] ?? 1
+  // F10-3: gaze and posture of this attempt from the answer response (numbers and a guide, not a score)
+  const vision = session ? visionView(results[q.id]?.at(-1)?.vision) : SAMPLE_VISION
   const left = Math.max(0, MAX_ATTEMPTS - tries)
   const last = index === questions.length - 1
 
@@ -142,13 +146,14 @@ export default function PracticeFeedback() {
               <div className="stack-sm">
                 <h3>다른 지표</h3>
                 <ul className="grid grid-sm">
-                  {OTHERS.map(([name, value]) => (
+                  {[...OTHERS, ['시선', vision.gaze], ['자세', vision.posture]].map(([name, value]) => (
                     <li key={name} className="inset">
                       <strong>{name}</strong>
                       <span className="sub">{value}</span>
                     </li>
                   ))}
                 </ul>
+                {vision.tip && <p className="sub">{vision.tip}</p>}
               </div>
             </section>
           </div>

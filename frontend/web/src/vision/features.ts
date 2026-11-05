@@ -1,12 +1,18 @@
 // Gaze and posture numbers per frame and the per-answer `vision` summary (F10-2, docs/API.md 3번 "vision 형식").
 // The calculation and thresholds come from the F10-1 recordings (model-labs/vision-baseline/features.js, README 6번);
-// change them there first, then here, and bump VISION_MODULE.
+// change them there first, then here, and bump VISION_MODULE (versions: README 7번).
 
-export const VISION_MODULE = 'v1'
+export const VISION_MODULE = 'v2'
 
 // [proposed] F10-1: from the person's facing baseline, pitch 10° or an eye score +0.2 is looking away (yaw 40° is the
 // search range end, so head turns are caught by the eyes first), and only runs of 1.5 s count as one away
 export const THRESHOLDS = { yaw: 40, pitch: 10, eye: 0.2, blink: 0.5, awayMinMs: 1500 } as const
+// [proposed] v2 (vision-baseline README 6번 "v2 자세 항목", 8 recordings with posture.html's head-only tilt): a frame's
+// posture is tilted when the shoulder line is past 3° or the head leans to a shoulder (머리 기울기, head roll) past 8°.
+// The head is measured from level (0°), not from the baseline, so a baseline taken with the head slightly on one
+// side no longer makes sitting straight read as facing (11.04); the same recordings give
+// the same thresholds. Changed inside v2 since v2 was not merged yet (docs/VERSIONS.md 4번 1)
+export const POSTURE = { shoulder: 3, headFrame: 8 } as const
 
 const DEG = 180 / Math.PI
 const EYES = ['eyeL', 'eyeR', 'eyeU', 'eyeD'] as const
@@ -17,6 +23,7 @@ export interface Frame {
   pose: boolean
   yaw?: number
   pitch?: number
+  roll?: number // head leaning to a shoulder (머리 기울기 from level, v2)
   eyeL?: number
   eyeR?: number
   eyeU?: number
@@ -28,6 +35,7 @@ export interface Frame {
 export interface Baseline {
   yaw: number
   pitch: number
+  roll: number
   eyeL: number
   eyeR: number
   eyeU: number
@@ -36,7 +44,7 @@ export interface Baseline {
 
 export interface VisionSummary {
   gaze: { front_ratio: number; away_count: number }
-  posture: { shoulder_tilt_deg: number } | null
+  posture: { shoulder_tilt_deg: number; head_tilt_deg: number | null; tilted_ratio: number } | null
   face_ratio: number
   seconds: number
   module: string
@@ -69,6 +77,7 @@ export function features(face: FaceResult | null, pose: PoseResult | null, w: nu
     f.face = true
     f.yaw = round(Math.asin(Math.max(-1, Math.min(1, -r(2, 0)))) * DEG, 2)
     f.pitch = round(Math.atan2(r(2, 1), r(2, 2)) * DEG, 2)
+    f.roll = round(Math.atan2(r(1, 0), r(0, 0)) * DEG, 2)
     f.eyeL = round((score(cats, 'eyeLookOutLeft') + score(cats, 'eyeLookInRight')) / 2, 3)
     f.eyeR = round((score(cats, 'eyeLookInLeft') + score(cats, 'eyeLookOutRight')) / 2, 3)
     f.eyeU = round((score(cats, 'eyeLookUpLeft') + score(cats, 'eyeLookUpRight')) / 2, 3)
@@ -101,16 +110,57 @@ export function baseline(frames: Frame[]): Baseline | null {
   const faced = frames.filter((f) => f.face)
   if (!faced.length) return null
   const med = (k: keyof Baseline) => median(faced.map((f) => f[k] ?? 0))
-  return { yaw: med('yaw'), pitch: med('pitch'), eyeL: med('eyeL'), eyeR: med('eyeR'), eyeU: med('eyeU'), eyeD: med('eyeD') }
+  return { yaw: med('yaw'), pitch: med('pitch'), roll: med('roll'), eyeL: med('eyeL'), eyeR: med('eyeR'), eyeU: med('eyeU'), eyeD: med('eyeD') }
 }
 
-// Away when the face is missing or any one of head yaw, head pitch or an eye score moved past its threshold.
-// A closing eyelid also raises the down score, so blink frames skip the eye check.
+// How far a frame is from the baseline on each of the three checks; `eye` is null on a blink frame (skipped), and the
+// whole result is null without a face. isAway() and the hidden check panel both read this, so they cannot disagree.
+export function deviations(f: Frame, b: Baseline): { yaw: number; pitch: number; eye: number | null } | null {
+  if (!f.face) return null
+  return {
+    yaw: Math.abs((f.yaw ?? 0) - b.yaw),
+    pitch: Math.abs((f.pitch ?? 0) - b.pitch),
+    // a closing eyelid also raises the down score, so blink frames skip the eye check
+    eye: (f.blink ?? 0) > THRESHOLDS.blink ? null : Math.max(...EYES.map((k) => (f[k] ?? 0) - b[k])),
+  }
+}
+
+// Away when the face is missing or any one of head yaw, head pitch or an eye score moved past its threshold
 export function isAway(f: Frame, b: Baseline): boolean {
-  if (!f.face) return true
-  if (Math.abs((f.yaw ?? 0) - b.yaw) > THRESHOLDS.yaw || Math.abs((f.pitch ?? 0) - b.pitch) > THRESHOLDS.pitch) return true
-  if ((f.blink ?? 0) > THRESHOLDS.blink) return false
-  return Math.max(...EYES.map((k) => (f[k] ?? 0) - b[k])) > THRESHOLDS.eye
+  const d = deviations(f, b)
+  if (!d) return true
+  return d.yaw > THRESHOLDS.yaw || d.pitch > THRESHOLDS.pitch || (d.eye !== null && d.eye > THRESHOLDS.eye)
+}
+
+// Posture of one frame (v2): shoulder line angle and the head's lean to a shoulder, both from level; null when the
+// shoulders are not seen (head is null without a face). isTilted() and the check panel both read this.
+export function postureOf(f: Frame): { shoulder: number; head: number | null } | null {
+  if (!f.pose) return null
+  return { shoulder: Math.abs(f.tilt ?? 0), head: f.face ? Math.abs(f.roll ?? 0) : null }
+}
+
+export function isTilted(f: Frame): boolean {
+  const p = postureOf(f)
+  return !!p && (p.shoulder > POSTURE.shoulder || (p.head !== null && p.head > POSTURE.headFrame))
+}
+
+// [proposed: 11.04] The face guide's live line is stricter on the head while the person faces the screen: 8° let a
+// clear lean pass there. Sitting still and straight held the head within 1.7° in 90% of the recordings' frames. Looking
+// away keeps 8°, as a turned head leans with it (look-side median 4.2°). Answers keep isTilted() (8°).
+export const GUIDE_HEAD = 4
+export function guideTilted(f: Frame, away: boolean): boolean {
+  const head = postureOf(f)?.head ?? null
+  return isTilted(f) || (!away && head !== null && head > GUIDE_HEAD)
+}
+
+// [proposed] The face guide must not take a tilted posture as the person's "facing" baseline: the gaze is measured
+// from it (head turn, eye scores), and a head on one side skews those. Same per-frame limits, medians over the
+// capture so a moment's movement does not fail it. In the 8 F10-1 recordings people sitting still and straight held
+// the head at 0.5~1.3° and the shoulders at 0.3~1.9°.
+export function baselineTilted(frames: Frame[]): boolean {
+  const shoulders = frames.filter((f) => f.pose).map((f) => Math.abs(f.tilt ?? 0))
+  const heads = frames.filter((f) => f.face).map((f) => Math.abs(f.roll ?? 0))
+  return (shoulders.length > 0 && median(shoulders) > POSTURE.shoulder) || (heads.length > 0 && median(heads) > POSTURE.headFrame)
 }
 
 // One answer's summary (API.md 3번). Without a baseline from the face-guide step the answer's own frames stand in.
@@ -131,10 +181,18 @@ export function summarize(frames: Frame[], base: Baseline | null): VisionSummary
   }
   const last = frames[frames.length - 1]
   if (runStart !== null && last.t - runStart >= THRESHOLDS.awayMinMs) count++
-  const tilts = frames.filter((f) => f.pose).map((f) => Math.abs(f.tilt ?? 0))
+  // v2: a lean held for part of an answer did not move the medians, so the share of tilted frames is added
+  const posed = frames.filter((f) => f.pose)
+  const heads = posed.filter((f) => f.face).map((f) => Math.abs(f.roll ?? 0))
   return {
     gaze: { front_ratio: round(frames.filter((f) => !away(f)).length / frames.length, 2), away_count: count },
-    posture: tilts.length ? { shoulder_tilt_deg: round(median(tilts), 1) } : null,
+    posture: posed.length
+      ? {
+          shoulder_tilt_deg: round(median(posed.map((f) => Math.abs(f.tilt ?? 0))), 1),
+          head_tilt_deg: heads.length ? round(median(heads), 1) : null,
+          tilted_ratio: round(posed.filter((f) => isTilted(f)).length / posed.length, 2),
+        }
+      : null,
     face_ratio: round(frames.filter((f) => f.face).length / frames.length, 2),
     seconds: round((last.t - frames[0].t) / 1000, 1),
     module: VISION_MODULE,

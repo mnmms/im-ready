@@ -1,7 +1,7 @@
 import { FaceLandmarker } from '@mediapipe/tasks-vision'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { getCamera, openCamera, resetCamera } from './camera'
-import { beginAnswer, captureBaseline, endAnswer, getVision, resetVision } from './observer'
+import { closeCamera, getCamera, openCamera, resetCamera } from './camera'
+import { beginAnswer, captureBaseline, endAnswer, getVision, resetVision, toggleVisionDebug, watchLive } from './observer'
 
 // MediaPipe is replaced: the models "load" at once and see no face. What is checked is when an answer gets a summary.
 vi.mock('@mediapipe/tasks-vision', () => {
@@ -40,7 +40,22 @@ async function recordWhileOn() {
 
 test('an answer recorded with the camera on gets a summary', async () => {
   await recordWhileOn()
-  expect(endAnswer()).toMatchObject({ module: 'v1', face_ratio: 0 })
+  expect(endAnswer()).toMatchObject({ module: 'v2', face_ratio: 0 })
+})
+
+test('a camera answered after leaving the screen is stopped, not left on (StrictMode mounts twice)', async () => {
+  const first = fakeCamera()
+  let answerFirst: (s: MediaStream) => void = () => {}
+  vi.mocked(navigator.mediaDevices.getUserMedia)
+    .mockReturnValueOnce(new Promise<MediaStream>((r) => (answerFirst = r)))
+  const stop = vi.spyOn(first.stream.getTracks()[0], 'stop')
+  const asking = openCamera()
+  closeCamera() // the screen unmounts while the browser is still asking
+  const second = await openCamera()
+  answerFirst(first.stream as unknown as MediaStream)
+  await asking
+  expect(stop).toHaveBeenCalled()
+  expect(getCamera()).toMatchObject({ status: 'on', stream: second })
 })
 
 test('an answer during which the camera went away gets no summary (it saw only part of it)', async () => {
@@ -53,10 +68,14 @@ test('an answer during which the camera went away gets no summary (it saw only p
 test('callers arriving while the models load share one frame loop', async () => {
   const create = vi.spyOn(document, 'createElement')
   await openCamera()
-  void captureBaseline() // the face guide
+  // all four users of the loop at once: the face guide, its outline, an answer and the check panel
+  void captureBaseline()
+  const stop = watchLive(() => {})
   beginAnswer()
+  toggleVisionDebug()
   await vi.waitFor(() => expect(getVision().status).toBe('ready'))
   expect(create.mock.calls.filter(([tag]) => tag === 'video')).toHaveLength(1)
+  stop()
 })
 
 test('without a camera an answer has no summary', async () => {

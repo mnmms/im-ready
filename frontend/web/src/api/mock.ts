@@ -1,4 +1,5 @@
-import type { CreateSessionInput, ResumeRedacted, SessionCreated } from './types'
+import type { VisionSummary } from '../vision/features'
+import type { AnswerSaved, CreateSessionInput, ResumeRedacted, SessionCreated } from './types'
 
 // shortcut: fixed mock questions until F1-4 generates them; ids follow backend/app/rubric/ai_engineer.toml
 const QUESTIONS = [
@@ -11,6 +12,14 @@ const QUESTIONS = [
 
 export function mockCreateSession(input: CreateSessionInput): SessionCreated {
   return { session_id: 's_mock', job: input.job, persona: input.persona, mode: input.mode, questions: QUESTIONS }
+}
+
+// The other fields stay empty until their screens use them (F4-2); the vision is the one this answer measured
+export function mockAnswer(vision: VisionSummary | null): AnswerSaved {
+  return {
+    answer_id: 'a_mock', attempt: 1, rubric_version: 'v1', attempted_at: new Date().toISOString(),
+    transcript: null, metrics: null, evaluation: null, vision, feedback: null,
+  }
 }
 
 export function mockRedactResume(): ResumeRedacted {

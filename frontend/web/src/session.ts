@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { createSession, endSession, fetchQuestionAudio } from './api/client'
-import type { CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
+import type { AnswerSaved, CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
 import { closeCamera, resetCamera } from './vision/camera'
 import { resetVision } from './vision/observer'
 
@@ -31,6 +31,7 @@ interface State {
   audioReady: boolean // every question audio is fetched (or failed), so the questions start without buffering
   index: number // current question
   attempts: Record<string, number> // uploaded answers per question id
+  results: Record<string, AnswerSaved[]> // POST /answers responses per question id, oldest first
 }
 
 // Same limit as POST /sessions (API.md section 1)
@@ -56,6 +57,7 @@ const INITIAL: State = {
   audioReady: false,
   index: 0,
   attempts: {},
+  results: {},
 }
 
 const STORE = 'imready.session'
@@ -144,7 +146,7 @@ function clearAudio() {
 export function startSession() {
   const id = ++request
   clearAudio()
-  set({ session: null, creating: true, error: '', audioReady: false, index: 0, attempts: {} })
+  set({ session: null, creating: true, error: '', audioReady: false, index: 0, attempts: {}, results: {} })
   createSession(toInput(state.draft)).then(
     (s) => {
       if (id !== request) return
@@ -174,6 +176,11 @@ export function goToQuestion(index: number) {
 
 export function countAttempt(questionId: string) {
   set({ attempts: { ...state.attempts, [questionId]: (state.attempts[questionId] ?? 0) + 1 } })
+}
+
+// Kept for the feedback dialog and the report (the vision there is F10-3; evaluation and feedback follow in F4-2, F5-2)
+export function recordResult(questionId: string, result: AnswerSaved) {
+  set({ results: { ...state.results, [questionId]: [...(state.results[questionId] ?? []), result] } })
 }
 
 // The interview is over, so the camera light goes off too; the next interview screen opens it again. If ending fails

@@ -112,8 +112,8 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 
 ```json
 {"gaze": {"front_ratio": 0.82, "away_count": 3},
- "posture": {"shoulder_tilt_deg": 2.1},
- "face_ratio": 0.98, "seconds": 62.3, "module": "v1"}
+ "posture": {"shoulder_tilt_deg": 2.1, "head_tilt_deg": 1.4, "tilted_ratio": 0.12},
+ "face_ratio": 0.98, "seconds": 62.3, "module": "v2"}
 ```
 
 | 필드 | 자료형 | 설명 |
@@ -121,13 +121,16 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 | gaze.front_ratio | number (0~1) | 답변 중 정면으로 판정된 프레임 비율 |
 | gaze.away_count | number | 1.5초 이상 이어진 시선 이탈 횟수 |
 | posture | object \| null | 어깨가 안 보이면 null |
-| posture.shoulder_tilt_deg | number | 어깨선 기울기 절댓값의 중앙값(도). 3° 넘으면 기울었다고 본다 |
+| posture.shoulder_tilt_deg | number | 어깨선 기울기 절댓값의 중앙값(도). 2.5° 넘으면 기울었다고 본다 (v1은 3°) |
+| posture.head_tilt_deg | number \| null | v2. 머리 기울기: 머리가 한쪽 어깨 쪽으로 기운 각도(화면 수평 0° 기준, 0~180), 중앙값(도). 기록용이고 안내에는 쓰지 않는다(옆을 볼 때도 커짐). 얼굴이 안 보였으면 null |
+| posture.tilted_ratio | number (0~1) | v2. 어깨가 보인 프레임 중 자세가 기운 프레임 비율(어깨선 3° 초과 또는 머리 기울기 8° 초과). 0.55 넘으면 안내한다 |
 | face_ratio | number (0~1) | 얼굴이 감지된 프레임 비율. 낮으면 위 값을 믿기 어렵다 |
 | seconds | number | 관찰한 답변 길이(초) |
-| module | string | 계산 방식 버전. 기준값이 바뀌면 올린다 |
+| module | string | 계산 방식 버전. 기준값이 바뀌면 올린다. 현재 `v2` [제안: 10.30]. 버전별 차이는 [vision-baseline](../model-labs/vision-baseline/README.md) 7번 |
 
 - 이탈 판정: 면접 전 "정면 맞추기"에서 잡은 개인 기준 대비 고개 위아래 10° 또는 눈동자 점수 +0.2를 넘으면 이탈이다 (고개 좌우 40°는 사실상 쓰이지 않음, 깜빡임 프레임은 눈 판정 제외). 기준값은 녹화 4개로 정한 [제안]이다
 - 점수가 아니다. BARS 점수와 합치지 않는다 (PRD 6번)
+- 서버 검사 [제안: 10.30, F10-3]: 위 필드와 범위(비율 0~1, 어깨 기울기 0~90°, 머리 기울기 0~180°, 길이 0~600초, `module`은 `v<번호>`)만 받는다. v2 필드(`head_tilt_deg`, `tilted_ratio`)는 선택이라 v1 형식도 받는다. 다른 필드(프레임별 값 등)가 있거나 형식이 틀리면 STT 전에 400 `INVALID_REQUEST`. 받은 값은 `attempts.vision`에 그대로 저장하고 응답 `vision`으로 돌려준다 (`backend/app/vision.py`)
 - 상체 흔들림 `sway`는 10.29에 뺐다 (PRD 6번)
 
 평가 결과는 사용자, 직무, 세션, 모드, 질문, 역량 ID, 시도 번호, 루브릭 버전, 시도 시각을 키로 저장한다 [확정: 10.26] (PRD 9번). 같은 질문에 다시 답하면(연습 모드의 "다시 말하기") 새 시도로 저장한다. 다시 말하기는 5번까지다 [확정: 10.26]. 질문당 첫 답변을 포함한 전체 시도가 5번이다(`attempt_no` 1~5, 10.26 회의록). 한도를 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED` [제안: 10.26]. 답변 종료 조건은 사용자 종료 버튼, 답변 시간 2분 이내, 무음 10초다 [확정: 10.26] (PRD 3번).
@@ -153,7 +156,7 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 | vision | object \| null | 요청의 `vision`을 그대로 돌려준다. 보내지 않았으면 null [제안: 10.28] |
 | feedback | object \| null | 연습 모드에서만 채움: `{ strengths: string[], improvements: string[], guide: string, previous_attempt: object \| null }`. 실전 모드는 null. `previous_attempt`는 같은 질문의 직전 시도 `{ attempt, score, star, speech_rate_wpm, filler_count, summary }` [제안: 10.30, F4-1]. 수치는 저장된 시도에서 읽는다. `summary`의 점수 변화와 STAR 변화 문장은 코드가 쓰고, 이전 가이드를 반영했는지만 LLM이 쓴다. 첫 시도는 null |
 
-오류: 400 INVALID_AUDIO, 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
+오류: 400 INVALID_AUDIO, 400 INVALID_REQUEST (`vision` 형식), 404 NOT_FOUND, 409 ATTEMPT_LIMIT_EXCEEDED, 409 SESSION_ENDED, 422 EMPTY_SPEECH, 502 STT_FAILED, 502 LLM_FAILED
 
 F2-1 구현 [제안: 10.27]:
 - 시도 한도는 연습 모드 질문당 5번, 실전 모드 질문당 1번이다 (실전 모드는 다시 말하기가 없다, PRD 3번). 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED`. 같은 질문에 업로드가 동시에 와서 같은 시도 번호를 차지하려 해도(DB unique 위반) 같은 409다. 다른 DB 오류는 500이다

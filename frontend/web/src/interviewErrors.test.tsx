@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import { fetchQuestionAudio, submitAnswer } from './api/client'
+import { mockAnswer } from './api/mock'
 import { resetSession } from './session'
 import { watchVoice } from './silence'
 
@@ -42,7 +43,7 @@ beforeEach(() => {
     mediaDevices: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [] }) },
   })
   vi.mocked(fetchQuestionAudio).mockResolvedValue('')
-  vi.mocked(submitAnswer).mockResolvedValue()
+  vi.mocked(submitAnswer).mockResolvedValue(mockAnswer(null))
   vi.mocked(watchVoice).mockReturnValue(() => {})
 })
 afterEach(() => {
