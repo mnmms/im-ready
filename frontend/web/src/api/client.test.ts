@@ -73,6 +73,21 @@ test('submitAnswer posts question_id and audio to /sessions/{id}/answers', async
   expect((init.body as FormData).get('audio')).toBeInstanceOf(Blob)
 })
 
+test('submitAnswer adds the vision summary as JSON only when there is one (F10-2)', async () => {
+  fetchMock.mockImplementation(async () => new Response('{}', { status: 200 }))
+  const vision = { gaze: { front_ratio: 0.82, away_count: 1 }, posture: { shoulder_tilt_deg: 2.1, head_tilt_deg: 1, tilted_ratio: 0.1 }, face_ratio: 0.98, seconds: 30.2, module: 'v2' }
+  await submitAnswer('s_1', 'q_1', new Blob(['x']), vision)
+  await submitAnswer('s_1', 'q_1', new Blob(['x']), null)
+  expect(JSON.parse((fetchMock.mock.calls[0][1].body as FormData).get('vision') as string)).toEqual(vision)
+  expect((fetchMock.mock.calls[1][1].body as FormData).has('vision')).toBe(false)
+})
+
+test('submitAnswer returns the saved answer with its vision (F10-3)', async () => {
+  const saved = { answer_id: 'a_1', attempt: 1, vision: { gaze: { front_ratio: 0.8, away_count: 0 } } }
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(saved), { status: 200 }))
+  expect(await submitAnswer('s_1', 'q_1', new Blob(['x']))).toEqual(saved)
+})
+
 test('redactResume posts the PDF to /resumes/redact', async () => {
   fetchMock.mockResolvedValue(new Response(JSON.stringify({ text: '가상 이력서', removed: [], truncated: false }), { status: 200 }))
   const file = new File(['%PDF-1.4'], 'resume.pdf', { type: 'application/pdf' })

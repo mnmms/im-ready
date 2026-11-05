@@ -4,6 +4,7 @@ import { Chip } from '../components/Layout'
 import { useQuestions } from '../questions'
 import { to } from '../router'
 import { goToQuestion, MAX_ATTEMPTS, useEndPractice, useSession } from '../session'
+import { visionView } from '../vision/guide'
 import { PracticeBody, PracticeHeader } from './Practice'
 
 const STAR_LABELS: [keyof Star, string][] = [
@@ -12,6 +13,8 @@ const STAR_LABELS: [keyof Star, string][] = [
   ['a', '행동'],
   ['r', '결과'],
 ]
+// Canvas sample for the gaze and posture rows when the screen is opened without a session
+const SAMPLE_VISION = { gaze: '정면 응시 81% · 시선 이탈 1회', posture: '어깨 수평 기울기 1.2° · 머리 기울기 0.8° · 기운 시간 6%', tip: '' }
 
 const NOT_MEASURED = '측정하지 못했어요'
 
@@ -30,7 +33,6 @@ function deliveryRows(m: Metrics, prev: { speech_rate_wpm: number | null; filler
     ['멈춤', `${m.pauses.count}회 · 가장 긴 멈춤 ${m.pauses.max_sec}초`, false],
     ['습관어', prev ? `${fillerText(m.filler_words.items)} (지난 ${prev.filler_count}회)` : fillerText(m.filler_words.items), false],
     ['음량', m.volume ? `변동 ${m.volume.std_db}dB` : NOT_MEASURED, false],
-    ['시선', '영상 기능을 연결하면 보여드려요', false], // F10-3
   ]
   return rows
 }
@@ -62,7 +64,9 @@ export default function PracticeFeedback() {
   const { score, comment, evidence } = a.evaluation.competency
   const prev = a.feedback?.previous_attempt ?? null
   const diff = prev ? score - prev.score : 0
-  const rows = deliveryRows(a.metrics, prev)
+  // F10-3: gaze and posture of this attempt from the answer response (numbers and a guide, not a score)
+  const vision = session ? visionView(a.vision) : SAMPLE_VISION
+  const rows: [string, string, boolean][] = [...deliveryRows(a.metrics, prev), ['시선', vision.gaze, false], ['자세', vision.posture, false]]
   const focus = rows.find((r) => r[2])
 
   function next() {
@@ -200,6 +204,7 @@ export default function PracticeFeedback() {
                       </li>
                     ))}
                 </ul>
+                {vision.tip && <p className="sub">{vision.tip}</p>}
               </div>
             </section>
           </div>

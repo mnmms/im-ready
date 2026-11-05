@@ -1,9 +1,10 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
 import { redactResume } from '../api/client'
 import type { Job } from '../api/types'
 import { Chip, Gnb, PageTitle } from '../components/Layout'
 import { to } from '../router'
 import { draftReady, errorMessage, updateDraft, useSession, type PostingSource } from '../session'
+import { preloadModels } from '../vision/observer'
 
 const JOBS: { id: Job; name: string; desc: string }[] = [
   { id: 'ai_engineer', name: 'AI 엔지니어', desc: '모델 개발·서빙, LLM 활용' },
@@ -36,6 +37,8 @@ export default function Upload() {
   const { draft } = useSession()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // The interview starts here, so the gaze/posture models load now while the documents are filled in (F10-2)
+  useEffect(preloadModels, [])
 
   // POST /resumes/redact: personal details are replaced before the user checks the text (API.md 7-1)
   async function upload(file: File | undefined) {
@@ -118,7 +121,8 @@ export default function Upload() {
                       <ul className="dots sub" aria-label="지운 개인정보">
                         {r.removed.map((x, i) => (
                           <li key={i}>
-                            {x.type}: {x.value}
+                            {/* the value is not kept over a reload (session.ts) */}
+                            {x.value ? `${x.type}: ${x.value}` : x.type}
                           </li>
                         ))}
                       </ul>

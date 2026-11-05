@@ -1,4 +1,5 @@
 import asyncio
+import json
 from uuid import uuid4
 
 import pytest
@@ -344,7 +345,7 @@ def test_answer_runs_stt_metrics_and_evaluation_and_stores_them(db, answer_pipel
     assert res["transcript"]["text"] == "저는 리더를" and len(res["transcript"]["words"]) == 2
     assert res["metrics"] == {"speech_rate_wpm": 120}
     assert res["evaluation"]["competency"]["score"] == 3 and res["evaluation"]["star"]["a"] is True
-    assert res["feedback"]["guide"] == "가상 가이드" and "vision" not in res
+    assert res["feedback"]["guide"] == "가상 가이드" and res["vision"] is None   # no camera summary sent
     # the metrics read STT's words, the evaluation reads the question text and STT's transcript
     assert [c[0] for c in answer_pipeline["calls"]] == ["stt", "metrics", "evaluation", "feedback"]
     assert answer_pipeline["calls"][1][1] == res["transcript"]["words"]
@@ -354,6 +355,43 @@ def test_answer_runs_stt_metrics_and_evaluation_and_stores_them(db, answer_pipel
     assert (row["evaluation"], row["score"], row["feedback"]) == (res["evaluation"], 3, res["feedback"])
     assert row["weakness_tags"] == [f"{q['competency_id']}.no_root_cause"] and "weakness_tags" not in res["evaluation"]
     assert (row["stt_model"], row["metrics_module"], row["llm_model"], row["prompt_version"]) == ("whisper-1", "v1", "m-test", "v-test")
+
+
+VISION = {"gaze": {"front_ratio": 0.82, "away_count": 1},
+          "posture": {"shoulder_tilt_deg": 2.1, "head_tilt_deg": 1.4, "tilted_ratio": 0.12},
+          "face_ratio": 0.98, "seconds": 31.4, "module": "v2"}
+VISION_V1 = VISION | {"posture": {"shoulder_tilt_deg": 2.1}, "module": "v1"}
+
+
+def test_a_v1_vision_summary_is_still_stored_as_sent(db):
+    body = post_session().json()
+    res = client.post(f"/sessions/{body['session_id']}/answers", headers=AUTH, files={"audio": AUDIO},
+                      data={"question_id": body["questions"][0]["id"], "vision": json.dumps(VISION_V1)})
+    assert res.status_code == 200 and db.tables["attempts"][0]["vision"] == VISION_V1
+
+
+def test_answer_stores_and_returns_the_vision_summary(db):
+    body = post_session().json()
+    res = client.post(f"/sessions/{body['session_id']}/answers", headers=AUTH, files={"audio": AUDIO},
+                      data={"question_id": body["questions"][0]["id"], "vision": json.dumps(VISION)})
+    assert res.status_code == 200 and res.json()["vision"] == VISION
+    (row,) = db.tables["attempts"]
+    assert row["vision"] == VISION
+
+
+@pytest.mark.parametrize("bad", [
+    "not json",
+    json.dumps(VISION | {"frames": [[0.1, 0.2]]}),                       # per-frame values are never stored
+    json.dumps(VISION | {"gaze": {"front_ratio": 1.4, "away_count": 1}}),  # out of range
+    json.dumps({k: v for k, v in VISION.items() if k != "module"}),
+    json.dumps(VISION | {"posture": {"shoulder_tilt_deg": 2.1, "tilted_ratio": 1.5}}),  # a share over 1
+])
+def test_malformed_vision_is_400_before_any_paid_call(db, answer_pipeline, bad):
+    body = post_session().json()
+    res = client.post(f"/sessions/{body['session_id']}/answers", headers=AUTH, files={"audio": AUDIO},
+                      data={"question_id": body["questions"][0]["id"], "vision": bad})
+    assert (res.status_code, res.json()["error"]["code"]) == (400, "INVALID_REQUEST")
+    assert answer_pipeline["calls"] == [] and db.tables.get("attempts", []) == []
 
 
 @pytest.mark.parametrize("step", ["stt_error", "eval_error"])

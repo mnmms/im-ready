@@ -1,3 +1,5 @@
+import type { VisionSummary } from '../vision/features'
+
 // Mirrors docs/API.md section 1 (POST /sessions)
 export type Job = 'ai_engineer' | 'data_scientist'
 export type Persona = 'friendly' | 'strict'
@@ -59,6 +61,7 @@ export interface AnswerResult {
     star: Star
     competency: { competency_id: string; score: number; evidence: string[]; comment: string }
   }
+  vision: VisionSummary | null // the webcam summary as sent; null without a camera (F10-3)
   feedback: Feedback | null // practice mode only
 }
 

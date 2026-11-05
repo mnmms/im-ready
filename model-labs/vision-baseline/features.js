@@ -1,4 +1,5 @@
-// Per-frame gaze and posture features from MediaPipe Face + Pose Landmarker, and the per-answer summary (vision v1 draft).
+// Per-frame gaze and posture features from MediaPipe Face + Pose Landmarker, and the per-answer summary (vision v2;
+// the versions are listed in README 7번).
 // F10-2 can lift features(), baseline() and summarize() as they are; the thresholds come from analyze.py on recorded sessions.
 
 const DEG = 180 / Math.PI;
@@ -59,7 +60,7 @@ function median(xs) {
  */
 export function baseline(frames) {
   const faced = frames.filter(f => f.face);
-  const b = { yaw: median(faced.map(f => f.yaw)), pitch: median(faced.map(f => f.pitch)) };
+  const b = { yaw: median(faced.map(f => f.yaw)), pitch: median(faced.map(f => f.pitch)), roll: median(faced.map(f => f.roll)) };
   for (const k of EYES) b[k] = median(faced.map(f => f[k]));
   return b;
 }
@@ -77,8 +78,19 @@ export function isAway(f, t, b) {
 }
 
 /**
- * Summary of one answer from its frames [{t (ms), ...features}], thresholds t (isAway() plus away_min_ms)
- * and the person's baseline b. away_count counts away runs that last at least away_min_ms.
+ * v2: whether a frame's posture is off: shoulder line past t.shoulder degrees, or the head tilted to a shoulder
+ * (head roll, 머리 기울기) past t.head_frame degrees. Only frames where the shoulders are seen.
+ * The head tilt is from level (0°), not from the baseline: a baseline taken with the head on one side made
+ * sitting straight look like facing (11.04). Sitting straight held the head at 0.5~1.3° in the recordings.
+ */
+export function isTilted(f, t, b) {
+  if (Math.abs(f.tilt) > t.shoulder) return true;
+  return !!(f.face && Math.abs(f.roll) > t.head_frame);
+}
+
+/**
+ * Summary of one answer from its frames [{t (ms), ...features}], thresholds t (isAway() and isTilted() plus
+ * away_min_ms) and the person's baseline b. away_count counts away runs that last at least away_min_ms.
  * Returns null when the camera saw nothing.
  */
 export function summarize(frames, t, b) {
@@ -95,13 +107,19 @@ export function summarize(frames, t, b) {
   const last = frames[frames.length - 1];
   if (runStart !== null && last.t - runStart >= t.away_min_ms) away++;
   const front = frames.filter(f => !isAway(f, t, b)).length;
-  const tilts = frames.filter(f => f.pose).map(f => Math.abs(f.tilt));
+  const posed = frames.filter(f => f.pose);
+  const heads = posed.filter(f => f.face).map(f => Math.abs(f.roll));
   // upper-body sway was measured too (shoulder midpoint spread) but talking and swaying overlapped, so it was dropped
+  // v2: the medians alone missed a lean held for part of an answer, so the share of tilted frames is added
   return {
     gaze: { front_ratio: +(front / frames.length).toFixed(2), away_count: away },
-    posture: tilts.length ? { shoulder_tilt_deg: +median(tilts).toFixed(1) } : null,
+    posture: posed.length ? {
+      shoulder_tilt_deg: +median(posed.map(f => Math.abs(f.tilt))).toFixed(1),
+      head_tilt_deg: heads.length ? +median(heads).toFixed(1) : null,
+      tilted_ratio: +(posed.filter(f => isTilted(f, t, b)).length / posed.length).toFixed(2),
+    } : null,
     face_ratio: +(faced.length / frames.length).toFixed(2),
     seconds: +((last.t - frames[0].t) / 1000).toFixed(1),
-    module: "v1",   // version of our judgement rules and thresholds, not of the MediaPipe models
+    module: "v2",   // version of our judgement rules and thresholds, not of the MediaPipe models
   };
 }

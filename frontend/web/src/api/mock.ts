@@ -1,3 +1,4 @@
+import type { VisionSummary } from '../vision/features'
 import type { AnswerResult, CreateSessionInput, QuestionReport, ResumeRedacted, SessionCreated } from './types'
 
 // shortcut: fixed mock questions until F1-4 generates them; ids follow backend/app/rubric/ai_engineer.toml
@@ -17,7 +18,8 @@ export function mockCreateSession(input: CreateSessionInput): SessionCreated {
 }
 
 // shortcut: canned values that improve with each attempt so the comparison shows; the backend computes the real ones
-export function mockAnswer(attempt: number): AnswerResult {
+// `vision` is the summary the answer measured, echoed back like the server does (F10-3)
+export function mockAnswer(attempt: number, vision: VisionSummary | null = null): AnswerResult {
   const score = Math.min(5, attempt + 1)
   const rate = 170 - attempt * 8
   const fillers = Math.max(0, 7 - attempt)
@@ -45,6 +47,7 @@ export function mockAnswer(attempt: number): AnswerResult {
         comment: '원인을 찾은 과정은 구체적이에요. 조치 뒤 달라진 결과를 수치로 보여 주면 다음 단계로 올라가요.',
       },
     },
+    vision,
     feedback: {
       strengths: ['"로그를 나눠 보니 캐시 만료가 원인이었습니다." 원인을 데이터로 확인한 과정을 분명히 밝혔어요.'],
       improvements: ['조치 뒤 응답 시간이 얼마나 달라졌는지가 빠져 있어요.'],
@@ -64,10 +67,10 @@ export function mockAnswer(attempt: number): AnswerResult {
   }
 }
 
-export function mockSubmitAnswer(questionId: string): AnswerResult {
+export function mockSubmitAnswer(questionId: string, vision: VisionSummary | null = null): AnswerResult {
   const attempt = (mockAttempts.get(questionId) ?? 0) + 1
   mockAttempts.set(questionId, attempt)
-  return mockAnswer(attempt)
+  return mockAnswer(attempt, vision)
 }
 
 export function mockQuestionReport(questionId: string, attempts = mockAttempts.get(questionId) ?? 1): QuestionReport {
