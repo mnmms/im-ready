@@ -282,3 +282,20 @@ test('a failed session end leaves the camera on, not stuck on "turning on"', asy
   await expect(finishSession()).rejects.toThrow()
   expect(getCamera().status).toBe('on')
 })
+
+test('the camera stays on through practice -> instant feedback and turns off on a screen without it', async () => {
+  location.hash = '#/prepare/face'
+  render(<App />)
+  await waitFor(() => expect(getCamera().status).toBe('on'))
+  for (const route of ['practice', 'practice/feedback', 'practice']) {
+    act(() => {
+      location.hash = `#/${route}`
+    })
+    await waitFor(() => expect(location.hash).toBe(`#/${route}`))
+    expect(getCamera().status).toBe('on')
+  }
+  act(() => {
+    location.hash = '#/report'
+  })
+  await waitFor(() => expect(getCamera().status).toBe('off'))
+})
