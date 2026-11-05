@@ -41,7 +41,8 @@ export default function Routine() {
         <section className="card" aria-label="준비 진행 상황">
           <ol className="steps-progress" aria-live="polite">
             {STEPS.map((label, i) => {
-              const state = i < done ? 'done' : i === done && !error ? 'running' : 'waiting'
+              // nothing runs when the questions were never asked for (e.g. the page was reloaded and the memory lost)
+              const state = i < done ? 'done' : i === done && !error && !notStarted ? 'running' : 'waiting'
               return (
                 <li key={label}>
                   <span className={`step-icon ${state}`} aria-hidden="true">
@@ -75,7 +76,7 @@ export default function Routine() {
                 disabled={!ready}
                 onClick={() => (location.hash = to(draft.mode === 'real' ? 'real' : 'practice'))}
               >
-                {ready ? '면접 시작' : session ? '면접관 입장 중…' : '질문 만드는 중…'}
+                {ready || notStarted ? '면접 시작' : session ? '면접관 입장 중…' : '질문 만드는 중…'}
               </button>
             )}
           </div>

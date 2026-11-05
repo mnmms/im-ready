@@ -5,8 +5,9 @@ import { closeCamera, resetCamera } from './vision/camera'
 import { resetVision } from './vision/observer'
 
 // State shared by the hash-routed screens: the documents and choices entered on upload/setup,
-// the session POST /sessions returns, and where the user is in the questions. Kept in memory only
-// (nothing about the resume is stored in the browser).
+// the session POST /sessions returns, and where the user is in the questions. [proposed: 11.04] Also kept in this tab's
+// sessionStorage, so a reload or a slip to another page does not make the user upload and generate again; it goes when
+// the tab closes. The personal values the redaction removed are not kept, only their types.
 
 export type PostingSource = 'wanted' | 'text'
 
@@ -57,12 +58,36 @@ const INITIAL: State = {
   attempts: {},
 }
 
-let state = INITIAL
+const STORE = 'imready.session'
+
+// creating/error/audioReady are not kept: a request cut by the reload is gone, and the audio is fetched again
+function save() {
+  const { draft, session, index, attempts } = state
+  const redacted = draft.redacted && { ...draft.redacted, removed: draft.redacted.removed.map((x) => ({ type: x.type, value: '' })) }
+  try {
+    sessionStorage.setItem(STORE, JSON.stringify({ draft: { ...draft, redacted }, session, index, attempts }))
+  } catch {
+    // storage blocked or full: the interview still runs from memory
+  }
+}
+
+function load(): State {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(STORE) ?? 'null')
+    if (kept?.draft) return { ...INITIAL, ...kept, draft: { ...INITIAL.draft, ...kept.draft } }
+  } catch {
+    // unreadable: start empty
+  }
+  return INITIAL
+}
+
+let state = load()
 let request = 0
 const listeners = new Set<() => void>()
 
 function set(patch: Partial<State>) {
   state = { ...state, ...patch }
+  save()
   listeners.forEach((l) => l())
 }
 
@@ -124,11 +149,17 @@ export function startSession() {
     (s) => {
       if (id !== request) return
       set({ session: s, creating: false })
-      Promise.allSettled(s.questions.map((q) => questionAudio(s.session_id, q.id))).then(() => id === request && set({ audioReady: true }))
+      prefetchAudio(s, id)
     },
     (e) => id === request && set({ creating: false, error: errorMessage(e) }),
   )
 }
+
+function prefetchAudio(s: SessionCreated, id: number) {
+  Promise.allSettled(s.questions.map((q) => questionAudio(s.session_id, q.id))).then(() => id === request && set({ audioReady: true }))
+}
+// a session kept from before a reload has no audio in memory yet
+if (state.session) prefetchAudio(state.session, request)
 
 // Practice after an interview: the finished session takes no more answers (409 SESSION_ENDED), so a new practice session
 // is made from the same documents. shortcut: new questions, not the same one, until the question reuse rule (source_session_id) is decided
@@ -159,5 +190,10 @@ export function resetSession() {
   resetCamera()
   resetVision()
   state = INITIAL
+  try {
+    sessionStorage.removeItem(STORE)
+  } catch {
+    // nothing kept
+  }
   listeners.forEach((l) => l())
 }

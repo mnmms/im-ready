@@ -48,7 +48,10 @@ test('without a session the last preparation step waits and the interview cannot
   render(<Routine />)
   for (let i = 0; i < 4; i++) act(() => vi.advanceTimersByTime(700))
   expect(screen.getAllByText('완료', { exact: false })).toHaveLength(2)
-  expect((screen.getByRole('button', { name: '질문 만드는 중…' }) as HTMLButtonElement).disabled).toBe(true)
+  // nothing is being made (e.g. the page was reloaded), so no step spins and the button does not claim it is busy
+  expect(screen.queryByText('진행 중', { exact: false })).toBeNull()
+  expect(screen.queryByRole('button', { name: '질문 만드는 중…' })).toBeNull()
+  expect((screen.getByRole('button', { name: '면접 시작' }) as HTMLButtonElement).disabled).toBe(true)
   expect(screen.getByRole('link', { name: '설정으로 돌아가기' }).getAttribute('href')).toBe('#/setup')
 })
 
