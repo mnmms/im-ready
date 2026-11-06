@@ -52,7 +52,7 @@ beforeEach(() => {
   vi.stubEnv('VITE_USE_MOCK', 'true')
   vi.stubGlobal('MediaRecorder', FakeRecorder)
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: media() } })
-  vi.mocked(submitAnswer).mockResolvedValue(mockAnswer(null))
+  vi.mocked(submitAnswer).mockResolvedValue(mockAnswer(1))
   vi.mocked(endAnswer).mockReturnValue(SUMMARY)
 })
 afterEach(() => {
@@ -163,7 +163,7 @@ test('an answer carries the vision summary gathered while it was recorded', asyn
 
 // F10-3: the answer response's vision shows in the feedback dialog and the real-mode report
 test('practice feedback shows this attempt\'s gaze and posture with a guide', async () => {
-  vi.mocked(submitAnswer).mockImplementation(async (_s, _q, _a, vision) => mockAnswer(vision ?? null))
+  vi.mocked(submitAnswer).mockImplementation(async (_s, _q, _a, vision) => mockAnswer(1, vision ?? null))
   const user = await startInterview(/연습용/)
   await user.click(await screen.findByRole('button', { name: '시작하기' }))
   await user.click(await screen.findByRole('button', { name: '답변 완료' }))
@@ -174,7 +174,7 @@ test('practice feedback shows this attempt\'s gaze and posture with a guide', as
 })
 
 test('the real-mode report shows gaze and posture over the five answers', async () => {
-  vi.mocked(submitAnswer).mockImplementation(async (_s, _q, _a, vision) => mockAnswer(vision ?? null))
+  vi.mocked(submitAnswer).mockImplementation(async (_s, _q, _a, vision) => mockAnswer(1, vision ?? null))
   const user = await startInterview(/실전용/)
   for (let n = 1; n <= 5; n++) {
     await screen.findByText(`질문 ${n} / 5`)

@@ -18,7 +18,7 @@
   - 401 `UNAUTHORIZED`: 토큰이 없거나 `Bearer <값>` 형식이 아님. 다른 검사보다 먼저 확인한다
   - 400 `INVALID_REQUEST`: 필수 필드 누락, 허용하지 않는 값(예: 10.26에 제거된 `job=server_dev`). FastAPI 기본 422 응답 대신 위 오류 형식 하나로 통일하려고 400으로 바꿨다
   - 404 `NOT_FOUND`, 405 `METHOD_NOT_ALLOWED`: 없는 주소, 허용하지 않는 요청 방식. 같은 이유로 FastAPI 기본 `{"detail": ...}` 대신 위 형식으로 돌려준다
-  - 503 `DB_UNAVAILABLE` [제안: 10.28]: 저장소(Supabase) 연결 실패나 시간 초과. 연결 단계 오류는 서버가 1회 재시도한 뒤에도 실패한 경우다. 처리되지 않은 500은 CORS 헤더가 없어 화면이 내용을 읽지 못하므로 이 형식으로 돌려준다. 응답 대기 중 시간 초과면 저장이 이미 됐을 수도 있다
+  - 503 `DB_UNAVAILABLE` [제안: 10.28]: 저장소(Supabase) 연결 실패, 시간 초과, 요청 중 연결 끊김. 연결 단계 오류는 서버가 1회 재시도한 뒤에도 실패한 경우다. 처리되지 않은 500은 CORS 헤더가 없어 화면이 내용을 읽지 못하므로 이 형식으로 돌려준다. 응답 대기 중 시간 초과나 끊김이면 저장이 이미 됐을 수도 있다. 그래서 화면은 세션 종료를 다시 보내 409 `SESSION_ENDED`를 받으면 종료된 것으로 본다 [제안: 10.30, F4-2]
 
 ## 1. 세션 생성 + 질문 생성
 관련 요구사항: REQ-01, REQ-06, REQ-08 · 관련 기능: F0, F1(질문 생성), F2(세션 관리), F6
@@ -161,6 +161,7 @@ vision 형식 [제안: 10.29, F10-1] (근거 [vision-baseline](../model-labs/vis
 F2-1 구현 [제안: 10.27]:
 - 시도 한도는 연습 모드 질문당 5번, 실전 모드 질문당 1번이다 (실전 모드는 다시 말하기가 없다, PRD 3번). 넘으면 409 `ATTEMPT_LIMIT_EXCEEDED`. 같은 질문에 업로드가 동시에 와서 같은 시도 번호를 차지하려 해도(DB unique 위반) 같은 409다. 다른 DB 오류는 500이다
 - [제안: 10.28, 이소정] 응답에 이 질문에 남은 시도 수 `attempts_left`를 넣으면 화면이 모드별 한도를 몰라도 된다. 409를 받았을 때의 안내 문구와 함께 연습 모드 화면(F4-2) 때 정한다
+  - [제안: 10.30, F4-2] 넣지 않는다. 남은 횟수를 보여 주는 화면은 연습 모드뿐이라 화면의 상수 5와 응답의 `attempt`로 계산한다. 5번을 채운 질문은 화면이 "시작하기"를 막고 질문 리포트로 안내하며, 그래도 409를 받으면 서버 메시지를 보여 주고 "다시 녹음"만 남긴다. 4xx 뒤에는 같은 녹음을 다시 보내도 같은 결과라 "다시 올리기"를 보이지 않는다
 - 종료된 세션에 답하면 409 `SESSION_ENDED`. 다른 세션의 질문 ID면 404 `NOT_FOUND`. 빈 녹음 파일이면 400 `INVALID_AUDIO`
 - 질문 순서는 서버가 강제하지 않는다. 연습 모드는 질문을 골라 답하고, 실전 모드는 화면이 `questions` 순서대로 진행한다
 - STT(F2-4)·음성 지표(F3-3)·BARS 평가(F3-4)는 F2-5에서 이 API에 연결했다 [제안: 10.29]. 순서는 시도 한도 검사 → STT → 음성 지표 → 평가 → 시도 저장이고, 어느 단계가 실패하면 시도를 저장하지 않아 시도 횟수를 쓰지 않는다. 한도 검사가 STT·LLM 호출보다 먼저라 한도를 넘긴 요청은 비용이 들지 않는다. `transcript`, `metrics`, `evaluation`은 응답에 채워지고 `attempts`에 저장된다(`transcript_text`, `transcript_words`, `metrics`, `evaluation`, `score`, `weakness_tags`, `stt_model`, `metrics_module`, `llm_model`, `prompt_version`). `feedback`은 F4-1, `vision`은 F10-3 전까지 `null`이다 (10.28, 박은영 제안·이소정 동의)
@@ -177,6 +178,8 @@ F2-1 구현 [제안: 10.27]:
 
 응답 `200`: `{ session_id, status: "ended", end_reason, ended_at }`
 오류: 400 INVALID_REQUEST, 404 NOT_FOUND, 409 SESSION_ENDED (이미 종료됨)
+
+연습 마침 화면의 질문별 답함·건너뜀, 시도 수, 첫·마지막 점수는 이 응답에 없고 화면이 답변 응답(3번)을 모아 만든다 [제안: 10.30, F4-2]. 메모리에만 두므로 새로고침하면 사라진다
 
 `evaluation`을 만드는 모듈 [제안: 10.28] (F3-4): `backend/app/evaluation.py`의 `evaluate_answer(job, competency_id, question, transcript)`. 엔드포인트 연결은 답변 저장 쪽에서 붙인다.
 - 질문의 역량 하나만 채점한다 (위 `evaluation.competency`가 객체 하나. PRD 10번 "A안"은 [미정]). 그 역량의 정의·행동지표·반증지표·앵커와 직무의 채점 규칙을 `backend/app/rubric/`에서 읽는다

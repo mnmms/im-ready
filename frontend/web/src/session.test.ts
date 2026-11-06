@@ -37,7 +37,7 @@ test('the documents, choices and session survive a reload; the removed personal 
 })
 
 test('a request cut by the reload is not kept as running, and resetting clears what was kept', async () => {
-  sessionStorage.setItem('imready.session', JSON.stringify({ draft: { postingId: '1' }, session: null, index: 0, attempts: {} }))
+  sessionStorage.setItem('imready.session', JSON.stringify({ draft: { postingId: '1' }, session: null, index: 0, answers: {}, ended: false }))
   const s = await reload()
   expect(s.getSession()).toMatchObject({ creating: false, error: '', session: null, draft: { postingId: '1', job: 'ai_engineer' } })
   s.resetSession()

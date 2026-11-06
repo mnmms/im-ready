@@ -11,7 +11,7 @@ import { closeCamera } from './vision/camera'
 const DESIGN_W = 1440
 const DESIGN_H = 900
 const FIT_MIN_WIDTH = 1024
-const LONG_ROUTES = new Set(['report'])
+const LONG_ROUTES = new Set(['report', 'practice/report'])
 // Screens that show or keep the camera (preparation through the interview). Any other screen turns its light off,
 // whatever way the person left: the header exit, skipping the last question, the browser's back button
 const CAMERA_ROUTES = new Set(['prepare', 'prepare/speak', 'prepare/retry', 'prepare/face', 'prepare/routine', 'practice', 'practice/feedback', 'real'])

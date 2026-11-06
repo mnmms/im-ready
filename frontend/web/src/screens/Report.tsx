@@ -37,9 +37,9 @@ const MODEL_ANSWER =
   '“라벨링 기준이 사람마다 달라 같은 문장이 다른 감성으로 붙어 있었습니다(상황). 학습 전에 기준을 맞추는 게 제 과제였습니다(과제). 불일치 문장 1,200개를 뽑아 기준표를 만들고 팀원 둘과 다시 라벨링했습니다(행동). 정확도가 6%p 올랐고, 이후 데이터 수집 때 기준표부터 공유하고 있습니다(결과).”'
 
 export default function Report() {
-  const { session, results } = useSession()
+  const { session, answers } = useSession()
   // F10-3: gaze and posture over the session's answers (the last attempt of each question), numbers and a guide only
-  const v = session ? visionOverall(session.questions.map((q) => results[q.id]?.at(-1)?.vision ?? null)) : null
+  const v = session ? visionOverall(session.questions.map((q) => answers[q.id]?.at(-1)?.vision ?? null)) : null
   const visionRows = v ? [['시선', v.gaze, v.tip], ['자세', v.posture, '']] : SAMPLE_VISION
   return (
     <>

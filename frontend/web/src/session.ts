@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from 'react'
-import { createSession, endSession, fetchQuestionAudio } from './api/client'
-import type { AnswerSaved, CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
+import { useState, useSyncExternalStore } from 'react'
+import { createSession, endSession, fetchQuestionAudio, HttpError } from './api/client'
+import type { AnswerResult, CreateSessionInput, EndReason, Job, Mode, Persona, ResumeRedacted, SessionCreated } from './api/types'
+import { to } from './router'
 import { closeCamera, resetCamera } from './vision/camera'
 import { resetVision } from './vision/observer'
 
@@ -30,8 +31,8 @@ interface State {
   error: string
   audioReady: boolean // every question audio is fetched (or failed), so the questions start without buffering
   index: number // current question
-  attempts: Record<string, number> // uploaded answers per question id
-  results: Record<string, AnswerSaved[]> // POST /answers responses per question id, oldest first
+  answers: Record<string, AnswerResult[]> // uploaded answers per question id, oldest first
+  ended: boolean // POST /sessions/{id}/end succeeded, so answers are refused (409 SESSION_ENDED)
 }
 
 // Same limit as POST /sessions (API.md section 1)
@@ -56,18 +57,18 @@ const INITIAL: State = {
   error: '',
   audioReady: false,
   index: 0,
-  attempts: {},
-  results: {},
+  answers: {},
+  ended: false,
 }
 
 const STORE = 'imready.session'
 
 // creating/error/audioReady are not kept: a request cut by the reload is gone, and the audio is fetched again
 function save() {
-  const { draft, session, index, attempts } = state
+  const { draft, session, index, answers, ended } = state
   const redacted = draft.redacted && { ...draft.redacted, removed: draft.redacted.removed.map((x) => ({ type: x.type, value: '' })) }
   try {
-    sessionStorage.setItem(STORE, JSON.stringify({ draft: { ...draft, redacted }, session, index, attempts }))
+    sessionStorage.setItem(STORE, JSON.stringify({ draft: { ...draft, redacted }, session, index, answers, ended }))
   } catch {
     // storage blocked or full: the interview still runs from memory
   }
@@ -146,7 +147,7 @@ function clearAudio() {
 export function startSession() {
   const id = ++request
   clearAudio()
-  set({ session: null, creating: true, error: '', audioReady: false, index: 0, attempts: {}, results: {} })
+  set({ session: null, creating: true, error: '', audioReady: false, index: 0, answers: {}, ended: false })
   createSession(toInput(state.draft)).then(
     (s) => {
       if (id !== request) return
@@ -174,20 +175,38 @@ export function goToQuestion(index: number) {
   set({ index })
 }
 
-export function countAttempt(questionId: string) {
-  set({ attempts: { ...state.attempts, [questionId]: (state.attempts[questionId] ?? 0) + 1 } })
-}
-
-// Kept for the feedback dialog and the report (the vision there is F10-3; evaluation and feedback follow in F4-2, F5-2)
-export function recordResult(questionId: string, result: AnswerSaved) {
-  set({ results: { ...state.results, [questionId]: [...(state.results[questionId] ?? []), result] } })
+export function addAnswer(questionId: string, answer: AnswerResult) {
+  set({ answers: { ...state.answers, [questionId]: [...(state.answers[questionId] ?? []), answer] } })
 }
 
 // The interview is over, so the camera light goes off too; the next interview screen opens it again. If ending fails
 // the screen stays and is retried, so the camera stays on (closed, its slot would say "turning on" for good).
 export async function finishSession(reason: EndReason = 'user_stop') {
-  if (state.session) await endSession(state.session.session_id, reason)
+  if (state.session && !state.ended) {
+    try {
+      await endSession(state.session.session_id, reason)
+    } catch (e) {
+      // A lost response can leave the session already ended, so the retry gets 409 SESSION_ENDED
+      if (!(e instanceof HttpError && e.status === 409)) throw e
+    }
+    set({ ended: true })
+  }
   closeCamera()
+}
+
+// Ends the session before the practice summary
+export function useEndPractice() {
+  const [error, setError] = useState('')
+  async function end() {
+    setError('')
+    try {
+      await finishSession('user_stop')
+      location.hash = to('practice/done')
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }
+  return { end, error }
 }
 
 // Tests start from an empty state

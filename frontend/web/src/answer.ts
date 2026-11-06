@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { submitAnswer } from './api/client'
-import { errorMessage, questionAudio, recordResult } from './session'
+import { HttpError, submitAnswer } from './api/client'
+import type { AnswerResult } from './api/types'
+import { errorMessage, questionAudio } from './session'
 import { watchVoice } from './silence'
 import type { VisionSummary } from './vision/features'
 import { beginAnswer, cancelAnswer, endAnswer } from './vision/observer'
@@ -15,8 +16,9 @@ const SILENCE_MS = 10_000 // PRD 3: stop after 10 seconds without speech
 export type Phase = 'idle' | 'recording' | 'uploading' | 'uploaded' | 'failed'
 
 // sessionId is null on a screen opened without going through the preparation steps (static preview)
-export function useAnswer(sessionId: string | null, questionId: string, onUploaded: () => void) {
+export function useAnswer(sessionId: string | null, questionId: string, onUploaded: (result: AnswerResult) => void) {
   const [phase, setPhase] = useState<Phase>('idle')
+  const [canRetryUpload, setCanRetryUpload] = useState(true)
   const [audioUrl, setAudioUrl] = useState('')
   const [audioFailed, setAudioFailed] = useState(false)
   const [error, setError] = useState('')
@@ -75,11 +77,12 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
     setError('')
     try {
       const result = await submitAnswer(sessionId, questionId, recorded.current, recordedVision.current)
-      if (result) recordResult(questionId, result)
       setPhase('uploaded')
-      uploaded.current()
+      uploaded.current(result)
     } catch (e) {
       setError(errorMessage(e))
+      // A 4xx (e.g. 422 EMPTY_SPEECH) fails the same way for the same recording, so only recording again helps
+      setCanRetryUpload(!(e instanceof HttpError && e.status < 500))
       setPhase('failed')
     }
   }
@@ -139,7 +142,7 @@ export function useAnswer(sessionId: string | null, questionId: string, onUpload
     setPhase('idle')
   }
 
-  return { phase, audioUrl, audioFailed, error, leftMs, start, stop, restart, retryUpload: upload }
+  return { phase, audioUrl, audioFailed, error, leftMs, start, stop, restart, retryUpload: upload, canRetryUpload }
 }
 
 export const formatLeft = (ms: number) => {

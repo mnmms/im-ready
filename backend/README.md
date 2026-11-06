@@ -5,7 +5,7 @@ API 서버 (세션 생성, 질문, 답변 업로드, 리포트, 기록). Python 
 | 경로 | 설명 |
 |---|---|
 | `app/main.py` | 앱, CORS, 라우터 등록, `GET /health` |
-| `app/errors.py` | API 공통 오류 형식 (`ApiError`, 검증 오류 → 400 `INVALID_REQUEST`, DB 연결 실패·시간 초과 → 503 `DB_UNAVAILABLE`) |
+| `app/errors.py` | API 공통 오류 형식 (`ApiError`, 검증 오류 → 400 `INVALID_REQUEST`, DB 연결 실패·시간 초과·끊김 → 503 `DB_UNAVAILABLE`) |
 | `app/auth.py` | 임시 토큰 인증 (F7-1에서 실제 로그인으로 교체) |
 | `app/sessions.py` | 세션 생성(이력서·공고 구조화, 질문 생성), 답변 시도 저장, 종료 (F2-1) |
 | `tests/` | pytest |

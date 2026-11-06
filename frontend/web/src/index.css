@@ -1514,6 +1514,15 @@ details[open] summary::before {
   font-size: var(--text-xl);
 }
 
+/* feedback text length varies, so the next-step buttons stay in view while the dialog scrolls */
+.dialog-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-6));
+  margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-bg);
+}
+
 .dialog-head {
   display: flex;
   flex-wrap: wrap;

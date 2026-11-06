@@ -4,7 +4,7 @@ import { QuestionCard, Stage } from '../components/Interview'
 import { useQuestions } from '../questions'
 import { Chip, FlowHeader } from '../components/Layout'
 import { to } from '../router'
-import { errorMessage, finishSession, goToQuestion, useSession } from '../session'
+import { addAnswer, errorMessage, finishSession, goToQuestion, useSession } from '../session'
 
 const PERSONA_LABELS = { friendly: '친절한 관리자', strict: '엄격한 관리자' }
 
@@ -26,7 +26,11 @@ export default function Real() {
   }
 
   // Real mode moves on by itself once the answer is uploaded (no feedback in between)
-  const answer = useAnswer(session?.session_id ?? null, question.id, () => (last ? void end() : goToQuestion(index + 1)))
+  const answer = useAnswer(session?.session_id ?? null, question.id, (result) => {
+    addAnswer(question.id, result) // the report reads each answer's vision (F10-3)
+    if (last) void end()
+    else goToQuestion(index + 1)
+  })
   const recording = answer.phase === 'recording'
   const error = answer.error || endError
 
@@ -59,10 +63,12 @@ export default function Real() {
                   </button>
                 ) : answer.phase === 'failed' ? (
                   <>
-                    <button type="button" className="btn-primary" onClick={answer.retryUpload}>
-                      다시 올리기
-                    </button>
-                    <button type="button" className="btn" onClick={answer.start}>
+                    {answer.canRetryUpload && (
+                      <button type="button" className="btn-primary" onClick={answer.retryUpload}>
+                        다시 올리기
+                      </button>
+                    )}
+                    <button type="button" className={answer.canRetryUpload ? 'btn' : 'btn-primary'} onClick={answer.start}>
                       다시 녹음
                     </button>
                   </>
